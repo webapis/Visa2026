@@ -32,6 +32,18 @@ namespace Visa2026.OfficeSync
         string Id { get; }
     }
 
+    [ComImport]
+    [Guid("000C03A7-0000-0000-C000-000000000046")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
+    public interface IRibbonUI
+    {
+        [DispId(1)]
+        void Invalidate();
+
+        [DispId(2)]
+        void InvalidateControl(string controlId);
+    }
+
     [ComVisible(true)]
     [Guid("C4E8A1D2-6B37-4E55-8F10-2A9D7C6E5B41")]
     [InterfaceType(ComInterfaceType.InterfaceIsDual)]
@@ -39,11 +51,17 @@ namespace Visa2026.OfficeSync
     {
         [DispId(1)]
         void OnSync(IRibbonControl control);
+
+        [DispId(2)]
+        void RibbonOnLoad(IRibbonUI ribbon);
+
+        [DispId(3)]
+        bool GetSyncVisible(IRibbonControl control);
     }
 
     /// <summary>
-    /// Application add-in. The Sync button is on the Home tab in every Word and Excel
-    /// window, including templates that already exist and templates added later.
+    /// Application add-in. Sync is on the Home tab only while the active file is a
+    /// Visa2026 template (a sibling <c>.meta.json</c> written by Edit template).
     /// </summary>
     [ComVisible(true)]
     [Guid("A7C3E1B2-4D58-4F0A-9C21-6B8E5D4A1F30")]
@@ -53,16 +71,20 @@ namespace Visa2026.OfficeSync
     {
         private const string RibbonXml =
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
-            "<customUI xmlns=\"http://schemas.microsoft.com/office/2009/07/customui\">" +
+            "<customUI xmlns=\"http://schemas.microsoft.com/office/2009/07/customui\" onLoad=\"RibbonOnLoad\">" +
             "<ribbon><tabs><tab idMso=\"TabHome\">" +
-            "<group id=\"Visa2026SyncGroup\" label=\"Visa2026\" insertBeforeMso=\"GroupClipboard\">" +
+            "<group id=\"Visa2026SyncGroup\" label=\"Visa2026\" insertBeforeMso=\"GroupClipboard\" getVisible=\"GetSyncVisible\">" +
             "<button id=\"Visa2026Sync\" label=\"Sync\" size=\"large\" imageMso=\"FileSave\" " +
             "screentip=\"Sync to Visa2026\" " +
-            "supertip=\"Saves this template and publishes it. The same button is on every Word and Excel template.\" " +
-            "onAction=\"OnSync\"/>" +
+            "supertip=\"Saves this Visa2026 template and publishes it. Hidden for other documents.\" " +
+            "getVisible=\"GetSyncVisible\" onAction=\"OnSync\"/>" +
             "</group></tab></tabs></ribbon></customUI>";
 
         private object _application;
+        private IRibbonUI _ribbon;
+        private Timer _watch;
+        private string _watchedPath;
+        private bool _watchedVisible;
 
         public void OnConnection(object application, ext_ConnectMode connectMode, object addInInst, ref Array custom)
         {
@@ -71,6 +93,15 @@ namespace Visa2026.OfficeSync
 
         public void OnDisconnection(ext_DisconnectMode removeMode, ref Array custom)
         {
+            if (_watch != null)
+            {
+                _watch.Stop();
+                _watch.Tick -= OnWatchTick;
+                _watch.Dispose();
+                _watch = null;
+            }
+
+            _ribbon = null;
             _application = null;
         }
 
@@ -89,6 +120,23 @@ namespace Visa2026.OfficeSync
         public string GetCustomUI(string ribbonId)
         {
             return RibbonXml;
+        }
+
+        public void RibbonOnLoad(IRibbonUI ribbon)
+        {
+            _ribbon = ribbon;
+            if (_watch != null)
+                return;
+
+            _watch = new Timer();
+            _watch.Interval = 400;
+            _watch.Tick += OnWatchTick;
+            _watch.Start();
+        }
+
+        public bool GetSyncVisible(IRibbonControl control)
+        {
+            return IsVisaTemplate(ActivePath());
         }
 
         public void OnSync(IRibbonControl control)
@@ -171,6 +219,68 @@ namespace Visa2026.OfficeSync
             catch (Exception ex)
             {
                 Show(ex.Message);
+            }
+        }
+
+        private void OnWatchTick(object sender, EventArgs e)
+        {
+            var path = ActivePath();
+            var visible = IsVisaTemplate(path);
+            if (string.Equals(path, _watchedPath, StringComparison.OrdinalIgnoreCase) && visible == _watchedVisible)
+                return;
+
+            _watchedPath = path;
+            _watchedVisible = visible;
+            try
+            {
+                if (_ribbon != null)
+                    _ribbon.Invalidate();
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        private static bool IsVisaTemplate(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return false;
+
+            try
+            {
+                return File.Exists(path + ".meta.json");
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private string ActivePath()
+        {
+            try
+            {
+                if (_application == null)
+                    return null;
+
+                var app = (dynamic)_application;
+                string name = app.Name;
+                dynamic item = name != null && name.IndexOf("Excel", StringComparison.OrdinalIgnoreCase) >= 0
+                    ? app.ActiveWorkbook
+                    : app.ActiveDocument;
+                if (item == null)
+                    return null;
+
+                string fullName = item.FullName;
+                if (string.IsNullOrWhiteSpace(fullName)
+                    || (fullName.IndexOf("\\", StringComparison.Ordinal) < 0 && fullName.IndexOf("/", StringComparison.Ordinal) < 0))
+                    return null;
+
+                return fullName;
+            }
+            catch (Exception)
+            {
+                return null;
             }
         }
 

@@ -5,8 +5,8 @@
 
 .DESCRIPTION
   The button is an Office application add-in, not a control stored inside each template.
-  It appears on the Home tab for every open document: templates already on this PC and
-  templates added later. Office does not allow a third-party button on the Save control.
+  It is visible on the Home tab only while the active file is a Visa2026 template
+  (a sibling .meta.json from Edit template). Office does not allow a third-party button on the Save control.
 #>
 [CmdletBinding()]
 param(

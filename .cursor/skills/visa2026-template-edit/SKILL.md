@@ -47,7 +47,8 @@ disable-model-invocation: false
 |---------|------------|--------------|
 | Preview still shows the old wording or weight after Sync | Compare master `UserReportTemplate` FileData with the same-name `ApplicationProfileTemplate.TemplateFile`. Sync must publish both | **This skill** |
 | Sync SQL fails on PostgreSQL | Quote `"FileData"`, `"Content"`, `"Size"`. Do not use SQL Server `[brackets]` | **This skill** |
-| Home **Sync** missing, including on a new template | The button is one Word/Excel add-in, not a control inside each file. One **Edit template** writes `ribbon-host.json` for the folder. If Connect stays false, rebuild the add-in with real `IDTExtensibility2` (`csc /link`) | **This skill** |
+| Home **Sync** missing, including on a new template | The button is one Word/Excel add-in, not a control inside each file. It is visible only when `{file}.meta.json` sits beside the active file. One **Edit template** writes `ribbon-host.json` for the folder. If Connect stays false, rebuild the add-in with real `IDTExtensibility2` (`csc /link`) | **This skill** |
+| Home **Sync** shows on a document that is not a Visa2026 template | `GetSyncVisible` must be false unless `{FullName}.meta.json` exists. The add-in invalidates the ribbon when the active file changes. Close Word and Excel, then run **Install.cmd** so the new DLL loads | **This skill** |
 | **Install on this PC** throws `ValueManagerContext.Storage is null` | Do not call `SecuritySystem.IsGranted` from that GET. The controller is already `[Authorize]`. The button is shown only in the Blazor circuit | **This skill** |
 | Word cannot open a path that contains `ç` or similar | Do not percent-encode the path passed to Word | **This skill** |
 | Officer PC has no Visual Studio | Ship `office-sync\Visa2026.OfficeSync.dll`. The installer copies it. Compile only on a machine that has `extensibility.dll` | **This skill** |
@@ -71,6 +72,6 @@ disable-model-invocation: false
 - The production server cannot write the officer’s `%LOCALAPPDATA%`. Dev (browser and process on the same PC) writes the folder and starts Office. Production uses the opener.
 - **Sync** is the publish step. Saving in Word does not update the database. Catalog **Sync to database** stays.
 - Office will not host a third-party button on the built-in Save control. **Sync** is the first group on the **Home** tab.
-- Install once per Windows user. The same button covers templates already in the folder and templates added later.
+- Install once per Windows user. The same button covers templates already in the folder and templates added later. It stays hidden unless the active file has a sibling `.meta.json`.
 - `Install.cmd` creates `%LOCALAPPDATA%\Visa2026\TemplateEdit`.
 - New `.cs` / `.ps1` text is UTF-8 without BOM.
