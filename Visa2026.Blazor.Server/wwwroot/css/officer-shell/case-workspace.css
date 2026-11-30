@@ -181,6 +181,14 @@ button.cw-person:focus-visible {
 .cw-case-level1__right {
   margin-left: auto;
 }
+.cw-case-level1__bottom {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 4px;
+  align-items: stretch;
+}
 /* Level-1: quiet text + thin underline (keep left/right placement). */
 .cw-case-level1 .cw-hybrid__tab {
   border: none;

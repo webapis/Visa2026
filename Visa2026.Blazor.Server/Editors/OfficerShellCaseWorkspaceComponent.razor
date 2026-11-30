@@ -265,14 +265,14 @@
         ("organization", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Organization"), "🏢"),
     ];
 
-    private static (string Key, string Label)[] LeftCaseTabs =>
+    private static (string Key, string Label)[] FarRightCaseTabs =>
     [
         ("resminamalar", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Resminamalar")),
         ("documents", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Documents")),
         ("prompts", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.TemplatePrompts")),
     ];
 
-    private static (string Key, string Label)[] FarRightCaseTabs =>
+    private static (string Key, string Label)[] BottomCaseTabs =>
     [
         ("sla", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Sla")),
         ("organization", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Organization")),
@@ -2041,20 +2041,6 @@
                         @onclick="SelectHybridProgressAsync">
                     @Msg("ApplicationProfileInstance.Workspace.Progress")
                 </button>
-                @foreach (var tab in LeftCaseTabs)
-                {
-                    var leftKey = tab.Key;
-                    var leftActive = string.Equals(_rightCaseTab, leftKey, StringComparison.OrdinalIgnoreCase);
-                    <button type="button"
-                            class="cw-hybrid__tab @(leftActive ? "is-active" : null)"
-                            role="tab"
-                            aria-selected="@leftActive"
-                            disabled="@_tabSwitching"
-                            title="@TabBlockedTitle(leftKey)"
-                            @onclick="() => SelectRightCaseTabAsync(leftKey)">
-                        @tab.Label
-                    </button>
-                }
             </div>
             <div class="cw-case-level1__right">
                 @foreach (var tab in FarRightCaseTabs)
@@ -2068,6 +2054,22 @@
                             disabled="@_tabSwitching"
                             title="@TabBlockedTitle(rightKey)"
                             @onclick="() => SelectRightCaseTabAsync(rightKey)">
+                        @tab.Label
+                    </button>
+                }
+            </div>
+            <div class="cw-case-level1__bottom">
+                @foreach (var tab in BottomCaseTabs)
+                {
+                    var bottomKey = tab.Key;
+                    var bottomActive = string.Equals(_rightCaseTab, bottomKey, StringComparison.OrdinalIgnoreCase);
+                    <button type="button"
+                            class="cw-hybrid__tab @(bottomActive ? "is-active" : null)"
+                            role="tab"
+                            aria-selected="@bottomActive"
+                            disabled="@_tabSwitching"
+                            title="@TabBlockedTitle(bottomKey)"
+                            @onclick="() => SelectRightCaseTabAsync(bottomKey)">
                         @tab.Label
                     </button>
                 }
