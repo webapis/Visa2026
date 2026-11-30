@@ -62,6 +62,12 @@ public sealed class PersonListViewBlazorNavigationController : ViewController<Li
                 return;
 
             e.Handled = true;
+            if (PersonIntakeWizardOpenHelper.IsCustomWizard(wizard))
+            {
+                PersonIntakeWizardOpenHelper.Show(Application, wizard);
+                return;
+            }
+
             Application.ShowViewStrategy.ShowView(
                 new ShowViewParameters(wizard)
                 {

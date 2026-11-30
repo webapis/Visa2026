@@ -470,7 +470,7 @@ public class ApplicationProfilePickerPropertyEditor : BlazorPropertyEditorBase, 
         model.StatusMessage = null;
         model.IsStatusError = false;
         await RememberCaseSummaryRecentAsync(model);
-        // Workspace opened in a new MDI tab; close the picker so Create does not leave a dead tab.
+        // Workspace opened as a dialog; close the picker so Create does not leave a dead tab.
         View?.Close();
     }
 

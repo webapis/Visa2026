@@ -501,13 +501,9 @@ else if (_state.Mode == VisaPreviewSlotMode.ApprovalLegCatalog)
             if (application == null)
                 return;
 
-            var workspaceView = ApplicationWorkspaceOpenHelper.CreateWorkspaceView(application, applicationId);
-            if (workspaceView == null)
-                return;
-
-            application.ShowViewStrategy.ShowView(
-                new ShowViewParameters(workspaceView) { TargetWindow = TargetWindow.NewWindow },
-                new ShowViewSource(application.MainWindow, null));
+            ApplicationWorkspaceOpenHelper.Show(
+                application,
+                ApplicationWorkspaceOpenHelper.CreateWorkspaceView(application, applicationId));
         });
     }
     [JSInvokable]

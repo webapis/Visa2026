@@ -7,6 +7,15 @@ namespace Visa2026.Module.Services.ApplicationWorkspace;
 public interface IApplicationWorkspaceQueryService
 {
     ApplicationWorkspaceSnapshot Load(IObjectSpace objectSpace, Guid applicationId);
+
+    /// <summary>
+    /// First paint of the case dialog: same screen, without issued-record row grids.
+    /// </summary>
+    ApplicationWorkspaceSnapshot LoadForDialog(IObjectSpace objectSpace, Guid applicationId) =>
+        Load(objectSpace, applicationId);
+
+    /// <summary>Fills issued-record rows after the dialog has painted.</summary>
+    void FillIssuedDetails(IObjectSpace objectSpace, ApplicationWorkspaceSnapshot snapshot) { }
 }
 
 public sealed class ApplicationWorkspaceSnapshot

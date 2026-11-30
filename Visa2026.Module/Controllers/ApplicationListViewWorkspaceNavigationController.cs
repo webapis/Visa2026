@@ -62,11 +62,8 @@ public sealed class ApplicationListViewWorkspaceNavigationController : ViewContr
         if (workspaceView == null)
             return;
 
-        // NewWindow keeps the ListView MDI tab mounted (standard XAF TabbedMDI List → Detail).
-        // TargetWindow.Current replaced the list; closing the workspace left no list to return to.
-        Application.ShowViewStrategy.ShowView(
-            new ShowViewParameters(workspaceView) { TargetWindow = TargetWindow.NewWindow },
-            new ShowViewSource(Frame, null));
+        // Dialog keeps the ListView mounted. Current replaced the list; a new tab hid the list behind the case.
+        ApplicationWorkspaceOpenHelper.Show(Application, workspaceView);
 
         e.Handled = true;
     }

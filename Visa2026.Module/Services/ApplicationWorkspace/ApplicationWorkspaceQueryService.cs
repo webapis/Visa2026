@@ -16,13 +16,37 @@ namespace Visa2026.Module.Services.ApplicationWorkspace;
 /// </summary>
 public sealed class ApplicationWorkspaceQueryService : IApplicationWorkspaceQueryService
 {
-    public ApplicationWorkspaceSnapshot Load(IObjectSpace objectSpace, Guid applicationId)
+    public ApplicationWorkspaceSnapshot Load(IObjectSpace objectSpace, Guid applicationId) =>
+        Load(objectSpace, applicationId, includeIssuedRows: true);
+
+    public ApplicationWorkspaceSnapshot LoadForDialog(IObjectSpace objectSpace, Guid applicationId) =>
+        Load(objectSpace, applicationId, includeIssuedRows: false);
+
+    public void FillIssuedDetails(IObjectSpace objectSpace, ApplicationWorkspaceSnapshot snapshot)
+    {
+        if (objectSpace == null || snapshot == null || snapshot.ApplicationProfileInstanceId == Guid.Empty)
+            return;
+
+        var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(snapshot.ApplicationProfileInstanceId);
+        if (application == null)
+            return;
+
+        var rosterCount = ApplicationWorkspaceIssuedResultOverview.RosterPersonIds(application, objectSpace).Count;
+        snapshot.CaseView.IssuedRecordTiles = ApplicationWorkspaceCaseBuilder.LoadIssuedTiles(
+            application,
+            objectSpace,
+            rosterCount);
+    }
+
+    private ApplicationWorkspaceSnapshot Load(IObjectSpace objectSpace, Guid applicationId, bool includeIssuedRows)
     {
         if (objectSpace == null || applicationId == Guid.Empty)
             return Empty(applicationId);
 
         // Open is read-only. Auto-heal of resolved links runs on Link person, not on every open
         // (RefreshApplication walks every person collection and was discarded without CommitChanges).
+        // File names are projected without FileData.Content so the dialog does not pull scan bytes.
+        using var _ = ApplicationProfileInstanceProgressFileLookup.Push(LoadProgressFileNames(objectSpace, applicationId));
         var application = LoadInstance(objectSpace, applicationId);
         if (application == null)
             return Empty(applicationId);
@@ -35,7 +59,7 @@ public sealed class ApplicationWorkspaceQueryService : IApplicationWorkspaceQuer
         var progressSteps = ApplicationWorkspaceProgressTimeline.Build(application, profile, sla, objectSpace);
         var caseChrome = BuildCaseChrome(application, profile, sla, progressSteps);
         var caseView = ApplicationWorkspaceCaseBuilder.Build(
-            application, profile, tabs, sla, caseChrome, objectSpace, progressSteps);
+            application, profile, tabs, sla, caseChrome, objectSpace, progressSteps, includeIssuedRows);
 
         return new ApplicationWorkspaceSnapshot
         {
@@ -59,13 +83,6 @@ public sealed class ApplicationWorkspaceQueryService : IApplicationWorkspaceQuer
             return objectSpace.GetObjectsQuery<ApplicationProfileInstance>()
                 .Include(a => a.ProgressHistory)
                     .ThenInclude(p => p.State)
-                .Include(a => a.ProgressHistory)
-                    .ThenInclude(p => p.MinistryLetterFile)
-                .Include(a => a.ProgressHistory)
-                    .ThenInclude(p => p.SubmissionDocumentFile)
-                .Include(a => a.ProgressHistory)
-                    .ThenInclude(p => p.Files)
-                        .ThenInclude(f => f.File)
                 .Include(a => a.People)
                 .Include(a => a.PersonResolvedLinks)
                 .Include(a => a.ApplicationProfile)
@@ -131,6 +148,76 @@ public sealed class ApplicationWorkspaceQueryService : IApplicationWorkspaceQuer
         {
             return objectSpace.GetObjectByKey<ApplicationProfileInstance>(applicationId);
         }
+    }
+
+    private static Dictionary<(Guid ProgressId, int Slot), IReadOnlyList<ApplicationProfileInstanceProgressStoredFile>> LoadProgressFileNames(
+        IObjectSpace objectSpace,
+        Guid applicationId)
+    {
+        var grouped = new Dictionary<(Guid, int), List<(int Sort, Guid FileId, string Name)>>();
+
+        void Add(Guid progressId, int slot, int sort, Guid fileId, string? name, int size)
+        {
+            if (progressId == Guid.Empty || fileId == Guid.Empty || size <= 0)
+                return;
+
+            if (!grouped.TryGetValue((progressId, slot), out var list))
+            {
+                list = new List<(int, Guid, string)>();
+                grouped[(progressId, slot)] = list;
+            }
+
+            if (list.Exists(item => item.FileId == fileId))
+                return;
+
+            list.Add((sort, fileId, string.IsNullOrWhiteSpace(name) ? "file" : name.Trim()));
+        }
+
+        var primaries = objectSpace.GetObjectsQuery<ApplicationProfileInstanceProgress>()
+            .Where(p => p.ApplicationProfileInstance != null && p.ApplicationProfileInstance.ID == applicationId)
+            .Select(p => new
+            {
+                p.ID,
+                LetterId = p.MinistryLetterFile != null ? p.MinistryLetterFile.ID : Guid.Empty,
+                LetterName = p.MinistryLetterFile != null ? p.MinistryLetterFile.FileName : null,
+                LetterSize = p.MinistryLetterFile != null ? p.MinistryLetterFile.Size : 0,
+                SubId = p.SubmissionDocumentFile != null ? p.SubmissionDocumentFile.ID : Guid.Empty,
+                SubName = p.SubmissionDocumentFile != null ? p.SubmissionDocumentFile.FileName : null,
+                SubSize = p.SubmissionDocumentFile != null ? p.SubmissionDocumentFile.Size : 0,
+            })
+            .ToList();
+
+        foreach (var row in primaries)
+        {
+            Add(row.ID, ApplicationProfileInstanceProgressFiles.MinistryLetter, -1, row.LetterId, row.LetterName, row.LetterSize);
+            Add(row.ID, ApplicationProfileInstanceProgressFiles.SubmissionDocument, -1, row.SubId, row.SubName, row.SubSize);
+        }
+
+        var extras = objectSpace.GetObjectsQuery<ApplicationProfileInstanceProgressFile>()
+            .Where(f => f.Progress != null
+                && f.Progress.ApplicationProfileInstance != null
+                && f.Progress.ApplicationProfileInstance.ID == applicationId)
+            .Select(f => new
+            {
+                f.ProgressId,
+                f.Slot,
+                f.SortOrder,
+                FileId = f.File != null ? f.File.ID : Guid.Empty,
+                Name = f.File != null ? f.File.FileName : null,
+                Size = f.File != null ? f.File.Size : 0,
+            })
+            .ToList();
+
+        foreach (var row in extras)
+            Add(row.ProgressId, row.Slot, row.SortOrder, row.FileId, row.Name, row.Size);
+
+        return grouped.ToDictionary(
+            pair => pair.Key,
+            pair => (IReadOnlyList<ApplicationProfileInstanceProgressStoredFile>)pair.Value
+                .OrderBy(item => item.Sort)
+                .ThenBy(item => item.FileId)
+                .Select(item => new ApplicationProfileInstanceProgressStoredFile(item.FileId, item.Name))
+                .ToList());
     }
 
     private static ApplicationWorkspaceCaseChrome BuildCaseChrome(

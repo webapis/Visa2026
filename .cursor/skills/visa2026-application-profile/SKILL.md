@@ -120,6 +120,7 @@ flowchart LR
 
 | Symptom | First step | Likely fix area |
 |---------|------------|-----------------|
+| Case opens as its own tab | The instance screen is the custom workspace component, not the native DetailView | `ApplicationWorkspaceOpenHelper.Show` uses `NewModalWindow`. Do not open `ApplicationProfileInstance_DetailView` |
 | Refresh on an instance list clears Application progress and Application result (`—`) | Toolbar Refresh recreates the collection via `CollectionChanged`, not `CollectionReloaded` | `ApplicationListViewPreloadController` fills the new rows from the id cache |
 | Start process on Person or Dossier | Hidden by design — create only from Application Profile Instances | Do not re-enable `PersonStartApplication` / `PersonDossierStartApplication` |
 | Profile picker empty / wrong rows | `IsActive`, audience flags | Profile list controller / criteria |

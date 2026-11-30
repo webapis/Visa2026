@@ -62,9 +62,7 @@ public sealed class ApplicationListViewLinkedPeopleController : ViewController<L
         if (workspaceView == null)
             return;
 
-        Application.ShowViewStrategy.ShowView(
-            new ShowViewParameters(workspaceView) { TargetWindow = TargetWindow.NewWindow },
-            new ShowViewSource(Frame, null));
+        ApplicationWorkspaceOpenHelper.Show(Application, workspaceView);
     }
 
     protected override void OnDeactivated()

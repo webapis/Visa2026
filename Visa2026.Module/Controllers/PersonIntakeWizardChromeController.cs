@@ -41,5 +41,13 @@ public sealed class PersonIntakeWizardChromeController : ViewController
 
         Frame.GetController<DeleteObjectsViewController>()?
             .DeleteAction.Active.SetItemValue(Reason, false);
+
+        var dialog = Frame.GetController<DialogController>();
+        if (dialog != null)
+        {
+            dialog.SaveOnAccept = false;
+            dialog.AcceptAction.Active.SetItemValue(Reason, false);
+            dialog.CancelAction.Active.SetItemValue(Reason, false);
+        }
     }
 }

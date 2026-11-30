@@ -5687,6 +5687,33 @@ button.lv-progress-step__files {
     min-height: 32rem;
 }
 
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .dxbl-popup-footer {
+    display: none;
+}
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .dxbl-popup-body,
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .dxbl-popup-body-content {
+    min-height: 0;
+    overflow: auto;
+}
+body:has(.dxbl-popup.xafPopup .person-intake-wizard) #visa-preview-slot.visa-preview-slot--open,
+body:has(.dxbl-popup.xafPopup .person-intake-wizard) .visa-preview-slot__resize-handle {
+    z-index: 4000;
+}
+body:has(.dxbl-popup.xafPopup .person-intake-wizard) #visa-preview-slot.visa-preview-slot--open {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100vh;
+    max-height: 100vh;
+    width: var(--visa-preview-slot-width, max(320px, 50vw));
+}
+body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.person-intake-wizard) {
+    width: calc(100vw - var(--visa-preview-slot-width, max(320px, 50vw))) !important;
+    max-width: calc(100vw - var(--visa-preview-slot-width, max(320px, 50vw))) !important;
+    margin-right: auto;
+    margin-left: 0;
+}
+
 .visa-person-intake-detail,
 .visa-person-intake-detail .xaf-detail-view,
 .visa-person-intake-detail .layout-main,

@@ -89,4 +89,26 @@ public static class PersonIntakeWizardOpenHelper
         detailView.ViewEditMode = ViewEditMode.Edit;
         return detailView;
     }
+
+    public static bool IsCustomWizard(View? view) =>
+        string.Equals(view?.Id, PersonIntakeWizardViewIds.DetailView, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Shows the custom Employee / Family member wizard in a dialog. The list stays behind it.
+    /// </summary>
+    public static void Show(XafApplication? application, DetailView? wizardView)
+    {
+        if (application?.ShowViewStrategy == null || wizardView == null)
+            return;
+
+        if (application.MainWindow == null)
+        {
+            wizardView.Dispose();
+            return;
+        }
+
+        application.ShowViewStrategy.ShowView(
+            new ShowViewParameters(wizardView) { TargetWindow = TargetWindow.NewModalWindow },
+            new ShowViewSource(application.MainWindow, null));
+    }
 }

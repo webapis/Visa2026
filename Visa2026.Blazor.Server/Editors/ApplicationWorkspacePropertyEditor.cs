@@ -35,6 +35,7 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
     private IOfficerShellCaseProgressService? _caseProgressService;
     private IApplicationProfileInstancePersonLinkQueryService? _personLinkQueryService;
     private bool _advanceInFlight;
+    private int _loadGeneration;
 
     public ApplicationWorkspacePropertyEditor(Type objectType, IModelMemberViewItem model)
         : base(objectType, model) { }
@@ -154,6 +155,7 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
             await Task.Yield();
         }
 
+        var generation = ++_loadGeneration;
         try
         {
             var applicationId = ResolveApplicationProfileInstanceId();
@@ -167,8 +169,11 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
             var service = _queryService
                 ?? _application.ServiceProvider?.GetService<IApplicationWorkspaceQueryService>();
 
+            // First paint skips issued-record row grids. A refresh keeps them, so an open issued tab does not go blank.
             model.Snapshot = service != null
-                ? service.Load(objectSpace, applicationId)
+                ? (showLoading
+                    ? service.LoadForDialog(objectSpace, applicationId)
+                    : service.Load(objectSpace, applicationId))
                 : new ApplicationWorkspaceMockQueryService().Load(objectSpace, applicationId);
 
             ApplyCaseTabCaption(model.Snapshot);
@@ -178,6 +183,24 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
             {
                 model.SelectedPersonRowIndex = -1;
             }
+
+            if (!showLoading || service == null || generation != _loadGeneration)
+                return;
+
+            model.IsLoading = false;
+            model.LoadingMessage = string.Empty;
+            UpdateActionState(model);
+            await Task.Yield();
+
+            if (generation != _loadGeneration
+                || model.Snapshot == null
+                || model.Snapshot.ApplicationProfileInstanceId != applicationId)
+            {
+                return;
+            }
+
+            service.FillIssuedDetails(objectSpace, model.Snapshot);
+            model.IssuedDetailRevision++;
         }
         finally
         {

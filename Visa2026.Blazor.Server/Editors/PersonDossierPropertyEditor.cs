@@ -272,14 +272,10 @@ public class PersonDossierPropertyEditor : BlazorPropertyEditorBase, IComplexVie
         if (_application == null || instanceId == Guid.Empty)
             return;
 
-        var workspaceView = ApplicationWorkspaceOpenHelper.CreateWorkspaceView(_application, instanceId);
-        if (workspaceView == null)
-            return;
-
-        // New tab — keep the dossier open beside the case workspace.
-        _application.ShowViewStrategy.ShowView(
-            new ShowViewParameters(workspaceView) { TargetWindow = TargetWindow.NewWindow },
-            new ShowViewSource(_application.MainWindow, null));
+        // Dialog — the dossier stays open underneath.
+        ApplicationWorkspaceOpenHelper.Show(
+            _application,
+            ApplicationWorkspaceOpenHelper.CreateWorkspaceView(_application, instanceId));
     }
 
     private void QueueExport()

@@ -42,5 +42,14 @@ public sealed class ApplicationWorkspaceChromeController : ViewController
 
         Frame.GetController<DeleteObjectsViewController>()?
             .DeleteAction.Active.SetItemValue(Reason, false);
+
+        // The custom workspace has its own ribbon. The dialog must not add OK / Cancel under it.
+        var dialog = Frame.GetController<DialogController>();
+        if (dialog != null)
+        {
+            dialog.SaveOnAccept = false;
+            dialog.AcceptAction.Active.SetItemValue(Reason, false);
+            dialog.CancelAction.Active.SetItemValue(Reason, false);
+        }
     }
 }

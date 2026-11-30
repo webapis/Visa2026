@@ -1,3 +1,19 @@
+## 2026-11-30 — Case dialog paints before issued rows and file bytes
+
+- **Need**: The case dialog stayed on “Opening case…” until every issued-record grid and every progress file had been read.
+- **Fix**: The first paint loads the application form, people, and issued-tab counts. Invitation, visa, work permit, and the other issued row grids fill in after that paint. Progress file names are read without `FileData.Content`.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open a case. The form should replace the skeleton before the issued lists are filled. Open Invitation after the form is up: the rows are there.
+- **Prevent**: Do not Include `MinistryLetterFile`, `SubmissionDocumentFile`, or progress `Files.File` on case open. Do not build issued row grids before the first paint.
+- **Verify**: Isolated Blazor build 0 errors (session dialogfast). Not timed in the running app.
+
+## 2026-11-30 — Case workspace opens as a dialog
+
+- **Need**: An Application Profile Instance should open as a dialog. The screen is the custom workspace component, not the native DetailView.
+- **Fix**: `ApplicationWorkspaceOpenHelper.Show` uses `TargetWindow.NewModalWindow` from the list, create, dossier, dashboard, and the other case openers. The dialog is sized to the viewport. Native OK and Cancel stay hidden; the workspace ribbon still closes it. Preview is raised above the dialog.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open a row on Applications via ministry. The case opens over the list, not as a new tab. Close returns to the list. Preview still sits on the right.
+- **Prevent**: Do not open `ApplicationProfileInstance_DetailView` for this. Do not use `TargetWindow.NewWindow` or `Current` for the workspace host.
+- **Verify**: Isolated Blazor build 0 errors (session dialogws). Not clicked in the running app (localhost:5001 is still the previous host).
+
 ## 2026-11-28 — Saved address and location plus stays behind the gear
 
 - **Need**: Address 1, Address 2, Requested border zone location, and Requested work permit location showed a plus all the time. Officers added a new shared value instead of picking one that was already saved, so the lists filled with duplicates.

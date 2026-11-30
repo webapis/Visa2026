@@ -11,6 +11,7 @@
                                         IsLoading="@IsLoading"
                                         LoadingMessage="@LoadingMessage"
                                         LoadingProgressPercent="@LoadingProgressPercent"
+                                        IssuedDetailRevision="@IssuedDetailRevision"
                                         ActiveTab="@CaseTab"
                                         SelectedPersonRowIndex="@SelectedPersonRowIndex"
                                         PeopleLinkedRecordFocusKey="@PeopleLinkedRecordFocusKey"
@@ -89,6 +90,7 @@
     [Parameter] public bool IsLoading { get; set; }
     [Parameter] public string LoadingMessage { get; set; } = string.Empty;
     [Parameter] public int LoadingProgressPercent { get; set; } = -1;
+    [Parameter] public int IssuedDetailRevision { get; set; }
     [Parameter] public string CaseTab { get; set; } = "overview";
     [Parameter] public string? PeopleLinkedRecordFocusKey { get; set; }
     [Parameter] public bool CanLinkPerson { get; set; }

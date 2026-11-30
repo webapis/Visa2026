@@ -236,20 +236,9 @@ public class ReportDashboardPropertyEditor : BlazorPropertyEditorBase, IComplexV
         if (_application == null || applicationId == Guid.Empty)
             return;
 
-        var workspaceView = ApplicationWorkspaceOpenHelper.CreateWorkspaceView(_application, applicationId);
-        if (workspaceView == null)
-            return;
-
-        var window = _application.MainWindow;
-        if (window == null)
-        {
-            workspaceView.Dispose();
-            return;
-        }
-
-        _application.ShowViewStrategy.ShowView(
-            new ShowViewParameters(workspaceView) { TargetWindow = TargetWindow.NewWindow },
-            new ShowViewSource(window, null));
+        ApplicationWorkspaceOpenHelper.Show(
+            _application,
+            ApplicationWorkspaceOpenHelper.CreateWorkspaceView(_application, applicationId));
     }
 
 

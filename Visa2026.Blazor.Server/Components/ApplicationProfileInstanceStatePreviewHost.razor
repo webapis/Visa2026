@@ -432,13 +432,9 @@
         if (applicationId == Guid.Empty || AppHolder.Application == null)
             return;
 
-        var workspaceView = ApplicationWorkspaceOpenHelper.CreateWorkspaceView(AppHolder.Application, applicationId);
-        if (workspaceView == null)
-            return;
-
-        AppHolder.Application.ShowViewStrategy.ShowView(
-            new ShowViewParameters(workspaceView) { TargetWindow = TargetWindow.NewWindow },
-            new ShowViewSource(null, null));
+        ApplicationWorkspaceOpenHelper.Show(
+            AppHolder.Application,
+            ApplicationWorkspaceOpenHelper.CreateWorkspaceView(AppHolder.Application, applicationId));
     }
 
     private Task OpenApprovalCopies(ApplicationWorkspaceListProgressSteps.Step step)

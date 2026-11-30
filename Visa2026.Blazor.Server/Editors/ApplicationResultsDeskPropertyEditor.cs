@@ -152,13 +152,9 @@ public class ApplicationResultsDeskPropertyEditor : BlazorPropertyEditorBase, IC
         if (_application == null || instanceId == Guid.Empty)
             return;
 
-        var view = ApplicationWorkspaceOpenHelper.CreateWorkspaceView(_application, instanceId);
-        if (view == null || _application.MainWindow == null)
-            return;
-
-        _application.ShowViewStrategy.ShowView(
-            new ShowViewParameters(view) { TargetWindow = TargetWindow.NewWindow },
-            new ShowViewSource(_application.MainWindow, null));
+        ApplicationWorkspaceOpenHelper.Show(
+            _application,
+            ApplicationWorkspaceOpenHelper.CreateWorkspaceView(_application, instanceId));
     }
 
     private Task OpenPerson(ApplicationResultsDeskPersonOpen open)

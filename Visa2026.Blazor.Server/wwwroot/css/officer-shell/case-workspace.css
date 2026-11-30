@@ -4305,3 +4305,33 @@ select.cw-summary-field__input option {
   opacity: 0.6;
   cursor: default;
 }
+
+/* Case dialog: the custom workspace fills the popup. Native OK/Cancel stay hidden. */
+.dxbl-popup.xafPopup:has(.officer-case-workspace) .dxbl-popup-footer {
+  display: none;
+}
+.dxbl-popup.xafPopup:has(.officer-case-workspace) .dxbl-popup-body,
+.dxbl-popup.xafPopup:has(.officer-case-workspace) .dxbl-popup-body-content {
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Preview sits beside the dialog, above the modal backdrop. */
+body:has(.dxbl-popup.xafPopup .officer-case-workspace) #visa-preview-slot.visa-preview-slot--open,
+body:has(.dxbl-popup.xafPopup .officer-case-workspace) .visa-preview-slot__resize-handle {
+  z-index: 4000;
+}
+body:has(.dxbl-popup.xafPopup .officer-case-workspace) #visa-preview-slot.visa-preview-slot--open {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  max-height: 100vh;
+  width: var(--visa-preview-slot-width, max(320px, 50vw));
+}
+body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.officer-case-workspace) {
+  width: calc(100vw - var(--visa-preview-slot-width, max(320px, 50vw))) !important;
+  max-width: calc(100vw - var(--visa-preview-slot-width, max(320px, 50vw))) !important;
+  margin-right: auto;
+  margin-left: 0;
+}

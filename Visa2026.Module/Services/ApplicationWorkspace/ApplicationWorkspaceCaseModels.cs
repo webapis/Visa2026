@@ -21,7 +21,7 @@ public sealed class ApplicationWorkspaceCaseView
     public IReadOnlyList<ApplicationWorkspaceCaseLinkedTile> LinkedRecordTiles { get; init; }
         = Array.Empty<ApplicationWorkspaceCaseLinkedTile>();
 
-    public IReadOnlyList<ApplicationWorkspaceCaseIssuedTile> IssuedRecordTiles { get; init; }
+    public IReadOnlyList<ApplicationWorkspaceCaseIssuedTile> IssuedRecordTiles { get; set; }
         = Array.Empty<ApplicationWorkspaceCaseIssuedTile>();
 
     public IReadOnlyList<ApplicationWorkspaceCaseProgressStep> ProgressSteps { get; init; }

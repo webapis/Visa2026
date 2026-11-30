@@ -210,6 +210,13 @@ public sealed class PersonIntakeWizardPropertyEditor : BlazorPropertyEditorBase,
         if (wizard == null)
             return;
 
+        if (PersonIntakeWizardOpenHelper.IsCustomWizard(wizard))
+        {
+            PersonIntakeWizardOpenHelper.Show(_application, wizard);
+            View?.Close();
+            return;
+        }
+
         _application.ShowViewStrategy.ShowView(
             new ShowViewParameters(wizard) { TargetWindow = TargetWindow.Current },
             new ShowViewSource(_application.MainWindow, null));

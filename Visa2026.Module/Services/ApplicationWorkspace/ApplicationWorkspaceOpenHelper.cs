@@ -34,6 +34,26 @@ public static class ApplicationWorkspaceOpenHelper
         return detailView;
     }
 
+    /// <summary>
+    /// Shows the custom case workspace in a dialog. The list (or other source) stays where it is.
+    /// The native Application Profile Instance DetailView is not this screen.
+    /// </summary>
+    public static void Show(XafApplication? application, DetailView? workspaceView)
+    {
+        if (application?.ShowViewStrategy == null || workspaceView == null)
+            return;
+
+        if (application.MainWindow == null)
+        {
+            workspaceView.Dispose();
+            return;
+        }
+
+        application.ShowViewStrategy.ShowView(
+            new ShowViewParameters(workspaceView) { TargetWindow = TargetWindow.NewModalWindow },
+            new ShowViewSource(application.MainWindow, null));
+    }
+
     private static Guid? ResolveId(IObjectSpace objectSpace, ApplicationProfileInstance applicationBo)
     {
         var key = objectSpace.GetKeyValue(applicationBo);

@@ -273,7 +273,7 @@ public static class ApplicationProfilePickerCompletionHelper
                 errorMessage = "ApplicationProfileInstance was created but the workspace could not be opened.";
                 return false;
             }
-            ShowCreatedViewInNewWindow(application, nestedWorkspace);
+            ApplicationWorkspaceOpenHelper.Show(application, nestedWorkspace);
             return true;
         }
 
@@ -308,7 +308,7 @@ public static class ApplicationProfilePickerCompletionHelper
             return false;
         }
 
-        ShowCreatedViewInNewWindow(application, workspaceView);
+        ApplicationWorkspaceOpenHelper.Show(application, workspaceView);
 
         return true;
     }
@@ -386,10 +386,10 @@ public static class ApplicationProfilePickerCompletionHelper
     }
 
     /// <summary>
-    /// Opens the created case (or dossier) in a new TabbedMDI tab.
+    /// Opens the created dossier in a new TabbedMDI tab.
+    /// The case workspace is shown separately, as a dialog.
     /// TargetWindow.Current + a stale picker/list SourceFrame throws ObjectDisposedException
     /// on BlazorWindow after Case summary Create (prod docker logs on 10.100.128.26).
-    /// Same pattern as ApplicationListViewWorkspaceNavigationController / overview openers.
     /// </summary>
     private static void ShowCreatedViewInNewWindow(XafApplication application, View view)
     {

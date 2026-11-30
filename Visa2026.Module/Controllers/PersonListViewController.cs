@@ -60,6 +60,12 @@ public sealed class PersonListViewController : ViewController<ListView>
             return;
 
         e.Cancel = true;
+        if (PersonIntakeWizardOpenHelper.IsCustomWizard(wizard))
+        {
+            PersonIntakeWizardOpenHelper.Show(Application, wizard);
+            return;
+        }
+
         Application.ShowViewStrategy.ShowView(
             new ShowViewParameters(wizard) { TargetWindow = TargetWindow.Current },
             new ShowViewSource(Frame, null));

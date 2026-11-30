@@ -32,8 +32,15 @@ internal static class ApplicationWorkspaceCaseBuilder
         ApplicationProfileInstanceProgressSlaResult sla,
         ApplicationWorkspaceCaseChrome chrome,
         IObjectSpace? objectSpace = null,
-        IReadOnlyList<ApplicationWorkspaceCaseProgressStep>? progressSteps = null) =>
-        BuildCore(application, profile, tabs, sla, chrome, objectSpace, progressSteps);
+        IReadOnlyList<ApplicationWorkspaceCaseProgressStep>? progressSteps = null,
+        bool includeIssuedRows = true) =>
+        BuildCore(application, profile, tabs, sla, chrome, objectSpace, progressSteps, includeIssuedRows);
+
+    public static IReadOnlyList<ApplicationWorkspaceCaseIssuedTile> LoadIssuedTiles(
+        ApplicationProfileInstance application,
+        IObjectSpace? objectSpace,
+        int rosterCount) =>
+        BuildIssuedTiles(application, objectSpace, rosterCount, includeRows: true);
 
     public static ApplicationWorkspaceCaseView BuildFromSnapshot(ApplicationWorkspaceSnapshot snapshot)
     {
@@ -69,7 +76,8 @@ internal static class ApplicationWorkspaceCaseBuilder
         ApplicationProfileInstanceProgressSlaResult sla,
         ApplicationWorkspaceCaseChrome chrome,
         IObjectSpace? objectSpace,
-        IReadOnlyList<ApplicationWorkspaceCaseProgressStep>? progressSteps)
+        IReadOnlyList<ApplicationWorkspaceCaseProgressStep>? progressSteps,
+        bool includeIssuedRows = true)
     {
         var tabMap = tabs.ToDictionary(t => t.Key, StringComparer.OrdinalIgnoreCase);
         var rosterPeople = application?.People?.OrderBy(p => p.LastName).ThenBy(p => p.FirstName).ToList() ?? [];
@@ -112,7 +120,7 @@ internal static class ApplicationWorkspaceCaseBuilder
                     ? Array.Empty<ApplicationWorkspaceCaseSummaryTile>()
                     : BuildSummaryTilesFromChrome(chrome),
             LinkedRecordTiles = BuildLinkedTiles(application, rosterLinks, tabs, people),
-            IssuedRecordTiles = BuildIssuedTiles(application, objectSpace, activeRosterCount),
+            IssuedRecordTiles = BuildIssuedTiles(application, objectSpace, activeRosterCount, includeIssuedRows),
             ProgressSteps = resolvedProgressSteps,
             People = people,
             Activities = application != null
@@ -444,7 +452,8 @@ internal static class ApplicationWorkspaceCaseBuilder
     private static IReadOnlyList<ApplicationWorkspaceCaseIssuedTile> BuildIssuedTiles(
         ApplicationProfileInstance? application,
         IObjectSpace? objectSpace,
-        int rosterCount)
+        int rosterCount,
+        bool includeRows)
     {
         if (application == null)
             return Array.Empty<ApplicationWorkspaceCaseIssuedTile>();
@@ -455,8 +464,12 @@ internal static class ApplicationWorkspaceCaseBuilder
             if (!def.IsVisible(application))
                 continue;
 
-            var rows = LoadIssuedRows(application, objectSpace, def.Key);
-            var headerCount = rows.Select(r => r.Id).Distinct().Count();
+            var rows = includeRows
+                ? LoadIssuedRows(application, objectSpace, def.Key)
+                : Array.Empty<ApplicationWorkspaceCaseIssuedRow>();
+            var headerCount = includeRows
+                ? rows.Select(r => r.Id).Distinct().Count()
+                : CountIssuedHeaders(objectSpace, application, def.Key);
             tiles.Add(new ApplicationWorkspaceCaseIssuedTile
             {
                 Key = def.Key,
@@ -481,6 +494,54 @@ internal static class ApplicationWorkspaceCaseBuilder
         }
 
         return tiles;
+    }
+
+    private static int CountIssuedHeaders(
+        IObjectSpace? objectSpace,
+        ApplicationProfileInstance application,
+        string key)
+    {
+        if (objectSpace == null || application.ID == Guid.Empty)
+            return 0;
+
+        var id = application.ID;
+        if (string.Equals(key, ApplicationWorkspaceIssuedRecordsCatalog.Invitation, StringComparison.OrdinalIgnoreCase))
+        {
+            return objectSpace.GetObjectsQuery<Invitation>().Count(i =>
+                i.ApplicationProfileInstance != null && i.ApplicationProfileInstance.ID == id);
+        }
+
+        if (string.Equals(key, ApplicationWorkspaceIssuedRecordsCatalog.WorkPermit, StringComparison.OrdinalIgnoreCase))
+        {
+            return objectSpace.GetObjectsQuery<WorkPermit>().Count(w =>
+                w.ApplicationProfileInstance != null && w.ApplicationProfileInstance.ID == id);
+        }
+
+        if (string.Equals(key, ApplicationWorkspaceIssuedRecordsCatalog.BorderZone, StringComparison.OrdinalIgnoreCase))
+        {
+            return objectSpace.GetObjectsQuery<BorderZone>().Count(z =>
+                z.ApplicationProfileInstance != null && z.ApplicationProfileInstance.ID == id);
+        }
+
+        if (string.Equals(key, ApplicationWorkspaceIssuedRecordsCatalog.WorkPermitLocationGrant, StringComparison.OrdinalIgnoreCase))
+        {
+            return objectSpace.GetObjectsQuery<WorkPermitLocationGrant>().Count(g =>
+                g.ApplicationProfileInstance != null && g.ApplicationProfileInstance.ID == id);
+        }
+
+        if (string.Equals(key, ApplicationWorkspaceIssuedRecordsCatalog.Rejection, StringComparison.OrdinalIgnoreCase))
+        {
+            return objectSpace.GetObjectsQuery<Rejection>().Count(r =>
+                r.ApplicationProfileInstance != null && r.ApplicationProfileInstance.ID == id);
+        }
+
+        if (string.Equals(key, ApplicationWorkspaceIssuedRecordsCatalog.IssuedVisa, StringComparison.OrdinalIgnoreCase))
+        {
+            return objectSpace.GetObjectsQuery<Visa>().Count(v =>
+                v.IssuingApplicationProfileInstance != null && v.IssuingApplicationProfileInstance.ID == id);
+        }
+
+        return 0;
     }
 
     private static IReadOnlyList<ApplicationWorkspaceCaseIssuedRow> LoadIssuedRows(

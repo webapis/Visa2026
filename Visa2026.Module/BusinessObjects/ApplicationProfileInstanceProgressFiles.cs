@@ -16,12 +16,25 @@ public static class ApplicationProfileInstanceProgressFiles
     public const int MinistryLetter = 0;
     public const int SubmissionDocument = 1;
 
+    public static string PrimaryName(ApplicationProfileInstanceProgress? row, int slot)
+    {
+        if (row == null)
+            return string.Empty;
+        if (ApplicationProfileInstanceProgressFileLookup.TryResolve(row.ID, slot, out var files))
+            return files.Count > 0 ? files[0].FileName : string.Empty;
+        var primary = PrimaryFile(row, slot);
+        return string.IsNullOrWhiteSpace(primary?.FileName) ? string.Empty : primary.FileName;
+    }
+
     public static IReadOnlyList<ApplicationProfileInstanceProgressStoredFile> List(
         ApplicationProfileInstanceProgress? row,
         int slot)
     {
         if (row == null)
             return Array.Empty<ApplicationProfileInstanceProgressStoredFile>();
+
+        if (ApplicationProfileInstanceProgressFileLookup.TryResolve(row.ID, slot, out var cached))
+            return cached;
 
         var files = new List<ApplicationProfileInstanceProgressStoredFile>();
         var primary = PrimaryFile(row, slot);

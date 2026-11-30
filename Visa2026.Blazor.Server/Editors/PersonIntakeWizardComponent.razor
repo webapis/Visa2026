@@ -667,6 +667,12 @@ else
         if (wizard == null)
             return;
 
+        if (PersonIntakeWizardOpenHelper.IsCustomWizard(wizard))
+        {
+            PersonIntakeWizardOpenHelper.Show(Application, wizard);
+            return;
+        }
+
         Application.ShowViewStrategy.ShowView(
             new ShowViewParameters(wizard) { TargetWindow = TargetWindow.Current },
             new ShowViewSource(Application.MainWindow, null));
@@ -1085,13 +1091,9 @@ else
         if (Application == null || row.Id == Guid.Empty)
             return;
 
-        var workspaceView = ApplicationWorkspaceOpenHelper.CreateWorkspaceView(Application, row.Id);
-        if (workspaceView == null)
-            return;
-
-        Application.ShowViewStrategy.ShowView(
-            new ShowViewParameters(workspaceView) { TargetWindow = TargetWindow.NewWindow },
-            new ShowViewSource(Application.MainWindow, null));
+        ApplicationWorkspaceOpenHelper.Show(
+            Application,
+            ApplicationWorkspaceOpenHelper.CreateWorkspaceView(Application, row.Id));
     }
 
     private static ApplicationProfileInstanceRow ToApplicationProfileInstanceRow(ApplicationProfileInstance instance)

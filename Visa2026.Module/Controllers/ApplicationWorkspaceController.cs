@@ -82,10 +82,7 @@ public sealed class ApplicationWorkspaceController : ViewController
             return;
 
         e.ShowViewParameters.CreatedView = workspaceView;
-        // From ListView: new tab so the list stays visible after the workspace is closed.
-        // From legacy DetailView: replace the current tab with the workspace.
-        e.ShowViewParameters.TargetWindow = View is ListView
-            ? TargetWindow.NewWindow
-            : TargetWindow.Current;
+        // Dialog over the list or the legacy detail. Current replaced that view.
+        e.ShowViewParameters.TargetWindow = TargetWindow.NewModalWindow;
     }
 }

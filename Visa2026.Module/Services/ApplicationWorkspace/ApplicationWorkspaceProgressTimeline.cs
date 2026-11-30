@@ -196,7 +196,9 @@ internal static class ApplicationWorkspaceProgressTimeline
                 showMigrationSubmission: showSubmissionFields,
                 requireSubmissionDocumentNumber: !isDirect && showSubmissionFields,
                 submissionDocumentNumber: submissionRow?.SubmissionDocumentNumber?.Trim() ?? string.Empty,
-                submissionDocumentFileName: submissionRow?.SubmissionDocumentFileName ?? string.Empty,
+                submissionDocumentFileName: ApplicationProfileInstanceProgressFiles.PrimaryName(
+                    submissionRow,
+                    ApplicationProfileInstanceProgressFiles.SubmissionDocument),
                 // Direct hand-in: Advance writes SUBMITTED_MIGRATION (no Result picker).
                 suppressResultDropdown: isDirect && submissionCurrent));
         }
@@ -544,9 +546,9 @@ internal static class ApplicationWorkspaceProgressTimeline
             ApplicationProfileInstanceProgressFiles.MinistryLetter);
         var officeFileName = officeFiles.Count > 0
             ? officeFiles[0].FileName
-            : string.IsNullOrWhiteSpace(fileRow?.MinistryLetterFileName)
-                ? string.Empty
-                : fileRow.MinistryLetterFileName;
+            : ApplicationProfileInstanceProgressFiles.PrimaryName(
+                fileRow,
+                ApplicationProfileInstanceProgressFiles.MinistryLetter);
         var officeDateRow = cancelled ? latest : submitted;
         var officeDateId = officeDateRow != null && officeDateRow.ID != Guid.Empty
             ? officeDateRow.ID
@@ -694,7 +696,7 @@ internal static class ApplicationWorkspaceProgressTimeline
                 ? string.Empty
                 : FormatProfileStateLabel(row.State?.Code));
         var letter = letterRow
-            ?? (row?.IsMinistryDecisionStep == true && !string.IsNullOrWhiteSpace(row.MinistryLetterFileName)
+            ?? (row?.IsMinistryDecisionStep == true && !string.IsNullOrWhiteSpace(ApplicationProfileInstanceProgressFiles.PrimaryName(row, ApplicationProfileInstanceProgressFiles.MinistryLetter))
                 ? row
                 : null);
         var resultOptions = isCurrent
@@ -727,7 +729,10 @@ internal static class ApplicationWorkspaceProgressTimeline
             letterId = fileOwner.ID;
         // CO step: allow document copies while the officer can still Advance (no awaiting subtitle).
         var awaitingMigrationDocuments = isMigration && isCurrent && canAdvance;
-        var hasLetter = storedFiles.Count > 0 || !string.IsNullOrWhiteSpace(letter?.MinistryLetterFileName);
+        var hasLetter = storedFiles.Count > 0
+            || !string.IsNullOrWhiteSpace(ApplicationProfileInstanceProgressFiles.PrimaryName(
+                letter,
+                ApplicationProfileInstanceProgressFiles.MinistryLetter));
         var missingLetter = ApplicationWorkspaceProgressLetterCompleteness.ResolveMissing(
             key,
             row?.IsMinistryDecisionStep == true,
@@ -736,7 +741,9 @@ internal static class ApplicationWorkspaceProgressTimeline
         var canCorrect = CanCorrectStoredDate(slotState, isCurrent && canAdvance, dateProgressId);
         var fileName = storedFiles.Count > 0
             ? storedFiles[0].FileName
-            : letter?.MinistryLetterFileName ?? string.Empty;
+            : ApplicationProfileInstanceProgressFiles.PrimaryName(
+                letter,
+                ApplicationProfileInstanceProgressFiles.MinistryLetter);
 
         return new ApplicationWorkspaceCaseProgressStep
         {
@@ -1026,7 +1033,9 @@ internal static class ApplicationWorkspaceProgressTimeline
         history.LastOrDefault(p =>
             MatchesMinistryDisplayLeg(p.State?.Code, sequence)
             && ApplicationProfileInstanceProgressLegCodes.IsMinistryDecisionStateCode(p.State?.Code)
-            && !string.IsNullOrWhiteSpace(p.MinistryLetterFileName));
+            && !string.IsNullOrWhiteSpace(ApplicationProfileInstanceProgressFiles.PrimaryName(
+                p,
+                ApplicationProfileInstanceProgressFiles.MinistryLetter)));
 
     private static bool MatchesMinistryDisplayLeg(string? stateCode, int sequence)
     {

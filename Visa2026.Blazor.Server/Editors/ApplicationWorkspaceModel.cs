@@ -37,6 +37,12 @@ public sealed class ApplicationWorkspaceModel : ComponentModelBase
         set => SetPropertyValue(value);
     }
 
+    public int IssuedDetailRevision
+    {
+        get => GetPropertyValue<int>();
+        set => SetPropertyValue(value);
+    }
+
     public EventCallback InitialLoadRequested
     {
         get => GetPropertyValue<EventCallback>();

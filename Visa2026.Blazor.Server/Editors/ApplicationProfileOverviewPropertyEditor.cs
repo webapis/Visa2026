@@ -114,13 +114,9 @@ public class ApplicationProfileOverviewPropertyEditor : BlazorPropertyEditorBase
         if (_application == null || instanceId == Guid.Empty)
             return Task.CompletedTask;
 
-        var workspaceView = ApplicationWorkspaceOpenHelper.CreateWorkspaceView(_application, instanceId);
-        if (workspaceView == null)
-            return Task.CompletedTask;
-
-        _application.ShowViewStrategy.ShowView(
-            new ShowViewParameters(workspaceView) { TargetWindow = TargetWindow.NewWindow },
-            new ShowViewSource(_application.MainWindow, null));
+        ApplicationWorkspaceOpenHelper.Show(
+            _application,
+            ApplicationWorkspaceOpenHelper.CreateWorkspaceView(_application, instanceId));
 
         return Task.CompletedTask;
     }
