@@ -259,6 +259,7 @@
         ("result", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.ApplicationResult"), "⚑"),
         ("documents", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Documents"), "📄"),
         ("resminamalar", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Resminamalar"), "📦"),
+        ("prompts", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.TemplatePrompts"), "✎"),
         // Seretmezlik tab removed (slice 15): use standalone Seretmezlik Application Profile Instance.
         ("sla", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Sla"), "⏱"),
         ("organization", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Organization"), "🏢"),
@@ -268,6 +269,7 @@
     [
         ("resminamalar", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Resminamalar")),
         ("documents", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Documents")),
+        ("prompts", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.TemplatePrompts")),
     ];
 
     private static (string Key, string Label)[] FarRightCaseTabs =>
@@ -423,7 +425,7 @@
         tab is "overview" or "people" or "result" or "progress";
 
     private static bool IsRightCaseTab(string? tab) =>
-        tab is "resminamalar" or "documents" or "sla" or "organization";
+        tab is "resminamalar" or "documents" or "prompts" or "sla" or "organization";
 
     private bool HasRightCasePanel => IsRightCaseTab(_rightCaseTab);
 
@@ -2089,6 +2091,9 @@
                                              SelectedPersonIds="SelectedDocumentPersonIds"
                                              PreviewSlotOwnerViewId="@PreviewSlotOwnerViewId"
                                              CatalogReloaded="OnDocumentCopiesCatalogReloaded" />
+                break;
+            case "prompts":
+                <OfficerShellCaseTemplatePromptsTab ApplicationProfileInstanceId="Snapshot!.ApplicationProfileInstanceId" />
                 break;
             case "sla":
                 @RenderSla(view)

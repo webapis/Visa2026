@@ -172,7 +172,9 @@ public sealed class ApplicationWordReportPackageCatalogService
                         : ApplicationWordReportPackageEntryKind.UserWord,
                     Readiness = level,
                     ReadinessMessageKey = messageKey,
-                    ReadinessHints = dryRunHints,
+                    ReadinessHints = ApplicationWordReportPackageReadinessEvaluator.WithInvalidPlaceholderHints(
+                        loadedTemplate,
+                        dryRunHints),
                     UserReportTemplateId = template.ID,
                     CreatedOnUtc = template.CreatedOnUtc,
                     CreatedByUserName = template.CreatedByUserName,
@@ -234,7 +236,9 @@ public sealed class ApplicationWordReportPackageCatalogService
                     userTemplate),
                 Readiness = level,
                 ReadinessMessageKey = messageKey,
-                ReadinessHints = dryRunHints,
+                ReadinessHints = ApplicationWordReportPackageReadinessEvaluator.WithInvalidPlaceholderHints(
+                    userTemplate,
+                    dryRunHints),
                 UserReportTemplateId = userTemplate?.ID,
                 ApplicationProfileTemplateId = profileTemplate.ID,
                 CanMoveToRecycleBin = ApplicationProfileTemplateRecycleBin.CanMoveToRecycleBin(

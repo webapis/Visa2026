@@ -2207,6 +2207,12 @@
     "tk-TM": "Käbir birleşdirme meýdançalary boş bolup biler — aşakdaky maslahatlara serediň.",
     "ru-RU": "Некоторые поля слияния могут быть пустыми — см. подсказки ниже."
   },
+  "ApplicationReportPackage.Hint.InvalidPlaceholder": {
+    "en": "{0}",
+    "tr-TR": "{0}",
+    "tk-TM": "{0}",
+    "ru-RU": "{0}"
+  },
   "ApplicationReportPackage.Hint.EmptyApplicationField": {
     "en": "Application field \"{0}\" is empty.",
     "tr-TR": "Başvuru alanı \"{0}\" boş.",

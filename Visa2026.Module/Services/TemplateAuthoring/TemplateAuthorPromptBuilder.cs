@@ -1,0 +1,480 @@
+#nullable enable
+
+using System.Text;
+using Visa2026.Module.BusinessObjects;
+using Visa2026.Module.Services.TemplateConvert;
+using Visa2026.Module.Services.UserReports;
+
+namespace Visa2026.Module.Services.TemplateAuthoring;
+
+/// <summary>
+/// One downloadable instruction file per merge shape. The officer gives the file and a
+/// yellow-marked Word or Excel document to their own chat. Visa2026 does not call that chat.
+/// </summary>
+public enum TemplateAuthorPromptShape
+{
+    CaseHeader = 0,
+    OneDocumentPerPerson = 1,
+    ExcelList = 2,
+    HeaderWithPeopleList = 3,
+}
+
+public sealed class TemplateAuthorPromptFile
+{
+    public required TemplateAuthorPromptShape Shape { get; init; }
+
+    public required string FileName { get; init; }
+
+    public required string Markdown { get; init; }
+
+    /// <summary>Exact Data option in Add existing template.</summary>
+    public required string UploadDataLabel { get; init; }
+}
+
+public interface ITemplateAuthorPromptBuilder
+{
+    TemplateAuthorPromptFile Build(ApplicationProfile profile, TemplateAuthorPromptShape shape);
+}
+
+public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
+{
+    private static readonly HashSet<string> OmittedShortCodes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "EGIY",
+        "VNAT",
+    };
+
+    private readonly IApplicationProfilePlaceholderSetService _placeholderSets;
+
+    public TemplateAuthorPromptBuilder(IApplicationProfilePlaceholderSetService placeholderSets)
+    {
+        _placeholderSets = placeholderSets ?? throw new ArgumentNullException(nameof(placeholderSets));
+    }
+
+    public static string UploadDataLabel(TemplateAuthorPromptShape shape) => shape switch
+    {
+        TemplateAuthorPromptShape.CaseHeader => "Case header — one document per case",
+        TemplateAuthorPromptShape.OneDocumentPerPerson => "People — one row or document per person",
+        TemplateAuthorPromptShape.ExcelList => "People — one row or document per person",
+        TemplateAuthorPromptShape.HeaderWithPeopleList => "Both",
+        _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
+    };
+
+    public TemplateAuthorPromptFile Build(ApplicationProfile profile, TemplateAuthorPromptShape shape)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+
+        var (kind, dataScope) = KindAndScope(shape);
+        var set = _placeholderSets.GetSet(new ApplicationProfilePlaceholderSetQuery
+        {
+            Profile = profile,
+            DataScope = dataScope,
+            TemplateKind = kind,
+        });
+
+        var allowed = set.Allowed
+            .Where(static entry => !OmittedShortCodes.Contains(entry.ShortCode))
+            .ToList();
+
+        var profileName = string.IsNullOrWhiteSpace(profile.Name) ? "profile" : profile.Name.Trim();
+        var uploadData = UploadDataLabel(shape);
+        var markdown = shape switch
+        {
+            TemplateAuthorPromptShape.CaseHeader => BuildCaseHeader(profileName, uploadData, allowed),
+            TemplateAuthorPromptShape.OneDocumentPerPerson => BuildPerPerson(profileName, uploadData, allowed),
+            TemplateAuthorPromptShape.ExcelList => BuildExcelList(profileName, uploadData, allowed),
+            TemplateAuthorPromptShape.HeaderWithPeopleList => BuildHeaderWithPeople(profileName, uploadData, allowed),
+            _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
+        };
+
+        return new TemplateAuthorPromptFile
+        {
+            Shape = shape,
+            FileName = FileSlug(profileName) + "-" + FileStem(shape) + ".md",
+            Markdown = markdown,
+            UploadDataLabel = uploadData,
+        };
+    }
+
+    private static (ApplicationProfileTemplateKind Kind, ApplicationProfileTemplateDataScope Scope) KindAndScope(
+        TemplateAuthorPromptShape shape) => shape switch
+    {
+        TemplateAuthorPromptShape.CaseHeader =>
+            (ApplicationProfileTemplateKind.Word, ApplicationProfileTemplateDataScope.ApplicationHeader),
+        TemplateAuthorPromptShape.OneDocumentPerPerson =>
+            (ApplicationProfileTemplateKind.Word, ApplicationProfileTemplateDataScope.PeopleM2M),
+        TemplateAuthorPromptShape.ExcelList =>
+            (ApplicationProfileTemplateKind.Excel, ApplicationProfileTemplateDataScope.PeopleM2M),
+        TemplateAuthorPromptShape.HeaderWithPeopleList =>
+            (ApplicationProfileTemplateKind.Word, ApplicationProfileTemplateDataScope.Both),
+        _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
+    };
+
+    private static string FileStem(TemplateAuthorPromptShape shape) => shape switch
+    {
+        TemplateAuthorPromptShape.CaseHeader => "case-header",
+        TemplateAuthorPromptShape.OneDocumentPerPerson => "one-document-per-person",
+        TemplateAuthorPromptShape.ExcelList => "excel-list",
+        TemplateAuthorPromptShape.HeaderWithPeopleList => "header-with-people",
+        _ => "prompt",
+    };
+
+    private static string BuildCaseHeader(
+        string profileName,
+        string uploadData,
+        IReadOnlyList<UserReportPlaceholderCatalogEntry> allowed)
+    {
+        var sb = new StringBuilder();
+        AppendIntro(
+            sb,
+            "Visa2026 template prompt — case header",
+            profileName,
+            "Microsoft Word (.docx)",
+            uploadData);
+        sb.AppendLine("This file prints **once for the case**.");
+        sb.AppendLine();
+        AppendYellowRules(sb, excel: false);
+        sb.AppendLine("- Write every placeholder exactly as the **Write** column shows (`{{ds.CODE}}`).");
+        sb.AppendLine("- Do not add `{{#ds.rows}}` or `{{/ds.rows}}`.");
+        sb.AppendLine("- Do not write `{{.CODE}}` row tokens or `{{IMAGE:…}}` photo tokens in this file.");
+        sb.AppendLine();
+        AppendTable(sb, "Placeholders this profile can fill", allowed, UserReportPlaceholderScope.Header, includeOutside: false);
+        AppendClose(sb, excel: false);
+        return sb.ToString();
+    }
+
+    private static string BuildPerPerson(
+        string profileName,
+        string uploadData,
+        IReadOnlyList<UserReportPlaceholderCatalogEntry> allowed)
+    {
+        var sb = new StringBuilder();
+        AppendIntro(
+            sb,
+            "Visa2026 template prompt — one document per person",
+            profileName,
+            "Microsoft Word (.docx)",
+            uploadData);
+        sb.AppendLine("Visa2026 prints **one Word file for each selected person**.");
+        sb.AppendLine();
+        AppendYellowRules(sb, excel: false);
+        sb.AppendLine("- Write person fields exactly as the **Write** column shows (`{{.CODE}}`).");
+        sb.AppendLine("- A photo is `{{IMAGE:CODE}}` from the Write column. Do not use `:img()` and do not write `{{.PPH}}`.");
+        sb.AppendLine("- Do not add `{{#ds.rows}}` or `{{/ds.rows}}`. A loop would turn this into one shared list instead of one file per person.");
+        sb.AppendLine("- Do not write `{{ds.CODE}}` header tokens in this file.");
+        sb.AppendLine();
+        AppendTable(sb, "Placeholders this profile can fill", allowed, UserReportPlaceholderScope.Row, includeOutside: false);
+        AppendClose(sb, excel: false);
+        return sb.ToString();
+    }
+
+    private static string BuildExcelList(
+        string profileName,
+        string uploadData,
+        IReadOnlyList<UserReportPlaceholderCatalogEntry> allowed)
+    {
+        var sb = new StringBuilder();
+        AppendIntro(
+            sb,
+            "Visa2026 template prompt — Excel list",
+            profileName,
+            "Microsoft Excel (.xlsx)",
+            uploadData);
+        sb.AppendLine("Visa2026 copies **one data row for each selected person** into a single workbook.");
+        sb.AppendLine();
+        AppendYellowRules(sb, excel: true);
+        sb.AppendLine("- Keep a single data row. Delete extra sample person rows.");
+        sb.AppendLine("- On that data row, write person placeholders as the **On the person row** column (`{{.CODE}}`).");
+        sb.AppendLine("- Put `{{#ds.rows}}` at the start of the first cell of that data row, before the placeholder already in the cell.");
+        sb.AppendLine("- Put `{{/ds.rows}}` in an empty cell on the **next** row. Visa2026 deletes that row after the merge.");
+        sb.AppendLine("- Do not merge cells on the data row.");
+        sb.AppendLine("- Cells above the data row, and a signatory footer below it, use the **Outside the list** column (`{{ds.CODE}}`) when that column has a token. Do not put `{{#ds.rows}}` in the footer.");
+        sb.AppendLine("- Excel cannot place photos. Do not write `{{IMAGE:…}}`.");
+        sb.AppendLine();
+        AppendExcelSourceChoice(sb, allowed);
+        AppendExcelTable(sb, allowed);
+        AppendClose(sb, excel: true);
+        return sb.ToString();
+    }
+
+    private static string BuildHeaderWithPeople(
+        string profileName,
+        string uploadData,
+        IReadOnlyList<UserReportPlaceholderCatalogEntry> allowed)
+    {
+        var sb = new StringBuilder();
+        AppendIntro(
+            sb,
+            "Visa2026 template prompt — header letter that also lists people",
+            profileName,
+            "Microsoft Word (.docx)",
+            uploadData);
+        sb.AppendLine("The letter prints **once**. The people block inside it repeats for each selected person.");
+        sb.AppendLine();
+        AppendYellowRules(sb, excel: false);
+        sb.AppendLine("- Yellow text is a header field. Write it as the **Write** column in the header table (`{{ds.CODE}}`).");
+        sb.AppendLine("- Green highlight is the repeating people line. Keep the first green line and delete later sample person lines.");
+        sb.AppendLine("- Put `{{#ds.rows}}` in its **own paragraph** immediately before that line.");
+        sb.AppendLine("- Put `{{/ds.rows}}` in its **own paragraph** immediately after that line.");
+        sb.AppendLine("- Person fields on that line use the **Write** column in the people table (`{{.CODE}}`). A photo is `{{IMAGE:CODE}}`.");
+        sb.AppendLine("- If the file has no green mark, do not add a people loop.");
+        sb.AppendLine("- Remove yellow and green highlighting from the finished file.");
+        sb.AppendLine();
+        AppendTable(
+            sb,
+            "Header placeholders (once per letter)",
+            allowed.Where(static entry => entry.Scope != UserReportPlaceholderScope.Row).ToList(),
+            UserReportPlaceholderScope.Header,
+            includeOutside: false);
+        AppendTable(
+            sb,
+            "People-list placeholders (inside the repeating block)",
+            allowed.Where(static entry => entry.Scope != UserReportPlaceholderScope.Header).ToList(),
+            UserReportPlaceholderScope.Row,
+            includeOutside: false);
+        AppendClose(sb, excel: false);
+        return sb.ToString();
+    }
+
+    private static void AppendIntro(
+        StringBuilder sb,
+        string title,
+        string profileName,
+        string fileType,
+        string uploadData)
+    {
+        sb.AppendLine("# " + title);
+        sb.AppendLine();
+        sb.AppendLine("This file is the instruction. The other attached file is the yellow-marked document to edit. Follow this file now. Do not ask what the officer wants. Do not summarize the files. Do not offer a menu of tasks. Your first reply is the confirmation table in **Confirm each field before you edit**.");
+        sb.AppendLine();
+        sb.AppendLine("You edit an office file for Visa2026. The officer will upload your finished file with **Add existing template**.");
+        sb.AppendLine();
+        sb.AppendLine($"- Profile: {profileName}");
+        sb.AppendLine($"- File you must return: {fileType}");
+        sb.AppendLine($"- When the officer uploads it, they set **Data** to: `{uploadData}`");
+        sb.AppendLine();
+        sb.AppendLine("Use only codes from the tables below. Do not invent a placeholder. If a yellow span matches nothing in the tables, leave the printed words and remove only the highlight.");
+        sb.AppendLine();
+    }
+
+    private static void AppendYellowRules(StringBuilder sb, bool excel)
+    {
+        sb.AppendLine("## What to replace");
+        sb.AppendLine();
+        if (excel)
+        {
+            sb.AppendLine("- A field to replace is a cell with a **solid yellow fill**.");
+            sb.AppendLine("- Also read that cell's **column header**. The header is not a field to replace. Leave it as printed words. It names the field; the yellow sample shows the value.");
+            sb.AppendLine("- Choose the code from the header and the yellow sample together. Match the header to the **Turkmen** column first, then English, and keep that code only when the yellow sample fits the **Example**.");
+            sb.AppendLine("- If the header and the sample point at different codes, do not guess. Show both in the confirmation table and ask the officer.");
+            sb.AppendLine("- Remove every yellow fill from the finished workbook.");
+        }
+        else
+        {
+            sb.AppendLine("- A field to replace is text with Word **yellow highlight** (Text Highlight Color).");
+            sb.AppendLine("- Leave every word that is not highlighted.");
+            sb.AppendLine("- A yellow span that holds several values, often separated by commas, becomes several placeholders in that same order. Keep the commas and the surrounding words.");
+            sb.AppendLine("- Remove every yellow highlight from the finished document.");
+            sb.AppendLine("- Match the yellow words to the **Turkmen** column first, then English.");
+        }
+
+        sb.AppendLine("- Do not change layout, fonts, column widths, page size, or wording outside those marks.");
+        sb.AppendLine();
+    }
+
+    private static void AppendClose(StringBuilder sb, bool excel)
+    {
+        sb.AppendLine("## Confirm each field before you edit");
+        sb.AppendLine();
+        sb.AppendLine("Do not return the file in your first reply. First show every yellow field, one row, and wait.");
+        sb.AppendLine();
+        if (excel)
+        {
+            sb.AppendLine("| # | Column header | Sample | Will write | Prints |");
+            sb.AppendLine("| --- | --- | --- | --- | --- |");
+            sb.AppendLine("| 1 | The column header, copied exactly | The yellow words in that column, copied exactly | The placeholder, exactly as a table above shows it | The Turkmen label of that code |");
+            sb.AppendLine();
+            sb.AppendLine("- **Column header** and **Sample** are both required. A row with either one blank is not ready to confirm.");
+        }
+        else
+        {
+            sb.AppendLine("| # | Where | Sample | Will write | Prints |");
+            sb.AppendLine("| --- | --- | --- | --- | --- |");
+            sb.AppendLine("| 1 | The heading beside the yellow words | The yellow words, copied exactly | The placeholder, exactly as a table above shows it | The Turkmen label of that code |");
+            sb.AppendLine();
+        }
+
+        sb.AppendLine("- One yellow cell that becomes several placeholders is still one row. Put every token in **Will write**, in the same order, and every Turkmen label in **Prints**.");
+        sb.AppendLine("- One yellow cell that becomes several placeholders is still one row. Put every token in **Will write**, in the same order, and every Turkmen label in **Prints**.");
+        sb.AppendLine("- A yellow field you will not replace is also a row. **Will write** is `leave as printed`.");
+        sb.AppendLine("- Use only codes from the tables. If nothing matches, that row is `leave as printed`.");
+        sb.AppendLine("- Stop after the table. Ask the officer to reply **yes** to accept every row, or to name the row number and the code to use instead.");
+        sb.AppendLine("- If the officer names a code that is not in the tables, say so and ask again. Do not write that code.");
+        sb.AppendLine("- When the officer changes a row, show only that row again and wait. Do not return the file until every row is accepted.");
+        sb.AppendLine();
+        sb.AppendLine("## Return");
+        sb.AppendLine();
+        sb.AppendLine("After the officer accepts every row, return only the edited Word or Excel file. Do not return a PDF, a screenshot, or the confirmation table again.");
+    }
+
+    private static void AppendTable(
+        StringBuilder sb,
+        string heading,
+        IReadOnlyList<UserReportPlaceholderCatalogEntry> entries,
+        UserReportPlaceholderScope usage,
+        bool includeOutside)
+    {
+        sb.AppendLine("## " + heading);
+        sb.AppendLine();
+        if (entries.Count == 0)
+        {
+            sb.AppendLine("_This profile has no placeholders for this part._");
+            sb.AppendLine();
+            return;
+        }
+
+        sb.AppendLine(includeOutside
+            ? "| Code | On the person row | Outside the list | English | Turkmen | Example |"
+            : "| Code | Write | English | Turkmen | Example |");
+        sb.AppendLine(includeOutside
+            ? "| --- | --- | --- | --- | --- | --- |"
+            : "| --- | --- | --- | --- | --- |");
+
+        foreach (var group in UserReportPlaceholderRelatedBoCatalog.Group(entries))
+        {
+            foreach (var entry in group.Entries)
+            {
+                sb.Append("| ").Append(Cell(entry.ShortCode));
+                sb.Append(" | ").Append(Cell(entry.BuildWordToken(usage)));
+                if (includeOutside)
+                    sb.Append(" | ").Append(Cell(OutsideToken(entry)));
+                sb.Append(" | ").Append(Cell(entry.LabelEn));
+                sb.Append(" | ").Append(Cell(entry.LabelTk));
+                sb.Append(" | ").Append(Cell(entry.ExampleValue));
+                sb.AppendLine(" |");
+            }
+        }
+
+        sb.AppendLine();
+    }
+
+    private static void AppendExcelSourceChoice(
+        StringBuilder sb,
+        IReadOnlyList<UserReportPlaceholderCatalogEntry> allowed)
+    {
+        sb.AppendLine("## Same column title, two sources");
+        sb.AppendLine();
+        sb.AppendLine("The column header and the yellow sample decide together. The header names the field. The sample shows whether the value is the case request or the person's own record. A header match alone is not enough when the sample is a different kind of value.");
+        sb.AppendLine();
+        sb.AppendLine("- The yellow text is the **same on every person row**. It is case data (visa period, visa category, application number, signatory). On the data row still write the **On the person row** token, `{{.CODE}}`. `{{ds.CODE}}` belongs only in a cell above the list or in the footer.");
+        sb.AppendLine("- The yellow text **changes from person to person** (name, passport, that person's visa number or visa dates). Use the person code.");
+        sb.AppendLine();
+
+        if (Has(allowed, "AVPRD") && Has(allowed, "AVCAT"))
+        {
+            sb.AppendLine("**Möhleti we gezekligi — the case request**");
+            sb.AppendLine();
+            sb.AppendLine("Use this when the yellow text is the visa this case asks for. It contains `çaklyk`, or it contains `gezeklik` together with `aý` (for example `6 aý, köp gezeklik`), and it has no visa number. Every person row shows the same words. Write `{{.AVPRD}}, {{.AVCAT}}`. Those print the case visa period and the case visa category on each row.");
+            if (Has(allowed, "VBLK"))
+            {
+                sb.AppendLine("Do not write `{{.VBLK}}` for that sample. `{{.VBLK}}` is the visa already issued to the person and stays empty when no visa has been issued.");
+            }
+
+            sb.AppendLine();
+        }
+
+        if (Has(allowed, "VNUM"))
+        {
+            sb.AppendLine("**Möhleti we gezekligi — this person's visa**");
+            sb.AppendLine();
+            sb.Append("The yellow text is that person's own visa: a visa number, dates, and a type such as WP, FM, BS, EX, or OF. Write ");
+            sb.Append(JoinPresent(allowed, "VNUM", "VTYP", "VSTD", "VEDT"));
+            sb.AppendLine(" in the order they appear in the cell.");
+            sb.AppendLine();
+        }
+    }
+
+    private static bool Has(IReadOnlyList<UserReportPlaceholderCatalogEntry> allowed, string shortCode) =>
+        allowed.Any(entry => string.Equals(entry.ShortCode, shortCode, StringComparison.OrdinalIgnoreCase));
+
+    private static string JoinPresent(
+        IReadOnlyList<UserReportPlaceholderCatalogEntry> allowed,
+        params string[] shortCodes)
+    {
+        var tokens = shortCodes
+            .Where(code => Has(allowed, code))
+            .Select(code => "`{{." + code + "}}`")
+            .ToList();
+        return tokens.Count == 0 ? "the person-visa codes from the table" : string.Join(", ", tokens);
+    }
+
+    private static void AppendExcelTable(StringBuilder sb, IReadOnlyList<UserReportPlaceholderCatalogEntry> entries)
+    {
+        sb.AppendLine("## Placeholders this profile can fill");
+        sb.AppendLine();
+        if (entries.Count == 0)
+        {
+            sb.AppendLine("_This profile has no placeholders for an Excel list._");
+            sb.AppendLine();
+            return;
+        }
+
+        sb.AppendLine("| Code | On the person row | Outside the list | English | Turkmen | Example |");
+        sb.AppendLine("| --- | --- | --- | --- | --- | --- |");
+        foreach (var group in UserReportPlaceholderRelatedBoCatalog.Group(entries))
+        {
+            foreach (var entry in group.Entries)
+            {
+                sb.Append("| ").Append(Cell(entry.ShortCode));
+                sb.Append(" | ").Append(Cell(entry.BuildExcelToken(UserReportPlaceholderScope.Row)));
+                sb.Append(" | ").Append(Cell(OutsideToken(entry)));
+                sb.Append(" | ").Append(Cell(entry.LabelEn));
+                sb.Append(" | ").Append(Cell(entry.LabelTk));
+                sb.Append(" | ").Append(Cell(entry.ExampleValue));
+                sb.AppendLine(" |");
+            }
+        }
+
+        sb.AppendLine();
+    }
+
+    private static string OutsideToken(UserReportPlaceholderCatalogEntry entry)
+    {
+        if (entry.IsImage)
+            return "—";
+        if (entry.Scope == UserReportPlaceholderScope.Row)
+            return "—";
+        return entry.BuildExcelToken(UserReportPlaceholderScope.Header);
+    }
+
+    private static string Cell(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return "";
+        return value.Replace("|", "/").Replace("\r", " ").Replace("\n", " ").Trim();
+    }
+
+    private static string FileSlug(string profileName)
+    {
+        var sb = new StringBuilder(profileName.Length);
+        var dash = false;
+        foreach (var c in profileName.Trim())
+        {
+            if (char.IsLetterOrDigit(c))
+            {
+                sb.Append(c);
+                dash = false;
+            }
+            else if (!dash && sb.Length > 0)
+            {
+                sb.Append('-');
+                dash = true;
+            }
+        }
+
+        var slug = sb.ToString().Trim('-');
+        if (slug.Length > 40)
+            slug = slug[..40].Trim('-');
+        return slug.Length == 0 ? "profile" : slug;
+    }
+}

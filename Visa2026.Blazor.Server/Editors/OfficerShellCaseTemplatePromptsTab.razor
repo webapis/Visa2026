@@ -1,0 +1,116 @@
+@namespace Visa2026.Blazor.Server.Editors
+@using System.Text
+@using DevExpress.ExpressApp
+@using Visa2026.Module.BusinessObjects
+@using Visa2026.Module.Localization
+@using Visa2026.Module.Services
+@using Visa2026.Module.Services.TemplateAuthoring
+
+<div class="cw-prompts">
+    <p class="cw-prompts__intro">@Msg("ApplicationProfileInstance.TemplatePrompts.Intro")</p>
+    <label class="cw-prompts__chat">
+        <span>@Msg("ApplicationProfileInstance.TemplatePrompts.ChatLabel")</span>
+        <textarea readonly rows="5">@ChatMessage</textarea>
+    </label>
+
+    @if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <p class="cw-prompts__error" role="alert">@_error</p>
+    }
+
+    <div class="cw-prompts__list">
+        @foreach (var shape in Shapes)
+        {
+            var current = shape;
+            <section class="cw-prompts__card">
+                <h3>@Msg(TitleKey(current))</h3>
+                <p>@Msg(BodyKey(current))</p>
+                <p class="cw-prompts__data">
+                    <span>@Msg("ApplicationProfileInstance.TemplatePrompts.Data")</span>
+                    <code>@TemplateAuthorPromptBuilder.UploadDataLabel(current)</code>
+                </p>
+                <button type="button"
+                        class="cw-prompts__download"
+                        disabled="@_busy"
+                        @onclick="() => DownloadAsync(current)">
+                    @Msg("ApplicationProfileInstance.TemplatePrompts.Download")
+                </button>
+            </section>
+        }
+    </div>
+</div>
+
+@code {
+    private const string ChatMessage =
+        "Follow the attached markdown file exactly. It is your only instruction. The other file is the yellow-marked document to edit. Do not ask what I want. Do not summarize the files. Your first reply is the confirmation table from the prompt. Do not return the edited file until I accept every row.";
+
+    private static readonly TemplateAuthorPromptShape[] Shapes =
+    [
+        TemplateAuthorPromptShape.CaseHeader,
+        TemplateAuthorPromptShape.OneDocumentPerPerson,
+        TemplateAuthorPromptShape.ExcelList,
+        TemplateAuthorPromptShape.HeaderWithPeopleList,
+    ];
+
+    [Parameter] public Guid ApplicationProfileInstanceId { get; set; }
+
+    [Inject] private ITemplateAuthorPromptBuilder Prompts { get; set; } = null!;
+    [Inject] private INonSecuredObjectSpaceFactory ObjectSpaceFactory { get; set; } = null!;
+    [Inject] private IFileDownloader FileDownloader { get; set; } = null!;
+
+    private bool _busy;
+    private string? _error;
+
+    private static string Msg(string key) => VisaUiMessages.Get(key);
+
+    private static string TitleKey(TemplateAuthorPromptShape shape) => shape switch
+    {
+        TemplateAuthorPromptShape.CaseHeader => "ApplicationProfileInstance.TemplatePrompts.CaseHeader.Title",
+        TemplateAuthorPromptShape.OneDocumentPerPerson => "ApplicationProfileInstance.TemplatePrompts.PerPerson.Title",
+        TemplateAuthorPromptShape.ExcelList => "ApplicationProfileInstance.TemplatePrompts.ExcelList.Title",
+        _ => "ApplicationProfileInstance.TemplatePrompts.HeaderPeople.Title",
+    };
+
+    private static string BodyKey(TemplateAuthorPromptShape shape) => shape switch
+    {
+        TemplateAuthorPromptShape.CaseHeader => "ApplicationProfileInstance.TemplatePrompts.CaseHeader.Body",
+        TemplateAuthorPromptShape.OneDocumentPerPerson => "ApplicationProfileInstance.TemplatePrompts.PerPerson.Body",
+        TemplateAuthorPromptShape.ExcelList => "ApplicationProfileInstance.TemplatePrompts.ExcelList.Body",
+        _ => "ApplicationProfileInstance.TemplatePrompts.HeaderPeople.Body",
+    };
+
+    private async Task DownloadAsync(TemplateAuthorPromptShape shape)
+    {
+        if (_busy || ApplicationProfileInstanceId == Guid.Empty)
+            return;
+
+        _busy = true;
+        _error = null;
+        await InvokeAsync(StateHasChanged);
+
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var profile = objectSpace.GetObjectByKey<ApplicationProfileInstance>(ApplicationProfileInstanceId)
+                ?.ApplicationProfile;
+            if (profile == null)
+            {
+                _error = Msg("ApplicationProfileInstance.TemplatePrompts.Failed");
+                return;
+            }
+
+            var file = Prompts.Build(profile, shape);
+            await using var stream = new MemoryStream(Encoding.UTF8.GetBytes(file.Markdown));
+            await FileDownloader.DownloadAsync(file.FileName, stream, "text/markdown");
+        }
+        catch (Exception)
+        {
+            _error = Msg("ApplicationProfileInstance.TemplatePrompts.Failed");
+        }
+        finally
+        {
+            _busy = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+}

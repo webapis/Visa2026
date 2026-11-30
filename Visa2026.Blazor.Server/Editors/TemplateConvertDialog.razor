@@ -1,6 +1,7 @@
 @namespace Visa2026.Blazor.Server.Editors
 @using DevExpress.Data.Filtering
 @using DevExpress.ExpressApp
+@using Microsoft.EntityFrameworkCore
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components.Web
 @using Microsoft.Extensions.Options
@@ -292,13 +293,26 @@
                 {
                     <div class="tac-done">
                         <div class="tac-done__main">
-                            <div class="tac-done__icon">&#10003;</div>
-                            <h3>@(_source == EntrySource.Profile ? "Template added to the profile" : "Template saved")</h3>
+                            <div class="tac-done__icon">@(_savedPlaceholderIssues.Count > 0 ? "!" : "✓")</div>
+                            <h3>@(_savedPlaceholderIssues.Count > 0
+                                ? "Template saved — check the placeholders"
+                                : _source == EntrySource.Profile ? "Template added to the profile" : "Template saved")</h3>
                             <p>
                                 @(_source == EntrySource.Profile
                                     ? "It is in the profile's template list. Press Save profile to keep it."
-                                    : "It is now in the Resminamalar catalog for this case.")
+                                    : "It is now in the Templates catalog for this case.")
                             </p>
+                            @if (_savedPlaceholderIssues.Count > 0)
+                            {
+                                <h4>Placeholders that failed the check</h4>
+                                <ul class="tac-issues">
+                                    @foreach (var issue in _savedPlaceholderIssues)
+                                    {
+                                        <li class="tac-issue tac-issue--error">@issue</li>
+                                    }
+                                </ul>
+                                <p>The template is in the catalog with a Check mark until these placeholders are fixed.</p>
+                            }
                             <table class="tac-done__table">
                                 <tbody>
                                     <tr><th>Template</th><td>@_savedTemplateName</td></tr>
@@ -440,6 +454,7 @@
     private string? _message;
     private bool _messageIsError;
     private string _savedTemplateName = string.Empty;
+    private List<string> _savedPlaceholderIssues = new();
 
     private readonly List<ChatBubble> _chatMessages = new();
     private string _chatInput = string.Empty;
@@ -560,6 +575,7 @@
         _message = null;
         _messageIsError = false;
         _savedTemplateName = string.Empty;
+        _savedPlaceholderIssues = new();
         _chatMessages.Clear();
         _chatInput = string.Empty;
         _chatBusy = false;
@@ -802,6 +818,42 @@
 
     private Task AddManualAsync() => SaveAsync(_fileBytes, converted: false);
 
+    private List<string> LoadPlaceholderIssues(Guid templateId, UserReportTemplateExtractValidateResult check)
+    {
+        var issues = new List<string>();
+        if (!check.Extract.Success)
+        {
+            issues.Add(string.IsNullOrWhiteSpace(check.Extract.ErrorMessage)
+                ? "The placeholders could not be read."
+                : check.Extract.ErrorMessage);
+            return issues;
+        }
+
+        if (check.Extract.PlaceholderCount == 0)
+        {
+            issues.Add("No placeholders were found. Yellow text is still printed text until it is replaced with a {{token}}.");
+            return issues;
+        }
+
+        using var space = ObjectSpaceFactory.CreateNonSecuredObjectSpace<UserReportTemplate>();
+        var template = space.GetObjectsQuery<UserReportTemplate>()
+            .Include(t => t.Placeholders)
+            .FirstOrDefault(t => t.ID == templateId);
+        if (template?.Placeholders == null)
+            return issues;
+
+        foreach (var placeholder in template.Placeholders
+                     .Where(p => !p.IsValid)
+                     .OrderBy(p => p.PlaceholderKey, StringComparer.OrdinalIgnoreCase))
+        {
+            issues.Add(string.IsNullOrWhiteSpace(placeholder.ValidationError)
+                ? placeholder.PlaceholderKey
+                : placeholder.PlaceholderKey + " — " + placeholder.ValidationError.Trim());
+        }
+
+        return issues;
+    }
+
     private async Task SaveAsync(byte[]? content, bool converted)
     {
         if (content is not { Length: > 0 })
@@ -859,7 +911,10 @@
                 objectSpace,
                 savedName);
             if (userTemplate != null)
-                await UserReportMaintenance.ExtractAndValidatePlaceholdersAsync(userTemplate.ID);
+            {
+                var check = await UserReportMaintenance.ExtractAndValidatePlaceholdersAsync(userTemplate.ID);
+                _savedPlaceholderIssues = LoadPlaceholderIssues(userTemplate.ID, check);
+            }
 
             _savedTemplateName = savedName;
             _stage = Stage.Done;

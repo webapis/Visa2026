@@ -110,6 +110,41 @@ public static class ApplicationWordReportPackageReadinessEvaluator
         return (ApplicationWordReportPackageReadinessLevel.Ready, null);
     }
 
+    public const string InvalidPlaceholderHintKey = "ApplicationReportPackage.Hint.InvalidPlaceholder";
+
+    public static IReadOnlyList<ApplicationWordReportPackageReadinessHint> WithInvalidPlaceholderHints(
+        UserReportTemplate? template,
+        IReadOnlyList<ApplicationWordReportPackageReadinessHint> dryRunHints)
+    {
+        var invalid = new List<ApplicationWordReportPackageReadinessHint>();
+        if (template?.Placeholders != null)
+        {
+            foreach (var placeholder in template.Placeholders
+                         .Where(p => !p.IsValid)
+                         .OrderBy(p => p.PlaceholderKey, StringComparer.OrdinalIgnoreCase))
+            {
+                var detail = string.IsNullOrWhiteSpace(placeholder.ValidationError)
+                    ? placeholder.PlaceholderKey
+                    : placeholder.PlaceholderKey + " — " + placeholder.ValidationError.Trim();
+                invalid.Add(new ApplicationWordReportPackageReadinessHint
+                {
+                    MessageKey = InvalidPlaceholderHintKey,
+                    FormatArgs = [detail],
+                });
+            }
+        }
+
+        if (invalid.Count == 0)
+            return dryRunHints ?? Array.Empty<ApplicationWordReportPackageReadinessHint>();
+        if (dryRunHints == null || dryRunHints.Count == 0)
+            return invalid;
+
+        var merged = new List<ApplicationWordReportPackageReadinessHint>(invalid.Count + dryRunHints.Count);
+        merged.AddRange(invalid);
+        merged.AddRange(dryRunHints);
+        return merged;
+    }
+
     private static bool TemplateNeedsApplicationItems(UserReportTemplate template)
     {
         if (template.GetEffectiveOutputFormat() == TemplateOutputFormat.Excel

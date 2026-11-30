@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Visa2026.Module.Services.TemplateAuthoring;
 using Visa2026.Module.Services.TemplateConvert.Adapters;
 
 #nullable enable
@@ -16,6 +17,7 @@ public static class TemplateConvertServiceCollectionExtensions
         services.AddSingleton<ITemplateConversionDiffGate, TemplateConversionDiffGate>();
         services.AddSingleton<ITemplateResidualValueScanner, TemplateResidualValueScanner>();
         services.AddSingleton<IApplicationProfilePlaceholderSetService, ApplicationProfilePlaceholderSetService>();
+        services.AddSingleton<ITemplateAuthorPromptBuilder, TemplateAuthorPromptBuilder>();
         services.AddSingleton<IApplicationProfileInstanceValueMapService, ApplicationProfileInstanceValueMapService>();
         services.AddSingleton<ITemplateCandidateAnalyzer, TemplateCandidateAnalyzer>();
         services.AddSingleton<ITemplateDocumentOutlineReader, TemplateDocumentOutlineReader>();

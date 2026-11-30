@@ -6620,6 +6620,104 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Nusgalar",
             ["ru-RU"] = "Шаблоны",
         },
+        ["ApplicationProfileInstance.Workspace.TemplatePrompts"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Template prompts",
+            ["tr-TR"] = "Şablon yönergeleri",
+            ["tk-TM"] = "Şablon görkezmeleri",
+            ["ru-RU"] = "Подсказки шаблонов",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.Intro"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Download the prompt. Attach that file and your yellow Word or Excel file, then paste the sentence below into the chat. A chat with no message ignores the files. Upload the file you get back with Add existing template, and set Data to the value on the card.",
+            ["tr-TR"] = "Yönergeyi indirin. Bu dosyayı ve sarı işaretli Word veya Excel dosyanızı ekleyin, sonra aşağıdaki cümleyi sohbete yapıştırın. Mesajı olmayan bir sohbet dosyaları yok sayar. Geri gelen dosyayı Add existing template ile yükleyin ve Data değerini karttaki gibi seçin.",
+            ["tk-TM"] = "Görkezmäni göçürip alyň. Şol faýly we sary belgili Word ýa-da Excel faýlyňyzy goşuň, soň aşakdaky sözlemi söhbede goýuň. Habarsyz söhbet faýllary hasaba almaýar. Gaýdyp gelen faýly Add existing template bilen ýükläň we Data bahasyny kartadaky ýaly saýlaň.",
+            ["ru-RU"] = "Скачайте подсказку. Приложите этот файл и жёлтый Word или Excel, затем вставьте в чат фразу ниже. Чат без сообщения игнорирует файлы. Загрузите полученный файл через Add existing template и выберите Data как на карточке.",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.ChatLabel"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Paste this into the chat",
+            ["tr-TR"] = "Bunu sohbete yapıştırın",
+            ["tk-TM"] = "Muny söhbede goýuň",
+            ["ru-RU"] = "Вставьте это в чат",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.Download"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Download prompt",
+            ["tr-TR"] = "Yönergeyi indir",
+            ["tk-TM"] = "Görkezmäni göçürip al",
+            ["ru-RU"] = "Скачать подсказку",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.Data"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "When you upload, set Data to",
+            ["tr-TR"] = "Yüklerken Data değeri",
+            ["tk-TM"] = "Ýüklände Data bahasy",
+            ["ru-RU"] = "При загрузке Data",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.Failed"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "The prompt file could not be prepared.",
+            ["tr-TR"] = "Yönerge dosyası hazırlanamadı.",
+            ["tk-TM"] = "Görkezme faýly taýýarlanmady.",
+            ["ru-RU"] = "Не удалось подготовить файл подсказки.",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.CaseHeader.Title"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Case header",
+            ["tr-TR"] = "Dava üst bilgisi",
+            ["tk-TM"] = "Ýüztutma haty",
+            ["ru-RU"] = "Шапка дела",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.CaseHeader.Body"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "One Word file for the whole case. Placeholders look like {{ds.CODE}}.",
+            ["tr-TR"] = "Tüm dava için bir Word dosyası. Yer tutucular {{ds.CODE}} biçimindedir.",
+            ["tk-TM"] = "Tutuş ýüztutma üçin bir Word faýly. Ýer tutujylar {{ds.CODE}} görnüşinde.",
+            ["ru-RU"] = "Один файл Word на всё дело. Заполнители вида {{ds.CODE}}.",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.PerPerson.Title"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "One document per person",
+            ["tr-TR"] = "Kişi başına bir belge",
+            ["tk-TM"] = "Her adam üçin bir resminama",
+            ["ru-RU"] = "Один документ на человека",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.PerPerson.Body"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "One Word file for each selected person. Placeholders look like {{.CODE}}.",
+            ["tr-TR"] = "Seçilen her kişi için bir Word dosyası. Yer tutucular {{.CODE}} biçimindedir.",
+            ["tk-TM"] = "Saýlanan her adam üçin bir Word faýly. Ýer tutujylar {{.CODE}} görnüşinde.",
+            ["ru-RU"] = "Один файл Word на каждого выбранного человека. Заполнители вида {{.CODE}}.",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.ExcelList.Title"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Excel list",
+            ["tr-TR"] = "Excel listesi",
+            ["tk-TM"] = "Excel sanawy",
+            ["ru-RU"] = "Список Excel",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.ExcelList.Body"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "One workbook with a row per person. The data row uses {{.CODE}} and {{#ds.rows}}.",
+            ["tr-TR"] = "Kişi başına bir satır olan bir çalışma kitabı. Veri satırında {{.CODE}} ve {{#ds.rows}} kullanılır.",
+            ["tk-TM"] = "Her adam üçin bir setirli iş kitaby. Maglumat setrinde {{.CODE}} we {{#ds.rows}}.",
+            ["ru-RU"] = "Одна книга со строкой на человека. В строке данных {{.CODE}} и {{#ds.rows}}.",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.HeaderPeople.Title"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Header letter with a people list",
+            ["tr-TR"] = "Kişi listeli üst yazı",
+            ["tk-TM"] = "Adam sanawly hat",
+            ["ru-RU"] = "Письмо со списком людей",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.HeaderPeople.Body"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "One Word letter for the case. The green people line repeats for each person.",
+            ["tr-TR"] = "Dava için bir Word yazısı. Yeşil kişi satırı her kişi için tekrarlanır.",
+            ["tk-TM"] = "Ýüztutma üçin bir Word haty. Ýaşyl adam setri her adam üçin gaýtalanýar.",
+            ["ru-RU"] = "Одно письмо Word на дело. Зелёная строка людей повторяется для каждого.",
+        },
         ["ApplicationProfileInstance.Workspace.Result"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Result",
@@ -7550,6 +7648,13 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Şablon düzenleyici ve hazırlık ipuçlarını göster",
             ["tk-TM"] = "Şablon redaktory we taýýarlyk maslahatlaryny görkez",
             ["ru-RU"] = "Показать редактор шаблона и подсказки готовности",
+        },
+        ["ApplicationReportPackage.Hint.InvalidPlaceholder"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "{0}",
+            ["tr-TR"] = "{0}",
+            ["tk-TM"] = "{0}",
+            ["ru-RU"] = "{0}",
         },
         ["ApplicationReportPackage.Hint.EmptyApplicationField"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

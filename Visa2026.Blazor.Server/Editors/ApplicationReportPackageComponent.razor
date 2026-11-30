@@ -752,16 +752,17 @@
                                     {
                                         <p class="app-item-doc-copies__summary">@entry.OutputFileName</p>
                                     }
-                                    @if (ShowDetails)
+                                    @if (ShowDetails || HasInvalidPlaceholderHints(entry))
                                     {
-                                        @if (!string.IsNullOrWhiteSpace(entry.ReadinessMessageKey))
+                                        @if (!string.IsNullOrWhiteSpace(entry.ReadinessMessageKey)
+                                             && (ShowDetails || HasInvalidPlaceholderHints(entry)))
                                         {
                                             <p class="app-item-doc-copies__hint app-item-doc-copies__hint--warning">@Msg(entry.ReadinessMessageKey)</p>
                                         }
-                                        @if (entry.ReadinessHints.Count > 0)
+                                        @if (VisibleReadinessHints(entry).Count > 0)
                                         {
                                             <ul class="app-report-package__hints">
-                                                @foreach (var hint in entry.ReadinessHints)
+                                                @foreach (var hint in VisibleReadinessHints(entry))
                                                 {
                                                     <li class="app-report-package__hint">@FormatHint(hint)</li>
                                                 }
@@ -1971,8 +1972,27 @@
 
     private bool HasCardDetails(ApplicationWordReportPackageCatalogEntry entry) =>
         (!UseInlinePreview && !string.IsNullOrWhiteSpace(entry.OutputFileName))
+        || HasInvalidPlaceholderHints(entry)
         || (ShowDetails
             && (!string.IsNullOrWhiteSpace(entry.ReadinessMessageKey) || entry.ReadinessHints.Count > 0));
+
+    private static bool HasInvalidPlaceholderHints(ApplicationWordReportPackageCatalogEntry entry) =>
+        entry.ReadinessHints.Any(hint =>
+            string.Equals(
+                hint.MessageKey,
+                ApplicationWordReportPackageReadinessEvaluator.InvalidPlaceholderHintKey,
+                StringComparison.Ordinal));
+
+    private IReadOnlyList<ApplicationWordReportPackageReadinessHint> VisibleReadinessHints(
+        ApplicationWordReportPackageCatalogEntry entry) =>
+        ShowDetails
+            ? entry.ReadinessHints
+            : entry.ReadinessHints
+                .Where(hint => string.Equals(
+                    hint.MessageKey,
+                    ApplicationWordReportPackageReadinessEvaluator.InvalidPlaceholderHintKey,
+                    StringComparison.Ordinal))
+                .ToList();
 
     private bool CanEditTemplate(ApplicationWordReportPackageCatalogEntry entry) =>
         _canEditUserTemplates

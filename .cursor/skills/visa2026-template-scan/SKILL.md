@@ -48,6 +48,8 @@ Officers submit **wizard step screenshots** + optional **catalog Preview** + the
 
 **Related:** [application-profile](../visa2026-application-profile/SKILL.md) · [resminamalar](../visa2026-resminamalar/SKILL.md) · [preview-slot](../visa2026-preview-slot/SKILL.md) · [user-report-templates](../visa2026-user-report-templates/SKILL.md) · Convert specs (value-match, not yellow).
 
+**Outside-chat prompts:** the case tab **Template prompts** (next to Templates and Document copies) downloads a live markdown prompt per merge shape (`TemplateAuthorPromptBuilder`). The officer runs that file in their own chat and uploads the result with **Add existing template**. That path does not call Visa2026 AI and does not open this wizard.
+
 ## Output maturity
 
 | Format | Status |
