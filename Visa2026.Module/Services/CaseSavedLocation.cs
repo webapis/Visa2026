@@ -155,11 +155,16 @@ public static class CaseSavedLocation
         var existing = FindExisting(objectSpace, field, key);
         if (existing != null)
         {
-            // One row per TextKey — never insert a duplicate. Promote legacy Lookup to User so List shows it.
-            existing.Text = display;
-            existing.Source = ApplicationProfileSavedLocationSource.User;
-            existing.UsedAtUtc = DateTime.UtcNow;
-            return true;
+            // Already present: do not mutate Text/UsedAtUtc on every read. Touching ObjectSpace
+            // from CommaSeparatedMultiSelectPropertyEditor.ReadValueCore re-entered EnsureHydrated
+            // until StackOverflow (prod 10.100.128.26 hang). Promote Lookup→User once only.
+            if (existing.Source != ApplicationProfileSavedLocationSource.User)
+            {
+                existing.Source = ApplicationProfileSavedLocationSource.User;
+                return true;
+            }
+
+            return false;
         }
 
         return TryAdd(objectSpace, profile, field, display, out _);

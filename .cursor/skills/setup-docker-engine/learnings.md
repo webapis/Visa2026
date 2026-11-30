@@ -893,3 +893,18 @@ Promote to [SKILL.md](./SKILL.md) **scenarios** after **2+** hosts.
 - **Fix**: Recreate **prod app only**.
 - **Prevent**: When the request names prod, do not recreate the staging app. Keep the scan override in the prod `-f` chain. The pull updates the shared `latest` tag; the running staging container stays on Created `2026-10-08T05:34:08Z` until the next staging recreate.
 - **Skill**: setup-docker-engine
+### 2026-11-30 — Prod app hung on `10.100.128.26` (`Stack overflow`); port 80 dead, staging :8080 OK
+
+- **Symptom**: Officers report production unreachable. Browser blank on wrong IP `10.100.178.26` (typo); real host is `10.100.128.26`. Even on correct IP, `http://10.100.128.26/` timed out while `:8080` returned 200 (staging).
+- **Try**: SSH `visa2026-onprem-26`. Prod app container still `Up` but logs ended with `Stack overflow.`. Host curl to `:80` hung (`000` / max-time); `:8080` was staging. TCP 80 open but HTTP incomplete.
+- **Test**: After `up -d --force-recreate --no-deps app` (three `-f` files, no staging touch), host poll reached LoginPage **200** (~try 8); workstation `http://10.100.128.26/LoginPage` → **200**. Postgres untouched healthy.
+- **Fix**: Recreate **prod app only** to clear the crashed/wedged process.
+- **Prevent**: Blank page + wrong octet (`.178` vs `.128`) is a client URL typo — confirm IP. If `:80` hangs but `:8080` works, check prod logs for `Stack overflow` / process death before blaming network. Staging must stay on 8080; do not recreate it for a prod hang.
+- **Skill**: setup-docker-engine
+### 2026-11-30 — Root cause fix: location editor StackOverflow (`EnsureExists` mutate-on-read)
+
+- **Symptom**: Prod app hung after `Stack overflow.` / `Aborted (core dumped)` while opening case location chips.
+- **Try**: Stack showed `CommaSeparatedMultiSelectPropertyEditor.ReadValueCore` ↔ `EnsureHydrated` ↔ `CaseSavedLocation.EnsureExists` recursion. `EnsureExists` always mutated existing rows (`Text`/`Source`/`UsedAtUtc`) and returned true.
+- **Fix**: `EnsureExists` no-ops when row already `User` (promote `Lookup→User` once only). Editor `ReadValueCore` guarded with `_inReadOrHydrate` so ObjectSpace changes during hydrate cannot re-enter. Isolated Blazor build succeeded.
+- **Prevent**: Never mutate ObjectSpace from property-editor read/hydrate without a re-entrancy guard. Deploy via Hub publish then recreate prod app on `.26`.
+- **Skill**: setup-docker-engine

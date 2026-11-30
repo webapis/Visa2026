@@ -24,6 +24,8 @@ public class CommaSeparatedMultiSelectPropertyEditor : BlazorPropertyEditorBase,
 {
     private IObjectSpace? _objectSpace;
     private CommaSeparatedMultiSelectAttribute? _settings;
+    /// <summary>Blocks ReadValueCore ↔ EnsureHydrated re-entry when ObjectSpace mutates during hydrate.</summary>
+    private bool _inReadOrHydrate;
 
     public CommaSeparatedMultiSelectPropertyEditor(Type objectType, IModelMemberViewItem model)
         : base(objectType, model)
@@ -54,19 +56,30 @@ public class CommaSeparatedMultiSelectPropertyEditor : BlazorPropertyEditorBase,
 
     protected override void ReadValueCore()
     {
-        base.ReadValueCore();
-        if (ComponentModel == null)
+        if (_inReadOrHydrate)
             return;
 
-        _settings ??= ResolveSettings();
-        ComponentModel.NoneValue = _settings.NoneValue;
-        ComponentModel.Value = PropertyValue as string;
-        ComponentModel.ReadOnly = !AllowEdit;
-        ComponentModel.Enabled = AllowEdit;
-        ComponentModel.Suggestions = LoadSuggestions();
-        ComponentModel.FieldName = IsWorkPermit(_settings) ? "work permit location" : "border zone location";
-        ComponentModel.EmptyHint = "Search saved locations. Use the + button to add a new one.";
-        EnsureHydrated(ComponentModel.Value);
+        _inReadOrHydrate = true;
+        try
+        {
+            base.ReadValueCore();
+            if (ComponentModel == null)
+                return;
+
+            _settings ??= ResolveSettings();
+            ComponentModel.NoneValue = _settings.NoneValue;
+            ComponentModel.Value = PropertyValue as string;
+            ComponentModel.ReadOnly = !AllowEdit;
+            ComponentModel.Enabled = AllowEdit;
+            ComponentModel.Suggestions = LoadSuggestions();
+            ComponentModel.FieldName = IsWorkPermit(_settings) ? "work permit location" : "border zone location";
+            ComponentModel.EmptyHint = "Search saved locations. Use the + button to add a new one.";
+            EnsureHydrated(ComponentModel.Value);
+        }
+        finally
+        {
+            _inReadOrHydrate = false;
+        }
     }
 
     protected override object GetControlValueCore() => ComponentModel?.Value ?? string.Empty;
@@ -123,7 +136,9 @@ public class CommaSeparatedMultiSelectPropertyEditor : BlazorPropertyEditorBase,
 
     private void EnsureHydrated(string? stored)
     {
-        if (_objectSpace == null || _settings == null)
+        // Called only from ReadValueCore while _inReadOrHydrate is true; ObjectSpace changes
+        // from EnsureExists/TryAdd must not re-enter ReadValueCore (prod StackOverflow).
+        if (_objectSpace == null || _settings == null || ComponentModel == null)
             return;
         var field = IsWorkPermit(_settings)
             ? ApplicationProfileSavedLocationField.WorkPermitLocation
