@@ -15174,6 +15174,20 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Ýazdyrmaga zat ýok.",
             ["ru-RU"] = "Нечего сохранять.",
         },
+        ["PersonIntake.Save.PersonalNumberDuplicate"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Another person already uses this personal number.",
+            ["tr-TR"] = "Bu kişisel numara başka bir kişide kayıtlı.",
+            ["tk-TM"] = "Bu şahsy belgi eýýäm başga bir adamda bar.",
+            ["ru-RU"] = "Этот личный номер уже указан у другого человека.",
+        },
+        ["PersonIntake.Save.Duplicate"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "That value is already used. Change it and save again.",
+            ["tr-TR"] = "Bu değer zaten kullanılıyor. Değiştirip yeniden kaydedin.",
+            ["tk-TM"] = "Bu baha eýýäm ulanylýar. Üýtgedip täzeden ýazdyryň.",
+            ["ru-RU"] = "Это значение уже используется. Измените его и сохраните снова.",
+        },
         ["PersonIntake.Save.SaveChanges"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Save changes",

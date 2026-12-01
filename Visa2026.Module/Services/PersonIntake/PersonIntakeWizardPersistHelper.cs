@@ -99,7 +99,17 @@ public static class PersonIntakeWizardPersistHelper
 
         PersonPendingRollup.Apply(person, replaceLegacy: true, markedBy ?? string.Empty);
 
-        objectSpace.CommitChanges();
+        if (!IsPersonalNumberAvailable(person))
+            return DuplicateResult(personalNumber: true);
+
+        try
+        {
+            objectSpace.CommitChanges();
+        }
+        catch (Exception ex) when (IsUniqueViolation(ex))
+        {
+            return DuplicateResult(IsPersonalNumberDuplicate(ex));
+        }
         // Commit can leave the aggregated collection empty even though the rows were written.
         // Put the committed rows back so the wizard still treats those fields as Not received.
         AttachCommittedPendingItems(objectSpace, person);
@@ -649,6 +659,56 @@ public static class PersonIntakeWizardPersistHelper
             if (!person.PendingItems.Any(item => item != null && item.ID == row.ID))
                 person.PendingItems.Add(row);
         }
+    }
+
+    private static bool IsPersonalNumberAvailable(Person person)
+    {
+        try
+        {
+            return person.IsPersonalNumberUniqueAmongActive;
+        }
+        catch (Exception)
+        {
+            // The database unique index still rejects the save, and that path shows the same message.
+            return true;
+        }
+    }
+
+    private static PersonIntakeSaveResult DuplicateResult(bool personalNumber) =>
+        new()
+        {
+            Succeeded = false,
+            Message = PersonIntakeText.Get(personalNumber ? "Save.PersonalNumberDuplicate" : "Save.Duplicate")
+        };
+
+    private static bool IsPersonalNumberDuplicate(Exception exception) =>
+        ExceptionText(exception).Contains("IX_People_PersonalNumber", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsUniqueViolation(Exception exception)
+    {
+        var text = ExceptionText(exception);
+        return text.Contains("23505", StringComparison.Ordinal)
+            || text.Contains("duplicate key", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("unique constraint", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string ExceptionText(Exception exception)
+    {
+        var text = new System.Text.StringBuilder();
+        for (var current = exception; current != null; current = current.InnerException)
+        {
+            if (!string.IsNullOrWhiteSpace(current.Message))
+                text.Append(' ').Append(current.Message);
+            if (current.Data == null)
+                continue;
+            foreach (var key in new[] { "SqlState", "ConstraintName", "TableName" })
+            {
+                if (current.Data.Contains(key) && current.Data[key] != null)
+                    text.Append(' ').Append(current.Data[key]);
+            }
+        }
+
+        return text.ToString();
     }
 
     private static string PendingNote(PersonIntakeWizardState state, string key) =>

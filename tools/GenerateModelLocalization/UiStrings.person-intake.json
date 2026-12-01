@@ -108,6 +108,8 @@
   "PersonIntake.Save.CreateIncomplete": { "en": "Create as incomplete", "tr-TR": "Eksik olarak oluştur", "tk-TM": "Doly däl hökmünde döret", "ru-RU": "Создать как неполное" },
   "PersonIntake.Save.NameRequired": { "en": "First name and last name are required.", "tr-TR": "Ad ve soyad zorunludur.", "tk-TM": "Ady we familiýasy hökmany.", "ru-RU": "Имя и фамилия обязательны." },
   "PersonIntake.Save.NothingToSave": { "en": "Nothing to save.", "tr-TR": "Kaydedilecek bir şey yok.", "tk-TM": "Ýazdyrmaga zat ýok.", "ru-RU": "Нечего сохранять." },
+  "PersonIntake.Save.PersonalNumberDuplicate": { "en": "Another person already uses this personal number.", "tr-TR": "Bu kişisel numara başka bir kişide kayıtlı.", "tk-TM": "Bu şahsy belgi eýýäm başga bir adamda bar.", "ru-RU": "Этот личный номер уже указан у другого человека." },
+  "PersonIntake.Save.Duplicate": { "en": "That value is already used. Change it and save again.", "tr-TR": "Bu değer zaten kullanılıyor. Değiştirip yeniden kaydedin.", "tk-TM": "Bu baha eýýäm ulanylýar. Üýtgedip täzeden ýazdyryň.", "ru-RU": "Это значение уже используется. Измените его и сохраните снова." },
   "PersonIntake.Save.SaveChanges": { "en": "Save changes", "tr-TR": "Değişiklikleri kaydet", "tk-TM": "Üýtgeşmeleri ýazdyr", "ru-RU": "Сохранить изменения" },
   "PersonIntake.Save.SavedComplete": { "en": "Saved as complete.", "tr-TR": "Tam olarak kaydedildi.", "tk-TM": "Doly hökmünde ýazdyryldy.", "ru-RU": "Сохранено как полное." },
   "PersonIntake.Save.SavedIncomplete": { "en": "Saved as incomplete.", "tr-TR": "Eksik olarak kaydedildi.", "tk-TM": "Doly däl hökmünde ýazdyryldy.", "ru-RU": "Сохранено как неполное." },
