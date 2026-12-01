@@ -146,11 +146,6 @@
                                @onchange="ToggleSpecialFollowUpAsync" />
                         <span>@Msg("ApplicationProfileInstance.SpecialFollowUp")</span>
                     </label>
-                    <button type="button"
-                            class="cw-head__close"
-                            aria-label="@Msg("ApplicationProfileInstance.Workspace.CloseAria")"
-                            title="@Msg("ApplicationProfileInstance.Workspace.Close")"
-                            @onclick="RequestCloseAsync">×</button>
                 </div>
             </div>
             @if (!string.IsNullOrWhiteSpace(DeleteCaseErrorMessage))
@@ -384,6 +379,7 @@
     [Parameter] public bool HeaderFieldStatusIsError { get; set; }
     [Parameter] public EventCallback<ApplicationWorkspaceCaseHeaderFieldUpdate> HeaderFieldChanged { get; set; }
     [Parameter] public EventCallback<IReadOnlyList<ApplicationWorkspaceCaseHeaderFieldUpdate>> HeaderFieldsSaved { get; set; }
+    [Parameter] public EventCallback<bool> UnsavedChanged { get; set; }
     [Parameter] public ApplicationWorkspaceStagedHeaderSelection? StagedHeaderSelection { get; set; }
     [Parameter] public EventCallback AlternativeAddressCreateRequested { get; set; }
 
@@ -467,8 +463,26 @@
 
     public void Dispose()
     {
+        _catalogPersist.Dispose();
         PreviewSlotService.StateChanged -= OnPreviewSlotStateChanged;
         ReleaseCaseNav();
+        if (_leaveWarned)
+        {
+            _leaveWarned = false;
+            try
+            {
+                _ = JS.InvokeVoidAsync("visaIntakeLeave.set", false);
+            }
+            catch (InvalidOperationException)
+            {
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+            catch (JSException)
+            {
+            }
+        }
     }
 
     private void ReleaseCaseNav()
@@ -570,12 +584,14 @@
             _linkReviewHeight = null;
             EnsureLinkReviewBesidePreview();
             _caseSummarySavedAddressCache.Clear();
+            _catalogPreloadCaseId = Guid.Empty;
             await CopyVisibleLocationChipsIntoEmptyCaseFieldsAsync();
             ApplyLiveCaseLocationDefaultsToLinkReview();
         }
         else if (!ShowPersonLinkReview && _reviewWasOpen)
         {
             _caseSummarySavedAddressCache.Clear();
+            _catalogPreloadCaseId = Guid.Empty;
         }
 
         _reviewWasOpen = ShowPersonLinkReview;
@@ -590,6 +606,7 @@
             _pendingHeaders.Clear();
             _headerOriginals = null;
             _boundHeaderFields = null;
+            PublishUnsaved();
             _organizationEditing = false;
             _rightCaseTab = null;
             _rightCaseDefaultChosen = false;
@@ -601,6 +618,7 @@
 
         if ((Snapshot?.CaseView.HeaderFields.Count ?? 0) > 0)
             _caseSummaryEditing = true;
+        RequestCatalogPreload();
 
         SyncDocumentPeopleFilter(Snapshot?.CaseView);
         SyncPeopleRecordFocus();
@@ -659,6 +677,8 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        await SyncLeaveWarningAsync();
+
         if (firstRender && !_caseNavHeld)
         {
             try
@@ -853,6 +873,7 @@
 
             _pendingHeaders.Clear();
             _headerOriginals = null;
+            PublishUnsaved();
             return true;
         }
         finally
@@ -1178,14 +1199,21 @@
 
     private Task OnHeaderFieldChanged(string key, string? value)
     {
-        if (ApplicationWorkspaceCaseHeaderFieldsHelper.IsAddressDefaultTextField(key))
-            _caseSummarySavedAddressCache.Clear();
         var locationField = string.Equals(key, ApplicationWorkspaceCaseHeaderFieldsHelper.BorderZone, StringComparison.Ordinal)
             || string.Equals(key, ApplicationWorkspaceCaseHeaderFieldsHelper.WorkPermitLocation, StringComparison.Ordinal);
+        // Capture the previous chips before the draft overwrites them. Catalog persistence
+        // runs after the field paints, so the selection does not wait on the database.
+        string? previous = null;
         if (locationField)
-            RememberCaseLocation(key, value);
-        // Location chips must update the case value even in view mode, so Linked Records can prefill them.
+        {
+            previous = Snapshot?.CaseView.HeaderFields
+                .FirstOrDefault(item => string.Equals(item.Key, key, StringComparison.Ordinal))
+                ?.Value;
+        }
+
         ApplyHeaderDraft(key, value, null, allowWhenReadOnly: locationField);
+        if (locationField)
+            ScheduleLocationCatalog(key, previous, value);
         return Task.CompletedTask;
     }
 
@@ -1269,6 +1297,7 @@
             _pendingHeaders.Remove(field.Key);
         else
             _pendingHeaders[field.Key] = new PendingHeader(text, displayName);
+        PublishUnsaved();
     }
 
     private void RememberHeaderOriginal(ApplicationWorkspaceCaseHeaderField field)
@@ -1303,6 +1332,7 @@
 
         _pendingHeaders.Clear();
         _headerOriginals = null;
+        PublishUnsaved();
         if ((Snapshot?.CaseView.HeaderFields.Count ?? 0) > 0)
             _caseSummaryEditing = true;
     }
@@ -1877,7 +1907,6 @@
                     ? ApplicationProfileSavedLocationField.WorkPermitLocation
                     : ApplicationProfileSavedLocationField.BorderZone;
                 var locSuggestions = LoadCaseSummarySavedLocations(locField);
-                EnsureCaseLocationHydrated(locField, field.Value);
                 <LocationMultiSelectField @key="@($"cw-loc-{field.Key}")" Value="@field.Value"
                                           Enabled="@(!readOnly)"
                                           ReadOnly="@readOnly"
@@ -1978,7 +2007,6 @@
                 var savedField = isAddress1
                     ? ApplicationProfileSavedAddressField.Address1
                     : ApplicationProfileSavedAddressField.Address2;
-                EnsureCaseAddressHydrated(savedField, field.Value);
                 var suggestions = LoadCaseSummarySavedAddresses(savedField);
                 var fieldName = isAddress1 ? "Address 1" : "Address 2";
                 <AddressAutocompleteField Value="@field.Value"
@@ -2944,7 +2972,6 @@
                                         var addressField = isAddress1Line
                                             ? ApplicationProfileSavedAddressField.Address1
                                             : ApplicationProfileSavedAddressField.Address2;
-                                        EnsureCaseAddressHydrated(addressField, line.TextValue);
                                         var lrSuggestions = LoadCaseSummarySavedAddresses(addressField);
                                         var lrName = isAddress1Line ? "Address 1" : "Address 2";
                                         <div class="os-link-review__address2 os-link-review__address-ac">
@@ -2977,7 +3004,6 @@
                                                 var lrField = isWpLoc
                                                     ? ApplicationProfileSavedLocationField.WorkPermitLocation
                                                     : ApplicationProfileSavedLocationField.BorderZone;
-                                                EnsureCaseLocationHydrated(lrField, RequestedLocationFieldValue(line));
                                             }
                                             <LocationMultiSelectField @key="@($"{PersonLinkReviewPersonId:N}:{line.ResolveTabKey()}:loc")"
                                                                       Value="@RequestedLocationFieldValue(line)"
@@ -4145,6 +4171,8 @@
 
     private readonly Dictionary<string, IReadOnlyList<CaseAddressAutocomplete.SavedEntry>> _caseSummarySavedAddressCache = new(StringComparer.Ordinal);
     private Guid _caseSummarySavedAddressCaseId;
+    private Guid _catalogPreloadCaseId;
+    private int _catalogPreloadVersion;
 
     private IReadOnlyList<CaseAddressAutocomplete.SavedEntry> LoadCaseSummarySavedAddresses(ApplicationProfileSavedAddressField field)
     {
@@ -4156,57 +4184,111 @@
         {
             _caseSummarySavedAddressCaseId = caseId;
             _caseSummarySavedAddressCache.Clear();
+            _caseSummarySavedLocationCache.Clear();
+            _catalogPreloadCaseId = Guid.Empty;
         }
 
-        var cacheKey = field.ToString();
-        if (_caseSummarySavedAddressCache.TryGetValue(cacheKey, out var cached))
-            return cached;
+        RequestCatalogPreload();
+        return _caseSummarySavedAddressCache.TryGetValue(field.ToString(), out var cached)
+            ? cached
+            : Array.Empty<CaseAddressAutocomplete.SavedEntry>();
+    }
 
+    private void RequestCatalogPreload()
+    {
+        var caseId = Snapshot?.ApplicationProfileInstanceId ?? Guid.Empty;
+        if (caseId == Guid.Empty || caseId == _catalogPreloadCaseId)
+            return;
+
+        _catalogPreloadCaseId = caseId;
+        var version = ++_catalogPreloadVersion;
+        _ = PreloadCatalogsAsync(caseId, version);
+    }
+
+    private async Task PreloadCatalogsAsync(Guid caseId, int version)
+    {
         try
         {
-            // Tenant-wide: Address 1/2 suggestions are not scoped by case/profile/project.
-            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
-            cached = CaseSavedAddress.List(objectSpace, field);
+            var data = await Task.Run(() =>
+            {
+                using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+                return (
+                    Work: CaseSavedLocation.List(objectSpace, ApplicationProfileSavedLocationField.WorkPermitLocation),
+                    Border: CaseSavedLocation.List(objectSpace, ApplicationProfileSavedLocationField.BorderZone),
+                    Address1: CaseSavedAddress.List(objectSpace, ApplicationProfileSavedAddressField.Address1),
+                    Address2: CaseSavedAddress.List(objectSpace, ApplicationProfileSavedAddressField.Address2));
+            });
+
+            await InvokeAsync(() =>
+            {
+                if (version != _catalogPreloadVersion)
+                    return;
+                _caseSummarySavedLocationCache[ApplicationProfileSavedLocationField.WorkPermitLocation.ToString()] = data.Work;
+                _caseSummarySavedLocationCache[ApplicationProfileSavedLocationField.BorderZone.ToString()] = data.Border;
+                _caseSummarySavedAddressCache[ApplicationProfileSavedAddressField.Address1.ToString()] = data.Address1;
+                _caseSummarySavedAddressCache[ApplicationProfileSavedAddressField.Address2.ToString()] = data.Address2;
+                _caseSummarySavedAddressCaseId = caseId;
+                StateHasChanged();
+            });
+        }
+        catch (ObjectDisposedException)
+        {
         }
         catch
         {
-            cached = Array.Empty<CaseAddressAutocomplete.SavedEntry>();
+            // Suggestions can arrive on the next open. The selected value does not wait for them.
         }
-
-        _caseSummarySavedAddressCache[cacheKey] = cached;
-        return cached;
     }
 
     private readonly Dictionary<string, IReadOnlyList<CaseAddressAutocomplete.SavedEntry>> _caseSummarySavedLocationCache = new(StringComparer.Ordinal);
+    private readonly SemaphoreSlim _catalogPersist = new(1, 1);
 
-    private void EnsureCaseLocationHydrated(ApplicationProfileSavedLocationField field, string? stored)
+    private void ScheduleLocationCatalog(string key, string? previous, string? nextValue)
     {
+        if (string.Equals(previous ?? string.Empty, nextValue ?? string.Empty, StringComparison.Ordinal))
+            return;
         var instanceId = Snapshot?.ApplicationProfileInstanceId ?? Guid.Empty;
         if (instanceId == Guid.Empty)
             return;
+        _ = Task.Run(() => RememberCaseLocation(instanceId, key, previous, nextValue));
+    }
+
+    private void RememberCaseLocation(Guid instanceId, string key, string? previous, string? nextValue)
+    {
         try
         {
-            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
-            var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(instanceId);
-            if (application?.ApplicationProfile == null)
-                return;
-            var none = field == ApplicationProfileSavedLocationField.WorkPermitLocation
-                ? string.Empty
-                : CommaSeparatedSelectionHelper.NoneValue;
-            var changed = false;
-            foreach (var label in CaseLocationAutocomplete.ParseChips(stored, none))
+            _catalogPersist.Wait();
+            try
             {
-                if (CaseSavedLocation.EnsureExists(objectSpace, application.ApplicationProfile, field, label))
-                    changed = true;
-            }
-            if (changed)
-            {
+                var workPermit = string.Equals(key, ApplicationWorkspaceCaseHeaderFieldsHelper.WorkPermitLocation, StringComparison.Ordinal);
+                var field = workPermit
+                    ? ApplicationProfileSavedLocationField.WorkPermitLocation
+                    : ApplicationProfileSavedLocationField.BorderZone;
+                var none = workPermit ? string.Empty : CommaSeparatedSelectionHelper.NoneValue;
+                using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+                var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(instanceId);
+                if (application?.ApplicationProfile == null)
+                    return;
+                CaseSavedLocation.ReplaceEdited(
+                    objectSpace,
+                    application.ApplicationProfile,
+                    field,
+                    previous,
+                    nextValue,
+                    none);
                 objectSpace.CommitChanges();
-                _caseSummarySavedLocationCache.Remove(field.ToString());
             }
+            finally
+            {
+                _catalogPersist.Release();
+            }
+        }
+        catch (ObjectDisposedException)
+        {
         }
         catch
         {
+            /* The case draft still holds the edited chips. */
         }
     }
 
@@ -4222,7 +4304,7 @@
         if (!CaseSavedLocation.TryAdd(objectSpace, application.ApplicationProfile, field, text, out var error))
             throw new InvalidOperationException(error ?? CaseSavedLocation.DuplicateError);
         objectSpace.CommitChanges();
-        _caseSummarySavedLocationCache.Remove(field.ToString());
+        RefreshSavedCatalog();
         await Task.CompletedTask;
     }
 
@@ -4241,110 +4323,36 @@
                 objectSpace, application.ApplicationProfile, field, pair.Previous, pair.Next, out var error))
             throw new InvalidOperationException(error ?? CaseSavedLocation.DuplicateError);
         objectSpace.CommitChanges();
-        _caseSummarySavedLocationCache.Remove(field.ToString());
+        RefreshSavedCatalog();
         await Task.CompletedTask;
     }
 
-    private void RememberCaseLocation(string key, string? nextValue)
+    private void RefreshSavedCatalog()
     {
-        var workPermit = string.Equals(key, ApplicationWorkspaceCaseHeaderFieldsHelper.WorkPermitLocation, StringComparison.Ordinal);
-        var field = workPermit
-            ? ApplicationProfileSavedLocationField.WorkPermitLocation
-            : ApplicationProfileSavedLocationField.BorderZone;
-        var none = workPermit ? string.Empty : CommaSeparatedSelectionHelper.NoneValue;
-        var previous = Snapshot?.CaseView.HeaderFields.FirstOrDefault(item =>
-            string.Equals(item.Key, key, StringComparison.Ordinal))?.Value;
-        _caseSummarySavedLocationCache.Remove(field.ToString());
-        if (string.Equals(previous ?? string.Empty, nextValue ?? string.Empty, StringComparison.Ordinal))
-            return;
-
-        var instanceId = Snapshot?.ApplicationProfileInstanceId ?? Guid.Empty;
-        if (instanceId == Guid.Empty)
-            return;
-
-        try
-        {
-            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
-            var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(instanceId);
-            if (application?.ApplicationProfile == null)
-                return;
-            CaseSavedLocation.ReplaceEdited(
-                objectSpace,
-                application.ApplicationProfile,
-                field,
-                previous,
-                nextValue,
-                none);
-            objectSpace.CommitChanges();
-        }
-        catch
-        {
-            /* The case draft still holds the edited chips. */
-        }
+        _catalogPreloadCaseId = Guid.Empty;
+        RequestCatalogPreload();
     }
 
     private IReadOnlyList<CaseAddressAutocomplete.SavedEntry> LoadCaseSummarySavedLocations(ApplicationProfileSavedLocationField field)
     {
         var caseId = Snapshot?.ApplicationProfileInstanceId ?? Guid.Empty;
         if (caseId != Guid.Empty && _caseSummarySavedAddressCaseId != caseId)
+        {
             _caseSummarySavedLocationCache.Clear();
-
-        var cacheKey = field.ToString();
-        if (_caseSummarySavedLocationCache.TryGetValue(cacheKey, out var cached))
-            return cached;
-
-        try
-        {
-            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
-            cached = CaseSavedLocation.List(objectSpace, field);
-        }
-        catch
-        {
-            cached = Array.Empty<CaseAddressAutocomplete.SavedEntry>();
+            _catalogPreloadCaseId = Guid.Empty;
         }
 
-        _caseSummarySavedLocationCache[cacheKey] = cached;
-        return cached;
+        RequestCatalogPreload();
+        return _caseSummarySavedLocationCache.TryGetValue(field.ToString(), out var cached)
+            ? cached
+            : Array.Empty<CaseAddressAutocomplete.SavedEntry>();
     }
+
     private void SetAddressText(PersonLinkReviewLine line, string? value)
     {
-
         line.TextValue = value;
         line.Summary = string.IsNullOrWhiteSpace(value) ? "—" : value.Trim();
-        var field = line.SlotIndex <= 1
-            ? ApplicationProfileSavedAddressField.Address1
-            : ApplicationProfileSavedAddressField.Address2;
-        _caseSummarySavedAddressCache.Remove(field.ToString());
         StateHasChanged();
-    }
-
-    private void EnsureCaseAddressHydrated(ApplicationProfileSavedAddressField field, string? value)
-    {
-        var text = CaseAddressAutocomplete.NormalizeDisplay(value);
-        if (string.IsNullOrEmpty(text))
-            return;
-        if (CaseAddressAutocomplete.IsExactSaved(text, LoadCaseSummarySavedAddresses(field)))
-            return;
-
-        var instanceId = Snapshot?.ApplicationProfileInstanceId ?? Guid.Empty;
-        if (instanceId == Guid.Empty)
-            return;
-
-        try
-        {
-            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
-            var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(instanceId);
-            if (application?.ApplicationProfile == null)
-                return;
-            if (CaseSavedAddress.EnsureExists(objectSpace, application.ApplicationProfile, field, text))
-            {
-                objectSpace.CommitChanges();
-                _caseSummarySavedAddressCache.Remove(field.ToString());
-            }
-        }
-        catch
-        {
-        }
     }
 
     private async Task OnCaseAddressAddAsync(ApplicationProfileSavedAddressField field, string text)
@@ -4359,7 +4367,7 @@
         if (!CaseSavedAddress.TryAdd(objectSpace, application.ApplicationProfile, field, text, out var error))
             throw new InvalidOperationException(error ?? CaseSavedAddress.DuplicateError);
         objectSpace.CommitChanges();
-        _caseSummarySavedAddressCache.Remove(field.ToString());
+        RefreshSavedCatalog();
         await Task.CompletedTask;
     }
 
@@ -4378,7 +4386,7 @@
                 objectSpace, application.ApplicationProfile, field, pair.Previous, pair.Next, out var error))
             throw new InvalidOperationException(error ?? CaseSavedAddress.DuplicateError);
         objectSpace.CommitChanges();
-        _caseSummarySavedAddressCache.Remove(field.ToString());
+        RefreshSavedCatalog();
         await Task.CompletedTask;
     }
 
@@ -4579,10 +4587,41 @@
     private bool _specialFollowUpSaving;
     private bool? _specialFollowUpOverride;
 
-    private Task BackToListAsync() => BackToListRequested.InvokeAsync();
+    private bool _unsavedNotified;
+    private bool _leaveWarned;
 
-    private Task RequestCloseAsync() =>
-        _recordRibbon == null ? BackToListAsync() : _recordRibbon.RequestClose();
+    private void PublishUnsaved()
+    {
+        var dirty = _pendingHeaders.Count > 0;
+        if (dirty == _unsavedNotified)
+            return;
+        _unsavedNotified = dirty;
+        if (UnsavedChanged.HasDelegate)
+            _ = UnsavedChanged.InvokeAsync(dirty);
+    }
+
+    private async Task SyncLeaveWarningAsync()
+    {
+        var warn = _pendingHeaders.Count > 0;
+        if (warn == _leaveWarned)
+            return;
+        _leaveWarned = warn;
+        try
+        {
+            await JS.InvokeVoidAsync("visaIntakeLeave.set", warn);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+        }
+    }
+
+    private Task BackToListAsync() => BackToListRequested.InvokeAsync();
 
     private Task<bool> TrySaveSummaryAsync() => FinishCaseSummaryEdit();
 

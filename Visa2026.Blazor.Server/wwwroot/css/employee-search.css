@@ -761,7 +761,7 @@
     color: var(--es-ink);
 }
 
-.esearch .cw-loc-ms__list.cw-addr-ac__list {
+.esearch .cw-loc-ms__list.cw-addr-ac__list:not(.is-popup) {
     position: static;
     background: var(--es-panel);
     color: var(--es-ink);

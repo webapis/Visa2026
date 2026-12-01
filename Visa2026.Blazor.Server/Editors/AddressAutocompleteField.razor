@@ -173,6 +173,7 @@
     private readonly string _editBtnId = "cw-addr-ac-edit-" + Guid.NewGuid().ToString("N")[..8];
 
     private string _search = string.Empty;
+    private string? _pendingSelection;
     private string? _lastExternal;
     private bool _listOpen;
     private bool _focused;
@@ -193,7 +194,7 @@
     private string _dialogInitial = string.Empty;
     private string? _dialogSaveError;
 
-    private string SelectedText => CaseAddressAutocomplete.NormalizeDisplay(Value);
+    private string SelectedText => CaseAddressAutocomplete.NormalizeDisplay(_pendingSelection ?? Value);
     private bool HasSelection => !string.IsNullOrEmpty(SelectedText);
 
     private int SelectedUseCount
@@ -221,6 +222,8 @@
         }
 
         _lastExternal = incoming;
+        if (!string.Equals(_pendingSelection, incoming, StringComparison.Ordinal))
+            _pendingSelection = null;
         if (HasSelection)
             _search = string.Empty;
         RefreshStatus(keepList: false);
@@ -316,6 +319,7 @@
         try
         {
             var normalized = CaseAddressAutocomplete.NormalizeDisplay(text);
+            _pendingSelection = string.IsNullOrEmpty(normalized) ? null : normalized;
             _search = string.Empty;
             _listOpen = false;
             _activeIndex = -1;
@@ -335,6 +339,7 @@
     private async Task ClearAsync()
     {
         _search = string.Empty;
+        _pendingSelection = null;
         _listOpen = false;
         _activeIndex = -1;
         _lastExternal = string.Empty;

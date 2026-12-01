@@ -1527,6 +1527,12 @@
   right: 0;
   margin-top: 4px;
 }
+.cw-loc-ms__list.cw-addr-ac__list.is-popup {
+  position: fixed !important;
+  z-index: 100000;
+  right: auto;
+  margin: 0;
+}
 .cw-loc-ms__sr {
   position: absolute;
   width: 1px;

@@ -75,6 +75,7 @@
                                         HeaderFieldStatusIsError="@HeaderFieldStatusIsError"
                                         HeaderFieldChanged="@HeaderFieldChanged"
                                         HeaderFieldsSaved="@HeaderFieldsSaved"
+                                        UnsavedChanged="@UnsavedChanged"
                                         StagedHeaderSelection="@StagedHeaderSelection"
                                         AlternativeAddressCreateRequested="@AlternativeAddressCreateRequested"
                                         InvitationSiteCreateRequested="@InvitationSiteCreateRequested"
@@ -156,6 +157,7 @@
     [Parameter] public bool HeaderFieldStatusIsError { get; set; }
     [Parameter] public EventCallback<ApplicationWorkspaceCaseHeaderFieldUpdate> HeaderFieldChanged { get; set; }
     [Parameter] public EventCallback<IReadOnlyList<ApplicationWorkspaceCaseHeaderFieldUpdate>> HeaderFieldsSaved { get; set; }
+    [Parameter] public EventCallback<bool> UnsavedChanged { get; set; }
     [Parameter] public ApplicationWorkspaceStagedHeaderSelection? StagedHeaderSelection { get; set; }
     [Parameter] public EventCallback AlternativeAddressCreateRequested { get; set; }
     [Parameter] public EventCallback<string> InvitationSiteCreateRequested { get; set; }

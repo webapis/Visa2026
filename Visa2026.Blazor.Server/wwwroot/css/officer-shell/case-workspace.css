@@ -21,21 +21,6 @@
 .cw-head-badge--rejected { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
 .cw-head-badge--cancelled { background: #fecaca; border-color: #f87171; color: #991b1b; }
 .cw-head-badge--hold { background: #f1f5f9; border-color: #cbd5e1; color: var(--os-muted); }
-.cw-head__close {
-  border: none;
-  background: transparent;
-  color: var(--os-muted);
-  font-size: 1.5rem;
-  line-height: 1;
-  padding: 2px 8px;
-  margin-left: 4px;
-  cursor: pointer;
-  border-radius: 6px;
-}
-.cw-head__close:hover {
-  background: #eef2f6;
-  color: var(--os-ink);
-}
 .cw-head__follow {
   display: inline-flex;
   align-items: center;
@@ -2451,8 +2436,7 @@ select.cw-summary-field__input option {
   color: var(--os-accent);
 }
 
-.dxbl-theme-fluent-mode-dark .officer-case-workspace .cw-nav__item:hover:not(.is-active):not(:disabled),
-.dxbl-theme-fluent-mode-dark .officer-case-workspace .cw-head__close:hover {
+.dxbl-theme-fluent-mode-dark .officer-case-workspace .cw-nav__item:hover:not(.is-active):not(:disabled) {
   background: var(--dxds-color-surface-neutral-default-hovered, var(--os-surface));
   color: var(--os-ink);
 }
@@ -3870,6 +3854,13 @@ select.cw-summary-field__input option {
   left: 0;
   right: 0;
   margin-top: 4px;
+}
+/* Floated over the case columns so the suggestion list does not reflow the form. */
+.cw-loc-ms__list.cw-addr-ac__list.is-popup {
+  position: fixed !important;
+  z-index: 100000;
+  right: auto;
+  margin: 0;
 }
 .cw-loc-ms .cw-addr-ac__status {
   /* Reserve one line so status text does not reflow the multi-column summary. */

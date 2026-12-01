@@ -447,6 +447,12 @@ public sealed class ApplicationWorkspaceModel : ComponentModelBase
         set => SetPropertyValue(value);
     }
 
+    public EventCallback<bool> UnsavedChanged
+    {
+        get => GetPropertyValue<EventCallback<bool>>();
+        set => SetPropertyValue(value);
+    }
+
     public ApplicationWorkspaceStagedHeaderSelection? StagedHeaderSelection
     {
         get => GetPropertyValue<ApplicationWorkspaceStagedHeaderSelection?>();

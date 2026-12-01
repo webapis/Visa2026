@@ -24,6 +24,14 @@ public class ApplicationWorkspaceHost : NonPersistentBaseObject
     [Browsable(false)]
     public string TabCaption { get; set; } = string.Empty;
 
+    /// <summary>The officer changed case fields and has not saved.</summary>
+    [Browsable(false)]
+    public bool HasUnsavedEdits { get; set; }
+
+    /// <summary>Ribbon Close, delete, or a confirmed Leave already decided to close.</summary>
+    [Browsable(false)]
+    public bool AllowCloseWithoutPrompt { get; set; }
+
     [VisibleInListView(false)]
     [VisibleInLookupListView(false)]
     [ModelDefault("ShowCaption", "False")]

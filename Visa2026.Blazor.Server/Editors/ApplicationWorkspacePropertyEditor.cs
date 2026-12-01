@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using DevExpress.ExpressApp;
 using DevExpress.ExpressApp.Blazor.Components.Models;
 using DevExpress.ExpressApp.Blazor.Editors;
+using DevExpress.ExpressApp.Blazor.Services;
 using DevExpress.ExpressApp.Editors;
 using DevExpress.ExpressApp.Model;
 using Microsoft.AspNetCore.Components;
@@ -96,6 +97,7 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         SavePersonLinkReviewCreateRequested = EventCallback.Factory.Create<PersonLinkReviewCreateForm>(this, SavePersonLinkReviewCreateAsync),
         HeaderFieldChanged = EventCallback.Factory.Create<ApplicationWorkspaceCaseHeaderFieldUpdate>(this, SaveHeaderFieldAsync),
         HeaderFieldsSaved = EventCallback.Factory.Create<IReadOnlyList<ApplicationWorkspaceCaseHeaderFieldUpdate>>(this, SaveHeaderFieldsAsync),
+        UnsavedChanged = EventCallback.Factory.Create<bool>(this, SyncCloseGuard),
         AlternativeAddressCreateRequested = EventCallback.Factory.Create(this, OpenNewAlternativeAddress),
         InvitationSiteCreateRequested = EventCallback.Factory.Create<string>(this, OpenNewInvitationSite),
         OrganizationLetterheadChanged = EventCallback.Factory.Create<ApplicationWorkspaceOrganizationLetterheadUpdate>(this, SaveOrganizationLetterheadAsync),
@@ -612,8 +614,29 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
 
     private Task BackToListAsync()
     {
+        PermitClose();
         View?.Close();
         return Task.CompletedTask;
+    }
+
+    private void SyncCloseGuard(bool dirty)
+    {
+        if (CurrentObject is ApplicationWorkspaceHost host)
+            host.HasUnsavedEdits = dirty;
+
+        if (_application?.ServiceProvider == null || View == null)
+            return;
+
+        _application.ServiceProvider
+            .GetService<IUnsavedChangesConfirmationService>()
+            ?.SetModified(View, dirty, canAutoCommit: false);
+    }
+
+    private void PermitClose()
+    {
+        if (CurrentObject is ApplicationWorkspaceHost host)
+            host.AllowCloseWithoutPrompt = true;
+        SyncCloseGuard(false);
     }
 
     private Task DeleteCaseAsync()
@@ -640,6 +663,7 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         }
 
         _application.ServiceProvider?.GetService<IApplicationProfileInstanceDeletedNotifier>()?.NotifyDeleted(applicationId);
+        PermitClose();
         View?.Close();
         return Task.CompletedTask;
     }

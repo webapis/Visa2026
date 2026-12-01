@@ -1,6 +1,7 @@
 @using Microsoft.JSInterop
 @using Visa2026.Module.Localization
 @using Visa2026.Module.Services
+@implements IAsyncDisposable
 
 <div class="cw-loc-ms" data-loc-value="@FormatCurrent()">
     <div class="cw-loc-ms__row">
@@ -81,7 +82,7 @@
             </div>
             @if (_listOpen && _hits.Count > 0)
             {
-                <ul id="@_listId" class="cw-loc-ms__list cw-addr-ac__list" role="listbox" aria-multiselectable="true">
+                <ul id="@_listId" class="cw-loc-ms__list cw-addr-ac__list is-popup" role="listbox" aria-multiselectable="true">
                     @for (var i = 0; i < _hits.Count; i++)
                     {
                         var index = i;
@@ -248,6 +249,17 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_listOpen && _hits.Count > 0)
+        {
+            try { await Js.InvokeVoidAsync("visaLocPopup.place", _listId, _inputId); }
+            catch { /* The page script is missing during a partial render. */ }
+        }
+        else
+        {
+            try { await Js.InvokeVoidAsync("visaLocPopup.clear", _listId); }
+            catch { /* The page script is missing during a partial render. */ }
+        }
+
         if (!_needsPush || !ValueChanged.HasDelegate)
             return;
 
@@ -652,4 +664,10 @@
         if (cursor < text.Length)
             builder.AddContent(seq, text[cursor..]);
     };
+
+    public async ValueTask DisposeAsync()
+    {
+        try { await Js.InvokeVoidAsync("visaLocPopup.clear", _listId); }
+        catch { /* The circuit is already gone. */ }
+    }
 }
