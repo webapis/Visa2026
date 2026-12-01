@@ -275,7 +275,6 @@
 
     private OfficerShellCaseProgressTab? _progressTab;
     private string? _rightCaseTab;
-    private bool _rightCaseDefaultChosen;
     private bool _progressUpdating;
     private bool _ignoreAdvanceClick;
     private string? _pendingTab;
@@ -609,7 +608,6 @@
             PublishUnsaved();
             _organizationEditing = false;
             _rightCaseTab = null;
-            _rightCaseDefaultChosen = false;
             _resminamalarCatalogPending = false;
             _documentCopiesCompletenessKey = null;
             _documentCopiesNavReady = false;
@@ -661,17 +659,6 @@
             RememberBlockedSection(_rightCaseTab);
             _rightCaseTab = null;
             _resminamalarCatalogPending = false;
-        }
-
-        if (!_rightCaseDefaultChosen && Snapshot != null)
-        {
-            _rightCaseDefaultChosen = true;
-            if (!IsRightCaseTab(_rightCaseTab)
-                && !ApplicationWorkspaceCaseSummaryCompletenessGate.BlocksTab(Snapshot.CaseView, "resminamalar"))
-            {
-                _rightCaseTab = "resminamalar";
-                _resminamalarCatalogPending = true;
-            }
         }
     }
 
