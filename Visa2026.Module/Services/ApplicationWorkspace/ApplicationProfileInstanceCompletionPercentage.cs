@@ -48,8 +48,8 @@ public static class ApplicationProfileInstanceCompletionPercentage
     }
 
     /// <summary>
-    /// Same rule as a green list row: Via-ministry issuance complete, stored Issued,
-    /// or a finished hand-in route (for example Seretmezlik).
+    /// Same rule as a green list row: produce-flag chips complete at the CO / AS step,
+    /// stored Issued, or a finished hand-in route (for example Seretmezlik).
     /// </summary>
     public static bool IsProcessComplete(ApplicationProfileInstance? application)
     {

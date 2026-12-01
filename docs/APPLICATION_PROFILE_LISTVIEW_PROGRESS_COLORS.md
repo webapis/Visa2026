@@ -35,7 +35,7 @@ Turkmen labels below are the officer-facing names used in seed / localization (`
 
 Resolved in `ApplicationListViewDisplayState.Resolve`. Milestone colors **override** SLA tint for forced steps:
 
-1. **Via Ministries issuance green** — latest is `PROCESS_STARTED` **and** required Result chips are complete → paint as `PROCESS_ISSUED` (`ApplicationWorkspaceViaMinistryIssuanceGreenGate`). Invitation profiles ignore the Visa chip. **Wiza we Iş Rugsatnamasyny Uzaltmak** (`extend_visa_wp`) is also green when every work permit is in and the visa-issue counter is **0 gün** while visas are still missing. The counter and the Wiza pill stay amber. The stored step stays **CO belgisi alyndy**. Report Dashboard is unchanged.
+1. **Produce-flag green** — latest is `PROCESS_STARTED` **and** the Result chips for what the profile wizard produces are complete → paint as `PROCESS_ISSUED` (`ApplicationWorkspaceViaMinistryIssuanceGreenGate`). The chips follow Produce invitation, work permit, visa, border zone, and work-permit location. A profile that produces an invitation ignores the Visa chip. The same rule covers via-ministry invitation applications and direct change invitation. **CO belgisi alyndy** stays yellow until those chips are N/N. **Wiza we Iş Rugsatnamasyny Uzaltmak** (`extend_visa_wp`) is also green when every work permit is in and the visa-issue counter is **0 gün** while visas are still missing. The counter and the Wiza pill stay amber. The stored step stays **CO belgisi alyndy**. Report Dashboard is unchanged.
 2. **Hand-in is the last visible step** — Seretmezlik (Issued hidden; hand-in is terminal) at `SUBMITTED_MIGRATION` → paint as `PROCESS_ISSUED` (`#86efac`). The stored step stays **Migrasiýa gullugyna tabşyryldy**. Profiles that still show a later step stay on the submitted yellow.
 3. **CO belgisi alyndy** — `PROCESS_STARTED` → `#FED700`
 4. **Migrasiýa gullugyna tabşyryldy** — `SUBMITTED_MIGRATION` → `#FFF59D`
@@ -69,6 +69,7 @@ All reject outcomes share one red (`#fca5a5`). Cancelled stays the lighter coral
 | 2026-11-12 | Applied: palette/precedence wired; last-approval ListView label Ministrlikden çykan; unit tests lock hex + Resolve |
 | 2026-11-16 | `extend_visa_wp`: list row turns green at visa-window day 0 with visas still missing. Controls stay amber. Stored step stays CO belgisi alyndy |
 | 2026-11-26 | Seretmezlik list row turns green when the latest step is Migrasiýa gullugyna tabşyryldy (hand-in is the last visible step). Stored step unchanged |
+| 2026-12-01 | Produce-flag green (the invitation-application rule) also applies on a direct route. CO belgisi alyndy stays yellow until the wizard’s produce chips are N/N |
 
 ## 6. Color filter tabs (ListView)
 

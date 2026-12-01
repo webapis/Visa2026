@@ -12,6 +12,14 @@ Neighbor logs when the fix landed there:
 
 ## Entries
 
+### 2026-12-01 — Change invitation stays yellow at CO until the new invitation is issued
+
+- **Symptom**: `change_invitation` at `PROCESS_STARTED` (CO belgisi alyndy) stayed yellow after the new invitation was added. A first pass painted every Change row green as soon as the CO number was saved.
+- **Decision**: CO belgisi alyndy stays yellow. Green uses the same produce-flag chips as an invitation application (`ApplicationWorkspaceViaMinistryIssuanceGreenGate`), including a direct change profile. A profile that produces an invitation ignores visa. Stored step stays `PROCESS_STARTED`.
+- **Test**: `Resolve_change_invitation_at_as_number_stays_yellow_until_the_invitation_is_issued`, `Resolve_change_invitation_turns_green_when_the_invitation_is_issued`. Not run — the module test build was stopped.
+- **Prevent**: Do not paint Change green from `PROCESS_STARTED` alone.
+- **Cross-skill**: visa2026-bo-state-colors
+
 ### 2026-11-26 — Seretmezlik list row green at hand-in
 
 - **Symptom**: Seretmezlik instances on the Direct list stayed the submitted yellow (`#FFF59D`) after **Migrasiýa gullugyna tabşyryldy** was done.

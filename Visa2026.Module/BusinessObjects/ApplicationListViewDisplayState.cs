@@ -33,6 +33,7 @@ internal readonly struct ApplicationListViewDisplayState
             : CompletedRouteAppearance(application, primaryStateCode);
         // Green > AS/CO yellow > Submitted yellow > Ministrlikden çykan (last approval) > approval-leg teal > At Office peach > SLA.
         // Hand-in green (Seretmezlik) must win over the submitted yellow below.
+        // Produce-flag green (invitation and the same chips) wins over CO yellow.
         if (ApplicationWorkspaceViaMinistryIssuanceGreenGate.IsGreen(application, primaryStateCode)
             || IsCompleteAtHandIn(application, primaryStateCode))
             listRowAppearance = ApplicationProfileInstanceProgressStateCodes.ProcessIssued;

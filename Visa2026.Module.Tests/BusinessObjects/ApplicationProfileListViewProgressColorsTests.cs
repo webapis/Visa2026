@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using Visa2026.Module.Appearance;
 using Visa2026.Module.BusinessObjects;
+using Visa2026.Module.Services.ApplicationWorkspace;
 using Xunit;
 
 namespace Visa2026.Module.Tests.BusinessObjects;
@@ -204,5 +205,111 @@ public class ApplicationProfileListViewProgressColorsTests
         Assert.Equal(
             ApplicationProfileInstanceProgressStateCodes.SubmittedToMigration,
             state.ListRowAppearanceStateCode);
+    }
+
+    [Fact]
+    public void Resolve_change_invitation_at_as_number_stays_yellow_until_the_invitation_is_issued()
+    {
+        var app = ChangeInvitation(ApplicationProfileInstanceProgressStateCodes.ProcessStarted);
+        app.SetListViewResultCoverage(
+        [
+            new ApplicationWorkspaceIssuedResultListCoverage.Chip(
+                ApplicationWorkspaceIssuedRecordsCatalog.Invitation,
+                "Invitation",
+                0,
+                1,
+                false),
+        ]);
+
+        var state = ApplicationListViewDisplayState.Resolve(app);
+
+        Assert.Equal(
+            ApplicationProfileInstanceProgressStateCodes.ProcessStarted,
+            state.PrimaryStateCode);
+        Assert.Equal(
+            ApplicationProfileInstanceProgressStateCodes.ProcessStarted,
+            state.ListRowAppearanceStateCode);
+        Assert.False(ApplicationProfileInstanceCompletionPercentage.IsProcessComplete(app));
+    }
+
+    [Fact]
+    public void Resolve_change_invitation_turns_green_when_the_invitation_is_issued()
+    {
+        var app = ChangeInvitation(ApplicationProfileInstanceProgressStateCodes.ProcessStarted);
+        app.SetListViewResultCoverage(
+        [
+            new ApplicationWorkspaceIssuedResultListCoverage.Chip(
+                ApplicationWorkspaceIssuedRecordsCatalog.Invitation,
+                "Invitation",
+                1,
+                1,
+                false),
+        ]);
+
+        var state = ApplicationListViewDisplayState.Resolve(app);
+
+        Assert.Equal(
+            ApplicationProfileInstanceProgressStateCodes.ProcessStarted,
+            state.PrimaryStateCode);
+        Assert.Equal(
+            ApplicationProfileInstanceProgressStateCodes.ProcessIssued,
+            state.ListRowAppearanceStateCode);
+        Assert.Contains("PROCESS_ISSUED", state.ListRowCssClass, StringComparison.OrdinalIgnoreCase);
+        Assert.True(ApplicationProfileInstanceCompletionPercentage.IsProcessComplete(app));
+    }
+
+    [Fact]
+    public void Resolve_change_invitation_stays_yellow_before_the_as_number()
+    {
+        var app = ChangeInvitation(ApplicationProfileInstanceProgressStateCodes.SubmittedToMigration);
+
+        var state = ApplicationListViewDisplayState.Resolve(app);
+
+        Assert.Equal(
+            ApplicationProfileInstanceProgressStateCodes.SubmittedToMigration,
+            state.ListRowAppearanceStateCode);
+    }
+
+    private static ApplicationProfileInstance ChangeInvitation(string latestStateCode)
+    {
+        var profile = new ApplicationProfile
+        {
+            Code = "change_invitation",
+            ProgressRoute = ApplicationProfileInstanceProgressRouteKind.DirectToMigrationService,
+            ActionFamily = ApplicationProfileActionFamily.Change,
+            ProduceInvitation = true,
+        };
+        profile.ProgressStepVisibility = ApplicationProfileProgressStepVisibility.Normalize(
+            profile,
+            [
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Office, true),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Ministry, false),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Submission, true),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.AsNumber, true),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Issued, false),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Rejected, false),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Cancelled, false),
+            ]);
+
+        return new ApplicationProfileInstance
+        {
+            ApplicationProfile = profile,
+            LatestPrimaryStateCode = latestStateCode,
+            ProgressHistory = new ObservableCollection<ApplicationProfileInstanceProgress>
+            {
+                new()
+                {
+                    Date = new DateTime(2026, 12, 1),
+                    State = new ApplicationState { Code = latestStateCode },
+                },
+            },
+        };
     }
 }

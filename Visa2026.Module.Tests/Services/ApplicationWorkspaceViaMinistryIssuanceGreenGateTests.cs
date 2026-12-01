@@ -141,16 +141,18 @@ public class ApplicationWorkspaceViaMinistryIssuanceGreenGateTests
     }
 
     [Fact]
-    public void IsGreen_false_for_direct_route_even_when_complete()
+    public void IsGreen_true_for_direct_change_when_produce_invitation_is_complete()
     {
         var app = ViaMinistryApp(produceInvitation: true, produceVisa: true, produceWorkPermit: false);
         app.ApplicationProfile!.ProgressRoute = ApplicationProfileInstanceProgressRouteKind.DirectToMigrationService;
+        app.ApplicationProfile.ActionFamily = ApplicationProfileActionFamily.Change;
         app.SetListViewResultCoverage(
         [
             Chip(ApplicationWorkspaceIssuedRecordsCatalog.Invitation, 2, 2),
+            Chip(ApplicationWorkspaceIssuedRecordsCatalog.IssuedVisa, 0, 2),
         ]);
 
-        Assert.False(ApplicationWorkspaceViaMinistryIssuanceGreenGate.IsGreen(
+        Assert.True(ApplicationWorkspaceViaMinistryIssuanceGreenGate.IsGreen(
             app,
             ApplicationProfileInstanceProgressStateCodes.ProcessStarted));
     }

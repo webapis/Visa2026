@@ -83,7 +83,7 @@ Legend in matrices: **✓** = `Visible: true`, **—** = `Visible: false`.
 ## Notes
 
 - Via-ministry **Issuance** profiles hide **Issued / Rejected / Cancelled**; the route completes with the AS (CO) number on **Mig**.
-- **Change** family (`change_invitation`, `visa_category_change`, `pasport_change`): Submitted + Migration/AS only (Iss/Rej/Can off).
+- **Change** family (`change_invitation`, `visa_category_change`, `pasport_change`): Submitted + Migration/AS only (Iss/Rej/Can off). The list row stays yellow at that CO / AS step until the documents the profile wizard produces are issued (same chips as an invitation application). The stored step stays CO belgisi alyndy.
 - **Cancellation** (except Seretmezlik) and **business trip** profiles: Office + Submitted + Issued.
 - **Registration** profiles: Office + Issued (Submitted/Migration off).
 - **Seretmezlik**: Office off; Submitted only (organization hand-in).

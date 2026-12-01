@@ -40,13 +40,13 @@ disable-model-invocation: false
 A case is **complete**, and the **list row** and the **case workspace** turn **green**, when one of these is true:
 
 1. **Produces a result** — profile may produce invitation, work permit, visa, border zone, or a work-permit location. The last **visible** process step is reached, and every required result is filled for every person on the case. When the profile produces an invitation, the visa result does not block completion.
-2. **Produces none of those** — the last visible process step is reached. Registration finishes at Issued. Cancellation and business trip finish at Issued. Change finishes at the Migration / AS number. Seretmezlik finishes at Submitted.
+2. **Produces none of those** — the last visible process step is reached. Registration finishes at Issued. Cancellation and business trip finish at Issued. Seretmezlik finishes at Submitted.
 3. **Wiza we Iş Rugsatnamasyny Uzaltmak** (`extend_visa_wp`) — also complete when every work permit is in and the visa window is 0 days, even while visas are still missing.
 4. **Rejected or cancelled** — complete once that outcome is the latest step. Paint green on the list and in the workspace.
 
 Report Dashboard colors stay on their own rules.
 
-**Code today:** Seretmezlik list rows turn Issued green when the latest step is `SUBMITTED_MIGRATION` (`ApplicationListViewDisplayState.IsCompleteAtHandIn`). `ApplicationWorkspaceViaMinistryIssuanceGreenGate` still greens only Via Ministries rows already at `PROCESS_STARTED` when required chips are N/N, plus the `extend_visa_wp` day-0 case. Direct producers, registration/cancellation at Issued, and rejected/cancelled green are **not** implemented yet.
+**Code today:** Seretmezlik list rows turn Issued green when the latest step is `SUBMITTED_MIGRATION` (`ApplicationListViewDisplayState.IsCompleteAtHandIn`). `ApplicationWorkspaceViaMinistryIssuanceGreenGate` turns a row Issued green at `PROCESS_STARTED` when the wizard produce-flag chips are N/N, on via-ministry and direct routes, plus the `extend_visa_wp` day-0 case. Registration/cancellation at Issued, and rejected/cancelled green, are **not** implemented yet.
 
 ## Same-task checklist
 

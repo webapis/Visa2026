@@ -5,10 +5,14 @@ using Visa2026.Module.BusinessObjects;
 namespace Visa2026.Module.Services.ApplicationWorkspace;
 
 /// <summary>
-/// Via Ministries ListView row green: AS/CO received (<c>PROCESS_STARTED</c>) and required
-/// Result-section documents fully issued. Invitation-getting profiles ignore Issued visa.
+/// ListView row green once the CO / AS step is saved (<c>PROCESS_STARTED</c>) and the
+/// documents the profile wizard is configured to produce are fully issued.
+/// Which chips count comes from Produce invitation, work permit, visa, border zone, and
+/// work-permit location. A profile that produces an invitation ignores Issued visa.
+/// The same rule covers via-ministry invitation applications and direct change invitation.
 /// <c>extend_visa_wp</c> is also green when the visa-issue counter has reached 0 while visas
 /// are still missing. That counter and the Wiza pill stay amber; only the list row changes.
+/// CO belgisi alyndy stays yellow until those chips are N/N.
 /// </summary>
 public static class ApplicationWorkspaceViaMinistryIssuanceGreenGate
 {
@@ -20,10 +24,6 @@ public static class ApplicationWorkspaceViaMinistryIssuanceGreenGate
         string? latestPrimaryStateCode)
     {
         if (application == null)
-            return false;
-
-        if (ApplicationProfileConfigurationResolver.GetProgressRoute(application)
-            != ApplicationProfileInstanceProgressRouteKind.ViaMinistries)
             return false;
 
         if (!string.Equals(
