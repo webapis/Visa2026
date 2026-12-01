@@ -29,6 +29,7 @@ public sealed class ApplicationProfileWizardLookupData
     public IReadOnlyList<ApplicationProfileWizardLookupItem> VisaPeriods { get; init; } = [];
     public IReadOnlyList<ApplicationProfileWizardLookupItem> MigrationServices { get; init; } = [];
     public IReadOnlyList<ApplicationProfileWizardLookupItem> ProjectContracts { get; init; } = [];
+    public IReadOnlyList<ApplicationProfileWizardLookupItem> Departments { get; init; } = [];
     public IReadOnlyList<ApplicationProfileWizardLookupItem> Urgencies { get; init; } = [];
     public IReadOnlyList<ApplicationProfileWizardLookupItem> CheckPoints { get; init; } = [];
     public IReadOnlyList<ApplicationProfileWizardLookupItem> Regions { get; init; } = [];
@@ -104,6 +105,7 @@ public sealed class ApplicationProfileWizardLookupData
             VisaPeriods = LoadItems<VisaPeriod>(objectSpace),
             MigrationServices = LoadItems<MigrationService>(objectSpace),
             ProjectContracts = LoadItems<ProjectContract>(objectSpace),
+            Departments = LoadItems<Department>(objectSpace),
             Urgencies = LoadItems<Urgency>(objectSpace),
             CheckPoints = LoadItems<CheckPoint>(objectSpace),
             Regions = LoadItems<Region>(objectSpace),
@@ -163,6 +165,14 @@ public sealed class ApplicationProfileWizardLookupData
             })
             .OrderBy(item => item.DisplayName, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
+    }
+
+    public static IReadOnlyList<ApplicationProfileWizardLookupItem> LoadDepartments(IObjectSpace objectSpace)
+    {
+        if (objectSpace == null)
+            return Array.Empty<ApplicationProfileWizardLookupItem>();
+
+        return LoadItems<Department>(objectSpace);
     }
 
     public static IReadOnlyList<ApplicationProfileWizardLookupItem> LoadRegions(IObjectSpace objectSpace)

@@ -35,6 +35,36 @@ public class ApplicationProfileNestedTemplateCatalogHelperTests
     }
 
     [Fact]
+    public void IsVisibleForInstance_ViaMinistry_DepartmentNarrowsProject()
+    {
+        var contract = new ProjectContract { ID = Guid.NewGuid() };
+        var department = new Department { ID = Guid.NewGuid() };
+        var template = ProfileTemplate();
+        template.ApplicableProjectContractId = contract.ID;
+        template.ApplicableDepartmentId = department.ID;
+
+        Assert.True(ApplicationProfileNestedTemplateCatalogHelper.IsVisibleForInstance(
+            template, ViaMinistryApp(contract, department)));
+        Assert.False(ApplicationProfileNestedTemplateCatalogHelper.IsVisibleForInstance(
+            template, ViaMinistryApp(contract, new Department { ID = Guid.NewGuid() })));
+        Assert.False(ApplicationProfileNestedTemplateCatalogHelper.IsVisibleForInstance(
+            template, ViaMinistryApp(contract)));
+    }
+
+    [Fact]
+    public void IsVisibleForInstance_ViaMinistry_EmptyDepartmentMatchesEveryDepartment()
+    {
+        var contract = new ProjectContract { ID = Guid.NewGuid() };
+        var template = ProfileTemplate();
+        template.ApplicableProjectContractId = contract.ID;
+
+        Assert.True(ApplicationProfileNestedTemplateCatalogHelper.IsVisibleForInstance(
+            template, ViaMinistryApp(contract, new Department { ID = Guid.NewGuid() })));
+        Assert.True(ApplicationProfileNestedTemplateCatalogHelper.IsVisibleForInstance(
+            template, ViaMinistryApp(contract)));
+    }
+
+    [Fact]
     public void IsVisibleForInstance_DirectMigration_MatchesMigrationService()
     {
         var service = new MigrationService { ID = Guid.NewGuid() };
@@ -285,7 +315,7 @@ public class ApplicationProfileNestedTemplateCatalogHelperTests
             TemplateName = "T",
         };
 
-    private static ApplicationProfileInstance ViaMinistryApp(ProjectContract contract) =>
+    private static ApplicationProfileInstance ViaMinistryApp(ProjectContract contract, Department? department = null) =>
         new()
         {
             ApplicationProfile = new ApplicationProfile
@@ -293,5 +323,6 @@ public class ApplicationProfileNestedTemplateCatalogHelperTests
                 ProgressRoute = ApplicationProfileInstanceProgressRouteKind.ViaMinistries,
             },
             ProjectContract = contract,
+            Department = department,
         };
 }

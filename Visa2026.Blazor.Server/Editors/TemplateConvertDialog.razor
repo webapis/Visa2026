@@ -120,6 +120,22 @@
                                         }
                                     </select>
                                 </div>
+                                @if (_isViaMinistry)
+                                {
+                                    <div class="tac-field tac-field--nested">
+                                        <span class="tac-field__label">
+                                            Department
+                                            <button type="button" class="tac-tip" data-tip="@DepartmentHint" aria-label="@DepartmentHint">?</button>
+                                        </span>
+                                        <select class="tac-input" value="@_departmentId" @onchange="OnDepartmentChanged">
+                                            <option value="">All departments</option>
+                                            @foreach (var item in _departmentLookups)
+                                            {
+                                                <option value="@item.Id.ToString("D")">@item.DisplayName</option>
+                                            }
+                                        </select>
+                                    </div>
+                                }
                             }
                         </div>
 
@@ -447,6 +463,9 @@
     private string _applicabilityId = string.Empty;
     private IReadOnlyList<ApplicationProfileWizardLookupItem> _applicabilityLookups =
         Array.Empty<ApplicationProfileWizardLookupItem>();
+    private string _departmentId = string.Empty;
+    private IReadOnlyList<ApplicationProfileWizardLookupItem> _departmentLookups =
+        Array.Empty<ApplicationProfileWizardLookupItem>();
 
     private TemplateConvertAnalysis? _analysis;
     private TemplateConvertOutcome? _outcome;
@@ -569,6 +588,8 @@
         _isViaMinistry = false;
         _applicabilityId = string.Empty;
         _applicabilityLookups = Array.Empty<ApplicationProfileWizardLookupItem>();
+        _departmentId = string.Empty;
+        _departmentLookups = Array.Empty<ApplicationProfileWizardLookupItem>();
         _analysis = null;
         _outcome = null;
         _acknowledgedWarnings = false;
@@ -616,17 +637,32 @@
             ? ParseApplicabilityId()
             : null;
 
+    private Guid? SelectedDepartmentId =>
+        _catalogScope == ApplicationProfileTemplateCatalogScope.ProfileSpecific && _isViaMinistry
+            ? ParseDepartmentId()
+            : null;
+
+    private string DepartmentHint =>
+        "All departments = every department of the matching project. Pick one department to show this template only on that subcontract.";
+
     private Guid? ParseApplicabilityId() =>
         Guid.TryParse(_applicabilityId, out var id) && id != Guid.Empty ? id : null;
 
+    private Guid? ParseDepartmentId() =>
+        Guid.TryParse(_departmentId, out var id) && id != Guid.Empty ? id : null;
+
     private void OnApplicabilityChanged(ChangeEventArgs e) =>
         _applicabilityId = e.Value?.ToString() ?? string.Empty;
+
+    private void OnDepartmentChanged(ChangeEventArgs e) =>
+        _departmentId = e.Value?.ToString() ?? string.Empty;
 
     private void BindApplicabilityFromProfile(ApplicationProfile profile, IObjectSpace objectSpace)
     {
         _isViaMinistry = profile.ProgressRoute == ApplicationProfileInstanceProgressRouteKind.ViaMinistries;
         _applicabilityLookups = Array.Empty<ApplicationProfileWizardLookupItem>();
         _applicabilityId = string.Empty;
+        BindDepartments(objectSpace);
     }
 
     private void BindApplicabilityFromInstance(
@@ -642,6 +678,15 @@
             instance,
             _isViaMinistry);
         _applicabilityId = string.Empty;
+        BindDepartments(objectSpace);
+    }
+
+    private void BindDepartments(IObjectSpace objectSpace)
+    {
+        _departmentId = string.Empty;
+        _departmentLookups = _isViaMinistry
+            ? ApplicationProfileWizardLookupData.LoadDepartments(objectSpace)
+            : Array.Empty<ApplicationProfileWizardLookupItem>();
     }
 
     private Task RequestCloseAsync()
@@ -897,6 +942,7 @@
                 FileName = _fileName,
                 SetApplicability = true,
                 ApplicableProjectContractId = SelectedProjectContractId,
+                ApplicableDepartmentId = SelectedDepartmentId,
                 ApplicableMigrationServiceId = SelectedMigrationServiceId,
             });
 

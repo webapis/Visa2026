@@ -79,7 +79,8 @@ public static class ApplicationProfileTemplateSaveHelper
                     objectSpace,
                     request.CatalogScope,
                     request.ApplicableProjectContractId,
-                    request.ApplicableMigrationServiceId);
+                    request.ApplicableMigrationServiceId,
+                    request.ApplicableDepartmentId);
             }
             template.RecycledAtUtc = null;
             template.RecycledByUserName = null;
@@ -244,14 +245,16 @@ public static class ApplicationProfileTemplateSaveHelper
     /// <summary>
     /// Same rule as the Application Profile Templates wizard: profile-specific rows may bind one
     /// Project contract (via ministry) or one Migration service (direct). Empty = every instance of this profile.
-    /// Shared catalog rows never keep a contract/service filter.
+    /// Department is a subcontract under Project: when set, the template is visible only on matching departments.
+    /// Shared catalog rows never keep a contract, department, or service filter.
     /// </summary>
     public static void ApplyCatalogApplicability(
         ApplicationProfileTemplate template,
         IObjectSpace? objectSpace,
         ApplicationProfileTemplateCatalogScope catalogScope,
         Guid? projectContractId,
-        Guid? migrationServiceId)
+        Guid? migrationServiceId,
+        Guid? departmentId = null)
     {
         ArgumentNullException.ThrowIfNull(template);
 
@@ -267,6 +270,7 @@ public static class ApplicationProfileTemplateSaveHelper
             template.ApplicableMigrationServiceId = null;
             template.ApplicableProjectContractId = contractId;
             template.ApplicableProjectContract = objectSpace?.GetObjectByKey<ProjectContract>(contractId);
+            ApplyDepartment(template, objectSpace, departmentId);
             return;
         }
 
@@ -276,16 +280,39 @@ public static class ApplicationProfileTemplateSaveHelper
             template.ApplicableProjectContractId = null;
             template.ApplicableMigrationServiceId = serviceId;
             template.ApplicableMigrationService = objectSpace?.GetObjectByKey<MigrationService>(serviceId);
+            ApplyDepartment(template, objectSpace, null);
             return;
         }
 
-        ClearApplicability(template);
+        template.ApplicableProjectContract = null;
+        template.ApplicableProjectContractId = null;
+        template.ApplicableMigrationService = null;
+        template.ApplicableMigrationServiceId = null;
+        ApplyDepartment(template, objectSpace, departmentId);
+    }
+
+    private static void ApplyDepartment(
+        ApplicationProfileTemplate template,
+        IObjectSpace? objectSpace,
+        Guid? departmentId)
+    {
+        if (departmentId is Guid id && id != Guid.Empty)
+        {
+            template.ApplicableDepartmentId = id;
+            template.ApplicableDepartment = objectSpace?.GetObjectByKey<Department>(id);
+            return;
+        }
+
+        template.ApplicableDepartment = null;
+        template.ApplicableDepartmentId = null;
     }
 
     private static void ClearApplicability(ApplicationProfileTemplate template)
     {
         template.ApplicableProjectContract = null;
         template.ApplicableProjectContractId = null;
+        template.ApplicableDepartment = null;
+        template.ApplicableDepartmentId = null;
         template.ApplicableMigrationService = null;
         template.ApplicableMigrationServiceId = null;
     }
@@ -324,12 +351,16 @@ public sealed class ApplicationProfileTemplateSaveRequest
     public string? ReviewPlanJson { get; init; }
 
     /// <summary>
-    /// When true, persist <see cref="ApplicableProjectContractId"/> / <see cref="ApplicableMigrationServiceId"/>
+    /// When true, persist <see cref="ApplicableProjectContractId"/> / <see cref="ApplicableDepartmentId"/> /
+    /// <see cref="ApplicableMigrationServiceId"/>
     /// (Create from yellow marks). Convert leaves this false so an overwrite does not wipe a wizard binding.
     /// </summary>
     public bool SetApplicability { get; init; }
 
     public Guid? ApplicableProjectContractId { get; init; }
+
+    /// <summary>Subcontract under the project. Empty means every department of the matching project.</summary>
+    public Guid? ApplicableDepartmentId { get; init; }
 
     public Guid? ApplicableMigrationServiceId { get; init; }
 

@@ -223,6 +223,17 @@
                         </select>
                     </td>
                 </tr>
+                <tr>
+                    <td><input type="checkbox" @bind="Profile.RequireDepartment" disabled="@Disabled" /></td>
+                    <td>@Field("Department")</td><td><span class="ap-wizard__tag">@Msg("ApplicationProfile.Wizard.KindLookup")</span></td>
+                    <td><input type="checkbox" checked="@HasDepartmentDefault" disabled="@(Disabled || !Profile.RequireDepartment)" @onchange="ToggleDepartmentDefault" /></td>
+                    <td>
+                        <select disabled="@(Disabled || !Profile.RequireDepartment)" value="@FormatGuid(Profile.DefaultDepartmentId)" @onchange="OnDepartmentChanged">
+                            <option value="">—</option>
+                            @foreach (var item in Lookups.Departments) { <option value="@item.Id.ToString("D")">@item.DisplayName</option> }
+                        </select>
+                    </td>
+                </tr>
                 @if (Profile.ActionFamily != ApplicationProfileActionFamily.Registration)
                 {
                 <tr>
@@ -370,6 +381,8 @@
     private bool HasBorderZoneDefault => !string.IsNullOrWhiteSpace(Profile.DefaultBorderZoneLocation);
     private bool HasMigrationServiceDefault => Profile.DefaultMigrationServiceId.HasValue;
     private bool HasProjectDefault => Profile.DefaultProjectContractId.HasValue;
+
+    private bool HasDepartmentDefault => Profile.DefaultDepartmentId.HasValue;
     private bool HasUrgencyDefault => Profile.DefaultUrgencyId.HasValue;
     private bool HasCheckPointDefault => Profile.DefaultEntryCheckPointId.HasValue;
     private bool HasFromRegionDefault => Profile.DefaultFromRegionId.HasValue;
@@ -463,6 +476,13 @@
         if (Disabled || !Profile.RequireProject) return;
         if (!ParseChecked(e)) Profile.DefaultProjectContract = null;
         else if (Profile.DefaultProjectContract == null) Profile.DefaultProjectContract = FirstLookup<ProjectContract>(Lookups.ProjectContracts);
+    }
+
+    private void ToggleDepartmentDefault(ChangeEventArgs e)
+    {
+        if (Disabled || !Profile.RequireDepartment) return;
+        if (!ParseChecked(e)) Profile.DefaultDepartment = null;
+        else if (Profile.DefaultDepartment == null) Profile.DefaultDepartment = FirstLookup<Department>(Lookups.Departments);
     }
 
     private void ToggleUrgencyDefault(ChangeEventArgs e)
@@ -656,6 +676,12 @@
     {
         if (Disabled || !Profile.RequireProject) return;
         Profile.DefaultProjectContract = ResolveLookup<ProjectContract>(e);
+    }
+
+    private void OnDepartmentChanged(ChangeEventArgs e)
+    {
+        if (Disabled || !Profile.RequireDepartment) return;
+        Profile.DefaultDepartment = ResolveLookup<Department>(e);
     }
 
     private void OnUrgencyChanged(ChangeEventArgs e)

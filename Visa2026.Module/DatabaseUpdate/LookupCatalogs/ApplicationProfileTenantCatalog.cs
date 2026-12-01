@@ -140,6 +140,8 @@ public sealed class ApplicationProfileTenantCatalogRow
 
     public bool RequireProject { get; set; }
 
+    public bool RequireDepartment { get; set; }
+
     public bool RequireUrgency { get; set; }
 
     public string? DefaultUrgencyLocalizationKey { get; set; }
@@ -295,6 +297,7 @@ public sealed class ApplicationProfileTenantCatalogRow
             RequirePurpose = profile.RequirePurpose,
             DefaultPurpose = NullIfEmpty(profile.DefaultPurpose),
             RequireProject = profile.RequireProject,
+            RequireDepartment = profile.RequireDepartment,
             RequireUrgency = profile.RequireUrgency,
             DefaultUrgencyLocalizationKey = NullIfEmpty(profile.DefaultUrgency?.LocalizationKey),
             RequireWorkPermitLocation = profile.RequireWorkPermitLocation,
@@ -625,6 +628,7 @@ internal static class ApplicationProfileTenantCatalogSync
         profile.DefaultPurpose = string.IsNullOrWhiteSpace(row.DefaultPurpose) ? null : row.DefaultPurpose.Trim();
         profile.RequireProject = row.RequireProject;
         profile.DefaultProjectContract = ResolveProjectContract(contracts, row.DefaultProjectContractCode);
+        profile.RequireDepartment = row.RequireDepartment;
         profile.RequireUrgency = row.RequireUrgency;
         profile.DefaultUrgency = ResolveLookup<Urgency>(objectSpace, row.DefaultUrgencyLocalizationKey);
         // Case summary + Linked Records Requested work permit location Use = RequireWorkPermitLocation (Results & fields).

@@ -117,6 +117,8 @@ public sealed class TemplateConvertSaveRequest
 
     public Guid? ApplicableProjectContractId { get; init; }
 
+    public Guid? ApplicableDepartmentId { get; init; }
+
     public Guid? ApplicableMigrationServiceId { get; init; }
 }
 
@@ -427,6 +429,7 @@ public sealed class TemplateConvertOrchestrator : ITemplateConvertOrchestrator
             FileName = request.FileName,
             SetApplicability = request.SetApplicability,
             ApplicableProjectContractId = request.ApplicableProjectContractId,
+            ApplicableDepartmentId = request.ApplicableDepartmentId,
             ApplicableMigrationServiceId = request.ApplicableMigrationServiceId,
         });
     }

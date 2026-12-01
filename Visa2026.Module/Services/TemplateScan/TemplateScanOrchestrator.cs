@@ -332,6 +332,7 @@ public sealed class TemplateScanOrchestrator : ITemplateScanOrchestrator
             ReviewPlanJson = request.ReviewPlanJson,
             SetApplicability = true,
             ApplicableProjectContractId = request.ApplicableProjectContractId,
+            ApplicableDepartmentId = request.ApplicableDepartmentId,
             ApplicableMigrationServiceId = request.ApplicableMigrationServiceId,
             AllowOverwriteByName = request.AllowOverwriteByName,
         });

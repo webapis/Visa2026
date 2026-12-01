@@ -42,6 +42,7 @@ public sealed class ApplicationProfileOverviewQueryService : IApplicationProfile
                 .Include(p => p.DefaultVisaPeriod)
                 .Include(p => p.DefaultUrgency)
                 .Include(p => p.DefaultProjectContract)
+                .Include(p => p.DefaultDepartment)
                 .Include(p => p.DefaultMigrationService)
                 .Include(p => p.DefaultEntryCheckPoint)
                 .Include(p => p.DefaultRegion)
@@ -246,6 +247,7 @@ public sealed class ApplicationProfileOverviewQueryService : IApplicationProfile
         Add("Visa Period", LookupLabel(profile.DefaultVisaPeriod), profile.RequireVisaPeriod);
         Add("Urgency", LookupLabel(profile.DefaultUrgency), profile.RequireUrgency);
         Add("Project Contract", LookupLabel(profile.DefaultProjectContract), profile.RequireProject);
+        Add("Department", LookupLabel(profile.DefaultDepartment), profile.RequireDepartment);
         Add("Migration Service", LookupLabel(profile.DefaultMigrationService), profile.RequireMigrationService);
         Add("Border Zone", profile.DefaultBorderZoneLocation,
             ApplicationProfileConfigurationResolver.EffectiveRequireBorderZone(profile));

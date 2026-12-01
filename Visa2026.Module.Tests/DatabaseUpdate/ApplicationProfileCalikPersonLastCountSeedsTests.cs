@@ -43,10 +43,16 @@ public class ApplicationProfileCalikPersonLastCountSeedsTests
     [Fact]
     public void Apply_CancelVisaWp_VisaAndWorkPermitTwo()
     {
-        var row = new ApplicationProfileTenantCatalogRow { Code = "cancel_visa_wp" };
+        var row = new ApplicationProfileTenantCatalogRow
+        {
+            Code = "cancel_visa_wp",
+            ActionFamily = "Cancellation",
+            RequireAddress1 = true,
+        };
         ApplicationProfileCalikPersonLastCountSeeds.Apply(row);
         Assert.Equal(2, row.PersonVisaLastCount);
         Assert.Equal(2, row.PersonWorkPermitItemLastCount);
+        Assert.False(row.RequireAddress1);
     }
 
     [Fact]

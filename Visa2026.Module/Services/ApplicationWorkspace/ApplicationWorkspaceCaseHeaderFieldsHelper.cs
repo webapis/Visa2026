@@ -56,6 +56,7 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
     /// <summary>Case Address 2 default — large notes; keep a hard ceiling for SetText.</summary>
     public const int Address2DefaultTextMaxLength = 8000;
     public const string Project = "Project";
+    public const string Department = "Department";
     public const string Urgency = "Urgency";
     public const string WorkPermitLocation = "WorkPermitLocation";
     public const string EntryCheckPoint = "EntryCheckPoint";
@@ -213,6 +214,11 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
             Visible(profile, p => p.RequireProject, ApplicationProfileConfigurationResolver.ShowProjectContract, application),
             application.ProjectContract?.ID, LookupLabel(application.ProjectContract), catalogs.ProjectContracts, readOnly: false,
             LookupFill(application.ProjectContract?.ID, DefaultId(profile?.DefaultProjectContract?.ID, profile?.DefaultProjectContractId)));
+
+        AddLookup(fields, Department, ApplicationProfileLocalization.Field("Department"), "orange", "🏢",
+            Visible(profile, p => p.RequireDepartment, ApplicationProfileConfigurationResolver.ShowDepartment, application),
+            application.Department?.ID, LookupLabel(application.Department), catalogs.Departments, readOnly: false,
+            LookupFill(application.Department?.ID, DefaultId(profile?.DefaultDepartment?.ID, profile?.DefaultDepartmentId)));
 
         AddDate(fields, StartDate, ApplicationProfileLocalization.Field("StartDate"), "green", "📅",
             Visible(profile, p => p.RequireStartDate, ApplicationProfileConfigurationResolver.ShowBusinessTrips, application),
@@ -778,6 +784,10 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
                 if (!Visible(profile, p => p.RequireProject, ApplicationProfileConfigurationResolver.ShowProjectContract, application))
                     return Hidden(out error);
                 return SetLookup<ProjectContract>(objectSpace, value, item => application.ProjectContract = item!, out error);
+            case Department:
+                if (!Visible(profile, p => p.RequireDepartment, ApplicationProfileConfigurationResolver.ShowDepartment, application))
+                    return Hidden(out error);
+                return SetLookup<Department>(objectSpace, value, item => application.Department = item, out error);
             case Urgency:
                 if (!Visible(profile, p => p.RequireUrgency, ApplicationProfileConfigurationResolver.ShowUrgency, application))
                     return Hidden(out error);
@@ -2026,6 +2036,7 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
         public IReadOnlyList<ApplicationWorkspaceLookupOption> VisaPeriods { get; init; } = [];
         public IReadOnlyList<ApplicationWorkspaceLookupOption> MigrationServices { get; init; } = [];
         public IReadOnlyList<ApplicationWorkspaceLookupOption> ProjectContracts { get; init; } = [];
+        public IReadOnlyList<ApplicationWorkspaceLookupOption> Departments { get; init; } = [];
         public IReadOnlyList<ApplicationWorkspaceLookupOption> Urgencies { get; init; } = [];
         public IReadOnlyList<ApplicationProfileWizardLookupItem> Cities { get; init; } = [];
         public IReadOnlyList<ApplicationProfileWizardLookupItem> RegionCatalog { get; init; } = [];
@@ -2054,6 +2065,7 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
                 VisaPeriods = LoadItems<VisaPeriod>(objectSpace),
                 MigrationServices = LoadItems<MigrationService>(objectSpace),
                 ProjectContracts = LoadItems<ProjectContract>(objectSpace),
+                Departments = LoadItems<Department>(objectSpace),
                 Urgencies = LoadItems<Urgency>(objectSpace),
                 Cities = ApplicationProfileWizardLookupData.LoadCities(objectSpace),
                 RegionCatalog = regions,

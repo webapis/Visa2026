@@ -1577,7 +1577,7 @@
                 "ShowCurrentVisa": true,
                 "ShowCurrentWorkPermitItem": true,
                 "ShowCurrentInvitationItem": false,
-                "ShowCurrentAddressOfResidence": true,
+                "ShowCurrentAddressOfResidence": false,
                 "ShowCurrentEmployeeContract": false,
                 "ShowCurrentMedicalRecord": false,
                 "ShowCurrentEducation": false,

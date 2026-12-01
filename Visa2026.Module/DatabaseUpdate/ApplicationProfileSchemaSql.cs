@@ -69,6 +69,8 @@ public static class ApplicationProfileSchemaSql
             "DefaultPurpose" character varying(700) NULL,
             "RequireProject" boolean NOT NULL DEFAULT false,
             "DefaultProjectContractId" uuid NULL,
+            "RequireDepartment" boolean NOT NULL DEFAULT false,
+            "DefaultDepartmentId" uuid NULL,
             "RequireUrgency" boolean NOT NULL DEFAULT false,
             "DefaultUrgencyId" uuid NULL,
             "RequireWorkPermitLocation" boolean NOT NULL DEFAULT false,
@@ -143,6 +145,7 @@ public static class ApplicationProfileSchemaSql
                 "ReviewPlanJson" text NULL,
                 "SortOrder" integer NOT NULL DEFAULT 0,
                 "ApplicableProjectContractId" uuid NULL,
+                "ApplicableDepartmentId" uuid NULL,
                 "ApplicableMigrationServiceId" uuid NULL,
                 CONSTRAINT "PK_ApplicationProfileTemplates" PRIMARY KEY ("ID"),
                 CONSTRAINT "FK_ApplicationProfileTemplates_ApplicationProfiles_ApplicationProfileId"
@@ -598,6 +601,18 @@ public static class ApplicationProfileSchemaSql
     internal const string EnsureTemplateApplicableProjectContractPostgres =
         """ALTER TABLE "ApplicationProfileTemplates" ADD COLUMN IF NOT EXISTS "ApplicableProjectContractId" uuid NULL;""";
 
+    internal const string EnsureTemplateApplicableDepartmentPostgres =
+        """ALTER TABLE "ApplicationProfileTemplates" ADD COLUMN IF NOT EXISTS "ApplicableDepartmentId" uuid NULL;""";
+
+    internal const string EnsureRequireDepartmentPostgres =
+        """ALTER TABLE "ApplicationProfiles" ADD COLUMN IF NOT EXISTS "RequireDepartment" boolean NOT NULL DEFAULT false;""";
+
+    internal const string EnsureDefaultDepartmentPostgres =
+        """ALTER TABLE "ApplicationProfiles" ADD COLUMN IF NOT EXISTS "DefaultDepartmentId" uuid NULL;""";
+
+    internal const string EnsureInstanceDepartmentPostgres =
+        """ALTER TABLE "ApplicationProfileInstances" ADD COLUMN IF NOT EXISTS "DepartmentID" uuid NULL;""";
+
     internal const string EnsureTemplateApplicableMigrationServicePostgres =
         """ALTER TABLE "ApplicationProfileTemplates" ADD COLUMN IF NOT EXISTS "ApplicableMigrationServiceId" uuid NULL;""";
 
@@ -736,7 +751,7 @@ public static class ApplicationProfileSchemaSql
     internal const string EnsureRequireAddress2Postgres =
         """ALTER TABLE "ApplicationProfiles" ADD COLUMN IF NOT EXISTS "RequireAddress2" boolean NOT NULL DEFAULT false;""";
 
-    /// <summary>One-time map from legacy person-step address flags onto RequireAddress1/2 when both new flags are still false.</summary>
+    /// <summary>One-time map from legacy person-step address flags onto RequireAddress1/2 when both new flags are still false. Cancellation (ActionFamily = 1) never collects case Address 1/2.</summary>
     internal const string BackfillRequireAddressFlagsFromLegacyPostgres = """
         UPDATE "ApplicationProfiles"
         SET
@@ -744,7 +759,18 @@ public static class ApplicationProfileSchemaSql
             "RequireAddress2" = CASE WHEN COALESCE("PersonAddressOfResidenceMaxCount", 1) >= 2 THEN true ELSE false END
         WHERE COALESCE("RequirePersonAddressOfResidence", false) = true
           AND COALESCE("RequireAddress1", false) = false
-          AND COALESCE("RequireAddress2", false) = false;
+          AND COALESCE("RequireAddress2", false) = false
+          AND COALESCE("ActionFamily", 0) <> 1;
+        """;
+
+    /// <summary>Cancellation templates do not show case Address 1 or Address 2. ActionFamily 1 = Cancellation.</summary>
+    internal const string ClearCancellationRequireAddressPostgres = """
+        UPDATE "ApplicationProfiles"
+        SET
+            "RequireAddress1" = false,
+            "RequireAddress2" = false
+        WHERE "ActionFamily" = 1
+          AND (COALESCE("RequireAddress1", false) = true OR COALESCE("RequireAddress2", false) = true);
         """;
 
     internal const string EnsureInstanceAddress1IdPostgres =
@@ -1002,6 +1028,10 @@ public static class ApplicationProfileSchemaSql
         ..EnsureInstanceLetterheadPostgresStatements,
         ..EnsureOrganizationCatalogPostgresStatements,
         EnsureTemplateApplicableProjectContractPostgres,
+        EnsureTemplateApplicableDepartmentPostgres,
+        EnsureRequireDepartmentPostgres,
+        EnsureDefaultDepartmentPostgres,
+        EnsureInstanceDepartmentPostgres,
         EnsureTemplateApplicableMigrationServicePostgres,
         EnsureTemplateRecycledAtUtcPostgres,
         EnsureTemplateRecycledByUserNamePostgres,
@@ -1043,6 +1073,7 @@ public static class ApplicationProfileSchemaSql
         EnsureRequireAddress1Postgres,
         EnsureRequireAddress2Postgres,
         BackfillRequireAddressFlagsFromLegacyPostgres,
+        ClearCancellationRequireAddressPostgres,
         EnsureInstanceAddress1IdPostgres,
         EnsureInstanceAddress2IdPostgres,
         EnsureInstanceAddress1DefaultTextPostgres,
@@ -1375,7 +1406,14 @@ public static class ApplicationProfileSchemaSql
                 RequireAddress2 = CASE WHEN COALESCE(PersonAddressOfResidenceMaxCount, 1) >= 2 THEN 1 ELSE 0 END
             WHERE COALESCE(RequirePersonAddressOfResidence, 0) = 1
               AND COALESCE(RequireAddress1, 0) = 0
-              AND COALESCE(RequireAddress2, 0) = 0;
+              AND COALESCE(RequireAddress2, 0) = 0
+              AND COALESCE(ActionFamily, 0) <> 1;
+
+            UPDATE dbo.ApplicationProfiles
+            SET RequireAddress1 = 0,
+                RequireAddress2 = 0
+            WHERE ActionFamily = 1
+              AND (COALESCE(RequireAddress1, 0) = 1 OR COALESCE(RequireAddress2, 0) = 1);
         END
 
         IF OBJECT_ID(N'dbo.ApplicationProfileInstances', N'U') IS NOT NULL

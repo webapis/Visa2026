@@ -1,3 +1,11 @@
+## 2026-12-01 — Cancellation templates hide case Address 1
+
+- **Need**: Create and case summary for cancelling a visa, invitation, work permit, border zone, or application still required Address 1 (Wiza we Iş Rugsatnamany Ýatyrmak showed Missing: Address 1).
+- **Fix**: Calik tenant JSON sets `RequireAddress1` false on every Cancellation row. `App_Cancel_Visa_and_WP` type flag `ShowCurrentAddressOfResidence` is false. Host-start SQL clears `RequireAddress1` / `RequireAddress2` where `ActionFamily` is Cancellation, and the legacy person-address backfill no longer turns those flags back on. People address of residence stays as catalogued.
+- **Officer**: Stop F5, rebuild, hard-refresh. Start Wiza we Iş Rugsatnamany Ýatyrmak (or any other Ýatyrmak template). Address 1 is not on the form. Purpose is still required. Invitation-receiving templates still show Address 1.
+- **Prevent**: Do not set `RequireAddress1` true on a Cancellation row. Do not let the legacy address backfill include `ActionFamily = 1`.
+- **Verify**: Module tests `ApplicationProfileTenantCatalogAddressPositionTests` and `ApplicationProfileCalikPersonLastCountSeedsTests` passed (session addr1cxl). Live create screen not re-clicked in this session.
+
 ## 2026-11-30 — Case dialog paints before issued rows and file bytes
 
 - **Need**: The case dialog stayed on “Opening case…” until every issued-record grid and every progress file had been read.

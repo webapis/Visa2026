@@ -143,6 +143,7 @@ public static class ApplicationProfileFromApplicationTypeMapper
         profile.RequireBusinessTripAddress = type.ShowBusinessTrips;
         profile.RequirePurpose = type.ShowBusinessTrips;
         profile.RequireProject = type.ShowProjectContract;
+        profile.RequireDepartment = type.ShowProjectContract;
         profile.RequireUrgency = type.ShowUrgency;
         profile.RequireWorkPermitLocation = ApplicationProfileConfigurationResolver.RequireWorkPermitLocationWhenProducingWorkPermit(
             profile.ProduceWorkPermit,

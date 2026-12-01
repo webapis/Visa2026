@@ -226,13 +226,14 @@ public static class ApplicationProfileNestedTemplateCatalogHelper
         var route = ApplicationProfileConfigurationResolver.GetProgressRoute(application);
         if (route == ApplicationProfileInstanceProgressRouteKind.ViaMinistries)
         {
-            var requiredId = template.ApplicableProjectContractId
-                ?? template.ApplicableProjectContract?.ID;
-            if (!requiredId.HasValue || requiredId.Value == Guid.Empty)
-                return true;
+            if (!MatchesOptionalLookup(
+                    template.ApplicableProjectContractId ?? template.ApplicableProjectContract?.ID,
+                    application?.ProjectContract?.ID))
+                return false;
 
-            var instanceId = application?.ProjectContract?.ID;
-            return instanceId.HasValue && instanceId.Value == requiredId.Value;
+            return MatchesOptionalLookup(
+                template.ApplicableDepartmentId ?? template.ApplicableDepartment?.ID,
+                application?.Department?.ID);
         }
 
         if (route == ApplicationProfileInstanceProgressRouteKind.DirectToMigrationService)
@@ -247,6 +248,15 @@ public static class ApplicationProfileNestedTemplateCatalogHelper
         }
 
         return true;
+    }
+
+    /// <summary>Empty required id matches every instance. A set id matches only that lookup.</summary>
+    private static bool MatchesOptionalLookup(Guid? requiredId, Guid? instanceId)
+    {
+        if (!requiredId.HasValue || requiredId.Value == Guid.Empty)
+            return true;
+
+        return instanceId.HasValue && instanceId.Value == requiredId.Value;
     }
 
     public static string BuildEntryKey(ApplicationProfileTemplate template) =>

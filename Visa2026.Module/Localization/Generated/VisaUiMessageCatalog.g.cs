@@ -1804,6 +1804,13 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Taslama",
             ["ru-RU"] = "Проект",
         },
+        ["ApplicationProfile.Field.Department"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Department",
+            ["tr-TR"] = "Departman",
+            ["tk-TM"] = "Bölüm",
+            ["ru-RU"] = "Отдел",
+        },
         ["ApplicationProfile.Field.Purpose"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Purpose",
@@ -20332,6 +20339,27 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Yalnız çalışma alanı bağlamı. Sarı işaretler dosyadaki örneği kullanır, bu davanın kişilerini değil.",
             ["tk-TM"] = "Diňe iş meýdany konteksti. Sary bellikler faýldaky nusgany ulanýar, bu ýüztutmanyň adamlaryny däl.",
             ["ru-RU"] = "Только контекст рабочего места. Жёлтые метки берут образец из файла, а не людей этого дела.",
+        },
+        ["TemplateScan.Field.Department"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Department",
+            ["tr-TR"] = "Departman",
+            ["tk-TM"] = "Bölüm",
+            ["ru-RU"] = "Отдел",
+        },
+        ["TemplateScan.Field.AllDepartments"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "All departments",
+            ["tr-TR"] = "Tüm departmanlar",
+            ["tk-TM"] = "Ähli bölümler",
+            ["ru-RU"] = "Все отделы",
+        },
+        ["TemplateScan.Hint.Departments"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "All departments = every department of the matching project. Pick one department to show this template only on that subcontract.",
+            ["tr-TR"] = "Tüm departmanlar = eşleşen projenin her departmanı. Şablonu yalnızca o alt yüklenicide göstermek için bir departman seçin.",
+            ["tk-TM"] = "Ähli bölümler = gabat gelýän taslamanyň ähli bölümleri. Şablony diňe şol kiçi taslamada görkezmek üçin bir bölüm saýlaň.",
+            ["ru-RU"] = "Все отделы = каждый отдел подходящего проекта. Выберите отдел, чтобы показывать шаблон только на этом субподряде.",
         },
         ["TemplateScan.Hint.Contracts"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

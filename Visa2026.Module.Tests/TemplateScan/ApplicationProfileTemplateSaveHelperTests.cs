@@ -37,6 +37,7 @@ public class ApplicationProfileTemplateSaveHelperTests
         {
             CatalogScope = ApplicationProfileTemplateCatalogScope.Global,
             ApplicableProjectContractId = contractId,
+            ApplicableDepartmentId = Guid.NewGuid(),
         };
 
         ApplicationProfileTemplateSaveHelper.ApplyCatalogApplicability(
@@ -47,6 +48,7 @@ public class ApplicationProfileTemplateSaveHelperTests
             migrationServiceId: null);
 
         Assert.Null(template.ApplicableProjectContractId);
+        Assert.Null(template.ApplicableDepartmentId);
         Assert.Null(template.ApplicableMigrationServiceId);
     }
 
@@ -68,6 +70,51 @@ public class ApplicationProfileTemplateSaveHelperTests
 
         Assert.Equal(contractId, template.ApplicableProjectContractId);
         Assert.Null(template.ApplicableMigrationServiceId);
+        Assert.Null(template.ApplicableDepartmentId);
+    }
+
+    [Fact]
+    public void ApplyCatalogApplicability_ProfileSpecific_DepartmentNarrowsProject()
+    {
+        var contractId = Guid.NewGuid();
+        var departmentId = Guid.NewGuid();
+        var template = new ApplicationProfileTemplate
+        {
+            CatalogScope = ApplicationProfileTemplateCatalogScope.ProfileSpecific,
+        };
+
+        ApplicationProfileTemplateSaveHelper.ApplyCatalogApplicability(
+            template,
+            objectSpace: null,
+            ApplicationProfileTemplateCatalogScope.ProfileSpecific,
+            contractId,
+            migrationServiceId: null,
+            departmentId);
+
+        Assert.Equal(contractId, template.ApplicableProjectContractId);
+        Assert.Equal(departmentId, template.ApplicableDepartmentId);
+    }
+
+    [Fact]
+    public void ApplyCatalogApplicability_DirectMigration_ClearsDepartment()
+    {
+        var serviceId = Guid.NewGuid();
+        var template = new ApplicationProfileTemplate
+        {
+            CatalogScope = ApplicationProfileTemplateCatalogScope.ProfileSpecific,
+            ApplicableDepartmentId = Guid.NewGuid(),
+        };
+
+        ApplicationProfileTemplateSaveHelper.ApplyCatalogApplicability(
+            template,
+            objectSpace: null,
+            ApplicationProfileTemplateCatalogScope.ProfileSpecific,
+            projectContractId: null,
+            serviceId,
+            Guid.NewGuid());
+
+        Assert.Equal(serviceId, template.ApplicableMigrationServiceId);
+        Assert.Null(template.ApplicableDepartmentId);
     }
 
     [Fact]

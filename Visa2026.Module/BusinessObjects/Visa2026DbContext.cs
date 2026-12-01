@@ -1057,6 +1057,10 @@ namespace Visa2026.Module.BusinessObjects
                     .WithMany()
                     .HasForeignKey(t => t.ApplicableProjectContractId)
                     .OnDelete(DeleteBehavior.SetNull);
+                b.HasOne(t => t.ApplicableDepartment)
+                    .WithMany()
+                    .HasForeignKey(t => t.ApplicableDepartmentId)
+                    .OnDelete(DeleteBehavior.SetNull);
                 b.HasOne(t => t.ApplicableMigrationService)
                     .WithMany()
                     .HasForeignKey(t => t.ApplicableMigrationServiceId)

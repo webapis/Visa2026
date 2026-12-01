@@ -83,6 +83,22 @@
                                         }
                                     </select>
                                 </div>
+                                @if (_isViaMinistry)
+                                {
+                                    <div class="tas-field tas-field--nested">
+                                        <span class="tas-field__label">
+                                            @DepartmentTitle
+                                            <button type="button" class="tas-tip" data-tip="@DepartmentHint" aria-label="@DepartmentHint">?</button>
+                                        </span>
+                                        <select class="tas-input" value="@_departmentId" @onchange="OnDepartmentChanged">
+                                            <option value="">@DepartmentEmptyLabel</option>
+                                            @foreach (var item in _departmentLookups)
+                                            {
+                                                <option value="@item.Id.ToString("D")">@item.DisplayName</option>
+                                            }
+                                        </select>
+                                    </div>
+                                }
                             }
                         </div>
 
@@ -581,6 +597,9 @@
     private string _applicabilityId = string.Empty;
     private IReadOnlyList<ApplicationProfileWizardLookupItem> _applicabilityLookups =
         Array.Empty<ApplicationProfileWizardLookupItem>();
+    private string _departmentId = string.Empty;
+    private IReadOnlyList<ApplicationProfileWizardLookupItem> _departmentLookups =
+        Array.Empty<ApplicationProfileWizardLookupItem>();
     private ApplicationProfileTemplateDataScope _dataScope = ApplicationProfileTemplateDataScope.Both;
     private bool _dataScopeChosen;
     private ScanKind _scanKind = ScanKind.FilledSample;
@@ -692,7 +711,8 @@
         Guid? applicableMigrationServiceId = null,
         bool fromYellowSource = false,
         string? reviewPlanJson = null,
-        byte[]? mappedTemplateBytes = null)
+        byte[]? mappedTemplateBytes = null,
+        Guid? applicableDepartmentId = null)
     {
         ArgumentNullException.ThrowIfNull(content);
         if (content.Length == 0)
@@ -713,6 +733,9 @@
         _dataScopeChosen = true;
         _catalogScope = catalogScope;
         _applicabilityId = FormatApplicabilityId(applicableProjectContractId, applicableMigrationServiceId);
+        _departmentId = applicableDepartmentId is Guid departmentId && departmentId != Guid.Empty
+            ? departmentId.ToString("D")
+            : string.Empty;
         await RestoreApprovedReviewAsync();
     }
 
@@ -758,6 +781,8 @@
         _isViaMinistry = false;
         _applicabilityId = string.Empty;
         _applicabilityLookups = Array.Empty<ApplicationProfileWizardLookupItem>();
+        _departmentId = string.Empty;
+        _departmentLookups = Array.Empty<ApplicationProfileWizardLookupItem>();
         _dataScope = ApplicationProfileTemplateDataScope.Both;
         _dataScopeChosen = false;
         _scanKind = ScanKind.FilledSample;
@@ -852,17 +877,35 @@
             ? ParseApplicabilityId()
             : null;
 
+    private Guid? SelectedDepartmentId =>
+        _catalogScope == ApplicationProfileTemplateCatalogScope.ProfileSpecific && _isViaMinistry
+            ? ParseDepartmentId()
+            : null;
+
+    private string DepartmentTitle => Msg("TemplateScan.Field.Department");
+
+    private string DepartmentEmptyLabel => Msg("TemplateScan.Field.AllDepartments");
+
+    private string DepartmentHint => Msg("TemplateScan.Hint.Departments");
+
     private Guid? ParseApplicabilityId() =>
         Guid.TryParse(_applicabilityId, out var id) && id != Guid.Empty ? id : null;
 
+    private Guid? ParseDepartmentId() =>
+        Guid.TryParse(_departmentId, out var id) && id != Guid.Empty ? id : null;
+
     private void OnApplicabilityChanged(ChangeEventArgs e) =>
         _applicabilityId = e.Value?.ToString() ?? string.Empty;
+
+    private void OnDepartmentChanged(ChangeEventArgs e) =>
+        _departmentId = e.Value?.ToString() ?? string.Empty;
 
     private void BindApplicabilityFromProfile(ApplicationProfile profile, IObjectSpace objectSpace)
     {
         _isViaMinistry = profile.ProgressRoute == ApplicationProfileInstanceProgressRouteKind.ViaMinistries;
         _applicabilityLookups = Array.Empty<ApplicationProfileWizardLookupItem>();
         _applicabilityId = string.Empty;
+        BindDepartments(objectSpace);
     }
 
     private void BindApplicabilityFromInstance(
@@ -878,6 +921,15 @@
             instance,
             _isViaMinistry);
         _applicabilityId = string.Empty;
+        BindDepartments(objectSpace);
+    }
+
+    private void BindDepartments(IObjectSpace objectSpace)
+    {
+        _departmentId = string.Empty;
+        _departmentLookups = _isViaMinistry
+            ? ApplicationProfileWizardLookupData.LoadDepartments(objectSpace)
+            : Array.Empty<ApplicationProfileWizardLookupItem>();
     }
 
     private string FormatApplicabilityId(Guid? projectContractId, Guid? migrationServiceId)
@@ -2129,6 +2181,7 @@
                     : ScanApprovedReviewSnapshot.Serialize(_fieldPlan),
                 TemplateKind = _outcome.TemplateKind,
                 ApplicableProjectContractId = SelectedProjectContractId,
+                ApplicableDepartmentId = SelectedDepartmentId,
                 ApplicableMigrationServiceId = SelectedMigrationServiceId,
                 AllowOverwriteByName = overwriteSameName,
             });

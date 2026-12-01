@@ -630,6 +630,8 @@ namespace Visa2026.Module.BusinessObjects
                 Urgency = applicationProfile.DefaultUrgency;
             if (applicationProfile.DefaultProjectContract != null)
                 ProjectContract = applicationProfile.DefaultProjectContract;
+            if (applicationProfile.DefaultDepartment != null)
+                Department = applicationProfile.DefaultDepartment;
             if (applicationProfile.DefaultMigrationService != null)
                 MigrationService = applicationProfile.DefaultMigrationService;
             if (applicationProfile.DefaultEntryCheckPoint != null)
@@ -848,6 +850,24 @@ namespace Visa2026.Module.BusinessObjects
         [Browsable(false)]
         [NotMapped]
         public IList<ProjectContract> AvailableProjectContracts => LoadAvailableProjectContracts();
+
+        [Browsable(false)]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [NotMapped]
+        public bool IsDepartmentLocked =>
+            ApplicationProfileConfigurationResolver.ShowDepartment(this) && IsLockedAfterOfficePreparation;
+
+        [Appearance("DepartmentVisible", Visibility = DevExpress.ExpressApp.Editors.ViewItemVisibility.Hide, Criteria = "!CfgShowDepartment", Context = "DetailView")]
+        [VisibleInListView(false)]
+        [ImmediatePostData]
+        [DataSourceProperty(nameof(AvailableDepartments))]
+        [XafDisplayName("Department")]
+        public virtual Department? Department { get; set; }
+
+        [Browsable(false)]
+        [NotMapped]
+        public IList<Department> AvailableDepartments => LoadAvailableDepartments();
 
         [Browsable(false)]
         [Aggregated]
@@ -2076,6 +2096,17 @@ namespace Visa2026.Module.BusinessObjects
             return objectSpace.GetObjectsQuery<ProjectContract>()
                 .Where(contract => contract.IsActive)
                 .OrderBy(contract => contract.NameTm)
+                .ToList();
+        }
+
+        private IList<Department> LoadAvailableDepartments()
+        {
+            var objectSpace = ObjectSpaceHelper.Get(this);
+            if (objectSpace == null)
+                return Array.Empty<Department>();
+
+            return objectSpace.GetObjectsQuery<Department>()
+                .OrderBy(department => department.NameTm)
                 .ToList();
         }
 

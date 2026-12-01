@@ -161,6 +161,7 @@ flowchart LR
 | Can leave Overview with empty Case summary | Office preparation + red tiles | `ApplicationWorkspaceCaseSummaryCompletenessGate`; People & links stay open |
 | People & links zeros look like filled tiles | Short tiles red; nav red count or green check | `ApplicationWorkspacePeopleLinksCompleteness`; `cw-link-tile.is-empty` |
 | Cancel-visa People & links Education is red 0 | Education is off for `cancel_visa` / `cancel_visa_wp`. Restart after rebuild so catalog sync writes the locked template | Tenant JSON + `ApplicationProfileEducationPolicy` |
+| Cancellation create/overview still asks for Address 1 | Case Address 1 is off for every Cancellation template (visa, invitation, work permit, border zone, application, Seretmezlik). People address stays on | Tenant JSON `RequireAddress1` false + `ClearCancellationRequireAddressPostgres` |
 | FM child Education tile is red 0 | Child dependent (age under 18 or Çaga) does not need an Education BO. Caption-only **Çaga**; do not turn RequirePersonEducation off | `ChildDependentEducationCaption` + CaseBuilder |
 | Adult FM has no Education after create | Creating an 18+ family member should auto-add Orta / Orta mekdep / Orta bilim. Children stay empty | `FamilyMemberDefaultEducation` |
 | FM Education shows Tehniki howpsuzlyk… instead of Orta bilim | Adult FM lookups are forced to Orta / Orta mekdep / Orta bilim. Rebuild DataImporter and run `--correct-visa2014-family-member-education` | `calikFamilyMemberAdultEducationDefaults` |

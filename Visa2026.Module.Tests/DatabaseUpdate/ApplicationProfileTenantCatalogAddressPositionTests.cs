@@ -23,11 +23,11 @@ public class ApplicationProfileTenantCatalogAddressPositionTests
             var isChangeInvitation =
                 string.Equals(row.ProfileCatalogKey, "App_Change_Inv", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(row.Code, "change_invitation", StringComparison.OrdinalIgnoreCase);
-            if (isChangeInvitation)
-            {
+            var isCancellation = string.Equals(row.ActionFamily, "Cancellation", StringComparison.OrdinalIgnoreCase);
+            if (isChangeInvitation || isCancellation)
                 Assert.False(row.RequireAddress1, row.Code);
-                continue;
-            }
+
+            ApplicationProfileCalikPersonLastCountSeeds.Apply(row);
 
             var collectsStay = ApplicationProfileInvitationAddressPolicy.CollectsInvitationStay(
                 row.ProfileCatalogKey, row.Code);

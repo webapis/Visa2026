@@ -246,6 +246,8 @@ public static class ApplicationProfileWizardTemplateScopeHelper
     {
         nested.ApplicableProjectContract = null;
         nested.ApplicableProjectContractId = null;
+        nested.ApplicableDepartment = null;
+        nested.ApplicableDepartmentId = null;
         nested.ApplicableMigrationService = null;
         nested.ApplicableMigrationServiceId = null;
     }

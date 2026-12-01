@@ -266,6 +266,14 @@ public class ApplicationProfile : BaseObject
     public virtual ProjectContract? DefaultProjectContract { get; set; }
     public virtual Guid? DefaultProjectContractId { get; set; }
 
+    /// <summary>
+    /// Subcontract under Project. Shown on via-ministry instances that already show Project.
+    /// Further narrows which profile templates are visible on a case.
+    /// </summary>
+    public virtual bool RequireDepartment { get; set; }
+    public virtual Department? DefaultDepartment { get; set; }
+    public virtual Guid? DefaultDepartmentId { get; set; }
+
     public virtual bool RequireUrgency { get; set; }
     public virtual Urgency? DefaultUrgency { get; set; }
     public virtual Guid? DefaultUrgencyId { get; set; }
@@ -604,10 +612,17 @@ public class ApplicationProfileTemplate : BaseObject
 
     /// <summary>
     /// Profile-specific only. When set, the template is visible on instances whose Project contract matches (Via ministry).
-    /// Empty means visible for every instance of this profile.
+    /// Empty means every project. <see cref="ApplicableDepartment"/> narrows that match further.
     /// </summary>
     public virtual ProjectContract? ApplicableProjectContract { get; set; }
     public virtual Guid? ApplicableProjectContractId { get; set; }
+
+    /// <summary>
+    /// Profile-specific only, via ministry. Subcontract under <see cref="ApplicableProjectContract"/>.
+    /// When set, the instance Department must match as well. Empty means every department of the matching project.
+    /// </summary>
+    public virtual Department? ApplicableDepartment { get; set; }
+    public virtual Guid? ApplicableDepartmentId { get; set; }
 
     /// <summary>
     /// Profile-specific only. When set, the template is visible on instances whose Migration service matches (Direct migration).
@@ -1127,6 +1142,8 @@ public static class ApplicationProfileLockHelper
         || !string.Equals(original.DefaultPurpose, current.DefaultPurpose, StringComparison.Ordinal)
         || original.RequireProject != current.RequireProject
         || original.DefaultProjectContractId != current.DefaultProjectContractId
+        || original.RequireDepartment != current.RequireDepartment
+        || original.DefaultDepartmentId != current.DefaultDepartmentId
         || original.RequireUrgency != current.RequireUrgency
         || original.DefaultUrgencyId != current.DefaultUrgencyId
         || original.RequireWorkPermitLocation != current.RequireWorkPermitLocation

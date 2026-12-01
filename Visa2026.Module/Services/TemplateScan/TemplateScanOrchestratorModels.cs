@@ -99,6 +99,8 @@ public sealed class TemplateScanSaveRequest
 
     public Guid? ApplicableProjectContractId { get; init; }
 
+    public Guid? ApplicableDepartmentId { get; init; }
+
     public Guid? ApplicableMigrationServiceId { get; init; }
 
     /// <summary>

@@ -125,6 +125,24 @@
     "tk-TM": "Migrasiýa gullugy",
     "ru-RU": "Миграционная служба"
   },
+  "TemplateScan.Field.Department": {
+    "en-US": "Department",
+    "tr-TR": "Departman",
+    "tk-TM": "Bölüm",
+    "ru-RU": "Отдел"
+  },
+  "TemplateScan.Field.AllDepartments": {
+    "en-US": "All departments",
+    "tr-TR": "Tüm departmanlar",
+    "tk-TM": "Ähli bölümler",
+    "ru-RU": "Все отделы"
+  },
+  "TemplateScan.Hint.Departments": {
+    "en-US": "All departments = every department of the matching project. Pick one department to show this template only on that subcontract.",
+    "tr-TR": "Tüm departmanlar = eşleşen projenin her departmanı. Şablonu yalnızca o alt yüklenicide göstermek için bir departman seçin.",
+    "tk-TM": "Ähli bölümler = gabat gelýän taslamanyň ähli bölümleri. Şablony diňe şol kiçi taslamada görkezmek üçin bir bölüm saýlaň.",
+    "ru-RU": "Все отделы = каждый отдел подходящего проекта. Выберите отдел, чтобы показывать шаблон только на этом субподряде."
+  },
   "TemplateScan.Field.AllContracts": {
     "en-US": "All contracts",
     "tr-TR": "Tüm proje sözleşmeleri",

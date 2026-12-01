@@ -161,6 +161,13 @@ public static class ApplicationProfileConfigurationResolver
     public static bool ShowProjectContract(ApplicationProfileInstance? application) =>
         Resolve(application, p => p.RequireProject, t => t.ShowProjectContract);
 
+    /// <summary>
+    /// Department (subcontract) is shown wherever Project is shown: the profile Use flag,
+    /// or the legacy type's project flag when the instance has no profile yet.
+    /// </summary>
+    public static bool ShowDepartment(ApplicationProfileInstance? application) =>
+        Resolve(application, p => p.RequireDepartment, t => t.ShowProjectContract);
+
     public static bool ShowUrgency(ApplicationProfileInstance? application) =>
         Resolve(application, p => p.RequireUrgency, t => t.ShowUrgency);
 

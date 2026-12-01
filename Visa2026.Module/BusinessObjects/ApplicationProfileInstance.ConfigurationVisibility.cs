@@ -46,6 +46,11 @@ public partial class ApplicationProfileInstance
 
     [Browsable(false)]
     [NotMapped]
+    public bool CfgShowDepartment =>
+        ApplicationProfileConfigurationResolver.ShowDepartment(this);
+
+    [Browsable(false)]
+    [NotMapped]
     public bool CfgShowUrgency => ApplicationProfileConfigurationResolver.ShowUrgency(this);
 
     [Browsable(false)]

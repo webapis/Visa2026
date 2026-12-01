@@ -102,6 +102,7 @@ public sealed class ApplicationWorkspaceQueryService : IApplicationWorkspaceQuer
                 .Include(a => a.VisaCategory)
                 .Include(a => a.VisaPeriod)
                 .Include(a => a.ProjectContract)
+                .Include(a => a.Department)
                 .Include(a => a.Urgency)
                 .Include(a => a.MigrationService)
                 .Include(a => a.FromCity)
