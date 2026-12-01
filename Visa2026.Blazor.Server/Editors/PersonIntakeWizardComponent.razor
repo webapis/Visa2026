@@ -17,6 +17,8 @@
 @using Visa2026.Module.Services.PersonLinkedDocuments
 @using Visa2026.Module.Services.PreviewSlot
 @using Visa2026.Module.Services.StateEvaluation
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 @if (Person == null)
 {
@@ -30,18 +32,21 @@ else
     var findings = PersonIntakeCompleteness.Evaluate(Person, State.PendingKeys, State.DraftSatisfiedKeys());
     var unresolved = findings.Where(f => f.State == PersonIntakeItemState.Unresolved).ToList();
     var pending = findings.Where(f => f.State == PersonIntakeItemState.Pending).ToList();
-    var blocksSave = unresolved.Any(f => !f.CanDefer);
 
-    <div class="person-intake-wizard" @oninput="MarkUnsaved" @onchange="MarkUnsaved">
+    <div class="person-intake-wizard"
+         @onchange="MarkUnsaved"
+         @onkeydown:stopPropagation="true"
+         @onkeyup:stopPropagation="true">
         <DetailRecordRibbon RecordTitle="@PersonHeading"
                             IsDirty="@State.Unsaved"
-                            CanSave="@(State.Unsaved && !blocksSave)"
+                            CanSave="@CanSaveNow"
                             CanWrite="@(!Access.IsViewOnly)"
                             CanCreate="@(!Access.IsViewOnly && NewRequested.HasDelegate)"
                             CanDelete="@Access.CanDeletePerson"
                             TrySave="TrySaveAsync"
                             CloseRequested="CloseRequested"
                             NewRequested="NewRequested"
+                            StayOrLeave="true"
                             DeleteRequested="DeleteRequested" />
         <header class="person-intake-wizard__header">
             <div class="person-intake-wizard__who">
@@ -573,6 +578,7 @@ else
     [Parameter] public EventCallback NewRequested { get; set; }
     [Parameter] public EventCallback CloseRequested { get; set; }
     [Parameter] public EventCallback DeleteRequested { get; set; }
+    [Parameter] public EventCallback<bool> UnsavedChanged { get; set; }
 
     private int _stepIndex;
     private bool _showLookupTools;
@@ -1151,11 +1157,53 @@ else
         return !State.Unsaved;
     }
 
+    private bool CanSaveNow => State.Unsaved && Person != null;
+
+    private void ApplyTypedText(Action<string> assign, string? raw)
+    {
+        assign(raw ?? string.Empty);
+        MarkUnsaved();
+    }
+
     private void MarkUnsaved()
     {
         if (Access.IsViewOnly || State.Unsaved)
             return;
         State.Unsaved = true;
+        _ = UnsavedChanged.InvokeAsync(true);
+    }
+
+    private bool _leaveHook;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var warn = Person != null && State.Unsaved;
+        if (warn == _leaveHook)
+            return;
+        _leaveHook = warn;
+        try
+        {
+            await JS.InvokeVoidAsync("visaIntakeLeave.set", warn);
+        }
+        catch
+        {
+            // The page script is missing during a partial render.
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (!_leaveHook)
+            return;
+        _leaveHook = false;
+        try
+        {
+            await JS.InvokeVoidAsync("visaIntakeLeave.set", false);
+        }
+        catch
+        {
+            // The circuit is already gone.
+        }
     }
 
     protected override void OnParametersSet()
@@ -1334,28 +1382,13 @@ else
         switch (key)
         {
             case PersonPendingTargets.FirstName:
-                builder.OpenElement(seq++, "input");
-                builder.AddAttribute(seq++, "class", FilledCss(css, Person.FirstName));
-                builder.AddAttribute(seq++, "disabled", locked);
-                builder.AddAttribute(seq++, "value", Person.FirstName ?? string.Empty);
-                builder.AddAttribute(seq++, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, e => Person.FirstName = e.Value?.ToString()));
-                builder.CloseElement();
+                AddQuietText(builder, ref seq, css, locked, Person.FirstName, value => Person.FirstName = value);
                 break;
             case PersonPendingTargets.LastName:
-                builder.OpenElement(seq++, "input");
-                builder.AddAttribute(seq++, "class", FilledCss(css, Person.LastName));
-                builder.AddAttribute(seq++, "disabled", locked);
-                builder.AddAttribute(seq++, "value", Person.LastName ?? string.Empty);
-                builder.AddAttribute(seq++, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, e => Person.LastName = e.Value?.ToString()));
-                builder.CloseElement();
+                AddQuietText(builder, ref seq, css, locked, Person.LastName, value => Person.LastName = value);
                 break;
             case PersonPendingTargets.MiddleName:
-                builder.OpenElement(seq++, "input");
-                builder.AddAttribute(seq++, "class", FilledCss(css, Person.MiddleName));
-                builder.AddAttribute(seq++, "disabled", locked);
-                builder.AddAttribute(seq++, "value", Person.MiddleName ?? string.Empty);
-                builder.AddAttribute(seq++, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, e => Person.MiddleName = e.Value?.ToString()));
-                builder.CloseElement();
+                AddQuietText(builder, ref seq, css, locked, Person.MiddleName, value => Person.MiddleName = value);
                 break;
             case PersonPendingTargets.DateOfBirth:
                 builder.OpenComponent<OfficerDateEdit>(seq++);
@@ -1365,6 +1398,7 @@ else
                     Person.DateOfBirth = value ?? default;
                     if (Person.DateOfBirth != default)
                         State.PendingKeys.Remove(PersonPendingTargets.DateOfBirth);
+                    MarkUnsaved();
                 }));
                 builder.AddAttribute(seq++, nameof(OfficerDateEdit.CssClass), "person-intake-wizard__input");
                 builder.AddAttribute(seq++, nameof(OfficerDateEdit.Enabled), !locked);
@@ -1769,6 +1803,7 @@ else
     private Task RemoveFamilyRelationDocument(Guid id)
     {
         State.OtherDrafts.FamilyRelationDocuments.RemoveAll(c => c.Id == id);
+        MarkUnsaved();
         _familyDocStatus = State.OtherDrafts.FamilyRelationDocuments.Count == 0
             ? string.Empty
             : PersonIntakeText.Format("Files.Ready", State.OtherDrafts.FamilyRelationDocuments.Count);
@@ -1857,6 +1892,9 @@ else
                 Person.SponsoringEmployee = id is Guid guid && guid != Guid.Empty
                     ? ObjectSpace.GetObjectByKey<Person>(guid)
                     : null;
+                if (Person.SponsoringEmployee != null)
+                    State.PendingKeys.Remove(PersonPendingTargets.SponsoringEmployee);
+                MarkUnsaved();
             }));
         builder.AddAttribute(seq++, nameof(PersonIntakeSearchableLookup.CssClass), css);
         builder.AddAttribute(seq++, nameof(PersonIntakeSearchableLookup.Enabled), !deferred);
@@ -2009,12 +2047,23 @@ else
         string value,
         Action<string> assign)
     {
-        builder.OpenElement(seq++, "input");
-        builder.AddAttribute(seq++, "class", FilledCss(css, value));
-        builder.AddAttribute(seq++, "disabled", deferred);
-        builder.AddAttribute(seq++, "value", value);
-        builder.AddAttribute(seq++, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, e => assign(e.Value?.ToString() ?? string.Empty)));
-        builder.CloseElement();
+        AddQuietText(builder, ref seq, css, deferred, value, assign);
+    }
+
+    private void AddQuietText(
+        RenderTreeBuilder builder,
+        ref int seq,
+        string css,
+        bool locked,
+        string? value,
+        Action<string> assign)
+    {
+        builder.OpenComponent<IntakeTextInput>(seq++);
+        builder.AddAttribute(seq++, nameof(IntakeTextInput.CssClass), FilledCss(css, value));
+        builder.AddAttribute(seq++, nameof(IntakeTextInput.Disabled), locked);
+        builder.AddAttribute(seq++, nameof(IntakeTextInput.Value), value ?? string.Empty);
+        builder.AddAttribute(seq++, nameof(IntakeTextInput.ValueChanged), EventCallback.Factory.Create<string>(this, typed => ApplyTypedText(assign, typed)));
+        builder.CloseComponent();
     }
 
     private string GetScalar(string key)

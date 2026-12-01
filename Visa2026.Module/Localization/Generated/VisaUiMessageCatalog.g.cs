@@ -15209,6 +15209,34 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "{0} bölüme heniz baha ýa-da \"Alynmady\" belligi gerek.",
             ["ru-RU"] = "Пунктов без значения или отметки «Не получено»: {0}.",
         },
+        ["PersonIntake.Leave.Title"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Leave this screen?",
+            ["tr-TR"] = "Bu ekrandan çıkılsın mı?",
+            ["tk-TM"] = "Bu ekrandan çykylsynmy?",
+            ["ru-RU"] = "Выйти с этого экрана?",
+        },
+        ["PersonIntake.Leave.Body"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "There are unsaved changes. Leave and discard them?",
+            ["tr-TR"] = "Kaydedilmemiş değişiklikler var. Çıkıp silinsin mi?",
+            ["tk-TM"] = "Ýazdyrylmadyk üýtgeşmeler bar. Çykyp taşlansynmy?",
+            ["ru-RU"] = "Есть несохраненные изменения. Выйти и отменить их?",
+        },
+        ["PersonIntake.Leave.Stay"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Stay",
+            ["tr-TR"] = "Kal",
+            ["tk-TM"] = "Gal",
+            ["ru-RU"] = "Остаться",
+        },
+        ["PersonIntake.Leave.Leave"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Leave",
+            ["tr-TR"] = "Çık",
+            ["tk-TM"] = "Çyk",
+            ["ru-RU"] = "Выйти",
+        },
         ["PersonIntake.Status.Added"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Added",

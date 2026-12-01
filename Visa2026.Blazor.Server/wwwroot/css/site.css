@@ -5687,8 +5687,24 @@ button.lv-progress-step__files {
     min-height: 32rem;
 }
 
-.dxbl-popup.xafPopup:has(.person-intake-wizard) .dxbl-popup-footer {
+.dxbl-popup.xafPopup:has(.person-intake-wizard) {
+    pointer-events: auto;
+}
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .person-intake-wizard,
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .person-intake-wizard input,
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .person-intake-wizard select,
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .person-intake-wizard textarea,
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .person-intake-wizard button {
+    pointer-events: auto;
+    user-select: text;
+}
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .dxbl-popup-footer,
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .dxbl-modal-footer {
     display: none;
+}
+body:has(.dxbl-popup.xafPopup .person-intake-wizard) .dxbl-dropdown,
+body:has(.dxbl-popup.xafPopup .person-intake-wizard) .dxbl-popup-portal {
+    z-index: 5000;
 }
 .dxbl-popup.xafPopup:has(.person-intake-wizard) .dxbl-popup-body,
 .dxbl-popup.xafPopup:has(.person-intake-wizard) .dxbl-popup-body-content {
@@ -5988,16 +6004,16 @@ body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.p
     opacity: 0.72;
 }
 
-.person-intake-wizard__nav-item.is-editable {
+.person-intake-wizard__nav-item.is-editable.is-done {
     border-color: rgba(61, 214, 140, 0.55);
 }
 
-.person-intake-wizard__nav-item.is-editable .person-intake-wizard__nav-label,
-.person-intake-wizard__nav-item.is-editable .person-intake-wizard__nav-badge {
+.person-intake-wizard__nav-item.is-editable.is-done .person-intake-wizard__nav-label,
+.person-intake-wizard__nav-item.is-editable.is-done .person-intake-wizard__nav-badge {
     color: #3dd68c;
 }
 
-.person-intake-wizard__nav-item.is-editable.is-active {
+.person-intake-wizard__nav-item.is-editable.is-done.is-active {
     border-color: #3dd68c;
     background: rgba(61, 214, 140, 0.14);
 }
@@ -6697,16 +6713,16 @@ body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.p
     border-color: rgba(20, 32, 51, 0.12);
 }
 
-.dxbl-theme-fluent-mode-light .person-intake-wizard__nav-item.is-editable {
+.dxbl-theme-fluent-mode-light .person-intake-wizard__nav-item.is-editable.is-done {
     border-color: rgba(21, 115, 71, 0.45);
 }
 
-.dxbl-theme-fluent-mode-light .person-intake-wizard__nav-item.is-editable .person-intake-wizard__nav-label,
-.dxbl-theme-fluent-mode-light .person-intake-wizard__nav-item.is-editable .person-intake-wizard__nav-badge {
+.dxbl-theme-fluent-mode-light .person-intake-wizard__nav-item.is-editable.is-done .person-intake-wizard__nav-label,
+.dxbl-theme-fluent-mode-light .person-intake-wizard__nav-item.is-editable.is-done .person-intake-wizard__nav-badge {
     color: #157347;
 }
 
-.dxbl-theme-fluent-mode-light .person-intake-wizard__nav-item.is-editable.is-active {
+.dxbl-theme-fluent-mode-light .person-intake-wizard__nav-item.is-editable.is-done.is-active {
     border-color: #157347;
     background: rgba(21, 115, 71, 0.1);
 }
@@ -7726,6 +7742,59 @@ button.state-preview-doc {
 }
 .pi-dlg--record .pi-dlg__body {
     padding-top: 0.6rem;
+}
+
+.pi-leave-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: grid;
+    place-items: center;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.pi-leave-dialog {
+    width: min(26rem, calc(100vw - 2rem));
+    padding: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0.5rem;
+    background: #2c3138;
+    color: #f2f3f5;
+}
+
+.pi-leave-dialog h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+}
+
+.pi-leave-dialog p {
+    margin: 0 0 0.85rem;
+}
+
+.pi-leave-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+.pi-leave-dialog__actions button {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0.35rem;
+    background: transparent;
+    color: inherit;
+    padding: 0.35rem 0.75rem;
+    cursor: pointer;
+}
+
+.pi-leave-dialog__actions .is-danger {
+    border-color: rgba(240, 113, 120, 0.7);
+    background: rgba(240, 113, 120, 0.16);
+}
+
+.dxbl-theme-fluent-mode-light .pi-leave-dialog {
+    background: #fff;
+    color: #142033;
+    border-color: rgba(20, 32, 51, 0.16);
 }
 
 .pi-dlg-backdrop {

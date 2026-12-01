@@ -5,10 +5,12 @@ using System.Linq;
 using DevExpress.ExpressApp;
 using DevExpress.ExpressApp.Blazor.Components.Models;
 using DevExpress.ExpressApp.Blazor.Editors;
+using DevExpress.ExpressApp.Blazor.Services;
 using DevExpress.ExpressApp.Editors;
 using DevExpress.ExpressApp.Model;
 using DevExpress.ExpressApp.Security;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.BusinessObjects.PersonIntake;
 using Visa2026.Module.Editors;
@@ -46,7 +48,8 @@ public sealed class PersonIntakeWizardPropertyEditor : BlazorPropertyEditorBase,
             SaveAndCloseRequested = EventCallback.Factory.Create(this, () => SaveCoreAsync(closeAfterSave: true)),
             NewRequested = EventCallback.Factory.Create(this, OpenAnotherPerson),
             CloseRequested = EventCallback.Factory.Create(this, ClosePerson),
-            DeleteRequested = EventCallback.Factory.Create(this, DeletePerson)
+            DeleteRequested = EventCallback.Factory.Create(this, DeletePerson),
+            UnsavedChanged = EventCallback.Factory.Create<bool>(this, SyncCloseGuard)
         };
         model.Application = _application;
         return model;
@@ -112,7 +115,10 @@ public sealed class PersonIntakeWizardPropertyEditor : BlazorPropertyEditorBase,
         var personId = person.ID;
         var reloadChildren = forceReloadChildren || _boundPersonId != personId;
         if (reloadChildren)
+        {
             model.State.Unsaved = false;
+            SyncCloseGuard(false);
+        }
         if (reloadChildren || model.Access == PersonIntakeWizardAccess.Unrestricted)
             model.Access = PersonIntakeWizardAccess.ForCurrentUser(personSpace, person);
         model.State.LoadFromPerson(person, reloadChildren: reloadChildren);
@@ -180,11 +186,13 @@ public sealed class PersonIntakeWizardPropertyEditor : BlazorPropertyEditorBase,
 
             model.State.Unsaved = false;
             _cleanSave = true;
+            SyncCloseGuard(false);
             ReadValueCore();
             return Task.CompletedTask;
         }
 
         model.State.Unsaved = false;
+        PermitClose();
 
         if (_application != null && View != null)
             PersonIntakeWizardReturn.ShowListWithPerson(_application, View, person);
@@ -212,11 +220,13 @@ public sealed class PersonIntakeWizardPropertyEditor : BlazorPropertyEditorBase,
 
         if (PersonIntakeWizardOpenHelper.IsCustomWizard(wizard))
         {
+            PermitClose();
             PersonIntakeWizardOpenHelper.Show(_application, wizard);
             View?.Close();
             return;
         }
 
+        PermitClose();
         _application.ShowViewStrategy.ShowView(
             new ShowViewParameters(wizard) { TargetWindow = TargetWindow.Current },
             new ShowViewSource(_application.MainWindow, null));
@@ -235,6 +245,7 @@ public sealed class PersonIntakeWizardPropertyEditor : BlazorPropertyEditorBase,
 
         if (space.IsNewObject(person))
         {
+            PermitClose();
             PersonIntakeWizardReturn.ShowList(_application, View, CurrentRole());
             return;
         }
@@ -256,6 +267,7 @@ public sealed class PersonIntakeWizardPropertyEditor : BlazorPropertyEditorBase,
             return;
         }
 
+        PermitClose();
         PersonIntakeWizardReturn.ShowList(_application, View, CurrentRole());
     }
 
@@ -263,6 +275,8 @@ public sealed class PersonIntakeWizardPropertyEditor : BlazorPropertyEditorBase,
     {
         if (_application == null || View == null)
             return;
+
+        PermitClose();
 
         var host = CurrentObject as PersonIntakeWizardHost;
         var person = host?.Person ?? CurrentObject as Person;
@@ -274,6 +288,26 @@ public sealed class PersonIntakeWizardPropertyEditor : BlazorPropertyEditorBase,
         }
 
         PersonIntakeWizardReturn.ShowList(_application, View, CurrentRole());
+    }
+
+    private void SyncCloseGuard(bool dirty)
+    {
+        if (CurrentObject is PersonIntakeWizardHost host)
+            host.HasUnsavedEdits = dirty;
+
+        if (_application?.ServiceProvider == null || View == null)
+            return;
+
+        _application.ServiceProvider
+            .GetService<IUnsavedChangesConfirmationService>()
+            ?.SetModified(View, dirty, canAutoCommit: false);
+    }
+
+    private void PermitClose()
+    {
+        if (CurrentObject is PersonIntakeWizardHost host)
+            host.AllowCloseWithoutPrompt = true;
+        SyncCloseGuard(false);
     }
 
     private PersonRecordRole CurrentRole()

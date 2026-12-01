@@ -152,9 +152,9 @@ else
                     {
                         <div class="person-intake-wizard__record-form person-intake-wizard__record-form--grid" inert="@(!CanEditCard(card.ExistingId))">
                             <div class="person-intake-wizard__field-row"><label>Document number</label>
-                                <input class="@FilledCss(card.DocumentNumber)" @bind="card.DocumentNumber" /></div>
+                                <input class="@FilledCss(card.DocumentNumber)" @bind="card.DocumentNumber" @bind:event="oninput" @bind:after="NotifyAsync" /></div>
                             <div class="person-intake-wizard__field-row"><label>Issue date</label>
-                                <OfficerDateEdit @bind-Date="card.IssueDate" CssClass="person-intake-wizard__input" /></div>
+                                <OfficerDateEdit @bind-Date="card.IssueDate" @bind-Date:after="NotifyAsync" CssClass="person-intake-wizard__input" /></div>
                             <div class="person-intake-wizard__field-row"><label>Validity duration</label>
                                 @(RenderDraftLookup<ValidityDuration>(card.ValidityDurationId, id => card.ValidityDurationId = id))</div>
                             <div class="person-intake-wizard__field-row"><label>Expiration date</label>
@@ -225,9 +225,9 @@ else
                             @if (card.Type == ResidenceType.PrivateHouse || card.Type == null)
                             {
                                 <div class="person-intake-wizard__field-row person-intake-wizard__field-row--full"><label>Full address</label>
-                                    <input class="@FilledCss(card.FullAddress)" @bind="card.FullAddress" /></div>
+                                    <input class="@FilledCss(card.FullAddress)" @bind="card.FullAddress" @bind:event="oninput" @bind:after="NotifyAsync" /></div>
                                 <div class="person-intake-wizard__field-row"><label>Expiration date</label>
-                                    <OfficerDateEdit @bind-Date="card.ExpirationDate" CssClass="person-intake-wizard__input" /></div>
+                                    <OfficerDateEdit @bind-Date="card.ExpirationDate" @bind-Date:after="NotifyAsync" CssClass="person-intake-wizard__input" /></div>
                             }
                             else if (card.Type == ResidenceType.Lodging)
                             {
@@ -370,7 +370,7 @@ else
                                 </select>
                             </div>
                             <div class="person-intake-wizard__field-row"><label>Travel date</label>
-                                <OfficerDateEdit @bind-Date="card.TravelDate" CssClass="person-intake-wizard__input" /></div>
+                                <OfficerDateEdit @bind-Date="card.TravelDate" @bind-Date:after="NotifyAsync" CssClass="person-intake-wizard__input" /></div>
                             @if (card.TravelType == TravelType.External)
                             {
                                 <div class="person-intake-wizard__field-row"><label>Check point</label>
@@ -386,7 +386,7 @@ else
                                     @(RenderDraftLookup<City>(card.CityId, id => card.CityId = id))</div>
                             }
                             <div class="person-intake-wizard__field-row"><label>Travel notes</label>
-                                <input class="@FilledCss(card.Notes)" @bind="card.Notes" /></div>
+                                <input class="@FilledCss(card.Notes)" @bind="card.Notes" @bind:event="oninput" @bind:after="NotifyAsync" /></div>
                         </div>
                     }
                     else
@@ -402,11 +402,11 @@ else
 @if (_editing != null)
 {
     var editable = CanEditCard(ExistingIdOf(_editing));
-    <div class="pi-dlg-backdrop"></div>
-    <div class="pi-dlg pi-dlg--record" role="dialog" aria-modal="true" aria-label="@DialogTitle">
+    <div class="pi-dlg-backdrop" @onclick="RequestCancelAsync"></div>
+    <div class="pi-dlg pi-dlg--record" role="dialog" aria-modal="true" aria-label="@DialogTitle" @onkeydown="OnDialogKeyDown">
         <header class="pi-dlg__head">
             <h2 class="pi-dlg__title">@DialogTitle</h2>
-            <button type="button" class="pi-dlg__x" aria-label="@T("Close")" @onclick="CancelEditAsync">×</button>
+            <button type="button" class="pi-dlg__x" aria-label="@T("Close")" @onclick="RequestCancelAsync">×</button>
         </header>
         <div class="pi-dlg__body">
             @if (_editing is PersonIntakePassportDraft passport)
@@ -414,21 +414,21 @@ else
                 var card = passport;
                 <div class="person-intake-wizard__record-form person-intake-wizard__record-form--grid" inert="@(!editable)">
                     <div class="person-intake-wizard__field-row"><label>@L("PassportNumber", "Passport number")</label>
-                        <input class="@FilledCss(card.PassportNumber)" @bind="card.PassportNumber" /></div>
+                        <input class="@FilledCss(card.PassportNumber)" @bind="card.PassportNumber" @bind:event="oninput" @bind:after="NotifyAsync" /></div>
                     <div class="person-intake-wizard__field-row"><label>@L("PassportType", "Passport type")</label>
                         @(RenderDraftLookup<PassportType>(card.PassportTypeId, id => card.PassportTypeId = id, L("PassportType", "Passport type"), PersonIntakeLookupUsage.PassportType))</div>
                     <div class="person-intake-wizard__field-row"><label>@L("IssuedCountry", "Issued country")</label>
                         @(RenderDraftLookup<Country>(card.IssuedCountryId, id => card.IssuedCountryId = id, L("IssuedCountry", "Issued country"), PersonIntakeLookupUsage.PassportIssuedCountry))</div>
                     <div class="person-intake-wizard__field-row"><label>@L("Authority", "Authority")</label>
-                        <input class="@FilledCss(card.Authority)" @bind="card.Authority" /></div>
+                        <input class="@FilledCss(card.Authority)" @bind="card.Authority" @bind:event="oninput" @bind:after="NotifyAsync" /></div>
                     <div class="person-intake-wizard__field-row"><label>@L("IssueDate", "Issue date")</label>
-                        <OfficerDateEdit @bind-Date="card.IssueDate" CssClass="person-intake-wizard__input" /></div>
+                        <OfficerDateEdit @bind-Date="card.IssueDate" @bind-Date:after="NotifyAsync" CssClass="person-intake-wizard__input" /></div>
                     <div class="person-intake-wizard__field-row"><label>@L("ExpirationDate", "Expiration date")</label>
-                        <OfficerDateEdit @bind-Date="card.ExpirationDate" CssClass="person-intake-wizard__input" /></div>
+                        <OfficerDateEdit @bind-Date="card.ExpirationDate" @bind-Date:after="NotifyAsync" CssClass="person-intake-wizard__input" /></div>
                     <div class="person-intake-wizard__field-row"><label>@L("DaysRemaining", "Days remaining")</label>
                         <input class="@FilledCss(card.DaysRemaining)" disabled value="@(card.DaysRemaining?.ToString() ?? string.Empty)" /></div>
                     <div class="person-intake-wizard__field-row"><label>@L("IsCancelled", "Cancelled")</label>
-                        <label class="person-intake-wizard__toggle"><input type="checkbox" @bind="card.IsCancelled" /><span>@L("IsCancelled", "Cancelled")</span></label></div>
+                        <label class="person-intake-wizard__toggle"><input type="checkbox" @bind="card.IsCancelled" @bind:after="NotifyAsync" /><span>@L("IsCancelled", "Cancelled")</span></label></div>
                 </div>
                 @RenderCopies(L("Documents", "Passport copies"), card.Copies, () => PreviewCopiesAsync(card.ExistingId, card.CardId, "Passport", card.PassportNumber, typeof(PassportDocument), card.Copies))
             }
@@ -445,7 +445,7 @@ else
                     <div class="person-intake-wizard__field-row"><label>@L("Specialty", "Specialty")</label>
                         @(RenderDraftLookup<Specialty>(card.SpecialtyId, id => card.SpecialtyId = id, L("Specialty", "Specialty"), PersonIntakeLookupUsage.EducationSpecialty))</div>
                     <div class="person-intake-wizard__field-row"><label>@L("GraduationYear", "Graduation year")</label>
-                        <input class="@FilledCss(card.GraduationYear)" maxlength="8" @bind="card.GraduationYear" /></div>
+                        <input class="@FilledCss(card.GraduationYear)" maxlength="8" @bind="card.GraduationYear" @bind:event="oninput" @bind:after="NotifyAsync" /></div>
                 </div>
                 @RenderCopies(L("Documents", "Diploma copies"), card.Copies, () => PreviewCopiesAsync(card.ExistingId, card.CardId, "Education", card.SummaryTitle, typeof(EducationDocument), card.Copies))
             }
@@ -454,11 +454,11 @@ else
                 var card = salary;
                 <div class="person-intake-wizard__record-form person-intake-wizard__record-form--grid" inert="@(!editable)">
                     <div class="person-intake-wizard__field-row"><label>@L("Amount", "Amount")</label>
-                        <input class="@FilledCss(card.Amount)" @bind="card.Amount" /></div>
+                        <input class="@FilledCss(card.Amount)" @bind="card.Amount" @bind:event="oninput" @bind:after="NotifyAsync" /></div>
                     <div class="person-intake-wizard__field-row"><label>@L("StartDate", "Start date")</label>
-                        <OfficerDateEdit @bind-Date="card.StartDate" CssClass="person-intake-wizard__input" /></div>
+                        <OfficerDateEdit @bind-Date="card.StartDate" @bind-Date:after="NotifyAsync" CssClass="person-intake-wizard__input" /></div>
                     <div class="person-intake-wizard__field-row"><label>@L("EndDate", "End date")</label>
-                        <OfficerDateEdit @bind-Date="card.EndDate" CssClass="person-intake-wizard__input" /></div>
+                        <OfficerDateEdit @bind-Date="card.EndDate" @bind-Date:after="NotifyAsync" CssClass="person-intake-wizard__input" /></div>
                 </div>
             }
             else if (_editing is PersonIntakePositionDraft position)
@@ -472,9 +472,9 @@ else
                     <div class="person-intake-wizard__field-row"><label>@L("Department", "Department")</label>
                         @(RenderDraftLookup<Department>(card.DepartmentId, id => card.DepartmentId = id, L("Department", "Department"), PersonIntakeLookupUsage.PositionDepartment))</div>
                     <div class="person-intake-wizard__field-row"><label>@L("StartDate", "Start date")</label>
-                        <OfficerDateEdit @bind-Date="card.StartDate" CssClass="person-intake-wizard__input" /></div>
+                        <OfficerDateEdit @bind-Date="card.StartDate" @bind-Date:after="NotifyAsync" CssClass="person-intake-wizard__input" /></div>
                     <div class="person-intake-wizard__field-row"><label>@L("EndDate", "End date")</label>
-                        <OfficerDateEdit @bind-Date="card.EndDate" CssClass="person-intake-wizard__input" /></div>
+                        <OfficerDateEdit @bind-Date="card.EndDate" @bind-Date:after="NotifyAsync" CssClass="person-intake-wizard__input" /></div>
                 </div>
                 @RenderCopies(L("Documents", "Order for assignment"), card.OrderDocuments, () => PreviewCopiesAsync(card.ExistingId, card.CardId, "EmployeePositionHistory", card.SummaryTitle, typeof(EmployeePositionHistoryDocument), card.OrderDocuments))
             }
@@ -484,7 +484,7 @@ else
                 <div class="person-intake-wizard__record-form" inert="@(!editable)">
                     <div class="person-intake-wizard__field-row person-intake-wizard__field-row--top person-intake-wizard__field-row--full">
                         <label>@L("Description", "Description")</label>
-                        <textarea class="@FilledCss(card.Description)" rows="4" @bind="card.Description"></textarea>
+                        <textarea class="@FilledCss(card.Description)" rows="4" @bind="card.Description" @bind:event="oninput" @bind:after="NotifyAsync"></textarea>
                     </div>
                 </div>
             }
@@ -493,13 +493,14 @@ else
             @if (editable)
             {
                 <button type="button" class="pi-dlg__btn pi-dlg__btn--primary" @onclick="AcceptEditAsync">@T("Ok")</button>
-                <button type="button" class="pi-dlg__btn" @onclick="CancelEditAsync">@T("Cancel")</button>
+                <button type="button" class="pi-dlg__btn" @onclick="RequestCancelAsync">@T("Cancel")</button>
             }
             else
             {
                 <button type="button" class="pi-dlg__btn" @onclick="CancelEditAsync">@T("Close")</button>
             }
         </footer>
+        <IntakeLeaveConfirm Visible="_confirmLeave" Stay="StayInDialog" Leave="ConfirmCancelAsync" />
     </div>
 }
 
@@ -532,6 +533,8 @@ else
 
     private object? _editing;
     private bool _editingIsNew;
+    private bool _dialogDirty;
+    private bool _confirmLeave;
     private PersonIntakeDraftSnapshot? _snapshot;
     private IReadOnlyList<object> _selected = Array.Empty<object>();
     private bool _confirmDelete;
@@ -743,6 +746,8 @@ else
             return;
         _editing = item;
         _editingIsNew = false;
+        _dialogDirty = false;
+        _confirmLeave = false;
         _snapshot = PersonIntakeDraftSnapshot.Take(item);
         _confirmDelete = false;
     }
@@ -754,6 +759,8 @@ else
         await AddCard();
         _editing = GridItems.LastOrDefault();
         _editingIsNew = _editing != null;
+        _dialogDirty = false;
+        _confirmLeave = false;
         _snapshot = null;
         _confirmDelete = false;
     }
@@ -761,8 +768,43 @@ else
     private async Task AcceptEditAsync()
     {
         _editing = null;
+        _dialogDirty = false;
+        _confirmLeave = false;
         _snapshot = null;
         await NotifyAsync();
+    }
+
+    private Task OnDialogKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key != "Escape")
+            return Task.CompletedTask;
+        if (_confirmLeave)
+        {
+            _confirmLeave = false;
+            return InvokeAsync(StateHasChanged);
+        }
+        return RequestCancelAsync();
+    }
+
+    private Task RequestCancelAsync()
+    {
+        if (_editing == null)
+            return Task.CompletedTask;
+        if (_dialogDirty && CanEditCard(ExistingIdOf(_editing)))
+        {
+            _confirmLeave = true;
+            return InvokeAsync(StateHasChanged);
+        }
+        return CancelEditAsync();
+    }
+
+    private void StayInDialog() => _confirmLeave = false;
+
+    private Task ConfirmCancelAsync()
+    {
+        _confirmLeave = false;
+        _dialogDirty = false;
+        return CancelEditAsync();
     }
 
     private async Task CancelEditAsync()
@@ -775,6 +817,8 @@ else
                 _snapshot.Restore();
         }
         _editing = null;
+        _dialogDirty = false;
+        _confirmLeave = false;
         _snapshot = null;
         await NotifyAsync();
     }
@@ -960,7 +1004,12 @@ else
         _ => true
     };
 
-    private Task NotifyAsync() => StateChanged.HasDelegate ? StateChanged.InvokeAsync() : InvokeAsync(StateHasChanged);
+    private Task NotifyAsync()
+    {
+        if (_editing != null)
+            _dialogDirty = true;
+        return StateChanged.HasDelegate ? StateChanged.InvokeAsync() : InvokeAsync(StateHasChanged);
+    }
 
     private async Task OnTogglePending(bool on)
     {
@@ -1037,10 +1086,14 @@ else
         card.CountryId = null;
         card.RegionId = null;
         card.CityId = null;
+        _ = NotifyAsync();
     }
 
-    private void SetMovementType(PersonIntakeTravelDraft card, string? value) =>
+    private void SetMovementType(PersonIntakeTravelDraft card, string? value)
+    {
         card.MovementType = Enum.TryParse<MovementType>(value, out var type) ? type : null;
+        _ = NotifyAsync();
+    }
 
     private async Task OnDocumentFileSelected(InputFileChangeEventArgs e, PersonIntakePersonDocumentDraft card)
     {
@@ -1072,6 +1125,7 @@ else
     {
         if (Enum.TryParse<ResidenceType>(value, out var type))
             card.Type = type;
+        _ = NotifyAsync();
     }
 
     private void EnsureDefaults()

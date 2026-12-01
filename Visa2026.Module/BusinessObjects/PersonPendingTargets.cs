@@ -57,4 +57,13 @@ public static class PersonPendingTargets
 
     public const string EmployeeUnlessPendingForeignAddressCountry =
         PersonRoleHelper.EmployeeCriteria + " And PendingItems[TargetKey = 'Person.ForeignAddressCountry'].Count() = 0";
+
+    public const string EmployeeUnlessPendingVisaFamilyMembersText =
+        PersonRoleHelper.EmployeeCriteria + " And PendingItems[TargetKey = 'Person.VisaApplicationFamilyMembersText'].Count() = 0";
+
+    public const string FamilyUnlessPendingSponsoringEmployee =
+        PersonRoleHelper.FamilyMemberCriteria + " And PendingItems[TargetKey = 'Person.SponsoringEmployee'].Count() = 0";
+
+    public const string UnlessPendingRelationship =
+        "RequiresRelationshipOnSave = True And PendingItems[TargetKey = 'Person.Relationship'].Count() = 0";
 }

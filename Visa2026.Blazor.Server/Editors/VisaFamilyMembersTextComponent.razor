@@ -167,7 +167,7 @@
                       Enabled="@CanSaveEdit" />
             <DxButton Text="@CancelText"
                       RenderStyle="ButtonRenderStyle.Secondary"
-                      Click="@CancelEditPopupAsync" />
+                      Click="@RequestCancelEditAsync" />
         </div>
     </FooterContentTemplate>
 </DxPopup>
@@ -193,6 +193,8 @@
         </div>
     </FooterContentTemplate>
 </DxPopup>
+
+<IntakeLeaveConfirm Visible="_confirmLeave" Stay="Stay" Leave="ConfirmLeaveAsync" />
 
 @code {
     [Parameter] public string DisplayText { get; set; } = string.Empty;
@@ -228,6 +230,10 @@
     private List<VisaFamilyMemberLineDto> _popupDraft = new();
     private bool _popupOpenRequested;
     private bool _editPopupVisible;
+    private bool _editDirty;
+    private bool _popupDirty;
+    private bool _confirmLeave;
+    private bool _confirmingEdit;
     private bool _deleteConfirmVisible;
     private Guid? _editingRowId;
     private Guid _deleteTargetRowId;
@@ -283,6 +289,9 @@
     {
         _popupOpenRequested = true;
         _popupDraft = CloneLines(Lines);
+        _popupDirty = false;
+        _editDirty = false;
+        _confirmLeave = false;
         _editPopupVisible = false;
         _deleteConfirmVisible = false;
         await DraftLinesChanged.InvokeAsync(CloneLines(_popupDraft));
@@ -298,7 +307,16 @@
 
         if (!visible)
         {
+            if ((_popupDirty || _editDirty) && !_confirmLeave)
+            {
+                _confirmingEdit = false;
+                _confirmLeave = true;
+                return;
+            }
             _popupOpenRequested = false;
+            _popupDirty = false;
+            _editDirty = false;
+            _confirmLeave = false;
         }
 
         if (PopupVisibleChanged.HasDelegate)
@@ -312,6 +330,7 @@
         _editingRowId = null;
         _editFullName = string.Empty;
         _editBirthDate = null;
+        _editDirty = false;
         _editRelationshipOid = null;
         _editCountryOid = null;
         _editRelationshipOptions = RelationshipOptions;
@@ -321,6 +340,7 @@
 
     private void OpenEditPopup(VisaFamilyMemberLineDto row)
     {
+        _editDirty = false;
         _editingRowId = row.RowId;
         _editFullName = row.FullName ?? string.Empty;
         _editBirthDate = row.BirthDate;
@@ -357,7 +377,11 @@
         return Task.CompletedTask;
     }
 
-    private void OnEditFieldChanged() => StateHasChanged();
+    private void OnEditFieldChanged()
+    {
+        _editDirty = true;
+        StateHasChanged();
+    }
 
     private string? GetSelectedRelationshipNameTm()
     {
@@ -417,14 +441,45 @@
         }
 
         await DraftLinesChanged.InvokeAsync(CloneLines(_popupDraft));
+        _popupDirty = true;
+        _editDirty = false;
         _editPopupVisible = false;
         StateHasChanged();
     }
 
+    private Task RequestCancelEditAsync()
+    {
+        if (_editDirty)
+        {
+            _confirmingEdit = true;
+            _confirmLeave = true;
+            return Task.CompletedTask;
+        }
+        return CancelEditPopupAsync();
+    }
+
     private Task CancelEditPopupAsync()
     {
+        _editDirty = false;
         _editPopupVisible = false;
         return Task.CompletedTask;
+    }
+
+    private void Stay() => _confirmLeave = false;
+
+    private async Task ConfirmLeaveAsync()
+    {
+        var edit = _confirmingEdit;
+        _confirmLeave = false;
+        _confirmingEdit = false;
+        if (edit)
+        {
+            await CancelEditPopupAsync();
+            return;
+        }
+        _popupDirty = false;
+        _editDirty = false;
+        await CancelPopupAsync();
     }
 
     private void OpenDeleteConfirm(VisaFamilyMemberLineDto row)
@@ -437,6 +492,7 @@
     private async Task ConfirmDeleteAsync()
     {
         _popupDraft.RemoveAll(r => r.RowId == _deleteTargetRowId);
+        _popupDirty = true;
         await DraftLinesChanged.InvokeAsync(CloneLines(_popupDraft));
         _deleteConfirmVisible = false;
         _deleteTargetName = string.Empty;
@@ -452,11 +508,20 @@
 
     private async Task ApplyPopupAsync()
     {
+        _popupDirty = false;
+        _editDirty = false;
         await LinesCommitted.InvokeAsync(CloneLines(_popupDraft));
     }
 
     private async Task CancelPopupAsync()
     {
+        if (_popupDirty && !_confirmLeave)
+        {
+            _confirmingEdit = false;
+            _confirmLeave = true;
+            return;
+        }
+        _popupDirty = false;
         _popupDraft = CloneLines(Lines);
         await DraftLinesChanged.InvokeAsync(CloneLines(_popupDraft));
         await OnMainPopupVisibleChangedAsync(false);

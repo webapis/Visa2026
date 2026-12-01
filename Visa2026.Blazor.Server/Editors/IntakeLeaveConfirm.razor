@@ -1,0 +1,21 @@
+@using Visa2026.Module.Services.PersonIntake
+
+@if (Visible)
+{
+    <div class="pi-leave-mask">
+        <div class="pi-leave-dialog" role="dialog" aria-modal="true" aria-labelledby="pi-leave-title">
+            <h2 id="pi-leave-title">@PersonIntakeText.Get("Leave.Title")</h2>
+            <p>@PersonIntakeText.Get("Leave.Body")</p>
+            <div class="pi-leave-dialog__actions">
+                <button type="button" @onclick="Stay">@PersonIntakeText.Get("Leave.Stay")</button>
+                <button type="button" class="is-danger" @onclick="Leave">@PersonIntakeText.Get("Leave.Leave")</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Visible { get; set; }
+    [Parameter] public EventCallback Stay { get; set; }
+    [Parameter] public EventCallback Leave { get; set; }
+}

@@ -44,10 +44,9 @@ namespace Visa2026.Module.BusinessObjects
     {
         private const string RequiredWhenActiveCriteria = "";
         private const string EmployeeRequiredWhenActiveCriteria = PersonRoleHelper.EmployeeCriteria;
-        private const string FamilyMemberRoleCriteria = PersonRoleHelper.FamilyMemberCriteria;
         private const string ForeignAddressRequiredCriteria = EmployeeRequiredWhenActiveCriteria;
-        private const string RelationshipRequiredCriteria = "RequiresRelationshipOnSave = True";
-        private const string VisaFamilyManualTextRequiredCriteria = EmployeeRequiredWhenActiveCriteria;
+        private const string RelationshipRequiredCriteria = PersonPendingTargets.UnlessPendingRelationship;
+        private const string VisaFamilyManualTextRequiredCriteria = PersonPendingTargets.EmployeeUnlessPendingVisaFamilyMembersText;
 
         public Person()
         {
@@ -580,7 +579,7 @@ namespace Visa2026.Module.BusinessObjects
         [InverseProperty(nameof(FamilyMembers))]
         [ExcludeFromOptionalDetailFields]
         [ImmediatePostData]
-        [RuleRequiredField("Person_SponsoringEmployee_RequiredForFamilyMember", DefaultContexts.Save, TargetCriteria = FamilyMemberRoleCriteria)]
+        [RuleRequiredField("Person_SponsoringEmployee_RequiredForFamilyMember", DefaultContexts.Save, TargetCriteria = PersonPendingTargets.FamilyUnlessPendingSponsoringEmployee)]
         [ModelDefault("CustomCSSClassName", "e2e-person-sponsoring-employee")]
         public virtual Person SponsoringEmployee { get; set; }
 

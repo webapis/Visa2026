@@ -51,9 +51,9 @@ public static class PersonIntakeCompleteness
         new(PersonPendingTargets.ForeignAddressCountry, PersonIncompleteDataLabels.PersonalData, Who.Employee, true, true),
         new(PersonPendingTargets.ProjectContract, PersonIncompleteDataLabels.PersonalData, Who.Both, true, true),
         new(PersonPendingTargets.Subcontractor, PersonIncompleteDataLabels.PersonalData, Who.Both, true, true),
-        new(PersonPendingTargets.SponsoringEmployee, PersonIncompleteDataLabels.PersonalData, Who.Family, true, false),
-        new(PersonPendingTargets.Relationship, PersonIncompleteDataLabels.PersonalData, Who.Family, true, false),
-        new(PersonPendingTargets.Photo, PersonIncompleteDataLabels.Photo, Who.Both, false, true),
+        new(PersonPendingTargets.SponsoringEmployee, PersonIncompleteDataLabels.PersonalData, Who.Family, true, true),
+        new(PersonPendingTargets.Relationship, PersonIncompleteDataLabels.PersonalData, Who.Family, true, true),
+        new(PersonPendingTargets.Photo, PersonIncompleteDataLabels.Photo, Who.Both, true, true),
         new(PersonPendingTargets.Passport, PersonIncompleteDataLabels.Passport, Who.Both, true, true),
         new(PersonPendingTargets.Education, PersonIncompleteDataLabels.Education, Who.Both, true, true),
         // Medical and travel are collected outside this wizard.
@@ -66,10 +66,10 @@ public static class PersonIntakeCompleteness
     ];
 
     /// <summary>
-    /// A partial save marks every empty required item Not received.
+    /// A partial save marks every empty required item Not received, including a missing photo.
     /// Optional empty items stay empty. An unfinished passport or education card is dropped,
     /// and that step is Not received when no complete card remains.
-    /// First name, last name, and a family member's sponsoring employee and relationship stay required.
+    /// Only first name and last name stay required. Every other empty required item is marked Not received.
     /// </summary>
     public static void AcceptMissingAsNotReceived(Person person, PersonIntakeWizardState state)
     {
@@ -279,6 +279,10 @@ public static class PersonIntakeCompleteness
             person.ProjectContract = null;
         if (keys.Contains(PersonPendingTargets.Subcontractor))
             person.Subcontractor = null;
+        if (keys.Contains(PersonPendingTargets.SponsoringEmployee))
+            person.SponsoringEmployee = null;
+        if (keys.Contains(PersonPendingTargets.Relationship))
+            person.Relationship = null;
         if (keys.Contains(PersonPendingTargets.Photo))
             person.Photo = null;
     }

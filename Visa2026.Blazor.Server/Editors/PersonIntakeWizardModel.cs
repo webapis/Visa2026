@@ -100,4 +100,10 @@ public sealed class PersonIntakeWizardModel : ComponentModelBase
         get => GetPropertyValue<EventCallback>();
         set => SetPropertyValue(value);
     }
+
+    public EventCallback<bool> UnsavedChanged
+    {
+        get => GetPropertyValue<EventCallback<bool>>();
+        set => SetPropertyValue(value);
+    }
 }

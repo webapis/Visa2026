@@ -1,4 +1,5 @@
 using DevExpress.ExpressApp;
+using DevExpress.ExpressApp.Editors;
 using DevExpress.ExpressApp.SystemModule;
 using Visa2026.Module.BusinessObjects.PersonIntake;
 
@@ -28,6 +29,9 @@ public sealed class PersonIntakeWizardChromeController : ViewController
         if (View is not DetailView detailView || detailView.Id != PersonIntakeWizardViewIds.DetailView)
             return;
 
+        // Custom wizard, same as the case workspace. The native popup must not take the fields.
+        detailView.ViewEditMode = ViewEditMode.Edit;
+        detailView.AllowEdit.SetItemValue(Reason, false);
         detailView.AllowDelete.SetItemValue(Reason, false);
         detailView.AllowNew.SetItemValue(Reason, false);
 
@@ -46,6 +50,8 @@ public sealed class PersonIntakeWizardChromeController : ViewController
         if (dialog != null)
         {
             dialog.SaveOnAccept = false;
+            dialog.AcceptAction.Shortcut = string.Empty;
+            dialog.CancelAction.Shortcut = string.Empty;
             dialog.AcceptAction.Active.SetItemValue(Reason, false);
             dialog.CancelAction.Active.SetItemValue(Reason, false);
         }

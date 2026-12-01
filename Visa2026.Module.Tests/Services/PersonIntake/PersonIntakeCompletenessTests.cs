@@ -89,7 +89,7 @@ public class PersonIntakeCompletenessTests
         Assert.Contains(PersonPendingTargets.Passport, state.PendingKeys);
         Assert.Contains(PersonPendingTargets.Education, state.PendingKeys);
         Assert.Contains(PersonPendingTargets.ForeignAddress, state.PendingKeys);
-        Assert.DoesNotContain(PersonPendingTargets.Photo, state.PendingKeys);
+        Assert.Contains(PersonPendingTargets.Photo, state.PendingKeys);
         Assert.DoesNotContain(PersonPendingTargets.PersonDocument, state.PendingKeys);
         Assert.DoesNotContain(PersonPendingTargets.EmployeeSalary, state.PendingKeys);
         Assert.DoesNotContain(PersonPendingTargets.FirstName, state.PendingKeys);
@@ -134,7 +134,7 @@ public class PersonIntakeCompletenessTests
     }
 
     [Fact]
-    public void AcceptMissing_DoesNotDeferFamilySponsorOrRelationship()
+    public void AcceptMissing_MarksFamilySponsorAndRelationshipNotReceived()
     {
         var person = Family();
         person.FirstName = "Demo";
@@ -143,12 +143,11 @@ public class PersonIntakeCompletenessTests
 
         PersonIntakeCompleteness.AcceptMissingAsNotReceived(person, state);
 
-        Assert.DoesNotContain(PersonPendingTargets.SponsoringEmployee, state.PendingKeys);
-        Assert.DoesNotContain(PersonPendingTargets.Relationship, state.PendingKeys);
-        Assert.Equal(
-            PersonIntakeItemState.Unresolved,
-            PersonIntakeCompleteness.Evaluate(person, state.PendingKeys, state.DraftSatisfiedKeys())
-                .Single(finding => finding.TargetKey == PersonPendingTargets.SponsoringEmployee).State);
+        Assert.Contains(PersonPendingTargets.SponsoringEmployee, state.PendingKeys);
+        Assert.Contains(PersonPendingTargets.Relationship, state.PendingKeys);
+        Assert.DoesNotContain(
+            PersonIntakeCompleteness.Evaluate(person, state.PendingKeys, state.DraftSatisfiedKeys()),
+            finding => finding.State == PersonIntakeItemState.Unresolved);
     }
 
     [Fact]
@@ -174,7 +173,11 @@ public class PersonIntakeCompletenessTests
         Assert.Equal(string.Empty, firstName);
 
         var sponsor = Criteria(nameof(Person.SponsoringEmployee));
-        Assert.DoesNotContain("PendingItems", sponsor);
+        Assert.Contains("Person.SponsoringEmployee", sponsor);
+        Assert.Contains(PersonRoleHelper.FamilyMemberCriteria, sponsor);
+
+        var relationship = Criteria(nameof(Person.Relationship));
+        Assert.Contains("Person.Relationship", relationship);
     }
 
     [Fact]

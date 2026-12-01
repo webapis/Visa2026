@@ -1,10 +1,11 @@
 @namespace Visa2026.Blazor.Server.Components
 @using DevExpress.ExpressApp.Blazor.Services
 @using Visa2026.Module.Localization
+@using Visa2026.Module.Services.PersonIntake
 @inject IImageUrlService ImageUrls
 
 <div class="record-ribbon-host" @onmousedown:preventDefault="HoldFocus">
-    <DxRibbon CssClass="record-ribbon dxbl-ribbon-hidden-tabs" SizeMode="SizeMode.Large">
+    <DxRibbon @key="@($"ribbon-{CanSave}-{IsBusy}")" CssClass="record-ribbon dxbl-ribbon-hidden-tabs" SizeMode="SizeMode.Large">
         <DxRibbonTab Text="@T("Group")">
             @if (CanCreate)
             {
@@ -18,7 +19,8 @@
             @if (CanWrite)
             {
                 <DxRibbonGroup Text="@T("Save")">
-                    <DxRibbonItem Text="@T("Save")"
+                    <DxRibbonItem @key="@($"save-{(CanSave && !IsBusy)}")"
+                                  Text="@T("Save")"
                                   IconUrl="@_saveIcon"
                                   Enabled="@(CanSave && !IsBusy)"
                                   Click="OnSaveClick" />
@@ -65,6 +67,15 @@
                     <button type="button" class="is-danger" @onclick="ConfirmDelete">@T("Delete")</button>
                 </div>
             }
+            else if (StayOrLeave)
+            {
+                <h2 id="record-ribbon-title">@PersonIntakeText.Get("Leave.Title")</h2>
+                <p>@PersonIntakeText.Get("Leave.Body")</p>
+                <div class="record-ribbon__dialog-actions">
+                    <button type="button" @onclick="CancelPending">@PersonIntakeText.Get("Leave.Stay")</button>
+                    <button type="button" class="is-danger" @onclick="DiscardPending">@PersonIntakeText.Get("Leave.Leave")</button>
+                </div>
+            }
             else
             {
                 <h2 id="record-ribbon-title">@VisaUiMessages.Get("PersonIntake.Save.SaveChanges")</h2>
@@ -98,6 +109,8 @@
     [Parameter] public EventCallback NewRequested { get; set; }
     [Parameter] public EventCallback DiscardRequested { get; set; }
     [Parameter] public EventCallback DeleteRequested { get; set; }
+    /// <summary>Person intake: unsaved Close and New offer Stay or Leave, without a save button.</summary>
+    [Parameter] public bool StayOrLeave { get; set; }
 
     private string? _pending;
     private bool _acting;

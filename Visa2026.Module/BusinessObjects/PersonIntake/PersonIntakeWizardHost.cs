@@ -37,6 +37,14 @@ public class PersonIntakeWizardHost : NonPersistentBaseObject
     [Browsable(false)]
     public bool OpenedFromIncompleteList { get; set; }
 
+    /// <summary>The officer changed this person and has not saved.</summary>
+    [Browsable(false)]
+    public bool HasUnsavedEdits { get; set; }
+
+    /// <summary>Save, Save and Close, or a confirmed Leave already decided to close.</summary>
+    [Browsable(false)]
+    public bool AllowCloseWithoutPrompt { get; set; }
+
     [VisibleInListView(false)]
     [VisibleInLookupListView(false)]
     [ModelDefault("AllowEdit", "True")]

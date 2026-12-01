@@ -3,12 +3,12 @@
 
 @if (IsOpen)
 {
-    <div class="pi-dlg-backdrop" @onclick="CancelAsync"></div>
+    <div class="pi-dlg-backdrop" @onclick="RequestCancelAsync"></div>
     <div class="pi-dlg" role="dialog" aria-modal="true" aria-labelledby="@_titleId" @onkeydown="OnKeyDown">
         <form @onsubmit="SubmitAsync" @onsubmit:preventDefault="true">
             <header class="pi-dlg__head">
                 <h2 id="@_titleId" class="pi-dlg__title">@Title</h2>
-                <button type="button" class="pi-dlg__x" aria-label="@PersonIntakeText.Get("Close")" @onclick="CancelAsync">×</button>
+                <button type="button" class="pi-dlg__x" aria-label="@PersonIntakeText.Get("Close")" @onclick="RequestCancelAsync">×</button>
             </header>
             <div class="pi-dlg__body">
                 <label class="pi-dlg__label" for="@_nameId">@NameLabel</label>
@@ -21,7 +21,7 @@
                        value="@_values.Name"
                        aria-invalid="@(!string.IsNullOrEmpty(Error) ? "true" : "false")"
                        aria-describedby="@($"{_hintId} {_errId}")"
-                       @oninput="e => { _values.Name = e.Value?.ToString() ?? string.Empty; ClearError(); }" />
+                       @oninput="e => { _values.Name = e.Value?.ToString() ?? string.Empty; _dirty = true; ClearError(); }" />
 
                 @if (ShowReverseName)
                 {
@@ -32,7 +32,7 @@
                            autocomplete="off"
                            maxlength="@PersonIntakeLookupEditor.NameMaxLength"
                            value="@_values.ReverseName"
-                           @oninput="e => _values.ReverseName = e.Value?.ToString() ?? string.Empty" />
+                           @oninput="e => { _values.ReverseName = e.Value?.ToString() ?? string.Empty; _dirty = true; }" />
                     <p class="pi-dlg__hint">@PersonIntakeText.Get("LookupDialog.ReverseName.Hint")</p>
                 }
 
@@ -44,10 +44,10 @@
                               rows="3"
                               maxlength="@PersonIntakeLookupEditor.DescriptionMaxLength"
                               value="@_values.Description"
-                              @oninput="e => _values.Description = e.Value?.ToString() ?? string.Empty"></textarea>
+                              @oninput="e => { _values.Description = e.Value?.ToString() ?? string.Empty; _dirty = true; }"></textarea>
                     <label class="pi-dlg__check">
                         <input type="checkbox" checked="@_values.IsActive"
-                               @onchange="e => _values.IsActive = e.Value is true" />
+                               @onchange="e => { _values.IsActive = e.Value is true; _dirty = true; }" />
                         <span>@PersonIntakeText.Get("LookupDialog.Active")</span>
                     </label>
                     <p class="pi-dlg__hint">@PersonIntakeText.Get("LookupDialog.Contract.Hint")</p>
@@ -57,10 +57,11 @@
                 <p id="@_errId" class="pi-dlg__err" role="alert">@(Error ?? string.Empty)</p>
             </div>
             <footer class="pi-dlg__foot">
-                <button type="button" class="pi-dlg__btn" @onclick="CancelAsync">@PersonIntakeText.Get("Cancel")</button>
+                <button type="button" class="pi-dlg__btn" @onclick="RequestCancelAsync">@PersonIntakeText.Get("Cancel")</button>
                 <button type="submit" class="pi-dlg__btn pi-dlg__btn--primary" disabled="@Busy">@PrimaryLabel</button>
             </footer>
         </form>
+        <IntakeLeaveConfirm Visible="_confirmLeave" Stay="Stay" Leave="ConfirmCancelAsync" />
     </div>
 }
 
@@ -88,6 +89,8 @@
     private PersonIntakeLookupEditor.Values _values = new();
     private bool _wasOpen;
     private bool _focusPending;
+    private bool _dirty;
+    private bool _confirmLeave;
 
     private bool ShowReverseName => PersonIntakeLookupEditor.HasReverseName(LookupType);
     private bool ShowContractFields => PersonIntakeLookupEditor.HasContractFields(LookupType);
@@ -114,6 +117,8 @@
                 IsActive = initial.IsActive
             };
             _focusPending = true;
+            _dirty = false;
+            _confirmLeave = false;
         }
         _wasOpen = IsOpen;
     }
@@ -128,8 +133,33 @@
 
     private async Task OnKeyDown(KeyboardEventArgs e)
     {
-        if (e.Key == "Escape")
-            await CancelAsync();
+        if (e.Key != "Escape")
+            return;
+        if (_confirmLeave)
+        {
+            _confirmLeave = false;
+            return;
+        }
+        await RequestCancelAsync();
+    }
+
+    private Task RequestCancelAsync()
+    {
+        if (_dirty)
+        {
+            _confirmLeave = true;
+            return Task.CompletedTask;
+        }
+        return CancelAsync();
+    }
+
+    private void Stay() => _confirmLeave = false;
+
+    private Task ConfirmCancelAsync()
+    {
+        _confirmLeave = false;
+        _dirty = false;
+        return CancelAsync();
     }
 
     private Task CancelAsync() => OnCancel.HasDelegate ? OnCancel.InvokeAsync() : Task.CompletedTask;

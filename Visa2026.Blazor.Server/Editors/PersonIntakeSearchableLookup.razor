@@ -169,6 +169,7 @@
     private string _announce = string.Empty;
     private bool _focusEditAfterRender;
     private bool _focusInputAfterRender;
+    private int _focusGeneration;
 
     private bool Interactive => Enabled && !ReadOnly;
     private bool ShowUsage => !string.IsNullOrWhiteSpace(UsageKey);
@@ -289,6 +290,7 @@
 
     private void OnFocusIn()
     {
+        _focusGeneration++;
         _focused = true;
         if (HasSelection)
             RefreshList(keepOpen: false);
@@ -296,21 +298,30 @@
 
     private void OnInputFocus()
     {
+        _focusGeneration++;
         _focused = true;
         if (Interactive && !HasSelection)
             RefreshList(keepOpen: IsShortList && string.IsNullOrWhiteSpace(_search));
     }
 
-    private void OnFocusOut()
+    private async Task OnFocusOut()
     {
         if (_pickInFlight)
             return;
+
+        // The intake dialog moves focus before a lookup click lands. Wait so the choice still applies.
+        var generation = _focusGeneration;
+        await Task.Delay(200);
+        if (generation != _focusGeneration || _pickInFlight)
+            return;
+
         _focused = false;
         _listOpen = false;
         _activeIndex = -1;
         _search = string.Empty;
         _statusText = string.Empty;
         _statusState = string.Empty;
+        await InvokeAsync(StateHasChanged);
     }
 
     private void OnInputClick()

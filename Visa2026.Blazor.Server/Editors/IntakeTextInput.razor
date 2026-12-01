@@ -1,0 +1,25 @@
+<input class="@CssClass"
+       disabled="@Disabled"
+       value="@Value"
+       @oninput="OnInput"
+       @oninput:stopPropagation="true"
+       @onfocus="() => _focused = true"
+       @onblur="() => _focused = false" />
+
+@code {
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+
+    private bool _focused;
+
+    /// <summary>While the officer is typing, leave the box alone so the last letter does not flash.</summary>
+    protected override bool ShouldRender() => !_focused;
+
+    private Task OnInput(ChangeEventArgs e)
+    {
+        _focused = true;
+        return ValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty);
+    }
+}

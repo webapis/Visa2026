@@ -27,8 +27,6 @@ public static class PersonIntakeFieldLabels
         PersonPendingTargets.LastName => false,
         PersonPendingTargets.MiddleName => false,
         PersonPendingTargets.Age => false,
-        PersonPendingTargets.SponsoringEmployee => false,
-        PersonPendingTargets.Relationship => false,
         _ => true
     };
 
