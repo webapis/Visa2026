@@ -490,6 +490,7 @@ else
                                             State="State"
                                             Access="Access"
                                             ShowLookupTools="_showLookupTools"
+                                            ShowLookupToolsChanged="OnLookupToolsChanged"
                                             ObjectSpace="ObjectSpace"
                                             Application="Application"
                                             StateChanged="OnRecordStateChanged" />
@@ -582,6 +583,8 @@ else
 
     private int _stepIndex;
     private bool _showLookupTools;
+
+    private void OnLookupToolsChanged(bool on) => _showLookupTools = on;
 
     private static readonly HashSet<string> LookupFieldKeys = new(StringComparer.Ordinal)
     {

@@ -370,7 +370,7 @@ IF @sql IS NOT NULL AND LEN(@sql) > 0
         userRole.AddTypePermissionsRecursively<ApplicationLocation>(SecurityOperations.Read, SecurityPermissionState.Allow);
         userRole.AddTypePermissionsRecursively<CheckPoint>(SecurityOperations.Read, SecurityPermissionState.Allow);
         userRole.AddTypePermissionsRecursively<Country>(SecurityOperations.Read, SecurityPermissionState.Allow);
-        userRole.AddTypePermissionsRecursively<Department>(SecurityOperations.Read, SecurityPermissionState.Allow);
+        userRole.AddTypePermissionsRecursively<Department>(ReadWriteCreateWithoutDelete, SecurityPermissionState.Allow);
         userRole.AddTypePermissionsRecursively<EducationLevel>(SecurityOperations.Read, SecurityPermissionState.Allow);
         userRole.AddTypePermissionsRecursively<Gender>(SecurityOperations.Read, SecurityPermissionState.Allow);
         userRole.AddTypePermissionsRecursively<MaritalStatus>(SecurityOperations.Read, SecurityPermissionState.Allow);
@@ -599,7 +599,7 @@ IF @sql IS NOT NULL AND LEN(@sql) > 0
     EnsureFullAccessRecursivePermission<WorkDuty>(userRole);
     EnsureFullAccessRecursivePermission<TravelHistory>(userRole);
     EnsureReadOnlyPermission<City>(userRole);
-    EnsureReadOnlyPermission<Department>(userRole);
+    EnsureReadWriteCreatePermission<Department>(userRole);
     EnsureReadOnlyPermission<Region>(userRole);
     // Same for medical records under Person (MedicalRecordDocument / FileData not always covered by Person recursive grants in EF security).
     EnsureFullAccessRecursivePermission<MedicalRecord>(userRole);

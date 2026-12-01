@@ -7824,6 +7824,11 @@ button.state-preview-doc {
     justify-content: space-between;
     padding: 0.8rem 1rem 0.4rem;
 }
+.pi-dlg__head-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+}
 .pi-dlg__title {
     margin: 0;
     font-size: 1rem;
