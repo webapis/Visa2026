@@ -972,3 +972,11 @@ Promote to [SKILL.md](./SKILL.md) **scenarios** after **2+** hosts.
 - **Fix**: Recreate **prod app only**.
 - **Prevent**: When the request names prod, do not recreate the staging app. Keep the scan override in the prod `-f` chain.
 - **Skill**: setup-docker-engine
+### 2026-12-02 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1141`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. From `/opt/visa2026-prod`: three `-f` files including scan override, `pull app` then `up -d --force-recreate --no-deps app`. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`.
+- **Test**: Image `sha256:7ae11f27f0b5` (replaces `7e30017f8a93` Created `2026-12-02T11:40Z`). Module assembly `1.0.0.1141` (ignore `1.0.0.2013`). Prod postgres **healthy**. Host poll 3 and LAN `http://10.100.128.26/LoginPage` → **200**. No `Stack overflow`. Scan override on; `FORCE_XAF` empty.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: When the request names prod, do not recreate the staging app. Keep the scan override in the prod `-f` chain.
+- **Skill**: setup-docker-engine
