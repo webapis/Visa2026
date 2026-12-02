@@ -159,16 +159,15 @@ namespace Visa2026.OfficeSync
 
                 var meta = File.ReadAllText(metaPath);
                 var templateId = JsonString(meta, "templateId");
-                var server = JsonString(meta, "serverBase");
-                var token = JsonString(meta, "ribbonToken");
-                if (string.IsNullOrWhiteSpace(server) || string.IsNullOrWhiteSpace(token))
-                {
-                    var host = ReadHost(Path.GetDirectoryName(path));
-                    if (string.IsNullOrWhiteSpace(server))
-                        server = host.Server;
-                    if (string.IsNullOrWhiteSpace(token))
-                        token = host.Token;
-                }
+                // ribbon-host.json is rewritten on every Edit template click.
+                // A per-file meta can still name the PC that first exported it.
+                var host = ReadHost(Path.GetDirectoryName(path));
+                var server = host.Server;
+                var token = host.Token;
+                if (string.IsNullOrWhiteSpace(server))
+                    server = JsonString(meta, "serverBase");
+                if (string.IsNullOrWhiteSpace(token))
+                    token = JsonString(meta, "ribbonToken");
 
                 if (string.IsNullOrWhiteSpace(templateId) || string.IsNullOrWhiteSpace(server) || string.IsNullOrWhiteSpace(token))
                 {
@@ -218,7 +217,10 @@ namespace Visa2026.OfficeSync
             }
             catch (Exception ex)
             {
-                Show(ex.Message);
+                var inner = ex;
+                while (inner.InnerException != null && inner is AggregateException)
+                    inner = inner.InnerException;
+                Show(inner.Message);
             }
         }
 
@@ -352,9 +354,21 @@ namespace Visa2026.OfficeSync
                 return false;
             if (string.Equals(uri.Scheme, "https", StringComparison.OrdinalIgnoreCase))
                 return true;
-            return string.Equals(uri.Scheme, "http", StringComparison.OrdinalIgnoreCase)
-                && (string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase)
-                    || uri.Host == "127.0.0.1");
+            if (!string.Equals(uri.Scheme, "http", StringComparison.OrdinalIgnoreCase))
+                return false;
+            if (string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase) || uri.Host == "127.0.0.1")
+                return true;
+            System.Net.IPAddress ip;
+            if (!System.Net.IPAddress.TryParse(uri.Host, out ip))
+                return false;
+            var bytes = ip.GetAddressBytes();
+            if (bytes.Length != 4)
+                return false;
+            if (bytes[0] == 10)
+                return true;
+            if (bytes[0] == 192 && bytes[1] == 168)
+                return true;
+            return bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31;
         }
 
         private static void Show(string message)

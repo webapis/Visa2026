@@ -37,6 +37,28 @@ function Write-RibbonHost {
     } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $path -Encoding UTF8
 }
 
+function Update-TemplateMetaHost {
+    param(
+        [string]$DocumentPath,
+        [string]$ServerBase,
+        [string]$RibbonToken
+    )
+
+    if ([string]::IsNullOrWhiteSpace($DocumentPath) -or [string]::IsNullOrWhiteSpace($ServerBase) -or [string]::IsNullOrWhiteSpace($RibbonToken)) {
+        return
+    }
+
+    $metaPath = $DocumentPath + ".meta.json"
+    if (-not (Test-Path -LiteralPath $metaPath)) {
+        return
+    }
+
+    $meta = Get-Content -LiteralPath $metaPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $meta | Add-Member -NotePropertyName serverBase -NotePropertyValue $ServerBase.TrimEnd("/") -Force
+    $meta | Add-Member -NotePropertyName ribbonToken -NotePropertyValue $RibbonToken -Force
+    $meta | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $metaPath -Encoding UTF8
+}
+
 function Write-EditLog {
     param([string]$Message)
     try {
@@ -240,6 +262,7 @@ try {
     }
 
     Write-RibbonHost $folder $base ([string]$payload.ribbonToken)
+    Update-TemplateMetaHost $docPath $base ([string]$payload.ribbonToken)
     Open-TemplateFile $docPath
     $opened = $true
     Send-Complete -Base $base -Token $token -Body @{
