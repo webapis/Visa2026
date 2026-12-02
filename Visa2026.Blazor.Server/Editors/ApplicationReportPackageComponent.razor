@@ -731,6 +731,10 @@
                             }
                         </div>
                     </div>
+                    @if (IsRecycleConfirmFor(entry))
+                    {
+                        @RecycleConfirmOnCard
+                    }
                     @if (IsRecyclingEntry(entry) || IsPreviewingEntry(entry) || HasCardDetails(entry))
                     {
                         <div class="resminamalar-catalog__card-body">
@@ -838,6 +842,10 @@
                             }
                         </div>
                     </div>
+                    @if (IsRecycleConfirmFor(entry))
+                    {
+                        @RecycleConfirmOnCard
+                    }
                 </section>
             }
         </div>;
@@ -1753,6 +1761,33 @@
             ? $"{kind} · {removed}"
             : $"{kind} · {removed} · {entry.RecycledByUserName}";
     }
+
+    private bool IsRecycleConfirmFor(ApplicationWordReportPackageCatalogEntry entry) =>
+        !_recycleBusy
+        && _recycleConfirmKind != RecycleConfirmKind.None
+        && _recycleConfirmEntry != null
+        && string.Equals(_recycleConfirmEntry.EntryKey, entry.EntryKey, StringComparison.Ordinal);
+
+    private RenderFragment RecycleConfirmOnCard => __builder =>
+    {
+        <div class="resminamalar-catalog__recycle-confirm" role="status">
+            <p>@GetRecycleConfirmPrompt()</p>
+            <div class="resminamalar-catalog__recycle-confirm-actions">
+                <button type="button"
+                        class="resminamalar-catalog__edit-template-btn"
+                        disabled="@_recycleBusy"
+                        @onclick="ConfirmRecycleActionAsync">
+                    @GetRecycleConfirmActionLabel()
+                </button>
+                <button type="button"
+                        class="resminamalar-catalog__edit-template-btn"
+                        disabled="@_recycleBusy"
+                        @onclick="CancelRecycleConfirm">
+                    @Msg("ApplicationReportPackage.PackageCancelConfirm")
+                </button>
+            </div>
+        </div>
+    };
 
     private void BeginMoveToRecycleBinConfirm(ApplicationWordReportPackageCatalogEntry entry)
     {

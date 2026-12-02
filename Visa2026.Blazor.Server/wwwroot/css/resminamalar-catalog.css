@@ -350,6 +350,7 @@
   display: inline-flex;
   align-items: center;
   cursor: pointer;
+  overflow: hidden;
 }
 
 .resminamalar-catalog__file-btn input[type="file"] {
@@ -401,9 +402,12 @@
 }
 
 .resminamalar-catalog__recycle-btn {
+  position: relative;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
   width: 1.75rem;
   height: 1.75rem;
   padding: 0;
@@ -412,6 +416,30 @@
   background: transparent;
   color: var(--rmc-muted);
   cursor: pointer;
+}
+
+.resminamalar-catalog__recycle-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 12px 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, #dc2626 12%, transparent);
+}
+
+.resminamalar-catalog__recycle-confirm p {
+  margin: 0;
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-size: 0.84rem;
+}
+
+.resminamalar-catalog__recycle-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .resminamalar-catalog__recycle-btn:hover:not(:disabled) {

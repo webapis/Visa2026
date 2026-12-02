@@ -310,6 +310,30 @@ button.cw-person:focus-visible {
   width: 100%;
   height: 100%;
   min-height: 0;
+  overflow: hidden;
+}
+.cw-case-right__body .ct-resmi-split,
+.cw-case-right__body .ct-resmi-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.cw-case-right__body .ct-resmi-main > .app-report-package {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.cw-case-right__body .ct-resmi-info {
+  flex: 0 0 auto;
+}
+.cw-case-right .resminamalar-catalog__card-head {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.cw-case-right .resminamalar-catalog__actions {
+  flex: 1 1 100%;
+  max-width: 100%;
+  margin-left: 0;
 }
 .cw-case-right__body .ct-resmi-page .app-report-package.app-item-doc-copies,
 .cw-case-right__body .ct-resmi-page .app-item-doc-copies,
