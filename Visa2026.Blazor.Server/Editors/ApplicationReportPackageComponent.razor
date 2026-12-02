@@ -1114,6 +1114,19 @@
 
     /// <summary>Called by <c>visaTemplateStagingLocal.editTemplateDirect</c> after the folder grant, before the file is written.</summary>
     [JSInvokable]
+    public async Task OnPcSetupDownloadStarted()
+    {
+        if (!_canEditUserTemplates)
+            return;
+
+        _editStatusTemplateId = null;
+        _editNeedsOpener = false;
+        _packageStatusIsError = false;
+        _packageStatusMessage = Msg("ApplicationReportPackage.InstallPcSetup.Downloading");
+        await InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
     public async Task OnEditTemplateStarted(string templateId)
     {
         if (!_canEditUserTemplates || !Guid.TryParse(templateId, out var id) || id == Guid.Empty)

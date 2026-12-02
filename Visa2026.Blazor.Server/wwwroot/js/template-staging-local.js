@@ -946,28 +946,29 @@
     // Kept for callers that still match a downloaded file by name. Folder sync does not use this.
     window.visaTemplateStagingLocal.resolveDownloadedTemplateId = resolveTemplateId;
 
-    window.visaTemplateStagingLocal.downloadPcSetup = async function () {
-        try {
-            var response = await fetch("/api/user-report-templates/staging/pc-setup", {
-                credentials: "same-origin",
-                headers: { "Accept": "application/zip" }
-            });
-            if (!response.ok) {
-                return;
-            }
+    window.visaTemplateStagingLocal.downloadPcSetup = function () {
+        // Must start in the click, before any await. A blob download after fetch()
+        // is dropped by the browser, so the officer sees no file.
+        var frame = document.getElementById("visa-pc-setup-download");
+        if (!frame) {
+            frame = document.createElement("iframe");
+            frame.id = "visa-pc-setup-download";
+            frame.name = "visa-pc-setup-download";
+            frame.title = "Visa2026 template setup";
+            frame.style.cssText = "position:fixed;width:0;height:0;border:0;opacity:0";
+            document.body.appendChild(frame);
+        }
 
-            var blob = await response.blob();
-            var url = URL.createObjectURL(blob);
-            var anchor = document.createElement("a");
-            anchor.href = url;
-            anchor.download = "Visa2026-TemplateEdit-Setup.zip";
-            anchor.style.display = "none";
-            document.body.appendChild(anchor);
-            anchor.click();
-            document.body.removeChild(anchor);
-            URL.revokeObjectURL(url);
-        } catch (e) {
-            // Leave the catalog open. The officer can click the button again.
+        var anchor = document.createElement("a");
+        anchor.href = "/api/user-report-templates/staging/pc-setup?t=" + Date.now();
+        anchor.target = frame.name;
+        anchor.style.display = "none";
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+
+        if (_dotNetRef) {
+            _dotNetRef.invokeMethodAsync("OnPcSetupDownloadStarted").catch(function () { });
         }
     };
 
@@ -1035,6 +1036,7 @@
             window.visaTemplateStagingLocal.copyPathDirect(button.getAttribute("data-visa-copy-path"));
         } else if (button.hasAttribute("data-visa-download-pc-setup")) {
             event.preventDefault();
+            event.stopPropagation();
             window.visaTemplateStagingLocal.downloadPcSetup();
         }
     }, true);

@@ -8181,6 +8181,13 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Şu kompýutere gur",
             ["ru-RU"] = "Установить на этот ПК",
         },
+        ["ApplicationReportPackage.InstallPcSetup.Downloading"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Downloading Visa2026-TemplateEdit-Setup.zip. Unzip it and run Install.cmd once.",
+            ["tr-TR"] = "Visa2026-TemplateEdit-Setup.zip indiriliyor. Zip'i açıp Install.cmd dosyasını bir kez çalıştırın.",
+            ["tk-TM"] = "Visa2026-TemplateEdit-Setup.zip göçürilýär. Zip-i açyp Install.cmd bir gezek işlediň.",
+            ["ru-RU"] = "Скачивается Visa2026-TemplateEdit-Setup.zip. Распакуйте и один раз запустите Install.cmd.",
+        },
         ["ApplicationReportPackage.InstallPcSetup.Tooltip"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Download the setup for this PC. Unzip it and run Install.cmd once. Home → Sync then works for every template.",
