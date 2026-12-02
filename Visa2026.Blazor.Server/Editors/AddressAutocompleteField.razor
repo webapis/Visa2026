@@ -45,7 +45,7 @@
                        maxlength="@CaseAddressAutocomplete.MaxLength"
                        disabled="@(!Enabled || ReadOnly)"
                        readonly="@ReadOnly"
-                       placeholder="@Placeholder"
+                       placeholder="@EffectivePlaceholder"
                        role="combobox"
                        aria-expanded="@(_listOpen ? "true" : "false")"
                        aria-controls="@_listId"
@@ -85,7 +85,7 @@
                           maxlength="@CaseAddressAutocomplete.MaxLength"
                           disabled="@(!Enabled || ReadOnly)"
                           readonly="@ReadOnly"
-                          placeholder="@Placeholder"
+                          placeholder="@EffectivePlaceholder"
                           role="combobox"
                           aria-expanded="@(_listOpen ? "true" : "false")"
                           aria-controls="@_listId"
@@ -164,6 +164,12 @@
     /// <summary>When false, the add button stays hidden. Search, select, clear, and rename still work.</summary>
     [Parameter] public bool ShowAdd { get; set; } = true;
     [Parameter] public bool SingleLine { get; set; }
+
+    /// <summary>Open saved values on focus so a new officer can see them before typing.</summary>
+    [Parameter] public bool BrowseOnFocus { get; set; }
+
+    private string EffectivePlaceholder =>
+        BrowseOnFocus ? "Click or type to search" : Placeholder;
     [Parameter] public string ItemNoun { get; set; } = "address";
     [Parameter] public string ItemNounPlural { get; set; } = "addresses";
 
@@ -241,7 +247,12 @@
         catch { /* best effort */ }
     }
 
-    private void OnFocusIn() => _focused = true;
+    private void OnFocusIn()
+    {
+        _focused = true;
+        if (BrowseOnFocus && !HasSelection)
+            RefreshStatus(keepList: true);
+    }
 
     private async Task OnFocusOut()
     {
@@ -460,6 +471,20 @@
         var q = CaseAddressAutocomplete.NormalizeDisplay(_search);
         if (string.IsNullOrEmpty(q))
         {
+            if (BrowseOnFocus)
+            {
+                var browse = CaseAddressAutocomplete.Browse(Suggestions ?? Array.Empty<CaseAddressAutocomplete.SavedEntry>());
+                _hits = browse.Items;
+                _hitTotal = browse.Total;
+                _listOpen = keepList && _focused && _hits.Count > 0;
+                _activeIndex = -1;
+                _statusState = string.Empty;
+                _statusText = _hits.Count == 0
+                    ? EmptyHint
+                    : "Pick a saved address, or type to narrow the list.";
+                return;
+            }
+
             _hits = Array.Empty<CaseAddressAutocomplete.SavedEntry>();
             _hitTotal = 0;
             _listOpen = false;

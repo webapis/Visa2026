@@ -57,6 +57,11 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
     public const int Address2DefaultTextMaxLength = 8000;
     public const string Project = "Project";
     public const string Department = "Department";
+
+    /// <summary>Project and Department on a case use the one-line catalog search, not a dropdown.</summary>
+    public static bool UsesCatalogSearch(string? key) =>
+        string.Equals(key, Project, StringComparison.Ordinal)
+        || string.Equals(key, Department, StringComparison.Ordinal);
     public const string Urgency = "Urgency";
     public const string WorkPermitLocation = "WorkPermitLocation";
     public const string EntryCheckPoint = "EntryCheckPoint";

@@ -66,6 +66,24 @@ public static class CaseAddressAutocomplete
         return new SearchResult(hits.Take(MaxResults).ToList(), hits.Count);
     }
 
+    /// <summary>Every saved value, most used first, for an empty search box.</summary>
+    public static SearchResult Browse(IEnumerable<SavedEntry> store, string? excludeText = null)
+    {
+        var excludeKey = string.IsNullOrWhiteSpace(excludeText) ? null : FoldKey(excludeText);
+        var hits = (store ?? Array.Empty<SavedEntry>())
+            .Where(item =>
+                item != null
+                && !string.IsNullOrWhiteSpace(item.Text)
+                && (excludeKey == null
+                    || !string.Equals(FoldKey(item.Text), excludeKey, StringComparison.Ordinal)))
+            .OrderByDescending(item => item.UseCount)
+            .ThenByDescending(item => item.UsedAtUtc)
+            .ThenBy(item => item.Text, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        return new SearchResult(hits, hits.Count);
+    }
+
     /// <summary>Dialog validation (empty / length / duplicate). Returns null when valid.</summary>
     public static string? ValidateDialogText(
         string? text,

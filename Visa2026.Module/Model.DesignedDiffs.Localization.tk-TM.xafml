@@ -243,9 +243,12 @@
         <Member Name="ExpirationDate" Caption="Gutarýan senesi" />
         <Member Name="ExpirationState" Caption="Möhlet ýagdaýy" />
         <Member Name="FullAddress" Caption="Doly salgy" />
+        <Member Name="Hospital" Caption="Hassahana" />
+        <Member Name="Hotel" Caption="Myhmanhana" />
         <Member Name="IsActive" Caption="Aktiw" />
         <Member Name="Lodging" Caption="Ýaşaýyş jaýy" />
         <Member Name="LodgingDocuments" Caption="Ýaşaýyş ýeri nusgalary" />
+        <Member Name="OtherSite" Caption="Başga ýer" />
         <Member Name="Person" Caption="Adam" />
         <Member Name="Region" Caption="Welaýat" />
         <Member Name="StartDate" Caption="Başlanýan senesi" />
@@ -446,6 +449,7 @@
         <Member Name="ProgressSlaStatement" Caption="Tassyklama möhleti" />
         <Member Name="ProgressStepsDisplay" Caption="Ýüztutma ýagdaýy we netijesi" />
         <Member Name="ProjectContract" Caption="Taslama belgisi" />
+        <Member Name="Department" Caption="Şertnama" />
         <Member Name="Rejections" Caption="Retler" />
         <Member Name="Representative" Caption="Wekil" />
         <Member Name="ResultCoverageDisplay" Caption="Ýüztutmanyň netijesi" />
@@ -1139,6 +1143,8 @@
         <Member Name="ActualPosition" Caption="Wezipesi (hakyky / kompaniýa)" />
         <Member Name="DateDeleted" Caption="Pozulan senesi" />
         <Member Name="DeletedBy" Caption="Pozan" />
+        <Member Name="Department" Caption="Bölüm" />
+        <Member Name="Documents" Caption="Bellik buýrugy" />
         <Member Name="EndDate" Caption="Gutarýan senesi" />
         <Member Name="Position" Caption="Wezipesi (wiza hasabaty)" />
         <Member Name="StartDate" Caption="Başlanýan senesi" />
@@ -1908,8 +1914,10 @@
     </Class>
     <Class Name="Visa2026.Module.BusinessObjects.ResidenceType" Caption="Ýaşaýyş görnüşi">
       <OwnMembers>
+        <Member Name="Hospital" Caption="Hassahana" />
         <Member Name="Hotel" Caption="Myhmanhana" />
         <Member Name="Lodging" Caption="Umumy ýaşaýyş jaýy" />
+        <Member Name="Other" Caption="Başga" />
         <Member Name="PrivateHouse" Caption="Şahsy jaý" />
       </OwnMembers>
     </Class>
@@ -2386,6 +2394,7 @@
       <OwnMembers>
         <Member Name="DateDeleted" Caption="Pozulan senesi" />
         <Member Name="DeletedBy" Caption="Pozan" />
+        <Member Name="Description" Caption="Düşündiriş" />
       </OwnMembers>
     </Class>
     <Class Name="Visa2026.Module.BusinessObjects.WorkPermit" Caption="Iş rugsady">
@@ -2806,6 +2815,7 @@
     <ListView Id="EmployeePositionHistory_ListView" Caption="Wezipe taryhy">
       <Columns>
         <ColumnInfo Id="ActualPosition" Caption="Wezipesi (hakyky / kompaniýa)" />
+        <ColumnInfo Id="Department" Caption="Bölüm" />
         <ColumnInfo Id="EndDate" Caption="Gutarýan senesi" />
         <ColumnInfo Id="Position" Caption="Wezipesi (wiza hasabaty)" />
         <ColumnInfo Id="StartDate" Caption="Başlanýan senesi" />

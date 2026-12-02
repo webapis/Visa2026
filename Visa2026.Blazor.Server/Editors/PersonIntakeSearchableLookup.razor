@@ -61,7 +61,7 @@
                        @onkeydown="OnSearchKeyDown"
                        @onfocus="OnInputFocus"
                        @onclick="OnInputClick" />
-                @if (IsShortList && Interactive)
+                @if (ShowBrowse && Interactive)
                 {
                     <span class="pi-ac__chev" aria-hidden="true">▾</span>
                 }
@@ -87,7 +87,7 @@
                         }
                         @if (!string.IsNullOrWhiteSpace(_search) && _hitTotal > _hits.Count)
                         {
-                            <li class="pi-ac__foot" role="presentation">@_hitTotal matches. Keep typing to narrow the list.</li>
+                            <li class="pi-ac__foot" role="presentation">@PersonIntakeText.Format("Lookup.Status.MoreMatches", _hitTotal)</li>
                         }
                     </ul>
                 }
@@ -145,6 +145,12 @@
     /// <summary><see cref="PersonIntakeLookupUsage"/> key; null hides "Used N×".</summary>
     [Parameter] public string? UsageKey { get; set; }
 
+    /// <summary>
+    /// Open the available names on focus or click, even when the catalog is longer than a short list.
+    /// Typing still filters. Person intake leaves this off.
+    /// </summary>
+    [Parameter] public bool BrowseOnFocus { get; set; }
+
     private readonly string _inputId = "pi-ac-" + Guid.NewGuid().ToString("N")[..8];
     private readonly string _listId = "pi-ac-list-" + Guid.NewGuid().ToString("N")[..8];
     private readonly string _statusId = "pi-ac-status-" + Guid.NewGuid().ToString("N")[..8];
@@ -174,6 +180,7 @@
     private bool Interactive => Enabled && !ReadOnly;
     private bool ShowUsage => !string.IsNullOrWhiteSpace(UsageKey);
     private bool IsShortList => PersonIntakeLookupSearch.IsShortList(_entries.Count);
+    private bool ShowBrowse => IsShortList || BrowseOnFocus;
     private bool _dialogOpen;
     private bool _dialogEdit;
     private bool _dialogBusy;
@@ -204,7 +211,7 @@
     private string EffectivePlaceholder =>
         !Interactive ? "—"
         : !string.IsNullOrWhiteSpace(Placeholder) ? Placeholder!
-        : IsShortList ? PersonIntakeText.Get("Lookup.Placeholder.Short")
+        : ShowBrowse ? PersonIntakeText.Get("Lookup.Placeholder.Short")
         : PersonIntakeText.Format("Lookup.Placeholder.Search", FieldName);
 
     private string SelectedText
@@ -301,7 +308,7 @@
         _focusGeneration++;
         _focused = true;
         if (Interactive && !HasSelection)
-            RefreshList(keepOpen: IsShortList && string.IsNullOrWhiteSpace(_search));
+            RefreshList(keepOpen: ShowBrowse && string.IsNullOrWhiteSpace(_search));
     }
 
     private async Task OnFocusOut()
@@ -326,7 +333,7 @@
 
     private void OnInputClick()
     {
-        if (!Interactive || !IsShortList || !string.IsNullOrWhiteSpace(_search) || _listOpen)
+        if (!Interactive || !ShowBrowse || !string.IsNullOrWhiteSpace(_search) || _listOpen)
             return;
         _focused = true;
         RefreshList(keepOpen: true);
@@ -402,7 +409,7 @@
         var q = CaseAddressAutocomplete.NormalizeDisplay(_search);
         if (string.IsNullOrEmpty(q))
         {
-            if (IsShortList)
+            if (ShowBrowse)
             {
                 _hits = PersonIntakeLookupSearch.Browse(_entries);
                 _hitTotal = _hits.Count;
@@ -417,7 +424,7 @@
             _activeIndex = -1;
             _statusState = string.Empty;
             _statusText = _focused && Interactive
-                ? IsShortList
+                ? ShowBrowse
                     ? PersonIntakeText.Get("Lookup.Status.PickOrFilter")
                     : PersonIntakeText.Get("Lookup.Status.StartTyping") + AddHint
                 : string.Empty;

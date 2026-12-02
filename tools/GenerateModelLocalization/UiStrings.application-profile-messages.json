@@ -265,7 +265,7 @@
   "ApplicationProfile.Field.Department": {
     "en-US": "Department",
     "tr-TR": "Departman",
-    "tk-TM": "Bölüm",
+    "tk-TM": "Şertnama",
     "ru-RU": "Отдел"
   },
   "ApplicationProfile.Field.StartDate": {

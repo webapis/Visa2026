@@ -31,6 +31,8 @@ public static class PersonIntakeLookupUsage
     public const string PositionVisaReports = "EmployeePositionHistory.Position";
     public const string PositionActual = "EmployeePositionHistory.ActualPosition";
     public const string PositionDepartment = "EmployeePositionHistory.Department";
+    public const string InstanceProjectContract = "ApplicationProfileInstance.ProjectContract";
+    public const string InstanceDepartment = "ApplicationProfileInstance.Department";
 
     private static readonly IReadOnlyDictionary<Guid, int> Empty = new Dictionary<Guid, int>();
 
@@ -61,6 +63,8 @@ public static class PersonIntakeLookupUsage
                 PositionVisaReports => Count<EmployeePositionHistory>(objectSpace, h => (Guid?)h.Position.ID),
                 PositionActual => Count<EmployeePositionHistory>(objectSpace, h => (Guid?)h.ActualPosition.ID),
                 PositionDepartment => Count<EmployeePositionHistory>(objectSpace, h => (Guid?)h.Department.ID),
+                InstanceProjectContract => Count<ApplicationProfileInstance>(objectSpace, a => (Guid?)a.ProjectContract.ID),
+                InstanceDepartment => Count<ApplicationProfileInstance>(objectSpace, a => (Guid?)a.Department.ID),
                 _ => Empty
             };
         }

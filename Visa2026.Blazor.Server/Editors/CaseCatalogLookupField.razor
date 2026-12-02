@@ -1,0 +1,76 @@
+@using DevExpress.ExpressApp
+@using Visa2026.Blazor.Server.Services
+@using Visa2026.Module.BusinessObjects
+@using Visa2026.Module.Services.ApplicationWorkspace
+@using Visa2026.Module.Services.PersonIntake
+@implements IDisposable
+@inject INonSecuredObjectSpaceFactory ObjectSpaceFactory
+@inject XafApplicationHolder AppHolder
+
+<PersonIntakeSearchableLookup Options="@_options"
+                              Value="@SelectedId"
+                              ValueChanged="OnValueChanged"
+                              LookupChanged="ReloadOptions"
+                              ReadOnly="@ReadOnly"
+                              Enabled="@(!ReadOnly)"
+                              ShowTools="@ShowTools"
+                              LookupType="@ResolvedType"
+                              ObjectSpace="@_space"
+                              Application="@AppHolder.Application"
+                              FieldName="@FieldName"
+                              UsageKey="@UsageKey"
+                              BrowseOnFocus="true" />
+
+@code {
+    [Parameter] public string? FieldKey { get; set; }
+    [Parameter] public string? FieldName { get; set; }
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public bool ShowTools { get; set; }
+
+    private IObjectSpace? _space;
+    private IReadOnlyList<PersonIntakeLookupOption> _options = Array.Empty<PersonIntakeLookupOption>();
+
+    private Type? ResolvedType =>
+        string.Equals(FieldKey, ApplicationWorkspaceCaseHeaderFieldsHelper.Project, StringComparison.Ordinal)
+            ? typeof(ProjectContract)
+            : string.Equals(FieldKey, ApplicationWorkspaceCaseHeaderFieldsHelper.Department, StringComparison.Ordinal)
+                ? typeof(Department)
+                : null;
+
+    private string? UsageKey =>
+        ResolvedType == typeof(ProjectContract) ? PersonIntakeLookupUsage.InstanceProjectContract
+        : ResolvedType == typeof(Department) ? PersonIntakeLookupUsage.InstanceDepartment
+        : null;
+
+    private Guid? SelectedId =>
+        Guid.TryParse(Value, out var id) && id != Guid.Empty ? id : null;
+
+    protected override void OnInitialized()
+    {
+        if (ResolvedType == typeof(Department))
+            _space = ObjectSpaceFactory.CreateNonSecuredObjectSpace<Department>();
+        else if (ResolvedType == typeof(ProjectContract))
+            _space = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ProjectContract>();
+
+        ReloadOptions();
+    }
+
+    private void ReloadOptions()
+    {
+        if (_space == null || ResolvedType == null)
+            return;
+
+        _options = PersonIntakeLookupHelper.LoadOptions(_space, ResolvedType);
+    }
+
+    private Task OnValueChanged(Guid? id) =>
+        ValueChanged.InvokeAsync(id is Guid value && value != Guid.Empty ? value.ToString("D") : string.Empty);
+
+    public void Dispose()
+    {
+        _space?.Dispose();
+        _space = null;
+    }
+}

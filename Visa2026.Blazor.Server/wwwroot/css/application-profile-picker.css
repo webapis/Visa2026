@@ -936,7 +936,12 @@
 .ap-picker .cw-summary-field--fill-empty { background: var(--ap-bad-soft); }
 .ap-picker .cw-summary-field--fill-default { background: var(--ap-info-soft); }
 .ap-picker .cw-summary-field--fill-officer { background: var(--ap-accent-soft); }
+.ap-picker .cw-summary-field .pi-ac {
+    width: 100%;
+    max-width: none;
+}
 .ap-picker .cw-summary-field--fill-empty .cw-summary-field__input,
+.ap-picker .cw-summary-field--fill-empty .pi-ac__box,
 .ap-picker .cw-summary-field--fill-empty .cs-multi-select-inline .dxbl-text-edit {
     border-color: var(--ap-bad);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--ap-hue-bad) 28%, transparent);

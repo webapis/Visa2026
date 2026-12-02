@@ -50,6 +50,27 @@ public static class CaseLocationAutocomplete
         return CaseAddressAutocomplete.Search(q, filtered);
     }
 
+    /// <summary>Saved locations not already selected, most used first.</summary>
+    public static CaseAddressAutocomplete.SearchResult Browse(
+        IEnumerable<CaseAddressAutocomplete.SavedEntry> store,
+        IEnumerable<string>? excludeLabels = null)
+    {
+        var exclude = new HashSet<string>(StringComparer.Ordinal);
+        if (excludeLabels != null)
+        {
+            foreach (var label in excludeLabels)
+            {
+                var key = FoldKey(label);
+                if (!string.IsNullOrEmpty(key))
+                    exclude.Add(key);
+            }
+        }
+
+        var filtered = (store ?? Array.Empty<CaseAddressAutocomplete.SavedEntry>())
+            .Where(item => item != null && !exclude.Contains(FoldKey(item.Text)));
+        return CaseAddressAutocomplete.Browse(filtered);
+    }
+
     public static bool IsExactSaved(string? text, IEnumerable<CaseAddressAutocomplete.SavedEntry> store) =>
         CaseAddressAutocomplete.IsExactSaved(NormalizeDisplay(text), store);
 

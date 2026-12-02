@@ -1808,7 +1808,7 @@ public static partial class VisaUiMessageCatalog
         {
             ["en-US"] = "Department",
             ["tr-TR"] = "Departman",
-            ["tk-TM"] = "Bölüm",
+            ["tk-TM"] = "Şertnama",
             ["ru-RU"] = "Отдел",
         },
         ["ApplicationProfile.Field.Purpose"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -14516,6 +14516,13 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Möhleti geçdi",
             ["ru-RU"] = "Истёк",
         },
+        ["PersonIntake.Card.Status.New"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "New",
+            ["tr-TR"] = "Yeni",
+            ["tk-TM"] = "Täze",
+            ["ru-RU"] = "Новая",
+        },
         ["PersonIntake.Card.Travel"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Travel",
@@ -14544,6 +14551,20 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Maşgala agzasyny açmazdan öň bu işgäri ýazdyryň.",
             ["ru-RU"] = "Сохраните этого сотрудника, прежде чем открывать члена семьи.",
         },
+        ["PersonIntake.Files.Choose"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Choose files",
+            ["tr-TR"] = "Dosyaları seç",
+            ["tk-TM"] = "Faýllary saýla",
+            ["ru-RU"] = "Выбрать файлы",
+        },
+        ["PersonIntake.Files.ChooseOne"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Choose file",
+            ["tr-TR"] = "Dosya seç",
+            ["tk-TM"] = "Faýl saýla",
+            ["ru-RU"] = "Выбрать файл",
+        },
         ["PersonIntake.Files.File"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "File",
@@ -14557,6 +14578,13 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Dosya yok.",
             ["tk-TM"] = "Faýl ýok.",
             ["ru-RU"] = "Нет файлов.",
+        },
+        ["PersonIntake.Files.NoneChosen"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "No file chosen",
+            ["tr-TR"] = "Dosya seçilmedi",
+            ["tk-TM"] = "Faýl saýlanmady",
+            ["ru-RU"] = "Файл не выбран",
         },
         ["PersonIntake.Files.OnFile"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -14823,6 +14851,13 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "{0} eşleşme. ↑↓ ile gezinin, Enter ile seçin.",
             ["tk-TM"] = "{0} gabat gelme. ↑↓ bilen geçiň, Enter bilen saýlaň.",
             ["ru-RU"] = "Совпадений: {0}. ↑↓ — перемещение, Enter — выбор.",
+        },
+        ["PersonIntake.Lookup.Status.MoreMatches"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "{0} matches. Keep typing to narrow the list.",
+            ["tr-TR"] = "{0} eşleşme. Listeyi daraltmak için yazmaya devam edin.",
+            ["tk-TM"] = "{0} gabat gelme. Sanawy daraltmak üçin ýazmagy dowam etdiriň.",
+            ["ru-RU"] = "Совпадений: {0}. Продолжайте ввод, чтобы сузить список.",
         },
         ["PersonIntake.Lookup.Status.NoMatch"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -15096,6 +15131,13 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Henüz kayıt yok. Bir kayıt ekleyin veya \"Alınmadı\" olarak işaretleyin.",
             ["tk-TM"] = "Entek ýazgy ýok. Ýazgy goşuň ýa-da \"Alynmady\" diýip belläň.",
             ["ru-RU"] = "Записей пока нет. Добавьте запись или отметьте «Не получено».",
+        },
+        ["PersonIntake.Record.MarkedWaiting"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Marked as waiting — no row is created until this is cleared.",
+            ["tr-TR"] = "Bekleniyor olarak işaretlendi — bu işaret kalkmadan satır oluşturulmaz.",
+            ["tk-TM"] = "Garaşylýar diýlip bellendi — bu bellik aýrylýança setir döredilmeýär.",
+            ["ru-RU"] = "Отмечено как ожидаемое — строка не создаётся, пока отметка не снята.",
         },
         ["PersonIntake.Record.OneAtATime"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -20344,21 +20386,21 @@ public static partial class VisaUiMessageCatalog
         {
             ["en-US"] = "Department",
             ["tr-TR"] = "Departman",
-            ["tk-TM"] = "Bölüm",
+            ["tk-TM"] = "Şertnama",
             ["ru-RU"] = "Отдел",
         },
         ["TemplateScan.Field.AllDepartments"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "All departments",
             ["tr-TR"] = "Tüm departmanlar",
-            ["tk-TM"] = "Ähli bölümler",
+            ["tk-TM"] = "Ähli şertnamalar",
             ["ru-RU"] = "Все отделы",
         },
         ["TemplateScan.Hint.Departments"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "All departments = every department of the matching project. Pick one department to show this template only on that subcontract.",
             ["tr-TR"] = "Tüm departmanlar = eşleşen projenin her departmanı. Şablonu yalnızca o alt yüklenicide göstermek için bir departman seçin.",
-            ["tk-TM"] = "Ähli bölümler = gabat gelýän taslamanyň ähli bölümleri. Şablony diňe şol kiçi taslamada görkezmek üçin bir bölüm saýlaň.",
+            ["tk-TM"] = "Ähli şertnamalar = gabat gelýän taslamanyň ähli şertnamalary. Şablony diňe şol şertnamada görkezmek üçin bir şertnama saýlaň.",
             ["ru-RU"] = "Все отделы = каждый отдел подходящего проекта. Выберите отдел, чтобы показывать шаблон только на этом субподряде.",
         },
         ["TemplateScan.Hint.Contracts"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)

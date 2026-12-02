@@ -790,6 +790,7 @@
 
     private static bool IsSavedCatalogHeaderField(ApplicationWorkspaceCaseHeaderField field) =>
         ApplicationWorkspaceCaseHeaderFieldsHelper.IsAddressDefaultTextField(field.Key)
+        || ApplicationWorkspaceCaseHeaderFieldsHelper.UsesCatalogSearch(field.Key)
         || field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.CommaSeparatedMultiSelect;
 
     private void ToggleSummaryCatalogGear() =>
@@ -1900,9 +1901,10 @@
                                           FieldName="@(isWp ? "work permit location" : "border zone location")"
                                           Suggestions="@locSuggestions"
                                           NoneValue="@(isWp ? string.Empty : CommaSeparatedSelectionHelper.NoneValue)"
-                                          Placeholder="Start typing a location"
+                                          Placeholder="Click or type to search"
                                           EmptyHint="@(_summaryCatalogGearOn ? "Search saved locations. Use the + button to add a new one." : "Search saved locations.")"
                                           ShowAdd="_summaryCatalogGearOn"
+                                          BrowseOnFocus="true"
                                           ValueChanged="value => OnHeaderFieldChanged(field.Key, value)"
                                           AddSaved="text => OnCaseLocationAddAsync(locField, text)"
                                           RenameSaved="pair => OnCaseLocationRenameAsync(locField, pair)" />
@@ -1943,6 +1945,15 @@
                                readonly
                                disabled />
                     }
+                }
+                else if (ApplicationWorkspaceCaseHeaderFieldsHelper.UsesCatalogSearch(field.Key))
+                {
+                    <CaseCatalogLookupField @key="@field.Key"
+                                            FieldKey="@field.Key"
+                                            FieldName="@field.Label"
+                                            Value="@field.Value"
+                                            ShowTools="@_summaryCatalogGearOn"
+                                            ValueChanged="value => OnHeaderFieldChanged(field.Key, value)" />
                 }
                 else
                 {
@@ -2002,6 +2013,7 @@
                                           Enabled="@(!readOnly)"
                                           ReadOnly="@readOnly"
                                           Suggestions="@suggestions"
+                                          BrowseOnFocus="true"
                                           Placeholder="@(isAddress1
                                               ? "Start typing a street, district or city"
                                               : "Apartment, building, floor or landmark")"
@@ -2966,6 +2978,7 @@
                                                                       FieldName="@lrName"
                                                                       Required="false"
                                                                       Enabled="true"
+                                                                      BrowseOnFocus="true"
                                                                       Suggestions="@lrSuggestions"
                                                                       Placeholder="@(isAddress1Line
                                                                           ? "Start typing a street, district or city"
@@ -2995,6 +3008,7 @@
                                             <LocationMultiSelectField @key="@($"{PersonLinkReviewPersonId:N}:{line.ResolveTabKey()}:loc")"
                                                                       Value="@RequestedLocationFieldValue(line)"
                                                                       Enabled="true"
+                                                                      BrowseOnFocus="true"
                                                                       FieldName="@(isWpLoc ? "work permit location" : "border zone location")"
                                                                       Suggestions="@LoadCaseSummarySavedLocations(lrField)"
                                                                       NoneValue="@(isWpLoc ? string.Empty : CommaSeparatedSelectionHelper.NoneValue)"

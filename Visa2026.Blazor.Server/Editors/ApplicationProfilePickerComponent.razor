@@ -810,6 +810,7 @@
     private bool CaseSummaryShowsCatalogGear =>
         CaseSummaryFields.Any(field =>
             ApplicationWorkspaceCaseHeaderFieldsHelper.IsAddressDefaultTextField(field.Key)
+            || ApplicationWorkspaceCaseHeaderFieldsHelper.UsesCatalogSearch(field.Key)
             || field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.CommaSeparatedMultiSelect);
 
     private string CatalogGearTitle =>
@@ -899,9 +900,10 @@
                                           FieldName="@(isWp ? "work permit location" : "border zone location")"
                                           Suggestions="@locSuggestions"
                                           NoneValue="@(isWp ? string.Empty : CommaSeparatedSelectionHelper.NoneValue)"
-                                          Placeholder="Start typing a location"
+                                          Placeholder="Click or type to search"
                                           EmptyHint="@(_savedCatalogGearOn ? "Search saved locations. Use the + button to add a new one." : "Search saved locations.")"
                                           ShowAdd="_savedCatalogGearOn"
+                                          BrowseOnFocus="true"
                                           ValueChanged="value => OnCaseSummaryFieldChanged(field.Key, value)"
                                           AddSaved="text => OnPickerLocationAddAsync(locField, text)"
                                           RenameSaved="pair => OnPickerLocationRenameAsync(locField, field.Key, pair)" />
@@ -924,6 +926,17 @@
                                               EmptyLabel="@Msg("ApplicationProfileInstance.Picker.TargetApplicationSearchEmpty")"
                                               NoPeopleLabel="@Msg("ApplicationProfileInstance.Picker.TargetApplicationNoPeople")"
                                               ValueChanged="value => OnCaseSummaryFieldChanged(field.Key, value)" />
+            }
+            else if (field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.Lookup
+                     && ApplicationWorkspaceCaseHeaderFieldsHelper.UsesCatalogSearch(field.Key))
+            {
+                <CaseCatalogLookupField @key="@field.Key"
+                                        FieldKey="@field.Key"
+                                        FieldName="@field.Label"
+                                        Value="@field.Value"
+                                        ReadOnly="@field.ReadOnly"
+                                        ShowTools="@_savedCatalogGearOn"
+                                        ValueChanged="value => OnCaseSummaryFieldChanged(field.Key, value)" />
             }
             else if (field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.Lookup)
             {
@@ -1061,6 +1074,7 @@
                                       Enabled="@(!field.ReadOnly)"
                                       ReadOnly="@field.ReadOnly"
                                       Suggestions="@suggestions"
+                                      BrowseOnFocus="true"
                                       Placeholder="@(isAddress1
                                           ? "Start typing a street, district or city"
                                           : "Apartment, building, floor or landmark")"

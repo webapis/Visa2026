@@ -56,7 +56,7 @@
                        maxlength="@CaseLocationAutocomplete.MaxLength"
                        disabled="@(!Enabled || ReadOnly)"
                        readonly="@ReadOnly"
-                       placeholder="@(_chips.Count == 0 ? Placeholder : string.Empty)"
+                       placeholder="@(_chips.Count == 0 ? EffectivePlaceholder : string.Empty)"
                        role="combobox"
                        aria-expanded="@(_listOpen ? "true" : "false")"
                        aria-controls="@_listId"
@@ -157,6 +157,12 @@
     [Parameter] public bool AllowCatalogEdit { get; set; } = true;
     /// <summary>When false, the add button stays hidden. Search, select, remove, and rename still work.</summary>
     [Parameter] public bool ShowAdd { get; set; } = true;
+
+    /// <summary>Open saved locations on focus so a new officer can see them before typing.</summary>
+    [Parameter] public bool BrowseOnFocus { get; set; }
+
+    private string EffectivePlaceholder =>
+        BrowseOnFocus ? "Click or type to search" : Placeholder;
 
     [Inject] private IJSRuntime Js { get; set; } = default!;
 
@@ -566,6 +572,24 @@
 
         if (string.IsNullOrEmpty(q))
         {
+            if (BrowseOnFocus)
+            {
+                var browse = CaseLocationAutocomplete.Browse(
+                    Suggestions ?? Array.Empty<CaseAddressAutocomplete.SavedEntry>(),
+                    _chips.Select(c => c.Label));
+                _hits = browse.Items;
+                _hitTotal = browse.Total;
+                _listOpen = keepList && _focused && _hits.Count > 0;
+                _activeIndex = -1;
+                _statusState = _chips.Count > 0 ? "ok" : string.Empty;
+                _statusText = _hits.Count == 0
+                    ? (_chips.Count > 0
+                        ? VisaUiMessages.Format("LocationMultiSelect.Selected", _chips.Count)
+                        : EmptyHint)
+                    : "Pick a saved location, or type to narrow the list.";
+                return;
+            }
+
             _hits = Array.Empty<CaseAddressAutocomplete.SavedEntry>();
             _hitTotal = 0;
             _listOpen = false;

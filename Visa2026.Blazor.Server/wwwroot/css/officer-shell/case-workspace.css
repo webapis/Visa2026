@@ -1230,7 +1230,12 @@ select.cw-summary-field__input option {
 .cw-summary-field--fill-empty { background: var(--os-bad-soft); }
 .cw-summary-field--fill-default { background: var(--os-accent-soft); }
 .cw-summary-field--fill-officer { background: var(--os-ok-soft); }
+.cw-summary-field .pi-ac {
+  width: 100%;
+  max-width: none;
+}
 .cw-summary-field--fill-empty .cw-summary-field__input,
+.cw-summary-field--fill-empty .pi-ac__box,
 .cw-summary-field--fill-empty .cs-multi-select-inline .dxbl-text-edit {
   border-color: #dc2626;
   box-shadow: 0 0 0 3px color-mix(in srgb, #dc2626 22%, transparent);
