@@ -212,7 +212,7 @@ public static class PersonDossierResolver
         yield return BuildActiveProcesses(objectSpace, person);
         yield return BuildByApplication(objectSpace, person);
         yield return BuildVisaCases(objectSpace, person);
-        yield return BuildWorkPermits(person);
+            yield return BuildWorkPermits(person);
         yield return BuildBorderZoneCases(objectSpace, person);
         yield return BuildWorkPermitLocationCases(objectSpace, person);
         yield return BuildRejectionCases(objectSpace, person);
@@ -1301,21 +1301,21 @@ public static class PersonDossierResolver
                 var visa = VisaChip(member, CurrentOrLatestVisa(member));
                 var proof = RelationshipDocumentChips(member);
                 return new PersonDossierRecord
-                {
-                    RecordKey = $"FamilyMember:{member.ID}",
-                    SourceObjectId = member.ID,
-                    SourceObjectType = typeof(Person),
-                    Cells =
-                    [
-                        member.FullName ?? string.Empty,
-                        Describe(member.Relationship),
-                        FormatDate(member.DateOfBirth),
-                        Describe(member.Nationality),
+            {
+                RecordKey = $"FamilyMember:{member.ID}",
+                SourceObjectId = member.ID,
+                SourceObjectType = typeof(Person),
+                Cells =
+                [
+                    member.FullName ?? string.Empty,
+                    Describe(member.Relationship),
+                    FormatDate(member.DateOfBirth),
+                    Describe(member.Nationality),
                         passport?.Number ?? "\u2014",
                         invitation?.Number ?? "\u2014",
                         visa?.Number ?? "\u2014",
                         proof.Count == 0 ? "\u2014" : proof[0].Number,
-                    ],
+                ],
                     CellChips = [null, null, null, null, passport, invitation, visa, null],
                     MultiChipCellIndex = proof.Count == 0 ? null : 7,
                     MultiChips = proof,
