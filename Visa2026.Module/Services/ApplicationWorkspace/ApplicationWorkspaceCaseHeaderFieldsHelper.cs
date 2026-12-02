@@ -223,7 +223,8 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
         AddLookup(fields, Department, ApplicationProfileLocalization.Field("Department"), "orange", "🏢",
             Visible(profile, p => p.RequireDepartment, ApplicationProfileConfigurationResolver.ShowDepartment, application),
             application.Department?.ID, LookupLabel(application.Department), catalogs.Departments, readOnly: false,
-            LookupFill(application.Department?.ID, DefaultId(profile?.DefaultDepartment?.ID, profile?.DefaultDepartmentId)));
+            LaterSummaryFill(application, Department,
+                LookupFill(application.Department?.ID, DefaultId(profile?.DefaultDepartment?.ID, profile?.DefaultDepartmentId))));
 
         AddDate(fields, StartDate, ApplicationProfileLocalization.Field("StartDate"), "green", "📅",
             Visible(profile, p => p.RequireStartDate, ApplicationProfileConfigurationResolver.ShowBusinessTrips, application),
@@ -441,7 +442,7 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
             "📍",
             ApplicationProfileConfigurationResolver.ShowAddress1(application),
             address1Text,
-            address1Fill);
+            LaterSummaryFill(application, Address1, address1Fill));
 
         // Optional case-level Address 2 default (free text) — copy-on-Join into person notes.
         AddText(
@@ -452,9 +453,12 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
             "📍",
             ApplicationProfileConfigurationResolver.ShowAddress2(application),
             application.Address2DefaultText,
-            string.IsNullOrWhiteSpace(application.Address2DefaultText)
-                ? ApplicationWorkspaceCaseSummaryFillState.Default
-                : ApplicationWorkspaceCaseSummaryFillState.Officer);
+            LaterSummaryFill(
+                application,
+                Address2,
+                string.IsNullOrWhiteSpace(application.Address2DefaultText)
+                    ? ApplicationWorkspaceCaseSummaryFillState.Default
+                    : ApplicationWorkspaceCaseSummaryFillState.Officer));
 
         AddText(fields, Purpose, ApplicationProfileLocalization.Field("Purpose"), "blue", "📝",
             Visible(profile, p => p.RequirePurpose, ApplicationProfileConfigurationResolver.ShowPurpose, application),
@@ -1807,6 +1811,26 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
         if (!string.IsNullOrWhiteSpace(application.ApplicationNumber))
             return application.ApplicationNumber.Trim();
         return string.Empty;
+    }
+
+    /// <summary>
+    /// Existing cases (RequireLaterSummaryFields false) do not block on Department, Address 1, or Address 2.
+    /// </summary>
+    private static ApplicationWorkspaceCaseSummaryFillState LaterSummaryFill(
+        ApplicationProfileInstance application,
+        string key,
+        ApplicationWorkspaceCaseSummaryFillState fill)
+    {
+        if (application.RequireLaterSummaryFields
+            || fill != ApplicationWorkspaceCaseSummaryFillState.Empty)
+            return fill;
+
+        if (string.Equals(key, Department, StringComparison.Ordinal)
+            || string.Equals(key, Address1, StringComparison.Ordinal)
+            || string.Equals(key, Address2, StringComparison.Ordinal))
+            return ApplicationWorkspaceCaseSummaryFillState.Default;
+
+        return fill;
     }
 
     private static ApplicationWorkspaceCaseSummaryFillState LookupFill(Guid? selectedId, Guid? defaultId)

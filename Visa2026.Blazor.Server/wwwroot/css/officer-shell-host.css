@@ -199,3 +199,90 @@
   align-items: center;
   margin-bottom: 8px;
 }
+
+/* Case summary and Linked Records editors use the Project / Department box fill and border. */
+.officer-case-workspace .cw-summary-field :is(
+  .cw-summary-field__input,
+  select.cw-summary-field__input,
+  .cw-summary-date .dxbl-text-edit,
+  .cw-addr-ac__ta,
+  .cw-addr-ac__selected,
+  .cw-loc-ms__box
+),
+.os-link-review :is(
+  .os-link-review__select,
+  .cw-addr-ac__ta,
+  .cw-addr-ac__selected,
+  .cw-loc-ms__box
+) {
+  background: #1a1f2a !important;
+  background-color: #1a1f2a !important;
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f3f4f6;
+  -webkit-text-fill-color: #f3f4f6;
+  box-shadow: none;
+}
+
+.officer-case-workspace .cw-summary-field:is(.cw-summary-field--fill-default, .cw-summary-field--fill-officer) :is(
+  .cw-summary-field__input,
+  select.cw-summary-field__input,
+  .cw-summary-date .dxbl-text-edit,
+  .cw-addr-ac__ta,
+  .cw-addr-ac__selected,
+  .cw-loc-ms__box
+),
+.officer-case-workspace .cw-summary-field :is(.cw-addr-ac__ta.is-saved, .cw-addr-ac__selected),
+.officer-case-workspace .cw-summary-field .cw-loc-ms:has(.cw-loc-ms__chip) .cw-loc-ms__box,
+.os-link-review :is(.os-link-review__select.is-saved, .cw-addr-ac__ta.is-saved, .cw-addr-ac__selected),
+.os-link-review .cw-loc-ms:has(.cw-loc-ms__chip) .cw-loc-ms__box {
+  border-color: #2fa36b;
+  box-shadow: none;
+}
+
+.officer-case-workspace .cw-summary-field--fill-empty :is(
+  .cw-summary-field__input,
+  select.cw-summary-field__input,
+  .cw-summary-date .dxbl-text-edit,
+  .cw-addr-ac__ta,
+  .cw-addr-ac__selected,
+  .cw-loc-ms__box
+) {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #dc2626 22%, transparent);
+}
+
+.dxbl-theme-fluent-mode-light .officer-case-workspace .cw-summary-field :is(
+  .cw-summary-field__input,
+  select.cw-summary-field__input,
+  .cw-summary-date .dxbl-text-edit,
+  .cw-addr-ac__ta,
+  .cw-addr-ac__selected,
+  .cw-loc-ms__box
+),
+.dxbl-theme-fluent-mode-light .os-link-review :is(
+  .os-link-review__select,
+  .cw-addr-ac__ta,
+  .cw-addr-ac__selected,
+  .cw-loc-ms__box
+) {
+  background: #fff !important;
+  background-color: #fff !important;
+  border-color: rgba(20, 32, 51, 0.22);
+  color: #1a2332;
+  -webkit-text-fill-color: #1a2332;
+}
+
+.dxbl-theme-fluent-mode-light .officer-case-workspace .cw-summary-field:is(.cw-summary-field--fill-default, .cw-summary-field--fill-officer) :is(
+  .cw-summary-field__input,
+  select.cw-summary-field__input,
+  .cw-summary-date .dxbl-text-edit,
+  .cw-addr-ac__ta,
+  .cw-addr-ac__selected,
+  .cw-loc-ms__box
+),
+.dxbl-theme-fluent-mode-light .officer-case-workspace .cw-summary-field :is(.cw-addr-ac__ta.is-saved, .cw-addr-ac__selected),
+.dxbl-theme-fluent-mode-light .officer-case-workspace .cw-summary-field .cw-loc-ms:has(.cw-loc-ms__chip) .cw-loc-ms__box,
+.dxbl-theme-fluent-mode-light .os-link-review :is(.os-link-review__select.is-saved, .cw-addr-ac__ta.is-saved, .cw-addr-ac__selected),
+.dxbl-theme-fluent-mode-light .os-link-review .cw-loc-ms:has(.cw-loc-ms__chip) .cw-loc-ms__box {
+  border-color: #17804f;
+}

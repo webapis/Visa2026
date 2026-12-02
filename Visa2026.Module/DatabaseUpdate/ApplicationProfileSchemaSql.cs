@@ -613,6 +613,9 @@ public static class ApplicationProfileSchemaSql
     internal const string EnsureInstanceDepartmentPostgres =
         """ALTER TABLE "ApplicationProfileInstances" ADD COLUMN IF NOT EXISTS "DepartmentID" uuid NULL;""";
 
+    internal const string EnsureInstanceRequireLaterSummaryFieldsPostgres =
+        """ALTER TABLE "ApplicationProfileInstances" ADD COLUMN IF NOT EXISTS "RequireLaterSummaryFields" boolean NOT NULL DEFAULT false;""";
+
     internal const string EnsureTemplateApplicableMigrationServicePostgres =
         """ALTER TABLE "ApplicationProfileTemplates" ADD COLUMN IF NOT EXISTS "ApplicableMigrationServiceId" uuid NULL;""";
 
@@ -1032,6 +1035,7 @@ public static class ApplicationProfileSchemaSql
         EnsureRequireDepartmentPostgres,
         EnsureDefaultDepartmentPostgres,
         EnsureInstanceDepartmentPostgres,
+        EnsureInstanceRequireLaterSummaryFieldsPostgres,
         EnsureTemplateApplicableMigrationServicePostgres,
         EnsureTemplateRecycledAtUtcPostgres,
         EnsureTemplateRecycledByUserNamePostgres,

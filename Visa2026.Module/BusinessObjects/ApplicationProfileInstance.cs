@@ -851,6 +851,17 @@ namespace Visa2026.Module.BusinessObjects
         [NotMapped]
         public IList<ProjectContract> AvailableProjectContracts => LoadAvailableProjectContracts();
 
+        /// <summary>
+        /// Department, Address 1, and Address 2 became required after existing cases were saved.
+        /// Those rows stay false (column default) so an empty value does not block the case.
+        /// Officer create sets true. Import leaves false.
+        /// </summary>
+        [Browsable(false)]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        public virtual bool RequireLaterSummaryFields { get; set; }
+
         [Browsable(false)]
         [VisibleInDetailView(false)]
         [VisibleInListView(false)]
@@ -1853,6 +1864,9 @@ namespace Visa2026.Module.BusinessObjects
         public override void OnCreated()
         {
             base.OnCreated();
+            if (!MigrationImportContext.IsDataImport)
+                RequireLaterSummaryFields = true;
+
             if (ObjectSpaceHelper.Get(this) != null
                 && string.IsNullOrWhiteSpace(BorderZoneLocation))
             {

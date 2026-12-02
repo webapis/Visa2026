@@ -3022,7 +3022,7 @@
                                     }
                                     else if (_reviewGearOn && line.Choices.Count > 0)
                                     {
-                                        <select class="os-link-review__select"
+                                        <select class="os-link-review__select @(line.ObjectId != Guid.Empty ? "is-saved" : null)"
                                                 value="@line.ObjectId"
                                                 @onchange="e => OnReviewChoiceChanged(line, e)">
                                             @foreach (var choice in PersonLinkReview.ChoicesForManualPick(line, _reviewActiveOnly))

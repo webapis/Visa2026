@@ -742,13 +742,63 @@ public class ApplicationWorkspaceCaseHeaderFieldsHelperTests
     public void Build_Address1_EmptyWhenRequiredAndNoRosterLink()
     {
         var profile = new ApplicationProfile { RequireAddress1 = true };
-        var application = new ApplicationProfileInstance { ApplicationProfile = profile };
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = profile,
+            RequireLaterSummaryFields = true,
+        };
 
         var field = Assert.Single(
             ApplicationWorkspaceCaseHeaderFieldsHelper.Build(application, profile, null),
             item => item.Key == ApplicationWorkspaceCaseHeaderFieldsHelper.Address1);
 
         Assert.Equal(ApplicationWorkspaceCaseSummaryFillState.Empty, field.FillState);
+    }
+
+    [Fact]
+    public void Build_ExistingInstance_DoesNotRequireDepartmentOrAddresses()
+    {
+        var profile = new ApplicationProfile
+        {
+            RequireDepartment = true,
+            RequireAddress1 = true,
+            RequireAddress2 = true,
+        };
+        var application = new ApplicationProfileInstance { ApplicationProfile = profile };
+
+        var fields = ApplicationWorkspaceCaseHeaderFieldsHelper.Build(application, profile, null);
+        var department = Assert.Single(fields, item => item.Key == ApplicationWorkspaceCaseHeaderFieldsHelper.Department);
+        var address1 = Assert.Single(fields, item => item.Key == ApplicationWorkspaceCaseHeaderFieldsHelper.Address1);
+        var address2 = Assert.Single(fields, item => item.Key == ApplicationWorkspaceCaseHeaderFieldsHelper.Address2);
+
+        Assert.Equal(ApplicationWorkspaceCaseSummaryFillState.Default, department.FillState);
+        Assert.Equal(ApplicationWorkspaceCaseSummaryFillState.Default, address1.FillState);
+        Assert.Equal(ApplicationWorkspaceCaseSummaryFillState.Default, address2.FillState);
+
+        var missing = ApplicationWorkspaceCaseSummaryCompletenessGate.MissingRequiredFields(fields);
+        Assert.DoesNotContain(missing, item => item.Key == ApplicationWorkspaceCaseHeaderFieldsHelper.Department);
+        Assert.DoesNotContain(missing, item => item.Key == ApplicationWorkspaceCaseHeaderFieldsHelper.Address1);
+        Assert.DoesNotContain(missing, item => item.Key == ApplicationWorkspaceCaseHeaderFieldsHelper.Address2);
+    }
+
+    [Fact]
+    public void Build_NewInstance_RequiresEmptyDepartment()
+    {
+        var profile = new ApplicationProfile { RequireDepartment = true };
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = profile,
+            RequireLaterSummaryFields = true,
+        };
+
+        var field = Assert.Single(
+            ApplicationWorkspaceCaseHeaderFieldsHelper.Build(application, profile, null),
+            item => item.Key == ApplicationWorkspaceCaseHeaderFieldsHelper.Department);
+
+        Assert.Equal(ApplicationWorkspaceCaseSummaryFillState.Empty, field.FillState);
+        var missing = ApplicationWorkspaceCaseSummaryCompletenessGate.MissingRequiredFields(
+            ApplicationWorkspaceCaseHeaderFieldsHelper.Build(application, profile, null));
+        Assert.Contains(missing, item => item.Key == ApplicationWorkspaceCaseHeaderFieldsHelper.Department);
     }
 
     [Fact]
