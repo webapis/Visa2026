@@ -1,0 +1,22 @@
+@using Visa2026.Module.Services.PersonIntake
+
+<div class="person-intake-wizard__file-row">
+    <label class="person-intake-wizard__file-btn">
+        <span>@PersonIntakeText.Get(Multiple ? "Files.Choose" : "Files.ChooseOne")</span>
+        <InputFile class="person-intake-wizard__file-input"
+                   OnChange="OnChange"
+                   accept="@Accept"
+                   multiple="@Multiple" />
+    </label>
+    @if (ShowNoneChosen)
+    {
+        <span class="person-intake-wizard__file-empty">@PersonIntakeText.Get("Files.NoneChosen")</span>
+    }
+</div>
+
+@code {
+    [Parameter] public EventCallback<InputFileChangeEventArgs> OnChange { get; set; }
+    [Parameter] public string Accept { get; set; } = ".pdf,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp";
+    [Parameter] public bool Multiple { get; set; } = true;
+    [Parameter] public bool ShowNoneChosen { get; set; }
+}

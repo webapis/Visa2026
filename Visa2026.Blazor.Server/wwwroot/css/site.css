@@ -6424,6 +6424,47 @@ body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.p
     gap: 0.45rem;
 }
 
+.person-intake-wizard__file-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+}
+
+.person-intake-wizard__file-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 0.3rem;
+    background: rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    font-size: 0.82rem;
+    overflow: hidden;
+}
+
+.person-intake-wizard__file-input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+}
+
+.person-intake-wizard__file-empty {
+    opacity: 0.72;
+    font-size: 0.82rem;
+}
+
+.dxbl-theme-fluent-mode-light .person-intake-wizard__file-btn {
+    background: #e8f1ff;
+    border-color: rgba(13, 110, 253, 0.28);
+    color: #142033;
+}
+
 .person-intake-wizard__copy-list {
     margin: 0;
     padding-left: 1.1rem;

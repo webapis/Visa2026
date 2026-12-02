@@ -515,7 +515,7 @@ else
                             </div>
                             @if (on)
                             {
-                                <p class="person-intake-wizard__record-hint">Marked as waiting — no row is created until this is cleared.</p>
+                                <p class="person-intake-wizard__record-hint">@T("Record.MarkedWaiting")</p>
                             }
                             else if (targetKey == PersonPendingTargets.PersonFamilyRelationDocument)
                             {
@@ -1750,10 +1750,11 @@ else
         __builder.AddAttribute(seq++, "class", "person-intake-wizard__copies");
         if (editable)
         {
-            __builder.OpenComponent<InputFile>(seq++);
-            __builder.AddAttribute(seq++, "accept", ".pdf,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp");
-            __builder.AddAttribute(seq++, "multiple", true);
-            __builder.AddAttribute(seq++, "OnChange", onChange);
+            __builder.OpenComponent<PersonIntakeFilePicker>(seq++);
+            __builder.AddAttribute(seq++, nameof(PersonIntakeFilePicker.Accept), ".pdf,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp");
+            __builder.AddAttribute(seq++, nameof(PersonIntakeFilePicker.Multiple), true);
+            __builder.AddAttribute(seq++, nameof(PersonIntakeFilePicker.ShowNoneChosen), copies.Count == 0);
+            __builder.AddAttribute(seq++, nameof(PersonIntakeFilePicker.OnChange), onChange);
             __builder.CloseComponent();
         }
         if (!string.IsNullOrWhiteSpace(status))

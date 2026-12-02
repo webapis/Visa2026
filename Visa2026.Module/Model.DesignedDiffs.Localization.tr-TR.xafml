@@ -243,9 +243,12 @@
         <Member Name="ExpirationDate" Caption="Bitiş Tarihi" />
         <Member Name="ExpirationState" Caption="Süre Durumu" />
         <Member Name="FullAddress" Caption="Tam Adres" />
+        <Member Name="Hospital" Caption="Hastane" />
+        <Member Name="Hotel" Caption="Otel" />
         <Member Name="IsActive" Caption="Aktif" />
         <Member Name="Lodging" Caption="Konaklama" />
         <Member Name="LodgingDocuments" Caption="Konaklama kopyaları" />
+        <Member Name="OtherSite" Caption="Diğer yer" />
         <Member Name="Person" Caption="Kişi" />
         <Member Name="Region" Caption="Bölge" />
         <Member Name="StartDate" Caption="Başlangıç Tarihi" />
@@ -1139,6 +1142,8 @@
         <Member Name="ActualPosition" Caption="Pozisyon (fiili / şirket)" />
         <Member Name="DateDeleted" Caption="Silinme Tarihi" />
         <Member Name="DeletedBy" Caption="Silen" />
+        <Member Name="Department" Caption="Departman" />
+        <Member Name="Documents" Caption="Atama emri" />
         <Member Name="EndDate" Caption="Bitiş Tarihi" />
         <Member Name="Position" Caption="Pozisyon (vize raporları)" />
         <Member Name="StartDate" Caption="Başlangıç Tarihi" />
@@ -1908,8 +1913,10 @@
     </Class>
     <Class Name="Visa2026.Module.BusinessObjects.ResidenceType" Caption="İkamet türü">
       <OwnMembers>
+        <Member Name="Hospital" Caption="Hastane" />
         <Member Name="Hotel" Caption="Otel" />
         <Member Name="Lodging" Caption="Konaklama" />
+        <Member Name="Other" Caption="Diğer" />
         <Member Name="PrivateHouse" Caption="Özel konut" />
       </OwnMembers>
     </Class>
@@ -2386,6 +2393,7 @@
       <OwnMembers>
         <Member Name="DateDeleted" Caption="Silinme Tarihi" />
         <Member Name="DeletedBy" Caption="Silen" />
+        <Member Name="Description" Caption="Açıklama" />
       </OwnMembers>
     </Class>
     <Class Name="Visa2026.Module.BusinessObjects.WorkPermit" Caption="Çalışma İzni">
@@ -2806,6 +2814,7 @@
     <ListView Id="EmployeePositionHistory_ListView" Caption="Pozisyon Geçmişi">
       <Columns>
         <ColumnInfo Id="ActualPosition" Caption="Pozisyon (fiili / şirket)" />
+        <ColumnInfo Id="Department" Caption="Departman" />
         <ColumnInfo Id="EndDate" Caption="Bitiş Tarihi" />
         <ColumnInfo Id="Position" Caption="Pozisyon (vize raporları)" />
         <ColumnInfo Id="StartDate" Caption="Başlangıç Tarihi" />

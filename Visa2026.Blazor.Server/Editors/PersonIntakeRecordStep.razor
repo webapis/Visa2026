@@ -144,25 +144,26 @@ else
                             @if (CanRemoveCard(card.ExistingId))
                             {
                                 <button type="button" class="person-intake-wizard__btn person-intake-wizard__btn--link is-danger"
-                                        @onclick="() => RemoveMedical(card.CardId)">Remove</button>
+                                        @onclick="() => RemoveMedical(card.CardId)">@T("Remove")</button>
                             }
                         </div>
                     </div>
                     @if (card.Expanded)
                     {
                         <div class="person-intake-wizard__record-form person-intake-wizard__record-form--grid" inert="@(!CanEditCard(card.ExistingId))">
-                            <div class="person-intake-wizard__field-row"><label>Document number</label>
+                            <div class="person-intake-wizard__field-row"><label>@M(typeof(MedicalRecord), "DocumentNumber", "Document number")</label>
                                 <input class="@FilledCss(card.DocumentNumber)" @bind="card.DocumentNumber" @bind:event="oninput" @bind:after="NotifyAsync" /></div>
-                            <div class="person-intake-wizard__field-row"><label>Issue date</label>
+                            <div class="person-intake-wizard__field-row"><label>@M(typeof(MedicalRecord), "IssueDate", "Issue date")</label>
                                 <OfficerDateEdit @bind-Date="card.IssueDate" @bind-Date:after="NotifyAsync" CssClass="person-intake-wizard__input" /></div>
-                            <div class="person-intake-wizard__field-row"><label>Validity duration</label>
+                            <div class="person-intake-wizard__field-row"><label>@M(typeof(MedicalRecord), "ValidityDuration", "Validity duration")</label>
                                 @(RenderDraftLookup<ValidityDuration>(card.ValidityDurationId, id => card.ValidityDurationId = id))</div>
-                            <div class="person-intake-wizard__field-row"><label>Expiration date</label>
+                            <div class="person-intake-wizard__field-row"><label>@M(typeof(MedicalRecord), "ExpirationDate", "Expiration date")</label>
                                 <input class="@FilledCss(card.ExpirationDate)" disabled value="@(card.ExpirationDate?.ToString("dd.MM.yyyy") ?? string.Empty)" /></div>
                             <div class="person-intake-wizard__field-row person-intake-wizard__field-row--top person-intake-wizard__field-row--full">
-                                <label>Medical copies</label>
+                                <label>@M(typeof(MedicalRecord), "Documents", "Medical copies")</label>
                                 <div class="person-intake-wizard__copies">
-                                    <InputFile OnChange="e => OnCopiesSelected(e, card.Copies)" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp" multiple />
+                                    <PersonIntakeFilePicker OnChange="e => OnCopiesSelected(e, card.Copies)"
+                                                            ShowNoneChosen="@(card.Copies.Count == 0)" />
                                     @if (card.Copies.Count > 0)
                                     {
                                         <ul class="person-intake-wizard__copy-list">
@@ -172,7 +173,7 @@ else
                                                 <li>
                                                     <span>@copy.FileName @(copy.IsExisting ? T("Files.OnFile") : null)</span>
                                                     <button type="button" class="person-intake-wizard__btn person-intake-wizard__btn--link"
-                                                            @onclick="() => card.Copies.RemoveAll(c => c.Id == copyId)">Remove</button>
+                                                            @onclick="() => card.Copies.RemoveAll(c => c.Id == copyId)">@T("Remove")</button>
                                                 </li>
                                             }
                                         </ul>
@@ -202,57 +203,58 @@ else
                             @if (CanRemoveCard(card.ExistingId))
                             {
                                 <button type="button" class="person-intake-wizard__btn person-intake-wizard__btn--link is-danger"
-                                        @onclick="() => RemoveResidence(card.CardId)">Remove</button>
+                                        @onclick="() => RemoveResidence(card.CardId)">@T("Remove")</button>
                             }
                         </div>
                     </div>
                     @if (card.Expanded)
                     {
                         <div class="person-intake-wizard__record-form person-intake-wizard__record-form--grid" inert="@(!CanEditCard(card.ExistingId))">
-                            <div class="person-intake-wizard__field-row"><label>Type</label>
+                            <div class="person-intake-wizard__field-row"><label>@M(typeof(AddressOfResidence), "Type", "Type")</label>
                                 <select class="@FilledCss(card.Type)" value="@(card.Type?.ToString() ?? string.Empty)"
                                         @onchange="e => SetResidenceType(card, e.Value?.ToString())">
                                     @foreach (ResidenceType type in Enum.GetValues<ResidenceType>())
                                     {
-                                        <option value="@type">@type</option>
+                                        <option value="@type">@EnumCaption(type)</option>
                                     }
                                 </select>
                             </div>
-                            <div class="person-intake-wizard__field-row"><label>Region</label>
+                            <div class="person-intake-wizard__field-row"><label>@M(typeof(AddressOfResidence), "Region", "Region")</label>
                                 @(RenderDraftLookup<Region>(card.RegionId, id => card.RegionId = id))</div>
-                            <div class="person-intake-wizard__field-row"><label>City</label>
+                            <div class="person-intake-wizard__field-row"><label>@M(typeof(AddressOfResidence), "City", "City")</label>
                                 @(RenderDraftLookup<City>(card.CityId, id => card.CityId = id))</div>
                             @if (card.Type == ResidenceType.PrivateHouse || card.Type == null)
                             {
-                                <div class="person-intake-wizard__field-row person-intake-wizard__field-row--full"><label>Full address</label>
+                                <div class="person-intake-wizard__field-row person-intake-wizard__field-row--full"><label>@M(typeof(AddressOfResidence), "FullAddress", "Full address")</label>
                                     <input class="@FilledCss(card.FullAddress)" @bind="card.FullAddress" @bind:event="oninput" @bind:after="NotifyAsync" /></div>
-                                <div class="person-intake-wizard__field-row"><label>Expiration date</label>
+                                <div class="person-intake-wizard__field-row"><label>@M(typeof(AddressOfResidence), "ExpirationDate", "Expiration date")</label>
                                     <OfficerDateEdit @bind-Date="card.ExpirationDate" @bind-Date:after="NotifyAsync" CssClass="person-intake-wizard__input" /></div>
                             }
                             else if (card.Type == ResidenceType.Lodging)
                             {
-                                <div class="person-intake-wizard__field-row"><label>Lodging</label>
+                                <div class="person-intake-wizard__field-row"><label>@M(typeof(AddressOfResidence), "Lodging", "Lodging")</label>
                                     @(RenderDraftLookup<Lodging>(card.LodgingId, id => card.LodgingId = id))</div>
                             }
                             else if (card.Type == ResidenceType.Hotel)
                             {
-                                <div class="person-intake-wizard__field-row"><label>Hotel</label>
+                                <div class="person-intake-wizard__field-row"><label>@M(typeof(AddressOfResidence), "Hotel", "Hotel")</label>
                                     @(RenderDraftLookup<Hotel>(card.HotelId, id => card.HotelId = id))</div>
                             }
                             else if (card.Type == ResidenceType.Hospital)
                             {
-                                <div class="person-intake-wizard__field-row"><label>Hospital</label>
+                                <div class="person-intake-wizard__field-row"><label>@M(typeof(AddressOfResidence), "Hospital", "Hospital")</label>
                                     @(RenderDraftLookup<Hospital>(card.HospitalId, id => card.HospitalId = id))</div>
                             }
                             else if (card.Type == ResidenceType.Other)
                             {
-                                <div class="person-intake-wizard__field-row"><label>Other site</label>
+                                <div class="person-intake-wizard__field-row"><label>@M(typeof(AddressOfResidence), "OtherSite", "Other site")</label>
                                     @(RenderDraftLookup<OtherSite>(card.OtherSiteId, id => card.OtherSiteId = id))</div>
                             }
                             <div class="person-intake-wizard__field-row person-intake-wizard__field-row--top person-intake-wizard__field-row--full">
-                                <label>Address copies</label>
+                                <label>@M(typeof(AddressOfResidence), "Documents", "Address copies")</label>
                                 <div class="person-intake-wizard__copies">
-                                    <InputFile OnChange="e => OnCopiesSelected(e, card.Copies)" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp" multiple />
+                                    <PersonIntakeFilePicker OnChange="e => OnCopiesSelected(e, card.Copies)"
+                                                            ShowNoneChosen="@(card.Copies.Count == 0)" />
                                     @if (card.Copies.Count > 0)
                                     {
                                         <ul class="person-intake-wizard__copy-list">
@@ -262,7 +264,7 @@ else
                                                 <li>
                                                     <span>@copy.FileName @(copy.IsExisting ? T("Files.OnFile") : null)</span>
                                                     <button type="button" class="person-intake-wizard__btn person-intake-wizard__btn--link"
-                                                            @onclick="() => card.Copies.RemoveAll(c => c.Id == copyId)">Remove</button>
+                                                            @onclick="() => card.Copies.RemoveAll(c => c.Id == copyId)">@T("Remove")</button>
                                                 </li>
                                             }
                                         </ul>
@@ -273,7 +275,7 @@ else
                     }
                     else
                     {
-                        <p class="person-intake-wizard__card-summary">@(card.Type?.ToString() ?? "?") · @PersonIntakeText.Format("Card.Scans", card.Copies.Count)</p>
+                        <p class="person-intake-wizard__card-summary">@(card.Type.HasValue ? EnumCaption(card.Type.Value) : "?") · @PersonIntakeText.Format("Card.Scans", card.Copies.Count)</p>
                     }
                 </article>
             }
@@ -318,8 +320,10 @@ else
                                     }
                                     @if (!card.IsExisting)
                                     {
-                                        <InputFile OnChange="e => OnDocumentFileSelected(e, card)"
-                                                   accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp,.doc,.docx" />
+                                        <PersonIntakeFilePicker OnChange="e => OnDocumentFileSelected(e, card)"
+                                                                Accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp,.doc,.docx"
+                                                                Multiple="false"
+                                                                ShowNoneChosen="@string.IsNullOrWhiteSpace(card.FileName)" />
                                     }
                                 </div>
                             </div>
@@ -346,46 +350,46 @@ else
                             @if (CanRemoveCard(card.ExistingId))
                             {
                                 <button type="button" class="person-intake-wizard__btn person-intake-wizard__btn--link is-danger"
-                                        @onclick="() => RemoveTravel(card.CardId)">Remove</button>
+                                        @onclick="() => RemoveTravel(card.CardId)">@T("Remove")</button>
                             }
                         </div>
                     </div>
                     @if (card.Expanded)
                     {
                         <div class="person-intake-wizard__record-form person-intake-wizard__record-form--grid" inert="@(!CanEditCard(card.ExistingId))">
-                            <div class="person-intake-wizard__field-row"><label>Travel type</label>
+                            <div class="person-intake-wizard__field-row"><label>@M(typeof(TravelHistory), "TravelType", "Travel type")</label>
                                 <select class="@FilledCss(card.TravelType)" value="@(card.TravelType?.ToString() ?? string.Empty)"
                                         @onchange="e => SetTravelType(card, e.Value?.ToString())">
                                     <option value="">—</option>
-                                    <option value="@TravelType.External">External</option>
-                                    <option value="@TravelType.Internal">Internal</option>
+                                    <option value="@TravelType.External">@EnumCaption(TravelType.External)</option>
+                                    <option value="@TravelType.Internal">@EnumCaption(TravelType.Internal)</option>
                                 </select>
                             </div>
-                            <div class="person-intake-wizard__field-row"><label>Movement</label>
+                            <div class="person-intake-wizard__field-row"><label>@M(typeof(TravelHistory), "MovementType", "Movement")</label>
                                 <select class="@FilledCss(card.MovementType)" value="@(card.MovementType?.ToString() ?? string.Empty)"
                                         @onchange="e => SetMovementType(card, e.Value?.ToString())">
                                     <option value="">—</option>
-                                    <option value="@MovementType.Entry">Entry</option>
-                                    <option value="@MovementType.Exit">Exit</option>
+                                    <option value="@MovementType.Entry">@EnumCaption(MovementType.Entry)</option>
+                                    <option value="@MovementType.Exit">@EnumCaption(MovementType.Exit)</option>
                                 </select>
                             </div>
-                            <div class="person-intake-wizard__field-row"><label>Travel date</label>
+                            <div class="person-intake-wizard__field-row"><label>@M(typeof(TravelHistory), "TravelDate", "Travel date")</label>
                                 <OfficerDateEdit @bind-Date="card.TravelDate" @bind-Date:after="NotifyAsync" CssClass="person-intake-wizard__input" /></div>
                             @if (card.TravelType == TravelType.External)
                             {
-                                <div class="person-intake-wizard__field-row"><label>Check point</label>
+                                <div class="person-intake-wizard__field-row"><label>@M(typeof(TravelHistory), "CheckPoint", "Check point")</label>
                                     @(RenderDraftLookup<CheckPoint>(card.CheckPointId, id => card.CheckPointId = id))</div>
-                                <div class="person-intake-wizard__field-row"><label>Country</label>
+                                <div class="person-intake-wizard__field-row"><label>@M(typeof(TravelHistory), "Country", "Country")</label>
                                     @(RenderDraftLookup<Country>(card.CountryId, id => card.CountryId = id))</div>
                             }
                             else if (card.TravelType == TravelType.Internal)
                             {
-                                <div class="person-intake-wizard__field-row"><label>Region</label>
+                                <div class="person-intake-wizard__field-row"><label>@M(typeof(TravelHistory), "Region", "Region")</label>
                                     @(RenderDraftLookup<Region>(card.RegionId, id => { card.RegionId = id; card.CityId = null; }))</div>
-                                <div class="person-intake-wizard__field-row"><label>City</label>
+                                <div class="person-intake-wizard__field-row"><label>@M(typeof(TravelHistory), "City", "City")</label>
                                     @(RenderDraftLookup<City>(card.CityId, id => card.CityId = id))</div>
                             }
-                            <div class="person-intake-wizard__field-row"><label>Travel notes</label>
+                            <div class="person-intake-wizard__field-row"><label>@M(typeof(TravelHistory), "Notes", "Travel notes")</label>
                                 <input class="@FilledCss(card.Notes)" @bind="card.Notes" @bind:event="oninput" @bind:after="NotifyAsync" /></div>
                         </div>
                     }
@@ -874,7 +878,10 @@ else
         @<div class="person-intake-wizard__field-row person-intake-wizard__field-row--top person-intake-wizard__field-row--full">
             <label>@label</label>
             <div class="person-intake-wizard__copies">
-                <InputFile OnChange="e => OnCopiesSelected(e, copies)" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp" multiple />
+                <PersonIntakeFilePicker OnChange="e => OnCopiesSelected(e, copies)"
+                                        Accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp"
+                                        Multiple="true"
+                                        ShowNoneChosen="@(copies.Count == 0)" />
                 @if (PersonIntakeCopyPreview.HasPreview(copies))
                 {
                     <button type="button" class="person-intake-wizard__btn person-intake-wizard__btn--link"
@@ -978,6 +985,21 @@ else
 
     private string L(string member, string fallback) =>
         RecordBoType == null ? fallback : PersonIntakeFieldLabels.MemberLabel(RecordBoType, member, fallback);
+
+    private static string M(Type type, string member, string fallback) =>
+        PersonIntakeFieldLabels.MemberLabel(type, member, fallback);
+
+    private static string EnumCaption(Enum value)
+    {
+        try
+        {
+            return new EnumDescriptor(value.GetType()).GetCaption(value);
+        }
+        catch (Exception)
+        {
+            return value.ToString();
+        }
+    }
 
     private bool CanCreate => Access.CanAddRecord(RecordKey);
     private bool CanEditCard(Guid? existingId) => Access.CanEditRecord(RecordKey, existingId);

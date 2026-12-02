@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using DevExpress.ExpressApp.Utils;
 using Visa2026.Module.BusinessObjects;
 
 namespace Visa2026.Module.Services.PersonIntake;
@@ -16,6 +17,20 @@ public sealed class PersonIntakeWizardState
     public Dictionary<string, string> RecordNotes { get; } = new(StringComparer.Ordinal);
 
     public string FollowNote { get; set; }
+
+    internal static string EnumText(Enum value)
+    {
+        try
+        {
+            if (CaptionHelper.ApplicationModel == null)
+                return value.ToString();
+            return new EnumDescriptor(value.GetType()).GetCaption(value);
+        }
+        catch (Exception)
+        {
+            return value.ToString();
+        }
+    }
 
     /// <summary>True after the officer changes this person and before the next successful save.</summary>
     public bool Unsaved { get; set; }
@@ -365,7 +380,7 @@ public sealed class PersonIntakePassportDraft
         IsCancelled ? PersonIntakeText.Get("Card.Status.Cancelled")
         : ExpirationDate.HasValue && ExpirationDate.Value.Date < DateTime.Today ? PersonIntakeText.Get("Card.Status.Expired")
         : ExistingId.HasValue || HasContent ? PersonIntakeText.Get("Card.Status.Current")
-        : "New";
+        : PersonIntakeText.Get("Card.Status.New");
 
     public static PersonIntakePassportDraft FromEntity(Passport passport, bool expand)
     {
@@ -567,7 +582,7 @@ public sealed class PersonIntakeResidenceDraft
         || OtherSiteId.HasValue
         || Copies.Any(c => c != null && (!c.IsExisting || (c.Content?.Length ?? 0) > 0));
 
-    public string SummaryTitle => Type.HasValue ? $"{PersonIntakeText.Get("Card.Residence")} · {Type}" : PersonIntakeText.Get("Card.Residence");
+    public string SummaryTitle => Type.HasValue ? $"{PersonIntakeText.Get("Card.Residence")} · {PersonIntakeWizardState.EnumText(Type.Value)}" : PersonIntakeText.Get("Card.Residence");
 
     public static PersonIntakeResidenceDraft FromEntity(AddressOfResidence address, bool expand)
     {
@@ -756,7 +771,7 @@ public sealed class PersonIntakeTravelDraft
 
     public string SummaryTitle =>
         TravelType.HasValue || MovementType.HasValue
-            ? $"{TravelType?.ToString() ?? PersonIntakeText.Get("Card.Travel")} · {MovementType?.ToString() ?? ""}".Trim(' ', '·')
+            ? $"{(TravelType.HasValue ? PersonIntakeWizardState.EnumText(TravelType.Value) : PersonIntakeText.Get("Card.Travel"))} · {(MovementType.HasValue ? PersonIntakeWizardState.EnumText(MovementType.Value) : string.Empty)}".Trim(' ', '·')
             : PersonIntakeText.Get("Card.Travel");
 
     public static PersonIntakeTravelDraft FromEntity(TravelHistory travel, bool expand)

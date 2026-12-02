@@ -243,9 +243,12 @@
         <Member Name="ExpirationDate" Caption="Срок действия" />
         <Member Name="ExpirationState" Caption="Статус срока" />
         <Member Name="FullAddress" Caption="Полный адрес" />
+        <Member Name="Hospital" Caption="Больница" />
+        <Member Name="Hotel" Caption="Гостиница" />
         <Member Name="IsActive" Caption="Активен" />
         <Member Name="Lodging" Caption="Проживание" />
         <Member Name="LodgingDocuments" Caption="Копии жилья" />
+        <Member Name="OtherSite" Caption="Другое место" />
         <Member Name="Person" Caption="Лицо" />
         <Member Name="Region" Caption="Регион" />
         <Member Name="StartDate" Caption="Дата начала" />
@@ -1139,6 +1142,8 @@
         <Member Name="ActualPosition" Caption="Должность (фактическая / компания)" />
         <Member Name="DateDeleted" Caption="Дата удаления" />
         <Member Name="DeletedBy" Caption="Удалил" />
+        <Member Name="Department" Caption="Отдел" />
+        <Member Name="Documents" Caption="Приказ о назначении" />
         <Member Name="EndDate" Caption="Дата окончания" />
         <Member Name="Position" Caption="Должность (отчёты по визе)" />
         <Member Name="StartDate" Caption="Дата начала" />
@@ -1908,8 +1913,10 @@
     </Class>
     <Class Name="Visa2026.Module.BusinessObjects.ResidenceType" Caption="Тип проживания">
       <OwnMembers>
+        <Member Name="Hospital" Caption="Больница" />
         <Member Name="Hotel" Caption="Гостиница" />
         <Member Name="Lodging" Caption="Проживание" />
+        <Member Name="Other" Caption="Другое" />
         <Member Name="PrivateHouse" Caption="Частный дом" />
       </OwnMembers>
     </Class>
@@ -2386,6 +2393,7 @@
       <OwnMembers>
         <Member Name="DateDeleted" Caption="Дата удаления" />
         <Member Name="DeletedBy" Caption="Удалил" />
+        <Member Name="Description" Caption="Описание" />
       </OwnMembers>
     </Class>
     <Class Name="Visa2026.Module.BusinessObjects.WorkPermit" Caption="Разрешение на работу">
@@ -2806,6 +2814,7 @@
     <ListView Id="EmployeePositionHistory_ListView" Caption="История должностей">
       <Columns>
         <ColumnInfo Id="ActualPosition" Caption="Должность (фактическая / компания)" />
+        <ColumnInfo Id="Department" Caption="Отдел" />
         <ColumnInfo Id="EndDate" Caption="Дата окончания" />
         <ColumnInfo Id="Position" Caption="Должность (отчёты по визе)" />
         <ColumnInfo Id="StartDate" Caption="Дата начала" />

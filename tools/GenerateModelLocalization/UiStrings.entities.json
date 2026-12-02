@@ -296,9 +296,24 @@
     "Representative": { "caption": { "tr-TR": "Temsilci", "tk-TM": "Wekil", "ru-RU": "Представитель" }, "listCaption": { "tr-TR": "Temsilciler", "tk-TM": "Wekiller", "ru-RU": "Представители" } },
     "LocalEmployee": { "caption": { "tr-TR": "Yerel Çalışan", "tk-TM": "Ýerli işgär", "ru-RU": "Местный сотрудник" }, "listCaption": { "tr-TR": "Yerel Çalışanlar", "tk-TM": "Ýerli işgärler", "ru-RU": "Местные сотрудники" } },
     "EmployeeContract": { "caption": { "tr-TR": "Çalışan Sözleşmesi", "tk-TM": "Işgär şertnamasy", "ru-RU": "Трудовой договор" }, "listCaption": { "tr-TR": "Çalışan Sözleşmeleri", "tk-TM": "Işgär şertnamalary", "ru-RU": "Трудовые договоры" } },
-    "EmployeePositionHistory": { "caption": { "tr-TR": "Pozisyon Geçmişi", "tk-TM": "Wezipe taryhy", "ru-RU": "История должностей" }, "listCaption": { "tr-TR": "Pozisyon Geçmişi", "tk-TM": "Wezipe taryhy", "ru-RU": "История должностей" } },
+    "EmployeePositionHistory": {
+      "caption": { "tr-TR": "Pozisyon Geçmişi", "tk-TM": "Wezipe taryhy", "ru-RU": "История должностей" },
+      "listCaption": { "tr-TR": "Pozisyon Geçmişi", "tk-TM": "Wezipe taryhy", "ru-RU": "История должностей" },
+      "members": {
+        "ActualPosition": { "en-US": "Position (actual / company)", "tr-TR": "Pozisyon (fiili / şirket)", "tk-TM": "Wezipesi (hakyky / kompaniýa)", "ru-RU": "Должность (фактическая / компания)" },
+        "Department": { "tr-TR": "Departman", "tk-TM": "Bölüm", "ru-RU": "Отдел" },
+        "Documents": { "en-US": "Order for assignment", "tr-TR": "Atama emri", "tk-TM": "Bellik buýrugy", "ru-RU": "Приказ о назначении" },
+        "Position": { "en-US": "Position (visa reports)", "tr-TR": "Pozisyon (vize raporları)", "tk-TM": "Wezipesi (wiza hasabaty)", "ru-RU": "Должность (отчёты по визе)" }
+      }
+    },
     "EmployeeSalary": { "caption": { "tr-TR": "Maaş", "tk-TM": "Aýlyk", "ru-RU": "Зарплата" }, "listCaption": { "tr-TR": "Maaşlar", "tk-TM": "Aýlyklar", "ru-RU": "Зарплаты" } },
-    "WorkDuty": { "caption": { "tr-TR": "Gelmeginiň Maksady", "tk-TM": "Gelmeginiň maksady", "ru-RU": "Цель визита" }, "listCaption": { "tr-TR": "Gelmeginiň Maksady", "tk-TM": "Gelmeginiň maksady", "ru-RU": "Цели визита" } },
+    "WorkDuty": {
+      "caption": { "tr-TR": "Gelmeginiň Maksady", "tk-TM": "Gelmeginiň maksady", "ru-RU": "Цель визита" },
+      "listCaption": { "tr-TR": "Gelmeginiň Maksady", "tk-TM": "Gelmeginiň maksady", "ru-RU": "Цели визита" },
+      "members": {
+        "Description": { "tr-TR": "Açıklama", "tk-TM": "Düşündiriş", "ru-RU": "Описание" }
+      }
+    },
     "UserReportTemplate": { "caption": { "tr-TR": "Rapor Şablonu", "tk-TM": "Hasabat şablony", "ru-RU": "Шаблон отчёта" }, "listCaption": { "tr-TR": "Rapor Şablonları", "tk-TM": "Hasabat şablonlary", "ru-RU": "Шаблоны отчётов" } },
     "ApplicationTypeGroup": { "caption": { "tr-TR": "Başvuru Türü Grubu", "tk-TM": "Ýüztutma görnüşi topary", "ru-RU": "Группа типов заявок" }, "listCaption": { "tr-TR": "Başvuru Türü Grupları", "tk-TM": "Ýüztutma görnüşi toparlary", "ru-RU": "Группы типов заявок" } },
     "ApplicationTypeGroupMember": { "caption": { "tr-TR": "Başvuru Türü Grubu Üyesi", "tk-TM": "Ýüztutma görnüşi topary agzasy", "ru-RU": "Участник группы типов заявок" } },
