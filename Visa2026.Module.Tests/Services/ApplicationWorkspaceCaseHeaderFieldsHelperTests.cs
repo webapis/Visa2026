@@ -782,7 +782,7 @@ public class ApplicationWorkspaceCaseHeaderFieldsHelperTests
     }
 
     [Fact]
-    public void Build_NewInstance_RequiresEmptyDepartment()
+    public void Build_NewInstance_DepartmentIsOptional()
     {
         var profile = new ApplicationProfile { RequireDepartment = true };
         var application = new ApplicationProfileInstance
@@ -795,10 +795,10 @@ public class ApplicationWorkspaceCaseHeaderFieldsHelperTests
             ApplicationWorkspaceCaseHeaderFieldsHelper.Build(application, profile, null),
             item => item.Key == ApplicationWorkspaceCaseHeaderFieldsHelper.Department);
 
-        Assert.Equal(ApplicationWorkspaceCaseSummaryFillState.Empty, field.FillState);
+        Assert.Equal(ApplicationWorkspaceCaseSummaryFillState.Default, field.FillState);
         var missing = ApplicationWorkspaceCaseSummaryCompletenessGate.MissingRequiredFields(
             ApplicationWorkspaceCaseHeaderFieldsHelper.Build(application, profile, null));
-        Assert.Contains(missing, item => item.Key == ApplicationWorkspaceCaseHeaderFieldsHelper.Department);
+        Assert.DoesNotContain(missing, item => item.Key == ApplicationWorkspaceCaseHeaderFieldsHelper.Department);
     }
 
     [Fact]

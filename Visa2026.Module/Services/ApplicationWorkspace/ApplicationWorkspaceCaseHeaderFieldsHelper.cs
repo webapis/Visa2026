@@ -1814,19 +1814,24 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
     }
 
     /// <summary>
-    /// Existing cases (RequireLaterSummaryFields false) do not block on Department, Address 1, or Address 2.
+    /// Department is optional on create and on the case. Address 1 and Address 2 block only
+    /// cases created after those fields were required (<see cref="ApplicationProfileInstance.RequireLaterSummaryFields"/>).
     /// </summary>
     private static ApplicationWorkspaceCaseSummaryFillState LaterSummaryFill(
         ApplicationProfileInstance application,
         string key,
         ApplicationWorkspaceCaseSummaryFillState fill)
     {
-        if (application.RequireLaterSummaryFields
-            || fill != ApplicationWorkspaceCaseSummaryFillState.Empty)
+        if (fill != ApplicationWorkspaceCaseSummaryFillState.Empty)
             return fill;
 
-        if (string.Equals(key, Department, StringComparison.Ordinal)
-            || string.Equals(key, Address1, StringComparison.Ordinal)
+        if (string.Equals(key, Department, StringComparison.Ordinal))
+            return ApplicationWorkspaceCaseSummaryFillState.Default;
+
+        if (application.RequireLaterSummaryFields)
+            return fill;
+
+        if (string.Equals(key, Address1, StringComparison.Ordinal)
             || string.Equals(key, Address2, StringComparison.Ordinal))
             return ApplicationWorkspaceCaseSummaryFillState.Default;
 
