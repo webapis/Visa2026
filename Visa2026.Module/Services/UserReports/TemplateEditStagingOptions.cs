@@ -5,8 +5,8 @@ public sealed class TemplateEditStagingOptions
 {
     public const string SectionName = "TemplateEditStaging";
 
-    /// <summary>When false, export/import API calls fail fast.</summary>
-    public bool Enabled { get; set; }
+    /// <summary>Edit template is always available. Kept so older config files still bind.</summary>
+    public bool Enabled { get; set; } = true;
 
     /// <summary>
     /// Relative path under each officer's <c>%LOCALAPPDATA%</c> for the template sandbox

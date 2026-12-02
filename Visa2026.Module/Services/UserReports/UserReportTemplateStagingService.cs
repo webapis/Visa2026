@@ -31,7 +31,6 @@ public sealed class UserReportTemplateStagingService : IUserReportTemplateStagin
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        EnsureEnabled();
         EnsureEditAccess();
         return ReadExportAsync(templateId, cancellationToken);
     }
@@ -42,7 +41,6 @@ public sealed class UserReportTemplateStagingService : IUserReportTemplateStagin
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        EnsureEnabled();
         return ReadExportAsync(templateId, cancellationToken);
     }
 
@@ -127,7 +125,6 @@ public sealed class UserReportTemplateStagingService : IUserReportTemplateStagin
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        EnsureEnabled();
         // Authentication for the HTTP upload path is enforced by [Authorize] on the controller.
         // EnsureEditAccess() (SecuritySystem.IsGranted) requires XAF's ValueManagerContext which is
         // only present in a Blazor circuit, not in a plain HTTP API request — skip it here.
@@ -292,12 +289,6 @@ public sealed class UserReportTemplateStagingService : IUserReportTemplateStagin
             ExtractValidateRan = extractValidateRan,
             InvalidPlaceholderCount = invalidCount,
         };
-    }
-
-    private void EnsureEnabled()
-    {
-        if (!_options.Enabled)
-            throw new InvalidOperationException("Template staging edit is disabled.");
     }
 
     private static void EnsureEditAccess()

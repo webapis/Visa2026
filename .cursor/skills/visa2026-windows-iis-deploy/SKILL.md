@@ -33,7 +33,7 @@ Example host `10.100.128.25`: production `https://10.100.128.25/LoginPage`, stag
 
 Manifest: [Visa2026-IisSlots.ps1](../../../scripts/windows-iis/Visa2026-IisSlots.ps1). Pass **`-Profile Production|Staging|Demo`** on slot-aware scripts.
 
-**Per-slot env (required for HTTPS deploy):** in each `C:\visa2026\env\*.env` set `HTTPS_ENABLED=true` and `HTTPS_PORT` as in the table. Optional: `TEMPLATE_EDIT_STAGING_ENABLED=true` (local sandbox; see [TEMPLATE_STAGING_EDIT.md](../../../docs/TEMPLATE_STAGING_EDIT.md)).
+**Per-slot env (required for HTTPS deploy):** in each `C:\visa2026\env\*.env` set `HTTPS_ENABLED=true` and `HTTPS_PORT` as in the table. Edit template stays on; see [TEMPLATE_STAGING_EDIT.md](../../../docs/TEMPLATE_STAGING_EDIT.md).
 
 **Canonical runbook:** [docs/ON_PREM_WINDOWS_IIS.md](../../../docs/ON_PREM_WINDOWS_IIS.md)
 

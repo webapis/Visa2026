@@ -78,7 +78,7 @@ sequenceDiagram
 
 | Setting | Purpose |
 |---------|---------|
-| `Enabled` | Master switch; when false, Edit template / Sync are hidden |
+| `Enabled` | Always on. Edit template is not turned off from config. |
 | `LocalFolderSubfolderName` | Relative path under `%LOCALAPPDATA%` (default `Visa2026\TemplateEdit`) |
 | `FileNamePattern` | Tokens: `{templateId}`, `{safeName}`, `{extension}` |
 | `AutoExtractValidateOnImport` | Run Extract + Validate after successful import when hash changed |
@@ -94,7 +94,6 @@ sequenceDiagram
 In `C:\visa2026\env\prod.env` (see `scripts/windows-iis/env/prod.env.example`):
 
 ```env
-TEMPLATE_EDIT_STAGING_ENABLED=true
 HTTPS_ENABLED=true
 HTTPS_PORT=443
 ```
@@ -182,7 +181,7 @@ Same-machine development uses `write-local` and `import-local`. Production uses 
 
 ## Rollout checklist (production)
 
-1. Set slot env: `TEMPLATE_EDIT_STAGING_ENABLED=true`, `HTTPS_ENABLED=true`, `HTTPS_PORT=443`
+1. Set slot env: `HTTPS_ENABLED=true`, `HTTPS_PORT=443`
 2. Deploy publish output to IIS slot
 3. Run `Enable-Visa2026IisHttps.ps1 -Profile Production -RedirectHttpToHttps`
 4. Run `Configure-Visa2026Production.ps1 -Profile Production`

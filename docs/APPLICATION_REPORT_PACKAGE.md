@@ -325,7 +325,7 @@ Shared types: `WordReportGenerationContext`, `WordReportDefinitionScopeHelper`, 
 
 
 
-When **`TemplateEditStaging:Enabled`** is true, catalog rows show **Edit template**. The file is saved on the officer PC at `%LOCALAPPDATA%\Visa2026\TemplateEdit` and opened in Word or Excel. **Download Template** and **Upload template** stay beside it: download the file, edit it in Word or Excel, then upload that file.
+Catalog rows show **Edit template** for an officer who can write templates. The file is saved on the officer PC at `%LOCALAPPDATA%\Visa2026\TemplateEdit` and opened in Word or Excel. **Download Template** and **Upload template** stay beside it: download the file, edit it in Word or Excel, then upload that file.
 
 Development (the site and the browser are the same PC) creates that folder from the site. Production runs on another server, so each officer PC installs the opener once with `Set-Visa2026TemplateEditOfficeTrust.ps1`. That opener creates the folder, saves the file, and starts Word or Excel.
 

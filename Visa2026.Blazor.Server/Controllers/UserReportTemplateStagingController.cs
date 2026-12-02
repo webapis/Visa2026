@@ -144,9 +144,6 @@ public sealed class UserReportTemplateStagingController : ControllerBase
         if (templateId == Guid.Empty)
             return BadRequest();
 
-        if (!_options.Enabled)
-            return BadRequest(new { error = "Template staging edit is disabled." });
-
         return Ok(_desktopBroker.CreateLaunch(HttpContext, "open", templateId, ResolveUserName()));
     }
 
@@ -154,9 +151,6 @@ public sealed class UserReportTemplateStagingController : ControllerBase
     [HttpPost("staging/desktop-sync")]
     public ActionResult<TemplateEditDesktopLaunchResponse> DesktopSync()
     {
-        if (!_options.Enabled)
-            return BadRequest(new { error = "Template staging edit is disabled." });
-
         return Ok(_desktopBroker.CreateLaunch(HttpContext, "sync", Guid.Empty, ResolveUserName()));
     }
 
@@ -205,9 +199,6 @@ public sealed class UserReportTemplateStagingController : ControllerBase
         IFormFile file,
         CancellationToken cancellationToken)
     {
-        if (!_options.Enabled)
-            return BadRequest(new { error = "Template staging edit is disabled." });
-
         var token = Request.Headers["X-Visa2026-Ribbon-Token"].ToString();
         if (!_ribbonTokens.TryValidateHost(token, out _))
             return Unauthorized();
@@ -253,9 +244,6 @@ public sealed class UserReportTemplateStagingController : ControllerBase
         // SecuritySystem.IsGranted needs the Blazor circuit. This GET is a plain HTTP download.
         // [Authorize] on the controller already requires a signed-in officer. The button is shown
         // only when that officer can edit templates.
-        if (!_options.Enabled)
-            return NotFound();
-
         if (!TemplateEditPcSetupPackage.TryNormalizeHost(Request.Host.Host, out var serverHost))
             return BadRequest();
 

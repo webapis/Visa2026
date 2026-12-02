@@ -22,10 +22,10 @@ public sealed class UserReportTemplateStagingUiService
         _options = options.Value;
     }
 
-    public bool IsEnabled => _options.Enabled;
+    public bool IsEnabled => true;
 
     public bool CanEditTemplates() =>
-        IsEnabled && UserReportTemplateEditAccess.CanEditTemplates();
+        UserReportTemplateEditAccess.CanEditTemplates();
 
     public string FolderPickerHint =>
         TemplateEditStagingPathHints.FolderDisplay(_options, _httpContextAccessor.HttpContext);
@@ -38,7 +38,7 @@ public sealed class UserReportTemplateStagingUiService
         if (!CanEditTemplates())
         {
             return UserReportTemplateStagingUiExportOutcome.Fail(
-                "Template edit access denied or staging is disabled.");
+                "Template edit access denied.");
         }
 
         try

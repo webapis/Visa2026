@@ -138,7 +138,6 @@ $config = @{
     }
 }
 
-$templateStagingEnabled = Resolve-Visa2026TemplateEditStagingEnabled -EnvFile $EnvFile -DefaultEnabled:$true
 $httpsEnabled = Resolve-Visa2026HttpsEnabled -EnvFile $EnvFile
 $httpsPort = Resolve-Visa2026HttpsPort -EnvFile $EnvFile
 
@@ -152,23 +151,12 @@ else {
     $config["FileUpload"] = @{ MaxRequestBodyBytes = 10485760 }
 }
 
-if ($templateStagingEnabled) {
-    $config["TemplateEditStaging"] = @{
-        Enabled = $true
-        LocalFolderSubfolderName = "Visa2026\TemplateEdit"
-        FileNamePattern = "{safeName}{extension}"
-        AutoExtractValidateOnImport = $true
-        MaxFileSizeBytes = 52428800
-    }
-}
-else {
-    $config["TemplateEditStaging"] = @{
-        Enabled = $false
-        LocalFolderSubfolderName = "Visa2026\TemplateEdit"
-        FileNamePattern = "{safeName}{extension}"
-        AutoExtractValidateOnImport = $true
-        MaxFileSizeBytes = 52428800
-    }
+$config["TemplateEditStaging"] = @{
+    Enabled = $true
+    LocalFolderSubfolderName = "Visa2026\TemplateEdit"
+    FileNamePattern = "{safeName}{extension}"
+    AutoExtractValidateOnImport = $true
+    MaxFileSizeBytes = 52428800
 }
 
 $outPath = Join-Path $PublishPath "appsettings.Production.json"
@@ -184,14 +172,9 @@ $poolEnv = @{
 
 Write-Host "Wrote $outPath" -ForegroundColor Green
 Write-Host "Slot: $($ctx.Profile)  Database: $dbName on ${pgHost}:$pgPort (PostgreSQL)"
-if ($templateStagingEnabled) {
-    Write-Host "Template staging: enabled (local sandbox)" -ForegroundColor Green
-    if (-not $httpsEnabled) {
-        Write-Host "  WARNING: Local sandbox requires HTTPS (set HTTPS_ENABLED=true and run Enable-Visa2026IisHttps.ps1)." -ForegroundColor Yellow
-    }
-}
-else {
-    Write-Host "Template staging: disabled (set TEMPLATE_EDIT_STAGING_ENABLED=true in $EnvFile)" -ForegroundColor Yellow
+Write-Host "Template staging: enabled (local sandbox)" -ForegroundColor Green
+if (-not $httpsEnabled) {
+    Write-Host "  WARNING: Local sandbox requires HTTPS (set HTTPS_ENABLED=true and run Enable-Visa2026IisHttps.ps1)." -ForegroundColor Yellow
 }
 
 Write-Host "Set app pool environment variables:" -ForegroundColor Yellow
