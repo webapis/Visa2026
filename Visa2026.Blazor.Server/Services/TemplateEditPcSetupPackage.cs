@@ -42,20 +42,14 @@ public static class TemplateEditPcSetupPackage
 
     public static byte[] Create(string serverHost)
     {
-        var folder = Path.Combine(AppContext.BaseDirectory, "template-edit-setup");
         using var memory = new MemoryStream();
         using (var zip = new ZipArchive(memory, ZipArchiveMode.Create, leaveOpen: true))
         {
             foreach (var entryName in Entries)
             {
-                var path = Path.Combine(folder, entryName.Replace('/', Path.DirectorySeparatorChar));
-                if (!File.Exists(path))
-                {
-                    throw new FileNotFoundException("Template edit setup file is missing.", entryName);
-                }
-
+                using var input = OpenEntry(entryName)
+                    ?? throw new FileNotFoundException("Template edit setup file is missing.", entryName);
                 var entry = zip.CreateEntry(entryName, CompressionLevel.Optimal);
-                using var input = File.OpenRead(path);
                 using var output = entry.Open();
                 input.CopyTo(output);
             }
@@ -68,5 +62,24 @@ public static class TemplateEditPcSetupPackage
         }
 
         return memory.ToArray();
+    }
+
+    /// <summary>
+    /// The scripts and Office add-in are embedded in this assembly. A published Linux
+    /// image does not have to copy the Windows content folder for the zip to build.
+    /// </summary>
+    private static Stream? OpenEntry(string entryName)
+    {
+        var embedded = typeof(TemplateEditPcSetupPackage).Assembly
+            .GetManifestResourceStream("template-edit-setup/" + entryName);
+        if (embedded != null)
+            return embedded;
+
+        var folder = Path.Combine(AppContext.BaseDirectory, "template-edit-setup");
+        var path = Path.Combine(folder, entryName.Replace('/', Path.DirectorySeparatorChar));
+        if (File.Exists(path))
+            return File.OpenRead(path);
+
+        return null;
     }
 }

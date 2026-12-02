@@ -1035,9 +1035,11 @@
             event.preventDefault();
             window.visaTemplateStagingLocal.copyPathDirect(button.getAttribute("data-visa-copy-path"));
         } else if (button.hasAttribute("data-visa-download-pc-setup")) {
-            event.preventDefault();
-            event.stopPropagation();
-            window.visaTemplateStagingLocal.downloadPcSetup();
+            // Leave the click alone. This is a real link, and cancelling it is
+            // what made production HTTP show no download.
+            if (_dotNetRef) {
+                _dotNetRef.invokeMethodAsync("OnPcSetupDownloadStarted").catch(function () { });
+            }
         }
     }, true);
 })();

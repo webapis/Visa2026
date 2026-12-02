@@ -2455,6 +2455,11 @@ body.user-feedback-capturing .user-feedback-dialog-backdrop {
     color: var(--dxbl-link-color, inherit);
 }
 
+a.app-item-doc-copies__action-btn[data-visa-download-pc-setup] {
+    text-decoration: none;
+    cursor: pointer;
+}
+
 .app-item-doc-copies .dxbl-btn-link:hover,
 .app-item-doc-copies-preview-popup .dxbl-btn-link:hover {
     color: var(--dxbl-link-hover-color, inherit);

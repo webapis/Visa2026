@@ -250,11 +250,12 @@ public sealed class UserReportTemplateStagingController : ControllerBase
         try
         {
             var bytes = TemplateEditPcSetupPackage.Create(serverHost);
+            Response.Headers.CacheControl = "no-store";
             return File(bytes, "application/zip", TemplateEditPcSetupPackage.FileName);
         }
-        catch (FileNotFoundException)
+        catch (FileNotFoundException ex)
         {
-            return NotFound();
+            return NotFound(ex.Message);
         }
     }
 

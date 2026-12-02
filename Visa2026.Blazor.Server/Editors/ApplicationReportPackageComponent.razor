@@ -343,12 +343,16 @@
                 <div class="app-item-doc-copies__package-bar-actions">
                     @if (ShowTemplateStagingActions)
                     {
-                        <button type="button"
-                                class="dxbl-btn dxbl-btn-link app-item-doc-copies__action-btn"
-                                data-visa-download-pc-setup="true"
-                                title="@Msg("ApplicationReportPackage.InstallPcSetup.Tooltip")">
+                        <a class="dxbl-btn dxbl-btn-link app-item-doc-copies__action-btn"
+                           href="/api/user-report-templates/staging/pc-setup"
+                           download="Visa2026-TemplateEdit-Setup.zip"
+                           target="_blank"
+                           rel="noopener"
+                           data-visa-download-pc-setup="true"
+                           data-enhance-nav="false"
+                           title="@Msg("ApplicationReportPackage.InstallPcSetup.Tooltip")">
                             @Msg("ApplicationReportPackage.InstallPcSetup")
-                        </button>
+                        </a>
                         <button type="button"
                                 class="dxbl-btn dxbl-btn-link app-item-doc-copies__action-btn app-report-package__sync-templates-btn"
                                 data-visa-sync-templates="true"
@@ -541,12 +545,16 @@
                 <p>@_packageStatusMessage</p>
                 @if (_editNeedsOpener)
                 {
-                    <button type="button"
-                            class="resminamalar-catalog__edit-template-btn"
-                            data-visa-download-pc-setup="true"
-                            title="@Msg("ApplicationReportPackage.InstallPcSetup.Tooltip")">
+                    <a class="resminamalar-catalog__edit-template-btn"
+                       href="/api/user-report-templates/staging/pc-setup"
+                       download="Visa2026-TemplateEdit-Setup.zip"
+                       target="_blank"
+                       rel="noopener"
+                       data-visa-download-pc-setup="true"
+                       data-enhance-nav="false"
+                       title="@Msg("ApplicationReportPackage.InstallPcSetup.Tooltip")">
                         @Msg("ApplicationReportPackage.InstallPcSetup")
-                    </button>
+                    </a>
                 }
             </div>
         }
