@@ -160,6 +160,7 @@ public sealed class TemplateEditDesktopBroker
         {
             Token = token,
             LaunchUrl = launchUrl,
+            UseOpener = !TemplateEditStagingPathHints.CanWriteOnThisMachine(http),
         };
     }
 
@@ -497,6 +498,9 @@ public sealed class TemplateEditDesktopLaunchResponse
     public string Token { get; set; } = string.Empty;
 
     public string LaunchUrl { get; set; } = string.Empty;
+
+    /// <summary>True when this browser is not on the server, so the officer-PC opener must run.</summary>
+    public bool UseOpener { get; set; }
 }
 
 public sealed class TemplateEditDesktopFilePayload

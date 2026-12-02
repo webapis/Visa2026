@@ -516,6 +516,9 @@
     private bool _refreshBusy;
     private bool _syncBusy;
     private Guid? _editTemplateId;
+    private Guid? _editStatusTemplateId;
+    private bool _editNeedsOpener;
+    private int _stagingRefSerial;
     private Guid? _downloadTemplateId;
     private Guid? _uploadTemplateId;
     private readonly HashSet<Guid> _inFolderTemplateIds = new();
@@ -528,6 +531,26 @@
         && !_packageConfirmPending
         && _recycleConfirmKind == RecycleConfirmKind.None
         && !_recycleBusy;
+
+    private RenderFragment EditStatusFor(ApplicationWordReportPackageCatalogEntry entry) =>
+    @<text>
+        @if (ShowsEditStatus(entry))
+        {
+            <div class="resminamalar-catalog__edit-status @(_packageStatusIsError ? "resminamalar-catalog__edit-status--error" : null)"
+                 role="@(_packageStatusIsError ? "alert" : "status")">
+                <p>@_packageStatusMessage</p>
+                @if (_editNeedsOpener)
+                {
+                    <button type="button"
+                            class="resminamalar-catalog__edit-template-btn"
+                            data-visa-download-pc-setup="true"
+                            title="@Msg("ApplicationReportPackage.InstallPcSetup.Tooltip")">
+                        @Msg("ApplicationReportPackage.InstallPcSetup")
+                    </button>
+                }
+            </div>
+        }
+    </text>;
 
     private RenderFragment EditTemplateButton(ApplicationWordReportPackageCatalogEntry entry) =>
     @<button type="button"
@@ -735,6 +758,7 @@
                     {
                         @RecycleConfirmOnCard
                     }
+                    @EditStatusFor(entry)
                     @if (IsRecyclingEntry(entry) || IsPreviewingEntry(entry) || HasCardDetails(entry))
                     {
                         <div class="resminamalar-catalog__card-body">
@@ -846,6 +870,7 @@
                     {
                         @RecycleConfirmOnCard
                     }
+                    @EditStatusFor(entry)
                 </section>
             }
         </div>;
@@ -1041,7 +1066,7 @@
             _dotNetRef = DotNetObjectReference.Create(this);
             try
             {
-                await JS.InvokeVoidAsync("visaTemplateStagingLocal.initDotNetRef", _dotNetRef);
+                _stagingRefSerial = await JS.InvokeAsync<int>("visaTemplateStagingLocal.initDotNetRef", _dotNetRef);
                 await RefreshInFolderIdsAsync();
             }
             catch (JSDisconnectedException)
@@ -1096,6 +1121,8 @@
 
         _copyPath = null;
         ClearStatusMessages();
+        _editStatusTemplateId = id;
+        _packageStatusMessage = Msg("ApplicationReportPackage.EditTemplate.Exporting");
         _editTemplateId = id;
         await InvokeAsync(StateHasChanged);
     }
@@ -1272,7 +1299,7 @@
         {
             try
             {
-                JS.InvokeVoidAsync("visaTemplateStagingLocal.disposeDotNetRef").AsTask().GetAwaiter();
+                JS.InvokeVoidAsync("visaTemplateStagingLocal.disposeDotNetRef", _stagingRefSerial).AsTask().GetAwaiter();
             }
             catch
             {
@@ -2047,8 +2074,17 @@
         entry.UserReportTemplateId is Guid templateId
         && _inFolderTemplateIds.Contains(templateId);
 
+    private bool ShowsEditStatus(ApplicationWordReportPackageCatalogEntry entry) =>
+        !string.IsNullOrWhiteSpace(_packageStatusMessage)
+        && _editStatusTemplateId is Guid statusId
+        && entry.UserReportTemplateId == statusId;
+
     private void ApplyEditResult(UserReportTemplateStagingEditJsResult result)
     {
+        _editNeedsOpener = false;
+        if (result.TemplateId != Guid.Empty)
+            _editStatusTemplateId = result.TemplateId;
+
         switch (result.Code)
         {
             case "cancelled":
@@ -2103,6 +2139,7 @@
     {
         _copyPath = null;
         _packageStatusIsError = true;
+        _editNeedsOpener = string.Equals(code, "helperMissing", StringComparison.OrdinalIgnoreCase);
         if (string.Equals(code, "protectedRoot", StringComparison.OrdinalIgnoreCase))
             _packageStatusMessage = Msg("ApplicationReportPackage.EditTemplate.ChooseFolderProtectedRoot");
         else if (string.Equals(code, "helperMissing", StringComparison.OrdinalIgnoreCase))
@@ -2584,6 +2621,7 @@
     {
         _packageStatusMessage = string.Empty;
         _packageStatusIsError = false;
+        _editNeedsOpener = false;
         _previewEntryKey = null;
     }
 }

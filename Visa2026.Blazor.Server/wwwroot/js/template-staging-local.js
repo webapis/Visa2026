@@ -11,6 +11,10 @@
     var _dotNetRef = null;
     var _busy = false;
     var _memoryHandle = null;
+    var _refSerial = 0;
+    var _preparedOpen = Object.create(null);
+    var _preparedSync = null;
+    var _editWatchStarted = false;
 
     loadHandle().then(function (handle) {
         if (handle) {
@@ -21,11 +25,17 @@
     });
 
     window.visaTemplateStagingLocal.initDotNetRef = function (dotNetRef) {
+        _refSerial += 1;
+        dotNetRef.__visaRef = _refSerial;
         _dotNetRef = dotNetRef;
+        watchEditButtons();
+        return _refSerial;
     };
 
-    window.visaTemplateStagingLocal.disposeDotNetRef = function () {
-        _dotNetRef = null;
+    window.visaTemplateStagingLocal.disposeDotNetRef = function (serial) {
+        if (_dotNetRef && _dotNetRef.__visaRef === serial) {
+            _dotNetRef = null;
+        }
     };
 
     function beginBusy() {
@@ -302,12 +312,111 @@
     }
 
     function launchUrl(url) {
+        // Must run in the click handler, before any await. A custom-protocol
+        // navigation started after fetch() is dropped by the browser.
         var anchor = document.createElement("a");
         anchor.href = url;
         anchor.style.display = "none";
         document.body.appendChild(anchor);
         anchor.click();
         document.body.removeChild(anchor);
+    }
+
+    function rememberLaunch(entry, launch) {
+        entry.done = true;
+        if (launch && launch.launchUrl && launch.token) {
+            entry.launch = launch;
+            entry.failed = false;
+            entry.started = Date.now();
+        } else {
+            entry.failed = true;
+        }
+
+        return entry.launch || null;
+    }
+
+    function prepareLaunch(storeKey, url) {
+        var existing = storeKey ? _preparedOpen[storeKey] : _preparedSync;
+        if (existing && !existing.failed && existing.launch && (Date.now() - existing.started) < 90000) {
+            return existing;
+        }
+
+        if (existing && existing.promise && !existing.done) {
+            return existing;
+        }
+
+        var entry = {
+            started: Date.now(),
+            launch: existing && existing.launch,
+            failed: false,
+            done: false,
+            promise: null
+        };
+        entry.promise = fetch(url, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Accept": "application/json" }
+        }).then(readJson).then(function (launch) {
+            return rememberLaunch(entry, launch);
+        }).catch(function () {
+            entry.done = true;
+            entry.failed = true;
+            return entry.launch || null;
+        });
+        if (storeKey) {
+            _preparedOpen[storeKey] = entry;
+        } else {
+            _preparedSync = entry;
+        }
+
+        return entry;
+    }
+
+    function prepareDesktopOpen(templateId) {
+        var key = String(templateId || "").toLowerCase();
+        if (!key) {
+            return null;
+        }
+
+        return prepareLaunch(
+            key,
+            "/api/user-report-templates/" + encodeURIComponent(templateId) + "/staging/desktop-open");
+    }
+
+    function prepareDesktopSync() {
+        return prepareLaunch(null, "/api/user-report-templates/staging/desktop-sync");
+    }
+
+    function prefetchVisibleEditLaunches() {
+        var buttons = document.querySelectorAll("[data-visa-edit-template]");
+        for (var i = 0; i < buttons.length; i++) {
+            prepareDesktopOpen(buttons[i].getAttribute("data-visa-edit-template"));
+        }
+
+        if (document.querySelector("[data-visa-sync-templates]")) {
+            prepareDesktopSync();
+        }
+    }
+
+    function watchEditButtons() {
+        prefetchVisibleEditLaunches();
+        if (_editWatchStarted || typeof MutationObserver !== "function" || !document.body) {
+            return;
+        }
+
+        _editWatchStarted = true;
+        var timer = 0;
+        var observer = new MutationObserver(function () {
+            if (timer) {
+                return;
+            }
+
+            timer = setTimeout(function () {
+                timer = 0;
+                prefetchVisibleEditLaunches();
+            }, 250);
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
     }
 
     async function readJson(response) {
@@ -466,7 +575,7 @@
         await _dotNetRef.invokeMethodAsync("OnEditTemplateResult", JSON.stringify(result));
     }
 
-    window.visaTemplateStagingLocal.editTemplateDirect = async function (templateId) {
+    window.visaTemplateStagingLocal.editTemplateDirect = async function (templateId, preparedLaunch, alreadyLaunched) {
         if (!templateId || !beginBusy()) {
             return;
         }
@@ -475,6 +584,29 @@
             var started = _dotNetRef
                 ? _dotNetRef.invokeMethodAsync("OnEditTemplateStarted", String(templateId))
                 : null;
+            if (preparedLaunch && preparedLaunch.useOpener === true) {
+                if (started) {
+                    try { await started; } catch (startError) { }
+                }
+
+                if (!preparedLaunch.launchUrl || !preparedLaunch.token) {
+                    await reportEdit({ code: "helperMissing", templateId: String(templateId) });
+                    return;
+                }
+
+                if (!alreadyLaunched) {
+                    launchUrl(preparedLaunch.launchUrl);
+                }
+
+                var opened = await pollDesktop(preparedLaunch.token);
+                if (!opened.templateId) {
+                    opened.templateId = String(templateId);
+                }
+
+                await reportEdit(opened);
+                return;
+            }
+
             var local = await writeOnThisPc(templateId);
             if (started) {
                 try { await started; } catch (startError) { }
@@ -704,13 +836,28 @@
         return summarizeUploadResults(uploads, false);
     }
 
-    window.visaTemplateStagingLocal.syncFromFolderDirect = async function () {
+    window.visaTemplateStagingLocal.syncFromFolderDirect = async function (preparedLaunch, alreadyLaunched) {
         if (!_dotNetRef || !beginBusy()) {
             return;
         }
 
         try {
             await _dotNetRef.invokeMethodAsync("OnSyncFromFilePickerStarted");
+            if (preparedLaunch && preparedLaunch.useOpener === true && preparedLaunch.launchUrl && preparedLaunch.token) {
+                if (!alreadyLaunched) {
+                    launchUrl(preparedLaunch.launchUrl);
+                }
+
+                var desktopResult = await pollDesktop(preparedLaunch.token);
+                if (desktopResult && desktopResult.code === "helperMissing") {
+                    await _dotNetRef.invokeMethodAsync("OnSyncFolderFailed", "helperMissing");
+                    return;
+                }
+
+                await _dotNetRef.invokeMethodAsync("OnSyncFromFilePickerResult", JSON.stringify(desktopResult));
+                return;
+            }
+
             var localResponse = await fetch(
                 "/api/user-report-templates/staging/import-local",
                 { method: "POST", credentials: "same-origin", headers: { "Accept": "application/json" } });
@@ -824,6 +971,26 @@
         }
     };
 
+    // Start the opener token on mouse-down so it is ready when the click runs.
+    // The visa2026edit: link has to open in that click, before any await.
+    document.addEventListener("pointerdown", function (event) {
+        var target = event.target;
+        if (!target || !target.closest) {
+            return;
+        }
+
+        var button = target.closest("[data-visa-edit-template], [data-visa-sync-templates]");
+        if (!button || button.disabled) {
+            return;
+        }
+
+        if (button.hasAttribute("data-visa-edit-template")) {
+            prepareDesktopOpen(button.getAttribute("data-visa-edit-template"));
+        } else {
+            prepareDesktopSync();
+        }
+    }, true);
+
     // Capture phase keeps the browser click gesture for showDirectoryPicker. Blazor Server
     // would otherwise spend that gesture on a circuit round-trip.
     document.addEventListener("click", function (event) {
@@ -839,10 +1006,27 @@
 
         if (button.hasAttribute("data-visa-edit-template")) {
             event.preventDefault();
-            window.visaTemplateStagingLocal.editTemplateDirect(button.getAttribute("data-visa-edit-template"));
+            var templateId = button.getAttribute("data-visa-edit-template");
+            var prepared = prepareDesktopOpen(templateId);
+            var launch = prepared && prepared.launch;
+            var launched = false;
+            if (launch && launch.useOpener === true && launch.launchUrl) {
+                launchUrl(launch.launchUrl);
+                launched = true;
+            }
+
+            window.visaTemplateStagingLocal.editTemplateDirect(templateId, launch, launched);
         } else if (button.hasAttribute("data-visa-sync-templates")) {
             event.preventDefault();
-            window.visaTemplateStagingLocal.syncFromFolderDirect();
+            var syncPrepared = prepareDesktopSync();
+            var syncLaunch = syncPrepared && syncPrepared.launch;
+            var syncLaunched = false;
+            if (syncLaunch && syncLaunch.useOpener === true && syncLaunch.launchUrl) {
+                launchUrl(syncLaunch.launchUrl);
+                syncLaunched = true;
+            }
+
+            window.visaTemplateStagingLocal.syncFromFolderDirect(syncLaunch, syncLaunched);
         } else if (button.hasAttribute("data-visa-choose-folder")) {
             event.preventDefault();
             window.visaTemplateStagingLocal.chooseFolderDirect();

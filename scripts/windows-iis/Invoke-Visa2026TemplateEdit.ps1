@@ -137,7 +137,7 @@ try {
         throw "Launch URL is incomplete."
     }
 
-    if ($base -notmatch "^https://" -and $base -notmatch "^http://(localhost|127\.0\.0\.1)(:[0-9]+)?$") {
+    if ($base -notmatch "^https://" -and $base -notmatch "^http://(localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})(:[0-9]+)?$") {
         throw "Server address is not allowed."
     }
 

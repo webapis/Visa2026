@@ -375,6 +375,26 @@
   background: color-mix(in srgb, #0f766e 16%, transparent);
 }
 
+.resminamalar-catalog__edit-status {
+  margin: 0.35rem 0.75rem 0.55rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, #0f766e 14%, transparent);
+  font-size: 0.78rem;
+}
+
+.resminamalar-catalog__edit-status p {
+  margin: 0;
+}
+
+.resminamalar-catalog__edit-status .resminamalar-catalog__edit-template-btn {
+  margin-top: 0.4rem;
+}
+
+.resminamalar-catalog__edit-status--error {
+  background: color-mix(in srgb, #b91c1c 14%, transparent);
+}
+
 .resminamalar-catalog__edit-template-btn {
   appearance: none;
   -webkit-appearance: none;
