@@ -250,8 +250,10 @@ public sealed class UserReportTemplateStagingController : ControllerBase
         try
         {
             var bytes = TemplateEditPcSetupPackage.Create(serverHost);
-            Response.Headers.CacheControl = "no-store";
-            return File(bytes, "application/zip", TemplateEditPcSetupPackage.FileName);
+            // Chrome refuses to save a download sent as Cache-Control: no-store. Edge saves it.
+            Response.Headers.CacheControl = "private, max-age=0";
+            Response.Headers.ContentLength = bytes.Length;
+            return File(bytes, "application/octet-stream", TemplateEditPcSetupPackage.FileName);
         }
         catch (FileNotFoundException ex)
         {

@@ -1035,10 +1035,14 @@
             event.preventDefault();
             window.visaTemplateStagingLocal.copyPathDirect(button.getAttribute("data-visa-copy-path"));
         } else if (button.hasAttribute("data-visa-download-pc-setup")) {
-            // Leave the click alone. This is a real link, and cancelling it is
-            // what made production HTTP show no download.
-            if (_dotNetRef) {
-                _dotNetRef.invokeMethodAsync("OnPcSetupDownloadStarted").catch(function () { });
+            // Do not cancel the click. Chrome only saves this zip when the
+            // officer's click itself opens the hidden frame. A re-render during
+            // that click makes Chrome drop the file, so the status update waits.
+            var dotNet = _dotNetRef;
+            if (dotNet) {
+                setTimeout(function () {
+                    dotNet.invokeMethodAsync("OnPcSetupDownloadStarted").catch(function () { });
+                }, 0);
             }
         }
     }, true);

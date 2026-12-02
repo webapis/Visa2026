@@ -329,6 +329,9 @@
     <script src="~/js/user-feedback-capture.js"></script>
     <script src="~/js/state-preview-print.js" asp-append-version="true"></script>
     <script src="~/js/issued-field-cue.js" asp-append-version="true"></script>
+    @* Chrome drops a top-level save of this zip. The install link targets this frame so the case page stays put. *@
+    <iframe name="visa-pc-setup-download" title="Template installer download" tabindex="-1" aria-hidden="true"
+            style="position:absolute;left:-9999px;width:1px;height:1px;border:0"></iframe>
     <script src="~/js/template-staging-local.js" asp-append-version="true"></script>
     <script src="~/js/report-dashboard-scroll-spy.js" asp-append-version="true"></script>
     <script src="~/js/case-workspace-nav.js" asp-append-version="true"></script>
