@@ -1475,10 +1475,10 @@ else
                 RenderLookup(builder, ref seq, key, css, locked, Person.MaritalStatus, value => Person.MaritalStatus = value);
                 break;
             case PersonPendingTargets.ProjectContract:
-                RenderLookup(builder, ref seq, key, css, locked, Person.ProjectContract, value => Person.ProjectContract = value);
+                RenderLookup(builder, ref seq, key, css, locked, Person.ProjectContract, value => Person.ProjectContract = value, browseOnFocus: true);
                 break;
             case PersonPendingTargets.Subcontractor:
-                RenderLookup(builder, ref seq, key, css, locked, Person.Subcontractor, value => Person.Subcontractor = value);
+                RenderLookup(builder, ref seq, key, css, locked, Person.Subcontractor, value => Person.Subcontractor = value, browseOnFocus: true);
                 break;
             case PersonPendingTargets.Relationship:
                 RenderLookup(builder, ref seq, key, css, locked, Person.Relationship, value => Person.Relationship = value);
@@ -1513,7 +1513,8 @@ else
         string css,
         bool deferred,
         T? current,
-        Action<T?> assign) where T : BaseObject
+        Action<T?> assign,
+        bool browseOnFocus = false) where T : BaseObject
     {
         if (ObjectSpace == null)
             return;
@@ -1536,6 +1537,7 @@ else
         builder.AddAttribute(seq++, nameof(PersonIntakeSearchableLookup.UsageKey), PersonLookupUsageKey(key));
         builder.AddAttribute(seq++, nameof(PersonIntakeSearchableLookup.LookupChanged),
             EventCallback.Factory.Create(this, () => InvokeAsync(StateHasChanged)));
+        builder.AddAttribute(seq++, nameof(PersonIntakeSearchableLookup.BrowseOnFocus), browseOnFocus);
         builder.CloseComponent();
     }
 

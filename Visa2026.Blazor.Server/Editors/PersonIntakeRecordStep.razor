@@ -435,9 +435,9 @@ else
                     <div class="person-intake-wizard__field-row"><label>@L("PassportNumber", "Passport number")</label>
                         <input class="@FilledCss(card.PassportNumber)" @bind="card.PassportNumber" @bind:event="oninput" @bind:after="NotifyAsync" /></div>
                     <div class="person-intake-wizard__field-row"><label>@L("PassportType", "Passport type")</label>
-                        @(RenderDraftLookup<PassportType>(card.PassportTypeId, id => card.PassportTypeId = id, L("PassportType", "Passport type"), PersonIntakeLookupUsage.PassportType))</div>
+                        @(RenderDraftLookup<PassportType>(card.PassportTypeId, id => card.PassportTypeId = id, L("PassportType", "Passport type"), PersonIntakeLookupUsage.PassportType, browseOnFocus: true))</div>
                     <div class="person-intake-wizard__field-row"><label>@L("IssuedCountry", "Issued country")</label>
-                        @(RenderDraftLookup<Country>(card.IssuedCountryId, id => card.IssuedCountryId = id, L("IssuedCountry", "Issued country"), PersonIntakeLookupUsage.PassportIssuedCountry))</div>
+                        @(RenderDraftLookup<Country>(card.IssuedCountryId, id => card.IssuedCountryId = id, L("IssuedCountry", "Issued country"), PersonIntakeLookupUsage.PassportIssuedCountry, browseOnFocus: true))</div>
                     <div class="person-intake-wizard__field-row"><label>@L("Authority", "Authority")</label>
                         <input class="@FilledCss(card.Authority)" @bind="card.Authority" @bind:event="oninput" @bind:after="NotifyAsync" /></div>
                     <div class="person-intake-wizard__field-row"><label>@L("IssueDate", "Issue date")</label>
@@ -458,11 +458,11 @@ else
                     <div class="person-intake-wizard__field-row"><label>@L("EducationLevel", "Education level")</label>
                         @(RenderDraftLookup<EducationLevel>(card.EducationLevelId, id => card.EducationLevelId = id, L("EducationLevel", "Education level"), PersonIntakeLookupUsage.EducationLevel))</div>
                     <div class="person-intake-wizard__field-row"><label>@L("EducationInstitution", "Education institution")</label>
-                        @(RenderDraftLookup<EducationInstitution>(card.EducationInstitutionId, id => card.EducationInstitutionId = id, L("EducationInstitution", "Education institution"), PersonIntakeLookupUsage.EducationInstitution))</div>
+                        @(RenderDraftLookup<EducationInstitution>(card.EducationInstitutionId, id => card.EducationInstitutionId = id, L("EducationInstitution", "Education institution"), PersonIntakeLookupUsage.EducationInstitution, browseOnFocus: true))</div>
                     <div class="person-intake-wizard__field-row"><label>@L("EducationCountry", "Education country")</label>
-                        @(RenderDraftLookup<Country>(card.EducationCountryId, id => card.EducationCountryId = id, L("EducationCountry", "Education country"), PersonIntakeLookupUsage.EducationCountry))</div>
+                        @(RenderDraftLookup<Country>(card.EducationCountryId, id => card.EducationCountryId = id, L("EducationCountry", "Education country"), PersonIntakeLookupUsage.EducationCountry, browseOnFocus: true))</div>
                     <div class="person-intake-wizard__field-row"><label>@L("Specialty", "Specialty")</label>
-                        @(RenderDraftLookup<Specialty>(card.SpecialtyId, id => card.SpecialtyId = id, L("Specialty", "Specialty"), PersonIntakeLookupUsage.EducationSpecialty))</div>
+                        @(RenderDraftLookup<Specialty>(card.SpecialtyId, id => card.SpecialtyId = id, L("Specialty", "Specialty"), PersonIntakeLookupUsage.EducationSpecialty, browseOnFocus: true))</div>
                     <div class="person-intake-wizard__field-row"><label>@L("GraduationYear", "Graduation year")</label>
                         <input class="@FilledCss(card.GraduationYear)" maxlength="8" @bind="card.GraduationYear" @bind:event="oninput" @bind:after="NotifyAsync" /></div>
                 </div>
@@ -1256,7 +1256,8 @@ else
         Guid? currentId,
         Action<Guid?> assign,
         string? fieldName = null,
-        string? usageKey = null) where T : BaseObject => builder =>
+        string? usageKey = null,
+        bool browseOnFocus = false) where T : BaseObject => builder =>
     {
         if (ObjectSpace == null)
             return;
@@ -1282,6 +1283,7 @@ else
             fieldName ?? CaptionFromType(typeof(T)));
         builder.AddAttribute(10, nameof(PersonIntakeSearchableLookup.UsageKey), usageKey);
         builder.AddAttribute(11, nameof(PersonIntakeSearchableLookup.ShowTools), ShowLookupTools);
+        builder.AddAttribute(12, nameof(PersonIntakeSearchableLookup.BrowseOnFocus), browseOnFocus);
         builder.CloseComponent();
     };
 
