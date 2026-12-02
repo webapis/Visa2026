@@ -940,3 +940,11 @@ Promote to [SKILL.md](./SKILL.md) **scenarios** after **2+** hosts.
 - **Fix**: Recreate **prod app only**.
 - **Prevent**: When the request names prod, do not recreate the staging app. Keep the scan override in the prod `-f` chain.
 - **Skill**: setup-docker-engine
+### 2026-12-02 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1134` / `9f6c5235`)
+
+- **Symptom**: Deploy commit `9f6c5235` (Edit template without config switch; assembly `1.0.0.1134`) from Hub to Ubuntu prod. Commit was already on `origin/master`.
+- **Try**: SSH `visa2026-onprem-26`. From `/opt/visa2026-prod`: three `-f` files including scan override, `pull app` then `up -d --force-recreate --no-deps app`. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`.
+- **Test**: Image `sha256:f25f3480352a` Created `2026-12-02T09:21:31Z` (replaces `64dd544ec969` `2026-12-02T08:01Z`). Module assembly `1.0.0.1134` (ignore `1.0.0.2013`). Prod postgres **healthy**. Seed gates: profile updated=35. Host poll ~6 and LAN `http://10.100.128.26/LoginPage` → **200**. No `Stack overflow`. Scan override on; `FORCE_XAF` empty.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: Confirm `origin/master` contains the target commit before pull; Hub `:latest` must match the desired assembly (here `1134`).
+- **Skill**: setup-docker-engine
