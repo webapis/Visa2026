@@ -41,6 +41,17 @@ public class ApplicationProfileWizardLookupDataTests
     }
 
     [Fact]
+    public void DepartmentIdForInstance_ReturnsCaseDepartment()
+    {
+        var department = new Department { ID = Guid.NewGuid(), NameTm = "EC" };
+        var instance = new ApplicationProfileInstance { Department = department };
+
+        Assert.Equal(department.ID, ApplicationProfileWizardLookupData.DepartmentIdForInstance(null, instance));
+        Assert.Null(ApplicationProfileWizardLookupData.DepartmentIdForInstance(null, new ApplicationProfileInstance()));
+        Assert.Null(ApplicationProfileWizardLookupData.DepartmentIdForInstance(null, null));
+    }
+
+    [Fact]
     public void LoadApplicabilityItemsForInstance_MissingLookup_IsEmpty()
     {
         var instance = new ApplicationProfileInstance();

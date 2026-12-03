@@ -4,6 +4,7 @@
 @using Visa2026.Module.BusinessObjects
 @using Visa2026.Module.Localization
 @using Visa2026.Module.Services
+@using Microsoft.AspNetCore.Components.Web
 @using Visa2026.Module.Services.TemplateAuthoring
 
 <div class="cw-prompts">
@@ -29,16 +30,88 @@
                     <span>@Msg("ApplicationProfileInstance.TemplatePrompts.Data")</span>
                     <code>@TemplateAuthorPromptBuilder.UploadDataLabel(current)</code>
                 </p>
-                <button type="button"
-                        class="cw-prompts__download"
-                        disabled="@_busy"
-                        @onclick="() => DownloadAsync(current)">
-                    @Msg("ApplicationProfileInstance.TemplatePrompts.Download")
-                </button>
+                <div class="cw-prompts__actions">
+                    <button type="button"
+                            class="cw-prompts__download"
+                            disabled="@_busy"
+                            @onclick="() => DownloadAsync(current)">
+                        @Msg("ApplicationProfileInstance.TemplatePrompts.Download")
+                    </button>
+                    <button type="button"
+                            class="cw-prompts__doc"
+                            aria-label="@Msg("ApplicationProfileInstance.TemplatePrompts.Placeholders")"
+                            title="@Msg("ApplicationProfileInstance.TemplatePrompts.Placeholders")"
+                            @onclick="() => OpenPlaceholdersAsync(current)">
+                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                            <path fill="currentColor" d="M4 1.5h5.2L13 5.3V14a.5.5 0 0 1-.5.5h-8A.5.5 0 0 1 4 14zm1 1V13.5h7V6H9V2.5zm5 .7V5h1.8z" />
+                        </svg>
+                    </button>
+                </div>
             </section>
         }
     </div>
 </div>
+
+@if (_list is { } list)
+{
+    <div class="cw-prompts-dialog" role="dialog" aria-modal="true" aria-labelledby="cw-prompts-dialog-title" tabindex="-1" @onkeydown="OnListKeyDown">
+        <div class="cw-prompts-dialog__backdrop" @onclick="ClosePlaceholders"></div>
+        <div class="cw-prompts-dialog__panel" @onclick:stopPropagation="true">
+            <header class="cw-prompts-dialog__head">
+                <h2 id="cw-prompts-dialog-title">@Msg(TitleKey(list.Shape))</h2>
+                <button type="button" class="cw-prompts-dialog__close" aria-label="@Msg("ApplicationProfileInstance.TemplatePrompts.Close")" @onclick="ClosePlaceholders">&#10005;</button>
+            </header>
+            <div class="cw-prompts-dialog__body">
+                @foreach (var table in list.Tables)
+                {
+                    <section>
+                        <h3>@Msg(table.HeadingKey)</h3>
+                        @if (table.Rows.Count == 0)
+                        {
+                            <p>@Msg("ApplicationProfileInstance.TemplatePrompts.List.Empty")</p>
+                        }
+                        else
+                        {
+                            <div class="cw-prompts-dialog__scroll">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>@Msg("ApplicationProfileInstance.TemplatePrompts.List.Code")</th>
+                                            <th>@Msg(table.ExcelColumns ? "ApplicationProfileInstance.TemplatePrompts.List.OnPersonRow" : "ApplicationProfileInstance.TemplatePrompts.List.Write")</th>
+                                            @if (table.ExcelColumns)
+                                            {
+                                                <th>@Msg("ApplicationProfileInstance.TemplatePrompts.List.Outside")</th>
+                                            }
+                                            <th>@Msg("ApplicationProfileInstance.TemplatePrompts.List.English")</th>
+                                            <th>@Msg("ApplicationProfileInstance.TemplatePrompts.List.Turkmen")</th>
+                                            <th>@Msg("ApplicationProfileInstance.TemplatePrompts.List.Example")</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var row in table.Rows)
+                                        {
+                                            <tr>
+                                                <td><code>@row.Code</code></td>
+                                                <td><code>@row.Write</code></td>
+                                                @if (table.ExcelColumns)
+                                                {
+                                                    <td><code>@row.Outside</code></td>
+                                                }
+                                                <td>@row.English</td>
+                                                <td>@row.Turkmen</td>
+                                                <td>@row.Example</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </section>
+                }
+            </div>
+        </div>
+    </div>
+}
 
 @code {
     private const string ChatMessage =
@@ -60,6 +133,11 @@
 
     private bool _busy;
     private string? _error;
+    private PlaceholderView? _list;
+
+    private sealed record PlaceholderView(
+        TemplateAuthorPromptShape Shape,
+        IReadOnlyList<TemplateAuthorPromptPlaceholderTable> Tables);
 
     private static string Msg(string key) => VisaUiMessages.Get(key);
 
@@ -112,5 +190,40 @@
             _busy = false;
             await InvokeAsync(StateHasChanged);
         }
+    }
+
+    private async Task OpenPlaceholdersAsync(TemplateAuthorPromptShape shape)
+    {
+        if (ApplicationProfileInstanceId == Guid.Empty)
+            return;
+
+        _error = null;
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var profile = objectSpace.GetObjectByKey<ApplicationProfileInstance>(ApplicationProfileInstanceId)
+                ?.ApplicationProfile;
+            if (profile == null)
+            {
+                _error = Msg("ApplicationProfileInstance.TemplatePrompts.Failed");
+                return;
+            }
+
+            _list = new PlaceholderView(shape, Prompts.PlaceholderTables(profile, shape));
+        }
+        catch (Exception)
+        {
+            _error = Msg("ApplicationProfileInstance.TemplatePrompts.Failed");
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void ClosePlaceholders() => _list = null;
+
+    private void OnListKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape")
+            ClosePlaceholders();
     }
 }

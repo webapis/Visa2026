@@ -41,7 +41,61 @@
             }
 
             <div class="tac-modal__body">
-                @if (_stage == Stage.Upload)
+                @if (_stage == Stage.Upload && ShowLayoutChoice)
+                {
+                    <p class="tac-field__label">Which document is this?</p>
+                    <div class="tac-layouts">
+                        <button type="button" class="tac-layout" @onclick="() => ChooseLayout(ApplicationProfileTemplateDataScope.ApplicationHeader)">
+                            <span class="tac-layout-page tac-layout-page--portrait tac-layout-page--letter" aria-hidden="true">
+                                <span class="tac-layout-top">
+                                    <span><strong>No. 18/26</strong><br>03.03.2026</span>
+                                    <span class="tac-layout-brand"><span class="tac-layout-logo"></span>SAMPLE COMPANY<br>BRANCH OFFICE</span>
+                                </span>
+                                <span class="tac-layout-right">Sample State Office<br>Director of the sample department</span>
+                                <span class="tac-layout-urgent">Urgent</span>
+                                <span class="tac-layout-center">Dear Director,</span>
+                                <span class="tac-layout-body">This sample letter is the case document. It asks your office to review the request and to issue the document named in the attachment.</span>
+                                <span class="tac-layout-body">The company will follow the rules for arrival, stay, and departure.</span>
+                                <span class="tac-layout-body">Attachment:<br>1. Passport copy<br>2. Person details</span>
+                                <span class="tac-layout-sign">Yours sincerely,<br><strong>Robin Hale</strong><br><strong>Branch director</strong></span>
+                                <span class="tac-layout-foot"><span class="tac-layout-mark"></span><span>10 Sample Road<br>Sample City<br>sample@example.com</span></span>
+                            </span>
+                            <strong>Case</strong>
+                            <span>One document for the case</span>
+                        </button>
+                        <button type="button" class="tac-layout" @onclick="() => ChooseLayout(ApplicationProfileTemplateDataScope.PeopleM2M)">
+                            <span class="tac-layout-page tac-layout-page--landscape" aria-hidden="true">
+                                <span class="tac-layout-title">List of foreign citizens</span>
+                                <span class="tac-layout-grid">
+                                    <span>No</span><span>Surname</span><span>Name</span><span>Birth</span><span>Sex</span><span>Citizen</span><span>Passport</span><span>Job</span><span>Address</span><span>Note</span>
+                                    <span>1</span><span>Lee</span><span>Jordan</span><span>01.01.1990 Sample City</span><span>M</span><span>XX</span><span>P0000000 01.01.2030</span><span>Engineer</span><span>Sample site, block 1</span><span>None</span>
+                                </span>
+                                <span class="tac-layout-signs"><strong>Branch director</strong><strong>Robin Hale</strong></span>
+                            </span>
+                            <strong>People</strong>
+                            <span>One row for each person</span>
+                        </button>
+                        <button type="button" class="tac-layout" @onclick="() => ChooseLayout(ApplicationProfileTemplateDataScope.Both)">
+                            <span class="tac-layout-page tac-layout-page--portrait tac-layout-page--mixed" aria-hidden="true">
+                                <span class="tac-layout-top">
+                                    <span><strong>No. 01/00</strong><br>03.03.2026</span>
+                                    <span class="tac-layout-brand"><span class="tac-layout-logo"></span>SAMPLE COMPANY<br>BRANCH OFFICE</span>
+                                </span>
+                                <span class="tac-layout-right">Sample Migration<br>Service</span>
+                                <span class="tac-layout-gap"></span>
+                                <span class="tac-layout-body">This sample letter asks you to extend the visa and the work permit for the person named below.</span>
+                                <span class="tac-layout-person"><strong>1. Jordan Lee — P0000000</strong></span>
+                                <span class="tac-layout-ask">Please review the request to extend the visa and the work permit.</span>
+                                <span class="tac-layout-gap"></span>
+                                <span class="tac-layout-signs"><strong>Branch<br>director</strong><span class="tac-layout-stamp">S</span><strong>Robin Hale</strong></span>
+                                <span class="tac-layout-foot"><span class="tac-layout-mark"></span><span>10 Sample Road<br>Sample City<br>sample@example.com</span></span>
+                            </span>
+                            <strong>Case and people</strong>
+                            <span>Letter that also names each person</span>
+                        </button>
+                    </div>
+                }
+                else if (_stage == Stage.Upload)
                 {
                     <div class="tac-form">
                         @if (_source == EntrySource.Profile && !_manual)
@@ -79,6 +133,11 @@
                                     <strong>@_fileName</strong>
                                     <small>@($"{_fileBytes.Length / 1024:N0} KB") · click to choose a different file</small>
                                 }
+                                else if (_manual)
+                                {
+                                    <strong>Drop a filled .docx or .xlsx here</strong>
+                                    <small>or click to browse</small>
+                                }
                                 else
                                 {
                                     <strong>Drop a filled .docx or .xlsx here</strong>
@@ -107,47 +166,71 @@
                             </label>
                             @if (_catalogScope == ApplicationProfileTemplateCatalogScope.ProfileSpecific)
                             {
-                                <div class="tac-field tac-field--nested">
-                                    <span class="tac-field__label">
-                                        @ApplicabilityTitle
-                                        <button type="button" class="tac-tip" data-tip="@ApplicabilityHint" aria-label="@ApplicabilityHint">?</button>
-                                    </span>
-                                    <select class="tac-input" value="@_applicabilityId" @onchange="OnApplicabilityChanged">
-                                        <option value="">@ApplicabilityEmptyLabel</option>
-                                        @foreach (var item in _applicabilityLookups)
-                                        {
-                                            <option value="@item.Id.ToString("D")">@item.DisplayName</option>
-                                        }
-                                    </select>
-                                </div>
-                                @if (_isViaMinistry)
+                                @if (LockCaseFields)
+                                {
+                                    <div class="tac-field tac-field--nested">
+                                        <span class="tac-field__label">@ApplicabilityTitle</span>
+                                        <p class="tac-locked">@ApplicabilitySummary</p>
+                                    </div>
+                                    @if (_isViaMinistry)
+                                    {
+                                        <div class="tac-field tac-field--nested">
+                                            <span class="tac-field__label">Department</span>
+                                            <p class="tac-locked">@DepartmentSummary</p>
+                                        </div>
+                                    }
+                                }
+                                else
                                 {
                                     <div class="tac-field tac-field--nested">
                                         <span class="tac-field__label">
-                                            Department
-                                            <button type="button" class="tac-tip" data-tip="@DepartmentHint" aria-label="@DepartmentHint">?</button>
+                                            @ApplicabilityTitle
+                                            <button type="button" class="tac-tip" data-tip="@ApplicabilityHint" aria-label="@ApplicabilityHint">?</button>
                                         </span>
-                                        <select class="tac-input" value="@_departmentId" @onchange="OnDepartmentChanged">
-                                            <option value="">All departments</option>
-                                            @foreach (var item in _departmentLookups)
+                                        <select class="tac-input" value="@_applicabilityId" @onchange="OnApplicabilityChanged">
+                                            <option value="">@ApplicabilityEmptyLabel</option>
+                                            @foreach (var item in _applicabilityLookups)
                                             {
                                                 <option value="@item.Id.ToString("D")">@item.DisplayName</option>
                                             }
                                         </select>
                                     </div>
+                                    @if (_isViaMinistry)
+                                    {
+                                        <div class="tac-field tac-field--nested">
+                                            <span class="tac-field__label">
+                                                Department
+                                                <button type="button" class="tac-tip" data-tip="@DepartmentHint" aria-label="@DepartmentHint">?</button>
+                                            </span>
+                                            <select class="tac-input" value="@_departmentId" @onchange="OnDepartmentChanged">
+                                                <option value="">All departments</option>
+                                                @foreach (var item in _departmentLookups)
+                                                {
+                                                    <option value="@item.Id.ToString("D")">@item.DisplayName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    }
                                 }
                             }
                         </div>
 
                         <div class="tac-field">
-                            <label class="tac-field__label" for="tac-data-scope">Data</label>
-                            <select id="tac-data-scope" class="tac-input" value="@_dataScope"
-                                    @onchange="OnDataScopeChanged">
-                                <option value="@ApplicationProfileTemplateDataScope.ApplicationHeader">Case header — one document per case</option>
-                                <option value="@ApplicationProfileTemplateDataScope.PeopleM2M">People — one row or document per person</option>
-                                <option value="@ApplicationProfileTemplateDataScope.Both">Both</option>
-                            </select>
-                            <small>Header fields convert today. Person rosters are recognised but still need a developer.</small>
+                            <span class="tac-field__label">Data</span>
+                            @if (_manual)
+                            {
+                                <p class="tac-locked">@DataScopeSummary</p>
+                            }
+                            else
+                            {
+                                <select id="tac-data-scope" class="tac-input" value="@_dataScope"
+                                        @onchange="OnDataScopeChanged">
+                                    <option value="@ApplicationProfileTemplateDataScope.ApplicationHeader">Case header — one document per case</option>
+                                    <option value="@ApplicationProfileTemplateDataScope.PeopleM2M">People — one row or document per person</option>
+                                    <option value="@ApplicationProfileTemplateDataScope.Both">Both</option>
+                                </select>
+                                <small>Header fields convert today. Person rosters are recognised but still need a developer.</small>
+                            }
                         </div>
                     </div>
                 }
@@ -354,6 +437,10 @@
             </div>
 
             <footer class="tac-foot">
+                @if (_stage == Stage.Upload && _manual && _layoutChosen)
+                {
+                    <button type="button" class="tac-btn tac-btn--ghost" @onclick="BackToLayout">Back</button>
+                }
                 @if (!string.IsNullOrEmpty(_message))
                 {
                     <span class="tac-foot__hint" style="@(_messageIsError ? "color:#b91c1c" : string.Empty)">@_message</span>
@@ -372,7 +459,10 @@
                     <button type="button" class="tac-btn tac-btn--ghost" @onclick="RequestCloseAsync">Cancel</button>
                     @if (_manual)
                     {
-                        <button type="button" class="tac-btn tac-btn--primary" disabled="@(!CanAddManual)" @onclick="AddManualAsync">Add to profile</button>
+                        @if (_layoutChosen)
+                        {
+                            <button type="button" class="tac-btn tac-btn--primary" disabled="@(!CanAddManual)" @onclick="AddManualAsync">Add to profile</button>
+                        }
                     }
                     else
                     {
@@ -440,6 +530,7 @@
 
     private bool _open;
     private bool _manual;
+    private bool _layoutChosen;
     private EntrySource _source = EntrySource.Instance;
     private Stage _stage = Stage.Upload;
     private bool _busy;
@@ -572,6 +663,7 @@
     private void Reset()
     {
         _manual = false;
+        _layoutChosen = false;
         _source = EntrySource.Instance;
         _hostObjectSpace = null;
         _hostProfile = null;
@@ -601,6 +693,45 @@
         _chatInput = string.Empty;
         _chatBusy = false;
         _currentPlan = null;
+    }
+
+    private bool ShowLayoutChoice => _manual && !_layoutChosen;
+
+    private bool LockCaseFields => _manual && _source == EntrySource.Instance;
+
+    private string DataScopeSummary => _dataScope switch
+    {
+        ApplicationProfileTemplateDataScope.PeopleM2M => "People — one row for each person",
+        ApplicationProfileTemplateDataScope.Both => "Case and people — letter that also names each person",
+        _ => "Case — one document for the case",
+    };
+
+    private string DepartmentSummary
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(_departmentId))
+                return "All departments";
+
+            var match = _departmentLookups.FirstOrDefault(item =>
+                string.Equals(item.Id.ToString("D"), _departmentId, StringComparison.OrdinalIgnoreCase));
+            return match?.DisplayName ?? _departmentId;
+        }
+    }
+
+    private void ChooseLayout(ApplicationProfileTemplateDataScope scope)
+    {
+        _dataScope = scope;
+        _layoutChosen = true;
+        _message = null;
+        _messageIsError = false;
+    }
+
+    private void BackToLayout()
+    {
+        _layoutChosen = false;
+        _message = null;
+        _messageIsError = false;
     }
 
     private string ApplicabilityTitle =>
@@ -677,16 +808,26 @@
             objectSpace,
             instance,
             _isViaMinistry);
-        _applicabilityId = string.Empty;
-        BindDepartments(objectSpace);
+        _applicabilityId = _applicabilityLookups.Count == 1
+            ? _applicabilityLookups[0].Id.ToString("D")
+            : string.Empty;
+        BindDepartments(objectSpace, instance);
     }
 
-    private void BindDepartments(IObjectSpace objectSpace)
+    private void BindDepartments(IObjectSpace objectSpace, ApplicationProfileInstance? instance = null)
     {
         _departmentId = string.Empty;
         _departmentLookups = _isViaMinistry
             ? ApplicationProfileWizardLookupData.LoadDepartments(objectSpace)
             : Array.Empty<ApplicationProfileWizardLookupItem>();
+
+        var departmentId = _isViaMinistry
+            ? ApplicationProfileWizardLookupData.DepartmentIdForInstance(objectSpace, instance)
+            : null;
+        if (departmentId is not Guid id || id == Guid.Empty)
+            return;
+
+        _departmentId = id.ToString("D");
     }
 
     private Task RequestCloseAsync()

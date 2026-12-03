@@ -31,9 +31,39 @@ public sealed class TemplateAuthorPromptFile
     public required string UploadDataLabel { get; init; }
 }
 
+public sealed class TemplateAuthorPromptPlaceholderRow
+{
+    public required string Code { get; init; }
+
+    public required string Write { get; init; }
+
+    public string Outside { get; init; } = "";
+
+    public required string English { get; init; }
+
+    public required string Turkmen { get; init; }
+
+    public required string Example { get; init; }
+}
+
+public sealed class TemplateAuthorPromptPlaceholderTable
+{
+    public required string Heading { get; init; }
+
+    public required string HeadingKey { get; init; }
+
+    public bool ExcelColumns { get; init; }
+
+    public required IReadOnlyList<TemplateAuthorPromptPlaceholderRow> Rows { get; init; }
+}
+
 public interface ITemplateAuthorPromptBuilder
 {
     TemplateAuthorPromptFile Build(ApplicationProfile profile, TemplateAuthorPromptShape shape);
+
+    IReadOnlyList<TemplateAuthorPromptPlaceholderTable> PlaceholderTables(
+        ApplicationProfile profile,
+        TemplateAuthorPromptShape shape);
 }
 
 public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
@@ -64,26 +94,15 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
     {
         ArgumentNullException.ThrowIfNull(profile);
 
-        var (kind, dataScope) = KindAndScope(shape);
-        var set = _placeholderSets.GetSet(new ApplicationProfilePlaceholderSetQuery
-        {
-            Profile = profile,
-            DataScope = dataScope,
-            TemplateKind = kind,
-        });
-
-        var allowed = set.Allowed
-            .Where(static entry => !OmittedShortCodes.Contains(entry.ShortCode))
-            .ToList();
-
+        var tables = PlaceholderTables(profile, shape);
         var profileName = string.IsNullOrWhiteSpace(profile.Name) ? "profile" : profile.Name.Trim();
         var uploadData = UploadDataLabel(shape);
         var markdown = shape switch
         {
-            TemplateAuthorPromptShape.CaseHeader => BuildCaseHeader(profileName, uploadData, allowed),
-            TemplateAuthorPromptShape.OneDocumentPerPerson => BuildPerPerson(profileName, uploadData, allowed),
-            TemplateAuthorPromptShape.ExcelList => BuildExcelList(profileName, uploadData, allowed),
-            TemplateAuthorPromptShape.HeaderWithPeopleList => BuildHeaderWithPeople(profileName, uploadData, allowed),
+            TemplateAuthorPromptShape.CaseHeader => BuildCaseHeader(profileName, uploadData, tables[0]),
+            TemplateAuthorPromptShape.OneDocumentPerPerson => BuildPerPerson(profileName, uploadData, tables[0]),
+            TemplateAuthorPromptShape.ExcelList => BuildExcelList(profileName, uploadData, tables[0]),
+            TemplateAuthorPromptShape.HeaderWithPeopleList => BuildHeaderWithPeople(profileName, uploadData, tables),
             _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
         };
 
@@ -95,6 +114,107 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             UploadDataLabel = uploadData,
         };
     }
+
+    public IReadOnlyList<TemplateAuthorPromptPlaceholderTable> PlaceholderTables(
+        ApplicationProfile profile,
+        TemplateAuthorPromptShape shape)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        return BuildTables(shape, LoadAllowed(profile, shape));
+    }
+
+    private List<UserReportPlaceholderCatalogEntry> LoadAllowed(
+        ApplicationProfile profile,
+        TemplateAuthorPromptShape shape)
+    {
+        var (kind, dataScope) = KindAndScope(shape);
+        var set = _placeholderSets.GetSet(new ApplicationProfilePlaceholderSetQuery
+        {
+            Profile = profile,
+            DataScope = dataScope,
+            TemplateKind = kind,
+        });
+
+        return set.Allowed
+            .Where(static entry => !OmittedShortCodes.Contains(entry.ShortCode))
+            .ToList();
+    }
+
+    private static IReadOnlyList<TemplateAuthorPromptPlaceholderTable> BuildTables(
+        TemplateAuthorPromptShape shape,
+        IReadOnlyList<UserReportPlaceholderCatalogEntry> allowed) => shape switch
+    {
+        TemplateAuthorPromptShape.CaseHeader =>
+        [
+            Table(
+                "Placeholders this profile can fill",
+                "ApplicationProfileInstance.TemplatePrompts.List.Heading",
+                excel: false,
+                allowed,
+                UserReportPlaceholderScope.Header),
+        ],
+        TemplateAuthorPromptShape.OneDocumentPerPerson =>
+        [
+            Table(
+                "Placeholders this profile can fill",
+                "ApplicationProfileInstance.TemplatePrompts.List.Heading",
+                excel: false,
+                allowed,
+                UserReportPlaceholderScope.Row),
+        ],
+        TemplateAuthorPromptShape.ExcelList =>
+        [
+            Table(
+                "Placeholders this profile can fill",
+                "ApplicationProfileInstance.TemplatePrompts.List.Heading",
+                excel: true,
+                allowed,
+                UserReportPlaceholderScope.Row),
+        ],
+        TemplateAuthorPromptShape.HeaderWithPeopleList =>
+        [
+            Table(
+                "Header placeholders (once per letter)",
+                "ApplicationProfileInstance.TemplatePrompts.List.HeaderHeading",
+                excel: false,
+                allowed.Where(static entry => entry.Scope != UserReportPlaceholderScope.Row).ToList(),
+                UserReportPlaceholderScope.Header),
+            Table(
+                "People-list placeholders (inside the repeating block)",
+                "ApplicationProfileInstance.TemplatePrompts.List.PeopleHeading",
+                excel: false,
+                allowed.Where(static entry => entry.Scope != UserReportPlaceholderScope.Header).ToList(),
+                UserReportPlaceholderScope.Row),
+        ],
+        _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
+    };
+
+    private static TemplateAuthorPromptPlaceholderTable Table(
+        string heading,
+        string headingKey,
+        bool excel,
+        IReadOnlyList<UserReportPlaceholderCatalogEntry> entries,
+        UserReportPlaceholderScope usage) =>
+        new()
+        {
+            Heading = heading,
+            HeadingKey = headingKey,
+            ExcelColumns = excel,
+            Rows = UserReportPlaceholderRelatedBoCatalog.Group(entries)
+                .SelectMany(static group => group.Entries)
+                .Select(entry => new TemplateAuthorPromptPlaceholderRow
+                {
+                    Code = entry.ShortCode,
+                    Write = excel
+                        ? entry.BuildExcelToken(UserReportPlaceholderScope.Row)
+                        : entry.BuildWordToken(usage),
+                    Outside = excel ? OutsideToken(entry) : "",
+                    English = entry.LabelEn,
+                    Turkmen = entry.LabelTk,
+                    Example = entry.ExampleValue ?? "",
+                })
+                .ToList(),
+        };
 
     private static (ApplicationProfileTemplateKind Kind, ApplicationProfileTemplateDataScope Scope) KindAndScope(
         TemplateAuthorPromptShape shape) => shape switch
@@ -122,7 +242,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
     private static string BuildCaseHeader(
         string profileName,
         string uploadData,
-        IReadOnlyList<UserReportPlaceholderCatalogEntry> allowed)
+        TemplateAuthorPromptPlaceholderTable table)
     {
         var sb = new StringBuilder();
         AppendIntro(
@@ -138,7 +258,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine("- Do not add `{{#ds.rows}}` or `{{/ds.rows}}`.");
         sb.AppendLine("- Do not write `{{.CODE}}` row tokens or `{{IMAGE:…}}` photo tokens in this file.");
         sb.AppendLine();
-        AppendTable(sb, "Placeholders this profile can fill", allowed, UserReportPlaceholderScope.Header, includeOutside: false);
+        AppendTable(sb, table);
         AppendClose(sb, excel: false);
         return sb.ToString();
     }
@@ -146,7 +266,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
     private static string BuildPerPerson(
         string profileName,
         string uploadData,
-        IReadOnlyList<UserReportPlaceholderCatalogEntry> allowed)
+        TemplateAuthorPromptPlaceholderTable table)
     {
         var sb = new StringBuilder();
         AppendIntro(
@@ -163,7 +283,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine("- Do not add `{{#ds.rows}}` or `{{/ds.rows}}`. A loop would turn this into one shared list instead of one file per person.");
         sb.AppendLine("- Do not write `{{ds.CODE}}` header tokens in this file.");
         sb.AppendLine();
-        AppendTable(sb, "Placeholders this profile can fill", allowed, UserReportPlaceholderScope.Row, includeOutside: false);
+        AppendTable(sb, table);
         AppendClose(sb, excel: false);
         return sb.ToString();
     }
@@ -171,7 +291,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
     private static string BuildExcelList(
         string profileName,
         string uploadData,
-        IReadOnlyList<UserReportPlaceholderCatalogEntry> allowed)
+        TemplateAuthorPromptPlaceholderTable table)
     {
         var sb = new StringBuilder();
         AppendIntro(
@@ -191,8 +311,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine("- Cells above the data row, and a signatory footer below it, use the **Outside the list** column (`{{ds.CODE}}`) when that column has a token. Do not put `{{#ds.rows}}` in the footer.");
         sb.AppendLine("- Excel cannot place photos. Do not write `{{IMAGE:…}}`.");
         sb.AppendLine();
-        AppendExcelSourceChoice(sb, allowed);
-        AppendExcelTable(sb, allowed);
+        AppendExcelSourceChoice(sb, table);
+        AppendTable(sb, table);
         AppendClose(sb, excel: true);
         return sb.ToString();
     }
@@ -200,7 +320,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
     private static string BuildHeaderWithPeople(
         string profileName,
         string uploadData,
-        IReadOnlyList<UserReportPlaceholderCatalogEntry> allowed)
+        IReadOnlyList<TemplateAuthorPromptPlaceholderTable> tables)
     {
         var sb = new StringBuilder();
         AppendIntro(
@@ -220,18 +340,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine("- If the file has no green mark, do not add a people loop.");
         sb.AppendLine("- Remove yellow and green highlighting from the finished file.");
         sb.AppendLine();
-        AppendTable(
-            sb,
-            "Header placeholders (once per letter)",
-            allowed.Where(static entry => entry.Scope != UserReportPlaceholderScope.Row).ToList(),
-            UserReportPlaceholderScope.Header,
-            includeOutside: false);
-        AppendTable(
-            sb,
-            "People-list placeholders (inside the repeating block)",
-            allowed.Where(static entry => entry.Scope != UserReportPlaceholderScope.Header).ToList(),
-            UserReportPlaceholderScope.Row,
-            includeOutside: false);
+        AppendTable(sb, tables[0]);
+        AppendTable(sb, tables[1]);
         AppendClose(sb, excel: false);
         return sb.ToString();
     }
@@ -317,50 +427,42 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine("After the officer accepts every row, return only the edited Word or Excel file. Do not return a PDF, a screenshot, or the confirmation table again.");
     }
 
-    private static void AppendTable(
-        StringBuilder sb,
-        string heading,
-        IReadOnlyList<UserReportPlaceholderCatalogEntry> entries,
-        UserReportPlaceholderScope usage,
-        bool includeOutside)
+    private static void AppendTable(StringBuilder sb, TemplateAuthorPromptPlaceholderTable table)
     {
-        sb.AppendLine("## " + heading);
+        sb.AppendLine("## " + table.Heading);
         sb.AppendLine();
-        if (entries.Count == 0)
+        if (table.Rows.Count == 0)
         {
-            sb.AppendLine("_This profile has no placeholders for this part._");
+            sb.AppendLine(table.ExcelColumns
+                ? "_This profile has no placeholders for an Excel list._"
+                : "_This profile has no placeholders for this part._");
             sb.AppendLine();
             return;
         }
 
-        sb.AppendLine(includeOutside
+        sb.AppendLine(table.ExcelColumns
             ? "| Code | On the person row | Outside the list | English | Turkmen | Example |"
             : "| Code | Write | English | Turkmen | Example |");
-        sb.AppendLine(includeOutside
+        sb.AppendLine(table.ExcelColumns
             ? "| --- | --- | --- | --- | --- | --- |"
             : "| --- | --- | --- | --- | --- |");
 
-        foreach (var group in UserReportPlaceholderRelatedBoCatalog.Group(entries))
+        foreach (var row in table.Rows)
         {
-            foreach (var entry in group.Entries)
-            {
-                sb.Append("| ").Append(Cell(entry.ShortCode));
-                sb.Append(" | ").Append(Cell(entry.BuildWordToken(usage)));
-                if (includeOutside)
-                    sb.Append(" | ").Append(Cell(OutsideToken(entry)));
-                sb.Append(" | ").Append(Cell(entry.LabelEn));
-                sb.Append(" | ").Append(Cell(entry.LabelTk));
-                sb.Append(" | ").Append(Cell(entry.ExampleValue));
-                sb.AppendLine(" |");
-            }
+            sb.Append("| ").Append(Cell(row.Code));
+            sb.Append(" | ").Append(Cell(row.Write));
+            if (table.ExcelColumns)
+                sb.Append(" | ").Append(Cell(row.Outside));
+            sb.Append(" | ").Append(Cell(row.English));
+            sb.Append(" | ").Append(Cell(row.Turkmen));
+            sb.Append(" | ").Append(Cell(row.Example));
+            sb.AppendLine(" |");
         }
 
         sb.AppendLine();
     }
 
-    private static void AppendExcelSourceChoice(
-        StringBuilder sb,
-        IReadOnlyList<UserReportPlaceholderCatalogEntry> allowed)
+    private static void AppendExcelSourceChoice(StringBuilder sb, TemplateAuthorPromptPlaceholderTable table)
     {
         sb.AppendLine("## Same column title, two sources");
         sb.AppendLine();
@@ -370,12 +472,12 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine("- The yellow text **changes from person to person** (name, passport, that person's visa number or visa dates). Use the person code.");
         sb.AppendLine();
 
-        if (Has(allowed, "AVPRD") && Has(allowed, "AVCAT"))
+        if (Has(table, "AVPRD") && Has(table, "AVCAT"))
         {
             sb.AppendLine("**Möhleti we gezekligi — the case request**");
             sb.AppendLine();
             sb.AppendLine("Use this when the yellow text is the visa this case asks for. It contains `çaklyk`, or it contains `gezeklik` together with `aý` (for example `6 aý, köp gezeklik`), and it has no visa number. Every person row shows the same words. Write `{{.AVPRD}}, {{.AVCAT}}`. Those print the case visa period and the case visa category on each row.");
-            if (Has(allowed, "VBLK"))
+            if (Has(table, "VBLK"))
             {
                 sb.AppendLine("Do not write `{{.VBLK}}` for that sample. `{{.VBLK}}` is the visa already issued to the person and stays empty when no visa has been issued.");
             }
@@ -383,59 +485,27 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             sb.AppendLine();
         }
 
-        if (Has(allowed, "VNUM"))
+        if (Has(table, "VNUM"))
         {
             sb.AppendLine("**Möhleti we gezekligi — this person's visa**");
             sb.AppendLine();
             sb.Append("The yellow text is that person's own visa: a visa number, dates, and a type such as WP, FM, BS, EX, or OF. Write ");
-            sb.Append(JoinPresent(allowed, "VNUM", "VTYP", "VSTD", "VEDT"));
+            sb.Append(JoinPresent(table, "VNUM", "VTYP", "VSTD", "VEDT"));
             sb.AppendLine(" in the order they appear in the cell.");
             sb.AppendLine();
         }
     }
 
-    private static bool Has(IReadOnlyList<UserReportPlaceholderCatalogEntry> allowed, string shortCode) =>
-        allowed.Any(entry => string.Equals(entry.ShortCode, shortCode, StringComparison.OrdinalIgnoreCase));
+    private static bool Has(TemplateAuthorPromptPlaceholderTable table, string shortCode) =>
+        table.Rows.Any(row => string.Equals(row.Code, shortCode, StringComparison.OrdinalIgnoreCase));
 
-    private static string JoinPresent(
-        IReadOnlyList<UserReportPlaceholderCatalogEntry> allowed,
-        params string[] shortCodes)
+    private static string JoinPresent(TemplateAuthorPromptPlaceholderTable table, params string[] shortCodes)
     {
         var tokens = shortCodes
-            .Where(code => Has(allowed, code))
+            .Where(code => Has(table, code))
             .Select(code => "`{{." + code + "}}`")
             .ToList();
         return tokens.Count == 0 ? "the person-visa codes from the table" : string.Join(", ", tokens);
-    }
-
-    private static void AppendExcelTable(StringBuilder sb, IReadOnlyList<UserReportPlaceholderCatalogEntry> entries)
-    {
-        sb.AppendLine("## Placeholders this profile can fill");
-        sb.AppendLine();
-        if (entries.Count == 0)
-        {
-            sb.AppendLine("_This profile has no placeholders for an Excel list._");
-            sb.AppendLine();
-            return;
-        }
-
-        sb.AppendLine("| Code | On the person row | Outside the list | English | Turkmen | Example |");
-        sb.AppendLine("| --- | --- | --- | --- | --- | --- |");
-        foreach (var group in UserReportPlaceholderRelatedBoCatalog.Group(entries))
-        {
-            foreach (var entry in group.Entries)
-            {
-                sb.Append("| ").Append(Cell(entry.ShortCode));
-                sb.Append(" | ").Append(Cell(entry.BuildExcelToken(UserReportPlaceholderScope.Row)));
-                sb.Append(" | ").Append(Cell(OutsideToken(entry)));
-                sb.Append(" | ").Append(Cell(entry.LabelEn));
-                sb.Append(" | ").Append(Cell(entry.LabelTk));
-                sb.Append(" | ").Append(Cell(entry.ExampleValue));
-                sb.AppendLine(" |");
-            }
-        }
-
-        sb.AppendLine();
     }
 
     private static string OutsideToken(UserReportPlaceholderCatalogEntry entry)

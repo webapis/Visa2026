@@ -74,6 +74,26 @@ public class TemplateAuthorPromptBuilderTests
     }
 
     [Fact]
+    public void Placeholder_list_matches_the_prompt_tables()
+    {
+        var profile = FullProfile("Case");
+
+        var header = _builder.PlaceholderTables(profile, TemplateAuthorPromptShape.CaseHeader);
+        var headerRow = Assert.Single(header).Rows.Single(row => row.Code == "AFNUM");
+        Assert.Equal("{{ds.AFNUM}}", headerRow.Write);
+        Assert.DoesNotContain(Assert.Single(header).Rows, row => row.Code == "PLN");
+
+        var both = _builder.PlaceholderTables(profile, TemplateAuthorPromptShape.HeaderWithPeopleList);
+        Assert.Equal(2, both.Count);
+        Assert.Contains(both[0].Rows, row => row.Code == "AFNUM");
+        Assert.Contains(both[1].Rows, row => row.Code == "PLN" && row.Write == "{{.PLN}}");
+
+        var excel = Assert.Single(_builder.PlaceholderTables(profile, TemplateAuthorPromptShape.ExcelList));
+        Assert.True(excel.ExcelColumns);
+        Assert.Contains(excel.Rows, row => row.Code == "PLN" && row.Write == "{{.PLN}}");
+    }
+
+    [Fact]
     public void A_profile_that_does_not_collect_salary_omits_those_codes()
     {
         var profile = FullProfile("Case");

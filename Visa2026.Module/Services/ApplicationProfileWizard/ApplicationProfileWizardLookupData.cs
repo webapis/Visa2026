@@ -93,6 +93,28 @@ public sealed class ApplicationProfileWizardLookupData
         ];
     }
 
+    /// <summary>
+    /// Department already set on this case. Empty when the case has none.
+    /// </summary>
+    public static Guid? DepartmentIdForInstance(
+        IObjectSpace? objectSpace,
+        ApplicationProfileInstance? instance)
+    {
+        if (instance == null)
+            return null;
+
+        var department = instance.Department;
+        if (department == null && objectSpace != null && instance.ID != Guid.Empty)
+        {
+            department = objectSpace.GetObjectsQuery<ApplicationProfileInstance>()
+                .Include(i => i.Department)
+                .FirstOrDefault(i => i.ID == instance.ID)
+                ?.Department;
+        }
+
+        return department is { ID: var id } && id != Guid.Empty ? id : null;
+    }
+
     public static ApplicationProfileWizardLookupData Load(IObjectSpace objectSpace)
     {
         if (objectSpace == null)

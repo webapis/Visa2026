@@ -6669,6 +6669,97 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Görkezme faýly taýýarlanmady.",
             ["ru-RU"] = "Не удалось подготовить файл подсказки.",
         },
+        ["ApplicationProfileInstance.TemplatePrompts.Placeholders"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Placeholders",
+            ["tr-TR"] = "Yer tutucular",
+            ["tk-TM"] = "Ýer tutujylar",
+            ["ru-RU"] = "Заполнители",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.Close"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Close",
+            ["tr-TR"] = "Kapat",
+            ["tk-TM"] = "Ýap",
+            ["ru-RU"] = "Закрыть",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.List.Code"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Code",
+            ["tr-TR"] = "Kod",
+            ["tk-TM"] = "Kod",
+            ["ru-RU"] = "Код",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.List.Write"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Write",
+            ["tr-TR"] = "Yaz",
+            ["tk-TM"] = "Ýaz",
+            ["ru-RU"] = "Записать",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.List.OnPersonRow"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "On the person row",
+            ["tr-TR"] = "Kişi satırında",
+            ["tk-TM"] = "Adam setrinde",
+            ["ru-RU"] = "В строке человека",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.List.Outside"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Outside the list",
+            ["tr-TR"] = "Listenin dışında",
+            ["tk-TM"] = "Sanawyň daşynda",
+            ["ru-RU"] = "Вне списка",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.List.English"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "English",
+            ["tr-TR"] = "İngilizce",
+            ["tk-TM"] = "Iňlisçe",
+            ["ru-RU"] = "Английский",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.List.Turkmen"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Turkmen",
+            ["tr-TR"] = "Türkmence",
+            ["tk-TM"] = "Türkmençe",
+            ["ru-RU"] = "Туркменский",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.List.Example"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Example",
+            ["tr-TR"] = "Örnek",
+            ["tk-TM"] = "Mysal",
+            ["ru-RU"] = "Пример",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.List.Heading"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Placeholders this profile can fill",
+            ["tr-TR"] = "Bu profilin doldurabileceği yer tutucular",
+            ["tk-TM"] = "Bu profiliň dolduryp bilýän ýer tutujylary",
+            ["ru-RU"] = "Заполнители, которые может заполнить этот профиль",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.List.HeaderHeading"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Header placeholders (once per letter)",
+            ["tr-TR"] = "Üst bilgi yer tutucuları (yazıda bir kez)",
+            ["tk-TM"] = "Hat ýer tutujylary (hatda bir gezek)",
+            ["ru-RU"] = "Заполнители шапки (один раз в письме)",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.List.PeopleHeading"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "People-list placeholders (inside the repeating block)",
+            ["tr-TR"] = "Kişi listesi yer tutucuları (yinelenen blokta)",
+            ["tk-TM"] = "Adam sanawy ýer tutujylary (gaýtalanýan blokda)",
+            ["ru-RU"] = "Заполнители списка людей (в повторяющемся блоке)",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.List.Empty"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "This profile has no placeholders for this part.",
+            ["tr-TR"] = "Bu profilin bu bölüm için yer tutucusu yok.",
+            ["tk-TM"] = "Bu profiliň bu bölüm üçin ýer tutujysy ýok.",
+            ["ru-RU"] = "У этого профиля нет заполнителей для этой части.",
+        },
         ["ApplicationProfileInstance.TemplatePrompts.CaseHeader.Title"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Case header",

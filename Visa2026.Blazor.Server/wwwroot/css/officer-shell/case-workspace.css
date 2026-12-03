@@ -4325,6 +4325,101 @@ select.cw-summary-field__input option {
   opacity: 0.6;
   cursor: default;
 }
+.cw-prompts__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.cw-prompts__doc {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--os-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--os-ink);
+  cursor: pointer;
+}
+.cw-prompts__doc:focus-visible,
+.cw-prompts-dialog__close:focus-visible {
+  outline: 2px solid #7c3aed;
+  outline-offset: 2px;
+}
+.cw-prompts-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 100010;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.cw-prompts-dialog__backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, #000 45%, transparent);
+}
+.cw-prompts-dialog__panel {
+  position: relative;
+  width: min(920px, 100%);
+  max-height: min(80vh, 720px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--os-line);
+  border-radius: 12px;
+  background: var(--os-panel, #1c1e22);
+  color: var(--os-ink, #ece7df);
+}
+.cw-prompts-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--os-line);
+}
+.cw-prompts-dialog__head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.cw-prompts-dialog__close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+.cw-prompts-dialog__body {
+  overflow: auto;
+  padding: 12px 16px 16px;
+}
+.cw-prompts-dialog__body h3 {
+  margin: 12px 0 8px;
+  font-size: 0.92rem;
+}
+.cw-prompts-dialog__body h3:first-child { margin-top: 0; }
+.cw-prompts-dialog__scroll { overflow-x: auto; }
+.cw-prompts-dialog table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+.cw-prompts-dialog th,
+.cw-prompts-dialog td {
+  border-bottom: 1px solid var(--os-line);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.cw-prompts-dialog th { font-weight: 600; }
+.cw-prompts-dialog code { font-size: 0.78rem; }
 
 /* Case dialog: the custom workspace fills the popup. Native OK/Cancel stay hidden. */
 .dxbl-popup.xafPopup:has(.officer-case-workspace) .dxbl-popup-footer {
