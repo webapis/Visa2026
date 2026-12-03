@@ -9,6 +9,10 @@
 
 <div class="cw-prompts">
     <p class="cw-prompts__intro">@Msg("ApplicationProfileInstance.TemplatePrompts.Intro")</p>
+    @if (_employeeInvitationLetter)
+    {
+        <p class="cw-prompts__scope">@Msg("ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation")</p>
+    }
     <label class="cw-prompts__chat">
         <span>@Msg("ApplicationProfileInstance.TemplatePrompts.ChatLabel")</span>
         <textarea readonly rows="5">@ChatMessage</textarea>
@@ -132,8 +136,36 @@
     [Inject] private IFileDownloader FileDownloader { get; set; } = null!;
 
     private bool _busy;
+    private bool _employeeInvitationLetter;
+    private Guid _notedFor;
     private string? _error;
     private PlaceholderView? _list;
+
+    protected override void OnParametersSet()
+    {
+        if (ApplicationProfileInstanceId == _notedFor)
+            return;
+
+        _notedFor = ApplicationProfileInstanceId;
+        _employeeInvitationLetter = false;
+        if (ApplicationProfileInstanceId == Guid.Empty)
+            return;
+
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var code = objectSpace.GetObjectByKey<ApplicationProfileInstance>(ApplicationProfileInstanceId)
+                ?.ApplicationProfile?.Code;
+            _employeeInvitationLetter = string.Equals(
+                code,
+                EmployeeInvitationLetterPrompt.ProfileCode,
+                StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception)
+        {
+            _employeeInvitationLetter = false;
+        }
+    }
 
     private sealed record PlaceholderView(
         TemplateAuthorPromptShape Shape,
@@ -141,21 +173,22 @@
 
     private static string Msg(string key) => VisaUiMessages.Get(key);
 
-    private static string TitleKey(TemplateAuthorPromptShape shape) => shape switch
-    {
-        TemplateAuthorPromptShape.CaseHeader => "ApplicationProfileInstance.TemplatePrompts.CaseHeader.Title",
-        TemplateAuthorPromptShape.OneDocumentPerPerson => "ApplicationProfileInstance.TemplatePrompts.PerPerson.Title",
-        TemplateAuthorPromptShape.ExcelList => "ApplicationProfileInstance.TemplatePrompts.ExcelList.Title",
-        _ => "ApplicationProfileInstance.TemplatePrompts.HeaderPeople.Title",
-    };
+    private string TitleKey(TemplateAuthorPromptShape shape) => CardKey(shape, "Title");
 
-    private static string BodyKey(TemplateAuthorPromptShape shape) => shape switch
+    private string BodyKey(TemplateAuthorPromptShape shape) => CardKey(shape, "Body");
+
+    private string CardKey(TemplateAuthorPromptShape shape, string part)
     {
-        TemplateAuthorPromptShape.CaseHeader => "ApplicationProfileInstance.TemplatePrompts.CaseHeader.Body",
-        TemplateAuthorPromptShape.OneDocumentPerPerson => "ApplicationProfileInstance.TemplatePrompts.PerPerson.Body",
-        TemplateAuthorPromptShape.ExcelList => "ApplicationProfileInstance.TemplatePrompts.ExcelList.Body",
-        _ => "ApplicationProfileInstance.TemplatePrompts.HeaderPeople.Body",
-    };
+        var stem = shape switch
+        {
+            TemplateAuthorPromptShape.CaseHeader => "CaseHeader",
+            TemplateAuthorPromptShape.OneDocumentPerPerson => "PerPerson",
+            TemplateAuthorPromptShape.ExcelList => "ExcelList",
+            _ => "HeaderPeople",
+        };
+        var family = _employeeInvitationLetter ? "EmployeeInvitation." : "";
+        return "ApplicationProfileInstance.TemplatePrompts." + family + stem + "." + part;
+    }
 
     private async Task DownloadAsync(TemplateAuthorPromptShape shape)
     {

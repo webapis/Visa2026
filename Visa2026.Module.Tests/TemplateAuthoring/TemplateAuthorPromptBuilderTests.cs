@@ -19,6 +19,8 @@ public class TemplateAuthorPromptBuilderTests
         Assert.EndsWith("-case-header.md", file.FileName);
         Assert.Contains("| AFNUM | {{ds.AFNUM}} |", file.Markdown);
         Assert.Contains("Doly ýüztutma belgisi", file.Markdown);
+        Assert.Contains("Keep the original layout and formatting", file.Markdown);
+        Assert.Contains("A right-aligned line stays right-aligned", file.Markdown);
         Assert.Contains("Do not add `{{#ds.rows}}`", file.Markdown);
         Assert.DoesNotContain("| PLN |", file.Markdown);
         Assert.DoesNotContain("{{IMAGE:PPH}}", file.Markdown);
@@ -48,6 +50,8 @@ public class TemplateAuthorPromptBuilderTests
     {
         var file = _builder.Build(FullProfile("Case"), TemplateAuthorPromptShape.ExcelList);
 
+        Assert.Contains("Keep the original layout and formatting", file.Markdown);
+        Assert.Contains("Do not move cells", file.Markdown);
         Assert.Contains("{{#ds.rows}}", file.Markdown);
         Assert.Contains("{{/ds.rows}}", file.Markdown);
         Assert.Contains("{{.PLN}}", file.Markdown);
@@ -104,6 +108,58 @@ public class TemplateAuthorPromptBuilderTests
         Assert.DoesNotContain("| CSAL |", file.Markdown);
         Assert.DoesNotContain("| CCUR |", file.Markdown);
         Assert.Contains("| PLN |", file.Markdown);
+    }
+
+    [Fact]
+    public void Employee_invitation_letter_keeps_visa_period_and_drops_other_case_fields()
+    {
+        var profile = FullProfile("Çakylyk Almak");
+        profile.Code = EmployeeInvitationLetterPrompt.ProfileCode;
+
+        var header = _builder.Build(profile, TemplateAuthorPromptShape.CaseHeader);
+        Assert.Contains("| AFNUM | {{ds.AFNUM}} |", header.Markdown);
+        Assert.Contains("| 11/-2271 |", header.Markdown);
+        Assert.Contains("Write {{ds.AFNUM}}", header.Markdown);
+        Assert.Contains("| VPER | {{ds.VPER}} |", header.Markdown);
+        Assert.Contains("| 30 (otuz) gün |", header.Markdown);
+        Assert.Contains("| TPCNT |", header.Markdown);
+        Assert.Contains("| ACNAM |", header.Markdown);
+        Assert.Contains("| CHFN |", header.Markdown);
+        Assert.Contains("| RPFN |", header.Markdown);
+        Assert.Contains("employee invitation letter", header.Markdown);
+        Assert.Contains("Write {{ds.VPER}}", header.Markdown);
+        Assert.DoesNotContain("| BTDCNT |", header.Markdown);
+        Assert.DoesNotContain("| PLN |", header.Markdown);
+        Assert.DoesNotContain("| FMREL |", header.Markdown);
+        Assert.DoesNotContain("| CICNT |", header.Markdown);
+        Assert.DoesNotContain("| MSRV |", header.Markdown);
+
+        var people = _builder.Build(profile, TemplateAuthorPromptShape.OneDocumentPerPerson);
+        Assert.Contains("| AVPRD | {{.AVPRD}} |", people.Markdown);
+        Assert.Contains("{{.AVPRD}}", people.Markdown);
+        Assert.DoesNotContain("| PLN |", people.Markdown);
+        Assert.DoesNotContain("| PPH |", people.Markdown);
+
+        var excel = _builder.Build(profile, TemplateAuthorPromptShape.ExcelList);
+        Assert.Contains("`30 (otuz) gün`", excel.Markdown);
+        Assert.Contains("{{.AVPRD}}", excel.Markdown);
+        Assert.DoesNotContain("6 aý, köp gezeklik", excel.Markdown);
+        Assert.DoesNotContain("| PLN |", excel.Markdown);
+
+        var both = _builder.PlaceholderTables(profile, TemplateAuthorPromptShape.HeaderWithPeopleList);
+        Assert.Contains(both[0].Rows, row => row.Code == "VPER" && row.Example == "30 (otuz) gün");
+        Assert.Contains(both[1].Rows, row => row.Code == "AVPRD" && row.Write == "{{.AVPRD}}");
+        Assert.DoesNotContain(both[1].Rows, row => row.Code == "PLN");
+
+        var other = FullProfile("Family");
+        other.Code = "get_invitation_fm";
+        var otherHeader = _builder.Build(other, TemplateAuthorPromptShape.CaseHeader);
+        Assert.Contains("| BTDCNT |", otherHeader.Markdown);
+        Assert.Contains("| VPER | {{ds.VPER}} |", otherHeader.Markdown);
+        Assert.Contains("TRM-2026-120", otherHeader.Markdown);
+        Assert.DoesNotContain("11/-2271", otherHeader.Markdown);
+        Assert.DoesNotContain("30 (otuz) gün", otherHeader.Markdown);
+        Assert.DoesNotContain("employee invitation letter", otherHeader.Markdown);
     }
 
     private static ApplicationProfile FullProfile(string name) =>

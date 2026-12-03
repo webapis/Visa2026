@@ -1755,6 +1755,12 @@
     "tk-TM": "Görkezmäni göçürip alyň. Şol faýly we sary belgili Word ýa-da Excel faýlyňyzy goşuň, soň aşakdaky sözlemi söhbede goýuň. Habarsyz söhbet faýllary hasaba almaýar. Gaýdyp gelen faýly Add existing template bilen ýükläň we Data bahasyny kartadaky ýaly saýlaň.",
     "ru-RU": "Скачайте подсказку. Приложите этот файл и жёлтый Word или Excel, затем вставьте в чат фразу ниже. Чат без сообщения игнорирует файлы. Загрузите полученный файл через Add existing template и выберите Data как на карточке."
   },
+  "ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation": {
+    "en-US": "Employee invitation letter. These prompts list only number, date, urgency, visa period, visa category, person count, company, signatory, and representative. A stay such as 30 (otuz) gün is the visa period.",
+    "tr-TR": "Çalışan davet mektubu. Bu yönergeler yalnızca numara, tarih, aciliyet, vize süresi, vize kategorisi, kişi sayısı, şirket, imza yetkilisi ve temsilciyi listeler. 30 (otuz) gün gibi bir süre vize süresidir.",
+    "tk-TM": "Işgär çakylygy haty. Bu görkezmeler diňe belgini, senäni, gyssaglylygy, wiza möhletini, wiza kategoriýasyny, adam sanyny, kärhanany, gol çekijini we wekili görkezýär. 30 (otuz) gün ýaly möhlet wiza möhletidir.",
+    "ru-RU": "Письмо о приглашении сотрудника. Эти подсказки содержат только номер, дату, срочность, срок визы, категорию визы, число лиц, компанию, подписанта и представителя. Срок вида 30 (otuz) gün — это срок визы."
+  },
   "ApplicationProfileInstance.TemplatePrompts.ChatLabel": {
     "en-US": "Paste this into the chat",
     "tr-TR": "Bunu sohbete yapıştırın",
@@ -1904,6 +1910,54 @@
     "tr-TR": "Dava için bir Word yazısı. Yeşil kişi satırı her kişi için tekrarlanır.",
     "tk-TM": "Ýüztutma üçin bir Word haty. Ýaşyl adam setri her adam üçin gaýtalanýar.",
     "ru-RU": "Одно письмо Word на дело. Зелёная строка людей повторяется для каждого."
+  },
+  "ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation.CaseHeader.Title": {
+    "en-US": "Employee invitation — case header",
+    "tr-TR": "Çalışan daveti — dava üst bilgisi",
+    "tk-TM": "Işgär çakylygy — ýüztutma haty",
+    "ru-RU": "Приглашение сотрудника — шапка дела"
+  },
+  "ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation.CaseHeader.Body": {
+    "en-US": "Used for an application for an employee invitation. One Word file for the whole case. Placeholders look like {{ds.CODE}}.",
+    "tr-TR": "Çalışan davet başvurusu için kullanılır. Tüm dava için bir Word dosyası. Yer tutucular {{ds.CODE}} biçimindedir.",
+    "tk-TM": "Işgär üçin çakylyk ýüztutmasy üçin ulanylýar. Tutuş ýüztutma üçin bir Word faýly. Ýer tutujylar {{ds.CODE}} görnüşinde.",
+    "ru-RU": "Для заявки на приглашение сотрудника. Один файл Word на всё дело. Заполнители вида {{ds.CODE}}."
+  },
+  "ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation.PerPerson.Title": {
+    "en-US": "Employee invitation — one document per person",
+    "tr-TR": "Çalışan daveti — kişi başına bir belge",
+    "tk-TM": "Işgär çakylygy — her adam üçin bir resminama",
+    "ru-RU": "Приглашение сотрудника — один документ на человека"
+  },
+  "ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation.PerPerson.Body": {
+    "en-US": "Used for an application for an employee invitation. One Word file for each selected person. Placeholders look like {{.CODE}}.",
+    "tr-TR": "Çalışan davet başvurusu için kullanılır. Seçilen her kişi için bir Word dosyası. Yer tutucular {{.CODE}} biçimindedir.",
+    "tk-TM": "Işgär üçin çakylyk ýüztutmasy üçin ulanylýar. Saýlanan her adam üçin bir Word faýly. Ýer tutujylar {{.CODE}} görnüşinde.",
+    "ru-RU": "Для заявки на приглашение сотрудника. Один файл Word на каждого выбранного человека. Заполнители вида {{.CODE}}."
+  },
+  "ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation.ExcelList.Title": {
+    "en-US": "Employee invitation — Excel list",
+    "tr-TR": "Çalışan daveti — Excel listesi",
+    "tk-TM": "Işgär çakylygy — Excel sanawy",
+    "ru-RU": "Приглашение сотрудника — список Excel"
+  },
+  "ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation.ExcelList.Body": {
+    "en-US": "Used for an application for an employee invitation. One workbook with a row per person. The data row uses {{.CODE}} and {{#ds.rows}}.",
+    "tr-TR": "Çalışan davet başvurusu için kullanılır. Kişi başına bir satır olan bir çalışma kitabı. Veri satırında {{.CODE}} ve {{#ds.rows}} kullanılır.",
+    "tk-TM": "Işgär üçin çakylyk ýüztutmasy üçin ulanylýar. Her adam üçin bir setirli iş kitaby. Maglumat setrinde {{.CODE}} we {{#ds.rows}}.",
+    "ru-RU": "Для заявки на приглашение сотрудника. Одна книга со строкой на человека. В строке данных {{.CODE}} и {{#ds.rows}}."
+  },
+  "ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation.HeaderPeople.Title": {
+    "en-US": "Employee invitation — letter with a people list",
+    "tr-TR": "Çalışan daveti — kişi listeli yazı",
+    "tk-TM": "Işgär çakylygy — adam sanawly hat",
+    "ru-RU": "Приглашение сотрудника — письмо со списком людей"
+  },
+  "ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation.HeaderPeople.Body": {
+    "en-US": "Used for an application for an employee invitation. One Word letter for the case. The green people line repeats for each person.",
+    "tr-TR": "Çalışan davet başvurusu için kullanılır. Dava için bir Word yazısı. Yeşil kişi satırı her kişi için tekrarlanır.",
+    "tk-TM": "Işgär üçin çakylyk ýüztutmasy üçin ulanylýar. Ýüztutma üçin bir Word haty. Ýaşyl adam setri her adam üçin gaýtalanýar.",
+    "ru-RU": "Для заявки на приглашение сотрудника. Одно письмо Word на дело. Зелёная строка людей повторяется для каждого."
   },
   "ApplicationProfileInstance.Workspace.Sla": {
     "en-US": "SLA & deadlines",

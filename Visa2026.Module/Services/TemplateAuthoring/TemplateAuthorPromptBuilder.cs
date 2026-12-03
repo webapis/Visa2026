@@ -97,12 +97,15 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         var tables = PlaceholderTables(profile, shape);
         var profileName = string.IsNullOrWhiteSpace(profile.Name) ? "profile" : profile.Name.Trim();
         var uploadData = UploadDataLabel(shape);
+        var guidance = EmployeeInvitationLetterPrompt.Applies(profile)
+            ? EmployeeInvitationLetterPrompt.Guidance(shape)
+            : null;
         var markdown = shape switch
         {
-            TemplateAuthorPromptShape.CaseHeader => BuildCaseHeader(profileName, uploadData, tables[0]),
-            TemplateAuthorPromptShape.OneDocumentPerPerson => BuildPerPerson(profileName, uploadData, tables[0]),
-            TemplateAuthorPromptShape.ExcelList => BuildExcelList(profileName, uploadData, tables[0]),
-            TemplateAuthorPromptShape.HeaderWithPeopleList => BuildHeaderWithPeople(profileName, uploadData, tables),
+            TemplateAuthorPromptShape.CaseHeader => BuildCaseHeader(profileName, uploadData, tables[0], guidance),
+            TemplateAuthorPromptShape.OneDocumentPerPerson => BuildPerPerson(profileName, uploadData, tables[0], guidance),
+            TemplateAuthorPromptShape.ExcelList => BuildExcelList(profileName, uploadData, tables[0], guidance),
+            TemplateAuthorPromptShape.HeaderWithPeopleList => BuildHeaderWithPeople(profileName, uploadData, tables, guidance),
             _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
         };
 
@@ -120,7 +123,11 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         TemplateAuthorPromptShape shape)
     {
         ArgumentNullException.ThrowIfNull(profile);
-        return BuildTables(shape, LoadAllowed(profile, shape));
+        var tables = BuildTables(shape, LoadAllowed(profile, shape));
+        if (!EmployeeInvitationLetterPrompt.Applies(profile))
+            return tables;
+
+        return EmployeeInvitationLetterPrompt.WithLetterExamples(tables);
     }
 
     private List<UserReportPlaceholderCatalogEntry> LoadAllowed(
@@ -135,9 +142,12 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             TemplateKind = kind,
         });
 
-        return set.Allowed
-            .Where(static entry => !OmittedShortCodes.Contains(entry.ShortCode))
-            .ToList();
+        var allowed = set.Allowed
+            .Where(static entry => !OmittedShortCodes.Contains(entry.ShortCode));
+        if (EmployeeInvitationLetterPrompt.Applies(profile))
+            allowed = allowed.Where(EmployeeInvitationLetterPrompt.Allows);
+
+        return allowed.ToList();
     }
 
     private static IReadOnlyList<TemplateAuthorPromptPlaceholderTable> BuildTables(
@@ -242,7 +252,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
     private static string BuildCaseHeader(
         string profileName,
         string uploadData,
-        TemplateAuthorPromptPlaceholderTable table)
+        TemplateAuthorPromptPlaceholderTable table,
+        string? guidance)
     {
         var sb = new StringBuilder();
         AppendIntro(
@@ -250,7 +261,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             "Visa2026 template prompt — case header",
             profileName,
             "Microsoft Word (.docx)",
-            uploadData);
+            uploadData,
+            guidance);
         sb.AppendLine("This file prints **once for the case**.");
         sb.AppendLine();
         AppendYellowRules(sb, excel: false);
@@ -266,7 +278,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
     private static string BuildPerPerson(
         string profileName,
         string uploadData,
-        TemplateAuthorPromptPlaceholderTable table)
+        TemplateAuthorPromptPlaceholderTable table,
+        string? guidance)
     {
         var sb = new StringBuilder();
         AppendIntro(
@@ -274,7 +287,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             "Visa2026 template prompt — one document per person",
             profileName,
             "Microsoft Word (.docx)",
-            uploadData);
+            uploadData,
+            guidance);
         sb.AppendLine("Visa2026 prints **one Word file for each selected person**.");
         sb.AppendLine();
         AppendYellowRules(sb, excel: false);
@@ -291,7 +305,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
     private static string BuildExcelList(
         string profileName,
         string uploadData,
-        TemplateAuthorPromptPlaceholderTable table)
+        TemplateAuthorPromptPlaceholderTable table,
+        string? guidance)
     {
         var sb = new StringBuilder();
         AppendIntro(
@@ -299,7 +314,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             "Visa2026 template prompt — Excel list",
             profileName,
             "Microsoft Excel (.xlsx)",
-            uploadData);
+            uploadData,
+            guidance);
         sb.AppendLine("Visa2026 copies **one data row for each selected person** into a single workbook.");
         sb.AppendLine();
         AppendYellowRules(sb, excel: true);
@@ -320,7 +336,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
     private static string BuildHeaderWithPeople(
         string profileName,
         string uploadData,
-        IReadOnlyList<TemplateAuthorPromptPlaceholderTable> tables)
+        IReadOnlyList<TemplateAuthorPromptPlaceholderTable> tables,
+        string? guidance)
     {
         var sb = new StringBuilder();
         AppendIntro(
@@ -328,7 +345,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             "Visa2026 template prompt — header letter that also lists people",
             profileName,
             "Microsoft Word (.docx)",
-            uploadData);
+            uploadData,
+            guidance);
         sb.AppendLine("The letter prints **once**. The people block inside it repeats for each selected person.");
         sb.AppendLine();
         AppendYellowRules(sb, excel: false);
@@ -351,7 +369,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         string title,
         string profileName,
         string fileType,
-        string uploadData)
+        string uploadData,
+        string? guidance)
     {
         sb.AppendLine("# " + title);
         sb.AppendLine();
@@ -365,6 +384,11 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine();
         sb.AppendLine("Use only codes from the tables below. Do not invent a placeholder. If a yellow span matches nothing in the tables, leave the printed words and remove only the highlight.");
         sb.AppendLine();
+        if (!string.IsNullOrWhiteSpace(guidance))
+        {
+            sb.AppendLine(guidance);
+            sb.AppendLine();
+        }
     }
 
     private static void AppendYellowRules(StringBuilder sb, bool excel)
@@ -378,6 +402,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             sb.AppendLine("- Choose the code from the header and the yellow sample together. Match the header to the **Turkmen** column first, then English, and keep that code only when the yellow sample fits the **Example**.");
             sb.AppendLine("- If the header and the sample point at different codes, do not guess. Show both in the confirmation table and ask the officer.");
             sb.AppendLine("- Remove every yellow fill from the finished workbook.");
+            sb.AppendLine("- Keep the original layout and formatting. Do not move cells, and do not change column widths, row heights, fonts, alignment, borders, or page setup.");
+            sb.AppendLine("- Change only the yellow cells: write the placeholder in that cell and remove the yellow fill. Leave every other cell as it is.");
         }
         else
         {
@@ -386,9 +412,12 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             sb.AppendLine("- A yellow span that holds several values, often separated by commas, becomes several placeholders in that same order. Keep the commas and the surrounding words.");
             sb.AppendLine("- Remove every yellow highlight from the finished document.");
             sb.AppendLine("- Match the yellow words to the **Turkmen** column first, then English.");
+            sb.AppendLine("- Keep the original layout and formatting. Do not move, realign, or restyle any text.");
+            sb.AppendLine("- A right-aligned line stays right-aligned. A centered line stays centered. Bold stays bold.");
+            sb.AppendLine("- Keep the fonts, spacing, line breaks, margins, and page size.");
+            sb.AppendLine("- Change only the yellow words: write the placeholder in their place and remove the yellow. Leave every other word.");
         }
 
-        sb.AppendLine("- Do not change layout, fonts, column widths, page size, or wording outside those marks.");
         sb.AppendLine();
     }
 
@@ -474,15 +503,29 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
 
         if (Has(table, "AVPRD") && Has(table, "AVCAT"))
         {
-            sb.AppendLine("**Möhleti we gezekligi — the case request**");
-            sb.AppendLine();
-            sb.AppendLine("Use this when the yellow text is the visa this case asks for. It contains `çaklyk`, or it contains `gezeklik` together with `aý` (for example `6 aý, köp gezeklik`), and it has no visa number. Every person row shows the same words. Write `{{.AVPRD}}, {{.AVCAT}}`. Those print the case visa period and the case visa category on each row.");
-            if (Has(table, "VBLK"))
+            var invitationStay = string.Equals(
+                ExampleOf(table, "AVPRD"),
+                EmployeeInvitationLetterPrompt.VisaPeriodExample,
+                StringComparison.Ordinal);
+            if (invitationStay)
             {
-                sb.AppendLine("Do not write `{{.VBLK}}` for that sample. `{{.VBLK}}` is the visa already issued to the person and stays empty when no visa has been issued.");
+                sb.AppendLine("**Möhleti — the case request**");
+                sb.AppendLine();
+                sb.AppendLine("A stay such as `30 (otuz) gün` is the visa period this case asks for. It is the same on every person row. On the data row write `{{.AVPRD}}`. That placeholder already includes gün. When the same cell also has a category such as `iki gezeklik`, add `{{.AVCAT}}`.");
+                sb.AppendLine();
             }
+            else
+            {
+                sb.AppendLine("**Möhleti we gezekligi — the case request**");
+                sb.AppendLine();
+                sb.AppendLine("Use this when the yellow text is the visa this case asks for. It contains `çaklyk`, or it contains `gezeklik` together with `aý` (for example `6 aý, köp gezeklik`), and it has no visa number. Every person row shows the same words. Write `{{.AVPRD}}, {{.AVCAT}}`. Those print the case visa period and the case visa category on each row.");
+                if (Has(table, "VBLK"))
+                {
+                    sb.AppendLine("Do not write `{{.VBLK}}` for that sample. `{{.VBLK}}` is the visa already issued to the person and stays empty when no visa has been issued.");
+                }
 
-            sb.AppendLine();
+                sb.AppendLine();
+            }
         }
 
         if (Has(table, "VNUM"))
@@ -498,6 +541,11 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
 
     private static bool Has(TemplateAuthorPromptPlaceholderTable table, string shortCode) =>
         table.Rows.Any(row => string.Equals(row.Code, shortCode, StringComparison.OrdinalIgnoreCase));
+
+    private static string ExampleOf(TemplateAuthorPromptPlaceholderTable table, string shortCode) =>
+        table.Rows.FirstOrDefault(row => string.Equals(row.Code, shortCode, StringComparison.OrdinalIgnoreCase))
+            ?.Example
+        ?? "";
 
     private static string JoinPresent(TemplateAuthorPromptPlaceholderTable table, params string[] shortCodes)
     {

@@ -4254,6 +4254,11 @@ select.cw-summary-field__input option {
   font-size: 0.88rem;
   line-height: 1.45;
 }
+.cw-prompts__scope {
+  margin: -6px 0 14px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
 .cw-prompts__chat {
   display: grid;
   gap: 6px;
