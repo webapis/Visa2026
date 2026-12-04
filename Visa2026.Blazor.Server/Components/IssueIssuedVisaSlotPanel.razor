@@ -1216,7 +1216,7 @@
         }
     }
 
-    private Task RequestCloseFromChrome() => IssuedCompose.RequestHostCloseAsync();
+    private Task RequestCloseFromChrome() => ClosePanelAsync();
 
     private string RibbonToken()
     {

@@ -284,6 +284,126 @@
             </div>
         </FooterContentTemplate>
     </DxPopup>
+
+    <DxPopup Visible="@_invHeaderVisible"
+             VisibleChanged="OnInvitationHeaderVisibleChanged"
+             HeaderText="@ApplicationProfileLocalization.IssuedComposeTitle("New invitation")"
+             ShowFooter="true"
+             CloseOnOutsideClick="false"
+             Width="min(40rem, 92vw)"
+             CssClass="officer-work-permit-header-popup">
+        <BodyContentTemplate>
+            @if (!string.IsNullOrWhiteSpace(_invHeaderLink))
+            {
+                <p class="wp-header-dialog__link">Linked to Application N° @_invHeaderLink</p>
+            }
+            <div class="wp-header-dialog__grid">
+                <label class="wp-header-dialog__field">
+                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.InvitationNumber")</span>
+                    <input class="wp-header-dialog__input" @bind="_invHeaderNumber" @bind:event="oninput" disabled="@_invHeaderSaving" />
+                </label>
+                <label class="wp-header-dialog__field">
+                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.IssuedDate")</span>
+                    <OfficerDateEdit Date="_invHeaderDate" DateChanged="OnInvitationHeaderDateChanged" />
+                </label>
+                <label class="wp-header-dialog__field">
+                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.ExpirationDate")</span>
+                    <OfficerDateEdit Date="_invHeaderExpiration" DateChanged="OnInvitationHeaderExpirationChanged" />
+                </label>
+                <label class="wp-header-dialog__field">
+                    <span>@ApplicationProfileLocalization.Field("VisaCategory")</span>
+                    <select class="wp-header-dialog__input" @bind="_invHeaderCategoryId" disabled="@_invHeaderSaving">
+                        <option value="">—</option>
+                        @foreach (var opt in _invHeaderCategories)
+                        {
+                            <option value="@opt.Id.ToString("N")">@opt.Caption</option>
+                        }
+                    </select>
+                </label>
+                <label class="wp-header-dialog__field">
+                    <span>@ApplicationProfileLocalization.Field("VisaPeriod")</span>
+                    <select class="wp-header-dialog__input" @bind="_invHeaderPeriodId" disabled="@_invHeaderSaving">
+                        <option value="">—</option>
+                        @foreach (var opt in _invHeaderPeriods)
+                        {
+                            <option value="@opt.Id.ToString("N")">@opt.Caption</option>
+                        }
+                    </select>
+                </label>
+                <label class="wp-header-dialog__field wp-header-dialog__field--wide">
+                    <span>@ApplicationProfileLocalization.Field("BorderZone")</span>
+                    <LocationMultiSelectField Value="@_invHeaderBorderZone"
+                                              Suggestions="@LoadCaseSummarySavedLocations(ApplicationProfileSavedLocationField.BorderZone)"
+                                              NoneValue="@CommaSeparatedSelectionHelper.NoneValue"
+                                              FieldName="border zone location"
+                                              Placeholder="Start typing a location"
+                                              EmptyHint="Search saved locations. Use the + button to add a new one."
+                                              AddSaved="text => OnCaseLocationAddAsync(ApplicationProfileSavedLocationField.BorderZone, text)"
+                                              RenameSaved="pair => OnCaseLocationRenameAsync(ApplicationProfileSavedLocationField.BorderZone, pair)"
+                                              ValueChanged="OnInvitationHeaderBorderChanged" />
+                </label>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(_invHeaderError))
+            {
+                <p class="wp-header-dialog__error" role="alert">@_invHeaderError</p>
+            }
+        </BodyContentTemplate>
+        <FooterContentTemplate>
+            <div class="cs-multi-select-popup__footer">
+                <DxButton Text="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Cancel")"
+                          Enabled="@(!_invHeaderSaving)"
+                          Click="CancelInvitationHeader" />
+                <DxButton Text="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Save")"
+                          RenderStyle="ButtonRenderStyle.Primary"
+                          Enabled="@(!_invHeaderSaving)"
+                          Click="SaveInvitationHeaderAsync" />
+            </div>
+        </FooterContentTemplate>
+    </DxPopup>
+
+    <DxPopup Visible="@_rejHeaderVisible"
+             VisibleChanged="OnRejectionHeaderVisibleChanged"
+             HeaderText="@ApplicationProfileLocalization.IssuedComposeTitle("New rejection")"
+             ShowFooter="true"
+             CloseOnOutsideClick="false"
+             Width="min(40rem, 92vw)"
+             CssClass="officer-work-permit-header-popup">
+        <BodyContentTemplate>
+            @if (!string.IsNullOrWhiteSpace(_rejHeaderLink))
+            {
+                <p class="wp-header-dialog__link">Linked to Application N° @_rejHeaderLink</p>
+            }
+            <div class="wp-header-dialog__grid">
+                <label class="wp-header-dialog__field">
+                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.RejectedDocumentNumber")</span>
+                    <input class="wp-header-dialog__input" @bind="_rejHeaderNumber" @bind:event="oninput" disabled="@_rejHeaderSaving" />
+                </label>
+                <label class="wp-header-dialog__field">
+                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Date")</span>
+                    <OfficerDateEdit Date="_rejHeaderDate" DateChanged="OnRejectionHeaderDateChanged" />
+                </label>
+                <label class="wp-header-dialog__field wp-header-dialog__field--wide">
+                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Reason")</span>
+                    <textarea class="wp-header-dialog__input" rows="3" @bind="_rejHeaderReason" disabled="@_rejHeaderSaving"></textarea>
+                </label>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(_rejHeaderError))
+            {
+                <p class="wp-header-dialog__error" role="alert">@_rejHeaderError</p>
+            }
+        </BodyContentTemplate>
+        <FooterContentTemplate>
+            <div class="cs-multi-select-popup__footer">
+                <DxButton Text="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Cancel")"
+                          Enabled="@(!_rejHeaderSaving)"
+                          Click="CancelRejectionHeader" />
+                <DxButton Text="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Save")"
+                          RenderStyle="ButtonRenderStyle.Primary"
+                          Enabled="@(!_rejHeaderSaving)"
+                          Click="SaveRejectionHeaderAsync" />
+            </div>
+        </FooterContentTemplate>
+    </DxPopup>
 </div>
 
 @code {
@@ -521,13 +641,21 @@
     private static bool IsIssuedWorkPermitKey(string? catalogKey) =>
         string.Equals(catalogKey, ApplicationWorkspaceIssuedRecordsCatalog.WorkPermit, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Issued visa and work permit rows use the same New-only ribbon and leading pen/delete buttons.</summary>
+    /// <summary>Issued visa, work permit, invitation, and rejection rows use the same New-only ribbon and leading pen/delete buttons.</summary>
     private static bool UsesIssuedRowActions(string? catalogKey) =>
-        IsIssuedVisaKey(catalogKey) || IsIssuedWorkPermitKey(catalogKey);
+        IsIssuedVisaKey(catalogKey) || IsIssuedWorkPermitKey(catalogKey) || IsIssuedInvitationKey(catalogKey) || IsIssuedRejectionKey(catalogKey);
+
+    private static bool IsIssuedInvitationKey(string? catalogKey) =>
+        string.Equals(catalogKey, ApplicationWorkspaceIssuedRecordsCatalog.Invitation, StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsIssuedRejectionKey(string? catalogKey) =>
+        string.Equals(catalogKey, ApplicationWorkspaceIssuedRecordsCatalog.Rejection, StringComparison.OrdinalIgnoreCase);
 
     private static string? IssuedLeadListClass(string? catalogKey) =>
         IsIssuedVisaKey(catalogKey) ? "cw-issued-list--visa"
         : IsIssuedWorkPermitKey(catalogKey) ? "cw-issued-list--work-permit"
+        : IsIssuedInvitationKey(catalogKey) ? "cw-issued-list--invitation"
+        : IsIssuedRejectionKey(catalogKey) ? "cw-issued-list--rejection"
         : null;
 
     private ApplicationWorkspaceCaseIssuedTile? IssuedTile(string? catalogKey) =>
@@ -557,13 +685,15 @@
 
     private Task IdleIssuedCloseAsync() => Task.CompletedTask;
 
+    private Task IssuedRibbonNewAsync(string catalogKey) =>
+        IsIssuedWorkPermitKey(catalogKey) || IsIssuedInvitationKey(catalogKey) || IsIssuedRejectionKey(catalogKey)
+            ? NewIssuedHeaderAsync(catalogKey)
+            : IssuedCompose.NewAsync();
+
     private RenderFragment IssuedComposeRibbonView(string catalogKey) => __builder =>
     {
         if (!IssuedCompose.IsFor(catalogKey))
         {
-            if (!UsesIssuedRowActions(catalogKey))
-                return;
-
             <DetailRecordRibbon RecordTitle="@IssuedListTitle(catalogKey)"
                                 IsDirty="false"
                                 CanSave="false"
@@ -588,7 +718,7 @@
                             IsBusy="@IssuedCompose.IsBusy"
                             TrySave="IssuedCompose.SaveAsync"
                             CloseRequested="IssuedCompose.CloseAsync"
-                            NewRequested="IssuedCompose.NewAsync"
+                            NewRequested="@(() => IssuedRibbonNewAsync(catalogKey))"
                             DeleteRequested="IssuedCompose.DeleteAsync" />
         @if (!string.IsNullOrWhiteSpace(IssuedCompose.Error))
         {
@@ -1664,6 +1794,25 @@
     private DateTime _wpHeaderDate = DateTime.Today;
     private string? _wpHeaderError;
     private string _wpHeaderLink = string.Empty;
+    private bool _invHeaderVisible;
+    private bool _invHeaderSaving;
+    private string _invHeaderNumber = string.Empty;
+    private DateTime _invHeaderDate = DateTime.Today;
+    private DateTime? _invHeaderExpiration = DateTime.Today;
+    private string _invHeaderCategoryId = string.Empty;
+    private string _invHeaderPeriodId = string.Empty;
+    private string _invHeaderBorderZone = string.Empty;
+    private string? _invHeaderError;
+    private string _invHeaderLink = string.Empty;
+    private IReadOnlyList<IssueIssuedHeaderLookupOption> _invHeaderCategories = Array.Empty<IssueIssuedHeaderLookupOption>();
+    private IReadOnlyList<IssueIssuedHeaderLookupOption> _invHeaderPeriods = Array.Empty<IssueIssuedHeaderLookupOption>();
+    private bool _rejHeaderVisible;
+    private bool _rejHeaderSaving;
+    private string _rejHeaderNumber = string.Empty;
+    private DateTime _rejHeaderDate = DateTime.Today;
+    private string _rejHeaderReason = string.Empty;
+    private string? _rejHeaderError;
+    private string _rejHeaderLink = string.Empty;
 
     private void OpenWorkPermitHeaderDialog()
     {
@@ -1727,6 +1876,171 @@
         }
     }
 
+    private void OpenInvitationHeaderDialog()
+    {
+        _invHeaderNumber = string.Empty;
+        _invHeaderDate = DateTime.Today;
+        _invHeaderExpiration = Invitation.ExpirationFromIssued(DateTime.Today);
+        _invHeaderCategoryId = string.Empty;
+        _invHeaderPeriodId = string.Empty;
+        _invHeaderBorderZone = string.Empty;
+        _invHeaderError = null;
+        _invHeaderSaving = false;
+        _invHeaderLink = Snapshot?.CaseView?.Chrome?.DisplayNumber?.Trim() ?? string.Empty;
+        _invHeaderCategories = Array.Empty<IssueIssuedHeaderLookupOption>();
+        _invHeaderPeriods = Array.Empty<IssueIssuedHeaderLookupOption>();
+        var applicationId = Snapshot?.ApplicationProfileInstanceId ?? Guid.Empty;
+        if (applicationId != Guid.Empty)
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var seed = IssueIssuedHeaderComposeService.LoadDraft(objectSpace, applicationId, IssueIssuedHeaderKind.Invitation);
+            if (seed != null)
+            {
+                _invHeaderExpiration = seed.ExpirationDate ?? _invHeaderExpiration;
+                _invHeaderCategoryId = seed.VisaCategoryId is Guid categoryId && categoryId != Guid.Empty ? categoryId.ToString("N") : string.Empty;
+                _invHeaderPeriodId = seed.VisaPeriodId is Guid periodId && periodId != Guid.Empty ? periodId.ToString("N") : string.Empty;
+                _invHeaderBorderZone = seed.BorderZoneLocation ?? string.Empty;
+                _invHeaderCategories = seed.VisaCategories;
+                _invHeaderPeriods = seed.VisaPeriods;
+            }
+        }
+
+        _invHeaderVisible = true;
+    }
+
+    private Task OnInvitationHeaderVisibleChanged(bool visible)
+    {
+        _invHeaderVisible = visible;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private Task OnInvitationHeaderDateChanged(DateTime? value)
+    {
+        _invHeaderDate = value?.Date ?? DateTime.Today;
+        _invHeaderExpiration = Invitation.ExpirationFromIssued(_invHeaderDate);
+        return Task.CompletedTask;
+    }
+
+    private Task OnInvitationHeaderExpirationChanged(DateTime? value)
+    {
+        _invHeaderExpiration = value?.Date;
+        return Task.CompletedTask;
+    }
+
+    private Task OnInvitationHeaderBorderChanged(string? value)
+    {
+        _invHeaderBorderZone = value ?? string.Empty;
+        return Task.CompletedTask;
+    }
+
+    private void CancelInvitationHeader() => _invHeaderVisible = false;
+
+    private async Task SaveInvitationHeaderAsync()
+    {
+        if (_invHeaderSaving || Snapshot == null || Snapshot.ApplicationProfileInstanceId == Guid.Empty)
+            return;
+
+        _invHeaderSaving = true;
+        _invHeaderError = null;
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var result = IssueIssuedHeaderComposeService.CreateInvitationHeader(
+                objectSpace,
+                Snapshot.ApplicationProfileInstanceId,
+                _invHeaderNumber,
+                _invHeaderDate,
+                _invHeaderExpiration,
+                Guid.TryParse(_invHeaderCategoryId, out var categoryId) ? categoryId : null,
+                Guid.TryParse(_invHeaderPeriodId, out var periodId) ? periodId : null,
+                _invHeaderBorderZone);
+            if (!result.Succeeded)
+            {
+                _invHeaderError = result.ErrorMessage;
+                return;
+            }
+
+            _invHeaderVisible = false;
+            WorkspaceActions.NotifyWorkspaceChanged();
+            await OpenIssuedHeaderInSlotAsync(
+                ApplicationWorkspaceIssuedRecordsCatalog.Invitation,
+                result.HeaderId);
+        }
+        catch (Exception ex)
+        {
+            _invHeaderError = ex.Message;
+        }
+        finally
+        {
+            _invHeaderSaving = false;
+        }
+    }
+
+    private void OpenRejectionHeaderDialog()
+    {
+        _rejHeaderNumber = string.Empty;
+        _rejHeaderDate = DateTime.Today;
+        _rejHeaderReason = string.Empty;
+        _rejHeaderError = null;
+        _rejHeaderSaving = false;
+        _rejHeaderLink = Snapshot?.CaseView?.Chrome?.DisplayNumber?.Trim() ?? string.Empty;
+        _rejHeaderVisible = true;
+    }
+
+    private Task OnRejectionHeaderVisibleChanged(bool visible)
+    {
+        _rejHeaderVisible = visible;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private Task OnRejectionHeaderDateChanged(DateTime? value)
+    {
+        _rejHeaderDate = value?.Date ?? DateTime.Today;
+        return Task.CompletedTask;
+    }
+
+    private void CancelRejectionHeader() => _rejHeaderVisible = false;
+
+    private async Task SaveRejectionHeaderAsync()
+    {
+        if (_rejHeaderSaving || Snapshot == null || Snapshot.ApplicationProfileInstanceId == Guid.Empty)
+            return;
+
+        _rejHeaderSaving = true;
+        _rejHeaderError = null;
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var result = IssueIssuedHeaderComposeService.CreateRejectionHeader(
+                objectSpace,
+                Snapshot.ApplicationProfileInstanceId,
+                _rejHeaderNumber,
+                _rejHeaderDate,
+                _rejHeaderReason);
+            if (!result.Succeeded)
+            {
+                _rejHeaderError = result.ErrorMessage;
+                return;
+            }
+
+            _rejHeaderVisible = false;
+            WorkspaceActions.NotifyWorkspaceChanged();
+            await OpenIssuedHeaderInSlotAsync(
+                ApplicationWorkspaceIssuedRecordsCatalog.Rejection,
+                result.HeaderId);
+        }
+        catch (Exception ex)
+        {
+            _rejHeaderError = ex.Message;
+        }
+        finally
+        {
+            _rejHeaderSaving = false;
+        }
+    }
+
     private static string IssuedEmptyHint(ApplicationWorkspaceCaseView view, ApplicationWorkspaceCaseIssuedTile tile) =>
         ApplicationProfileLocalization.IssuedEmptyHint(tile.Label, view.Chrome.DisplayNumber);
 
@@ -1739,16 +2053,6 @@
         _selectedIssuedKey = string.Equals(_selectedIssuedKey, key, StringComparison.OrdinalIgnoreCase)
             ? null
             : key;
-    }
-
-    private async Task AddIssuedHeaderAsync(ApplicationWorkspaceCaseIssuedTile tile)
-    {
-        if (tile == null || !ApplicationWorkspaceIssuedResultOverview.CanCreateMore(tile))
-            return;
-
-        _issuedDeleteError = null;
-        _selectedIssuedKey = tile.Key;
-        await NewIssuedHeaderAsync(tile.Key);
     }
 
     private async Task NewIssuedHeaderAsync(string key)
@@ -1767,6 +2071,18 @@
         if (IsIssuedWorkPermitKey(key))
         {
             OpenWorkPermitHeaderDialog();
+            return;
+        }
+
+        if (IsIssuedInvitationKey(key))
+        {
+            OpenInvitationHeaderDialog();
+            return;
+        }
+
+        if (IsIssuedRejectionKey(key))
+        {
+            OpenRejectionHeaderDialog();
             return;
         }
 
@@ -2632,25 +2948,6 @@
         }
 
         <div class="cw-overview cw-hybrid-issued">
-            @if (!UsesIssuedRowActions(tile.Key))
-            {
-                var canAdd = ApplicationWorkspaceIssuedResultOverview.CanCreateMore(tile);
-                var addCaption = ApplicationProfileLocalization.IssuedAddCaption(tile.AddCaption);
-                var addTitle = canAdd
-                    ? addCaption
-                    : VisaUiMessages.Format(
-                        "ApplicationProfileInstance.Issued.AddQuotaFull",
-                        ApplicationProfileLocalization.IssuedRecordLabel(tile.Label));
-                <div class="cw-issued-xaf-toolbar" role="toolbar" aria-label="@ApplicationProfileLocalization.IssuedPanelTitle(tile.PanelTitle)">
-                    <button type="button"
-                            class="os-btn os-btn--primary"
-                            title="@addTitle"
-                            disabled="@(!canAdd)"
-                            @onclick="() => AddIssuedHeaderAsync(tile)">
-                        @addCaption
-                    </button>
-                </div>
-            }
             <section class="cw-card cw-issued-panel">
                 @IssuedComposeRibbonView(tile.Key)
                 @if (tile.Count == 0 && !IssuedCompose.IsFor(tile.Key))
@@ -2858,12 +3155,6 @@
                         {
                             var isSelected = string.Equals(tile.Key, _selectedIssuedKey, StringComparison.OrdinalIgnoreCase);
                             var canAdd = ApplicationWorkspaceIssuedResultOverview.CanCreateMore(tile);
-                            var addCaption = ApplicationProfileLocalization.IssuedAddCaption(tile.AddCaption);
-                            var addTitle = canAdd
-                                ? addCaption
-                                : VisaUiMessages.Format(
-                                    "ApplicationProfileInstance.Issued.AddQuotaFull",
-                                    ApplicationProfileLocalization.IssuedRecordLabel(tile.Label));
                             <div class="cw-issued-btn cw-issued-btn--@tile.Tone @(tile.Count == 0 ? "is-empty" : null) @(isSelected ? "is-selected" : null) @(!canAdd ? "is-quota-full" : null)">
                                 <button type="button"
                                         class="cw-issued-btn__select"
@@ -2874,16 +3165,6 @@
                                         <strong class="cw-issued-btn__count">@(tile.Count == 0 ? "—" : tile.Count.ToString())</strong>
                                     </span>
                                 </button>
-                                @if (!UsesIssuedRowActions(tile.Key))
-                                {
-                                    <button type="button"
-                                            class="cw-issued-btn__cta"
-                                            title="@addTitle"
-                                            disabled="@(!canAdd)"
-                                            @onclick="() => AddIssuedHeaderAsync(tile)">
-                                        @addCaption
-                                    </button>
-                                }
                             </div>
                         }
                     </div>

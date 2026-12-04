@@ -120,7 +120,6 @@ namespace Visa2026.Module.BusinessObjects
         /// Copied onto Path A visas when the officer creates them from this invitation.
         /// </summary>
         [MaxLength(500)]
-        [RuleRequiredField]
         [VisibleInListView(false)]
         [EditorAlias(CommaSeparatedMultiSelectEditorAliases.BorderZone)]
         [CommaSeparatedMultiSelect(

@@ -1257,6 +1257,625 @@ public static partial class IssueIssuedHeaderComposeService
     }
 
     /// <summary>
+    /// Saves the invitation header only. People are added afterwards, one item dialog at a time.
+    /// </summary>
+    public static IssueIssuedHeaderCreateResult CreateInvitationHeader(
+        IObjectSpace objectSpace,
+        Guid applicationProfileInstanceId,
+        string? headerNumber,
+        DateTime issuedDate,
+        DateTime? expirationDate,
+        Guid? visaCategoryId,
+        Guid? visaPeriodId,
+        string? borderZoneLocation)
+    {
+        if (objectSpace == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Compose session is not available.",
+            };
+        }
+
+        var instance = objectSpace.GetObjectByKey<ApplicationProfileInstance>(applicationProfileInstanceId);
+        if (instance == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Application profile instance was not found.",
+            };
+        }
+
+        if (!ApplicationProfileConfigurationResolver.CanIssueInvitation(instance))
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "ApplicationProfileInstance must be a type that can issue an invitation.",
+            };
+        }
+
+        if (!ApplicationProcessNumberHelper.TryRequireForIssued(instance, out var processNumberError))
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = processNumberError,
+            };
+        }
+
+        var headerError = ValidateInvitationHeader(
+            headerNumber,
+            issuedDate,
+            expirationDate,
+            visaCategoryId,
+            visaPeriodId,
+            visaWindowDefined: false,
+            visaStart: null,
+            visaEnd: null);
+        if (headerError != null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = headerError,
+            };
+        }
+
+        var draft = new IssueIssuedHeaderComposeDraft
+        {
+            Kind = IssueIssuedHeaderKind.Invitation,
+            ApplicationProfileInstanceId = instance.ID,
+            HeaderNumber = headerNumber!.Trim(),
+            PrimaryDate = issuedDate == default ? DateTime.Today : issuedDate.Date,
+            ExpirationDate = expirationDate?.Date,
+            VisaCategoryId = visaCategoryId,
+            VisaPeriodId = visaPeriodId,
+            BorderZoneLocation = string.IsNullOrWhiteSpace(borderZoneLocation) || BorderZoneSelectionHelper.IsNoneValue(borderZoneLocation)
+                ? BorderZoneSelectionHelper.NoneValue
+                : borderZoneLocation.Trim(),
+        };
+
+        try
+        {
+            return CreateInvitation(objectSpace, instance, draft, new List<IssueIssuedHeaderPersonLineDraft>());
+        }
+        catch (Exception ex)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = ex.Message,
+            };
+        }
+    }
+
+    /// <summary>
+    /// Saves invitation header fields without adding or removing people.
+    /// </summary>
+    public static IssueIssuedHeaderCreateResult UpdateInvitationHeader(
+        IObjectSpace objectSpace,
+        Guid headerId,
+        IssueIssuedHeaderComposeDraft draft)
+    {
+        if (objectSpace == null || draft == null || headerId == Guid.Empty)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Edit session is not available.",
+            };
+        }
+
+        var headerError = ValidateInvitationHeader(
+            draft.HeaderNumber,
+            draft.PrimaryDate,
+            draft.ExpirationDate,
+            draft.VisaCategoryId,
+            draft.VisaPeriodId,
+            draft.IsVisaStartAndEndDateDefined,
+            draft.VisaStartDate,
+            draft.VisaEndDate);
+        if (headerError != null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = headerError,
+            };
+        }
+
+        try
+        {
+            return UpdateInvitation(objectSpace, draft, headerId, new List<IssueIssuedHeaderPersonLineDraft>(), syncPeople: false);
+        }
+        catch (Exception ex)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = ex.Message,
+            };
+        }
+    }
+
+    public static IssueIssuedHeaderCreateResult AddInvitationPerson(
+        IObjectSpace objectSpace,
+        Guid headerId,
+        Guid personId)
+    {
+        if (objectSpace == null || headerId == Guid.Empty || personId == Guid.Empty)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Edit session is not available.",
+            };
+        }
+
+        var invitation = objectSpace.GetObjectByKey<Invitation>(headerId);
+        if (invitation == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Invitation was not found.",
+            };
+        }
+
+        if (invitation.InvitationItems == null)
+            invitation.InvitationItems = new System.Collections.ObjectModel.ObservableCollection<InvitationItem>();
+
+        if (invitation.InvitationItems.Any(i => i.Person != null && i.Person.ID == personId))
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = true,
+                HeaderId = invitation.ID,
+                HeaderCaption = invitation.InvitationNumber,
+            };
+        }
+
+        var appId = invitation.ApplicationProfileInstance?.ID ?? Guid.Empty;
+        var dup = FindPeopleAlreadyOnInvitation(objectSpace, appId, new[] { personId }, invitation.ID);
+        if (dup.Count > 0)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = FormatAlreadyOnInvitationError(dup),
+            };
+        }
+
+        var person = objectSpace.GetObjectByKey<Person>(personId);
+        if (person == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Select at least one person for the letter.",
+            };
+        }
+
+        var excluded = IssueIssuedSeretmezlikGate.RejectIfSelectingExcluded(
+            objectSpace,
+            invitation.ApplicationProfileInstance,
+            new[] { (personId, (Guid?)null, person.FullName ?? string.Empty) });
+        if (excluded != null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = excluded,
+            };
+        }
+
+        var passport = ApplicationProfileInstancePersonValidItems.ResolvePassport(person);
+        if (passport == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Cannot create — 1 selected person(s) have no passport.",
+            };
+        }
+
+        var item = objectSpace.CreateObject<InvitationItem>();
+        item.Invitation = invitation;
+        item.Person = person;
+        item.Passport = passport;
+        invitation.InvitationItems.Add(item);
+        try
+        {
+            objectSpace.CommitChanges();
+        }
+        catch (Exception ex)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = ex.Message,
+            };
+        }
+
+        return new IssueIssuedHeaderCreateResult
+        {
+            Succeeded = true,
+            HeaderId = invitation.ID,
+            HeaderCaption = invitation.InvitationNumber,
+        };
+    }
+
+    public static IssueIssuedHeaderCreateResult RemoveInvitationPerson(
+        IObjectSpace objectSpace,
+        Guid headerId,
+        Guid personId)
+    {
+        if (objectSpace == null || headerId == Guid.Empty || personId == Guid.Empty)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Edit session is not available.",
+            };
+        }
+
+        var invitation = objectSpace.GetObjectByKey<Invitation>(headerId);
+        if (invitation == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Invitation was not found.",
+            };
+        }
+
+        var item = invitation.InvitationItems?
+            .FirstOrDefault(i => i.Person != null && i.Person.ID == personId);
+        if (item == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Invitation item was not found.",
+            };
+        }
+
+        if (IssuedDocumentLifecycle.IsClosedOrUsed(item) || item.IssuedVisa != null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "This invitation item cannot be removed.",
+            };
+        }
+
+        invitation.InvitationItems!.Remove(item);
+        objectSpace.Delete(item);
+        try
+        {
+            objectSpace.CommitChanges();
+        }
+        catch (Exception ex)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = ex.Message,
+            };
+        }
+
+        return new IssueIssuedHeaderCreateResult
+        {
+            Succeeded = true,
+            HeaderId = invitation.ID,
+            HeaderCaption = invitation.InvitationNumber,
+        };
+    }
+
+    /// <summary>
+    /// Saves the rejection header only. People are added afterwards, one item dialog at a time.
+    /// </summary>
+    public static IssueIssuedHeaderCreateResult CreateRejectionHeader(
+        IObjectSpace objectSpace,
+        Guid applicationProfileInstanceId,
+        string? headerNumber,
+        DateTime date,
+        string? reason)
+    {
+        if (objectSpace == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Compose session is not available.",
+            };
+        }
+
+        var instance = objectSpace.GetObjectByKey<ApplicationProfileInstance>(applicationProfileInstanceId);
+        if (instance == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Application profile instance was not found.",
+            };
+        }
+
+        if (!ApplicationProfileConfigurationResolver.CanIssueRejection(instance))
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "ApplicationProfileInstance must be a type that can produce a rejection.",
+            };
+        }
+
+        if (string.IsNullOrWhiteSpace(headerNumber))
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Rejected document number is required.",
+            };
+        }
+
+        var draft = new IssueIssuedHeaderComposeDraft
+        {
+            Kind = IssueIssuedHeaderKind.Rejection,
+            ApplicationProfileInstanceId = instance.ID,
+            HeaderNumber = headerNumber.Trim(),
+            PrimaryDate = date == default ? DateTime.Today : date.Date,
+            Reason = reason?.Trim() ?? string.Empty,
+        };
+
+        try
+        {
+            return CreateRejection(objectSpace, instance, draft, new List<IssueIssuedHeaderPersonLineDraft>());
+        }
+        catch (Exception ex)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = ex.Message,
+            };
+        }
+    }
+
+    /// <summary>
+    /// Saves rejection header fields without adding or removing people.
+    /// </summary>
+    public static IssueIssuedHeaderCreateResult UpdateRejectionHeader(
+        IObjectSpace objectSpace,
+        Guid headerId,
+        string? headerNumber,
+        DateTime date,
+        string? reason)
+    {
+        if (objectSpace == null || headerId == Guid.Empty)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Edit session is not available.",
+            };
+        }
+
+        if (string.IsNullOrWhiteSpace(headerNumber))
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Rejected document number is required.",
+            };
+        }
+
+        var draft = new IssueIssuedHeaderComposeDraft
+        {
+            Kind = IssueIssuedHeaderKind.Rejection,
+            HeaderNumber = headerNumber.Trim(),
+            PrimaryDate = date == default ? DateTime.Today : date.Date,
+            Reason = reason?.Trim() ?? string.Empty,
+        };
+
+        try
+        {
+            return UpdateRejection(objectSpace, draft, headerId, new List<IssueIssuedHeaderPersonLineDraft>());
+        }
+        catch (Exception ex)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = ex.Message,
+            };
+        }
+    }
+
+    public static IssueIssuedHeaderCreateResult AddRejectionPerson(
+        IObjectSpace objectSpace,
+        Guid headerId,
+        Guid personId)
+    {
+        if (objectSpace == null || headerId == Guid.Empty || personId == Guid.Empty)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Edit session is not available.",
+            };
+        }
+
+        var rejection = objectSpace.GetObjectByKey<Rejection>(headerId);
+        if (rejection == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Rejection was not found.",
+            };
+        }
+
+        if (rejection.RejectionItems == null)
+            rejection.RejectionItems = new System.Collections.ObjectModel.ObservableCollection<RejectionItem>();
+
+        if (rejection.RejectionItems.Any(i => i.Person != null && i.Person.ID == personId))
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = true,
+                HeaderId = rejection.ID,
+                HeaderCaption = rejection.RejectedDocNumber,
+            };
+        }
+
+        var person = objectSpace.GetObjectByKey<Person>(personId);
+        if (person == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Select at least one person for the letter.",
+            };
+        }
+
+        var excluded = IssueIssuedSeretmezlikGate.RejectIfSelectingExcluded(
+            objectSpace,
+            rejection.ApplicationProfileInstance,
+            new[] { (personId, (Guid?)null, person.FullName ?? string.Empty) });
+        if (excluded != null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = excluded,
+            };
+        }
+
+        var passport = ApplicationProfileInstancePersonValidItems.ResolvePassport(person);
+        if (passport == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Cannot create — 1 selected person(s) have no passport.",
+            };
+        }
+
+        var item = objectSpace.CreateObject<RejectionItem>();
+        item.Rejection = rejection;
+        item.Person = person;
+        item.Passport = passport;
+        rejection.RejectionItems.Add(item);
+        try
+        {
+            objectSpace.CommitChanges();
+        }
+        catch (Exception ex)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = ex.Message,
+            };
+        }
+
+        return new IssueIssuedHeaderCreateResult
+        {
+            Succeeded = true,
+            HeaderId = rejection.ID,
+            HeaderCaption = rejection.RejectedDocNumber,
+        };
+    }
+
+    public static IssueIssuedHeaderCreateResult RemoveRejectionPerson(
+        IObjectSpace objectSpace,
+        Guid headerId,
+        Guid personId)
+    {
+        if (objectSpace == null || headerId == Guid.Empty || personId == Guid.Empty)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Edit session is not available.",
+            };
+        }
+
+        var rejection = objectSpace.GetObjectByKey<Rejection>(headerId);
+        if (rejection == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Rejection was not found.",
+            };
+        }
+
+        var item = rejection.RejectionItems?
+            .FirstOrDefault(i => i.Person != null && i.Person.ID == personId);
+        if (item == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Rejection item was not found.",
+            };
+        }
+
+        rejection.RejectionItems!.Remove(item);
+        objectSpace.Delete(item);
+        try
+        {
+            objectSpace.CommitChanges();
+        }
+        catch (Exception ex)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = ex.Message,
+            };
+        }
+
+        return new IssueIssuedHeaderCreateResult
+        {
+            Succeeded = true,
+            HeaderId = rejection.ID,
+            HeaderCaption = rejection.RejectedDocNumber,
+        };
+    }
+
+    private static string? ValidateInvitationHeader(
+        string? headerNumber,
+        DateTime issuedDate,
+        DateTime? expirationDate,
+        Guid? visaCategoryId,
+        Guid? visaPeriodId,
+        bool visaWindowDefined,
+        DateTime? visaStart,
+        DateTime? visaEnd)
+    {
+        if (string.IsNullOrWhiteSpace(headerNumber))
+            return "Invitation number is required.";
+        if (!expirationDate.HasValue)
+            return "Expiration date is required.";
+        var issued = issuedDate == default ? DateTime.Today : issuedDate.Date;
+        if (expirationDate.Value.Date <= issued)
+            return "Expiration Date must be later than Issued Date.";
+        if (visaCategoryId is not Guid categoryId || categoryId == Guid.Empty)
+            return "Visa category is required.";
+        if (visaPeriodId is not Guid periodId || periodId == Guid.Empty)
+            return "Visa period is required.";
+        if (visaWindowDefined && (!visaStart.HasValue || !visaEnd.HasValue || visaEnd.Value.Date <= visaStart.Value.Date))
+            return "Visa End Date must be later than Visa Start Date when the visa window is defined.";
+        return null;
+    }
+
+    /// <summary>
     /// Saves the work-permit header only. People are added afterwards, one item dialog at a time.
     /// </summary>
     public static IssueIssuedHeaderCreateResult CreateWorkPermitHeader(
@@ -1673,7 +2292,7 @@ public static partial class IssueIssuedHeaderComposeService
                     if (item != null)
                     {
                         person.ExistingLineId = item.ID;
-                        person.IncludeLocked = true;
+                        person.IncludeLocked = false;
                         person.StatusCaption = "On this rejection";
                         if (item.Passport != null)
                         {

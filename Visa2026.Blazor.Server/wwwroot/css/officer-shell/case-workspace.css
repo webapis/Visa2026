@@ -1787,7 +1787,9 @@ select.cw-summary-field__input option {
   --issued-template: minmax(150px, 1.6fr) repeat(calc(var(--issued-cols, 8) - 1), minmax(96px, 1fr)) 64px 48px;
 }
 .cw-issued-list--table.cw-issued-list--visa,
-.cw-issued-list--table.cw-issued-list--work-permit {
+.cw-issued-list--table.cw-issued-list--work-permit,
+.cw-issued-list--table.cw-issued-list--invitation,
+.cw-issued-list--table.cw-issued-list--rejection {
   --issued-template: 34px 34px minmax(150px, 1.6fr) repeat(calc(var(--issued-cols, 8) - 1), minmax(96px, 1fr)) 72px;
 }
 .cw-issued-list__head,
@@ -4475,6 +4477,40 @@ body:has(.officer-case-workspace) .dxbl-modal:has(.officer-work-permit-header-po
   z-index: 100030 !important;
 }
 
+.officer-work-permit-header-popup {
+  --os-panel: var(--DS-color-surface-neutral-default-rest, #2b2b32);
+  --os-ink: var(--DS-color-content-neutral-default-rest, #f3f4f6);
+  --os-line: var(--DS-color-border-neutral-default-rest, rgba(255, 255, 255, 0.18));
+  --os-surface: var(--DS-color-surface-neutral-default-hovered, #35353e);
+  --os-muted: var(--DS-color-content-neutral-subdued-rest, rgba(243, 244, 246, 0.62));
+  --ap-panel: var(--os-panel);
+  --ap-ink: var(--os-ink);
+  --ap-line: var(--os-line);
+  --ap-field: var(--DS-color-surface-neutral-subdued-rest, #1a1f2a);
+  --ap-muted: var(--os-muted);
+  color-scheme: dark;
+}
+.officer-work-permit-header-popup .cw-svd,
+.officer-work-permit-header-popup .cw-svd__input,
+.officer-work-permit-header-popup .cw-svd__btn:not(.cw-svd__btn--primary) {
+  background: var(--os-panel) !important;
+  color: var(--os-ink) !important;
+  -webkit-text-fill-color: var(--os-ink);
+  border-color: var(--os-line);
+}
+.officer-work-permit-header-popup .cw-svd__hint {
+  color: var(--os-muted);
+}
+.officer-work-permit-header-popup .cw-svd__btn--primary {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
+}
+.officer-work-permit-header-popup .cw-addr-ac__list,
+.officer-work-permit-header-popup .cw-loc-ms__add {
+  background: var(--os-panel);
+  color: var(--os-ink);
+  border-color: var(--os-line);
+}
 .officer-work-permit-header-popup .wp-header-dialog__link {
   margin: 0 0 12px;
   color: var(--os-muted, inherit);
@@ -4483,6 +4519,9 @@ body:has(.officer-case-workspace) .dxbl-modal:has(.officer-work-permit-header-po
   display: grid;
   grid-template-columns: 1.4fr 1fr;
   gap: 12px;
+}
+.officer-work-permit-header-popup .wp-header-dialog__field--wide {
+  grid-column: 1 / -1;
 }
 .officer-work-permit-header-popup .wp-header-dialog__field {
   display: flex;
@@ -4501,6 +4540,21 @@ body:has(.officer-case-workspace) .dxbl-modal:has(.officer-work-permit-header-po
   border-radius: 6px;
   background: transparent;
   color: inherit;
+}
+.officer-work-permit-header-popup .cw-loc-ms__box {
+  background: #1a1f2a !important;
+  background-color: #1a1f2a !important;
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f3f4f6;
+}
+.officer-work-permit-header-popup .cw-loc-ms__input,
+.officer-work-permit-header-popup .cw-loc-ms__chip {
+  color: #f3f4f6;
+  -webkit-text-fill-color: #f3f4f6;
+}
+.officer-work-permit-header-popup .cw-loc-ms__input::placeholder {
+  color: rgba(243, 244, 246, 0.55) !important;
+  -webkit-text-fill-color: rgba(243, 244, 246, 0.55) !important;
 }
 .officer-work-permit-header-popup .wp-header-dialog__error {
   margin: 10px 0 0;

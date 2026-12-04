@@ -35,7 +35,7 @@
     </div>
 
     <div class="resminamalar-slot-panel__body">
-        <div class="resminamalar-slot-panel__catalog issue-issued-header-slot @(WorkPermitPeopleOnly ? "issue-issued-header-slot--wp-split" : null)">
+        <div class="resminamalar-slot-panel__catalog issue-issued-header-slot @(SplitPeoplePane ? "issue-issued-header-slot--wp-split" : null)">
             @if (_loadError != null)
             {
                 <p class="issue-issued-header-slot__error">@_loadError</p>
@@ -52,13 +52,13 @@
                         @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.WpBanner")
                     </p>
                 }
-                @if (UseFieldCues && !WorkPermitPeopleOnly)
+                @if (UseFieldCues && !SplitPeoplePane)
                 {
                     <IssueComposeFieldCueLegend />
                 }
-                <section class="issue-issued-header-slot__section @(WorkPermitPeopleOnly ? "wp-split-permit" : null)">
-                    <h3 class="issue-issued-header-slot__section-title">@(WorkPermitPeopleOnly ? ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.WorkPermit") : ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Header"))</h3>
-                    @if (WorkPermitPeopleOnly && !string.IsNullOrWhiteSpace(_draft.ApplicationCaption))
+                <section class="issue-issued-header-slot__section @(SplitPeoplePane ? "wp-split-permit" : null)">
+                    <h3 class="issue-issued-header-slot__section-title">@(WorkPermitPeopleOnly ? ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.WorkPermit") : InvitationPeopleOnly ? ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.Invitation") : RejectionPeopleOnly ? ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.Rejection") : ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Header"))</h3>
+                    @if (SplitPeoplePane && !string.IsNullOrWhiteSpace(_draft.ApplicationCaption))
                     {
                         <p class="issue-issued-header-slot__muted">Linked to @_draft.ApplicationCaption</p>
                     }
@@ -79,13 +79,13 @@
                             <label class="issue-issued-header-slot__field @(HeaderCueClass("header:expiration", true, IssueComposeFieldCue.HasDate(_expirationDate)))">
                                 <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.ExpirationDate")</span>
                                 <OfficerDateEdit @bind-Date="_expirationDate"
-                                                 @bind-Date:after='() => ReviewField("header:expiration")' />
+                                                 @bind-Date:after='() => OnInvitationSplitHeaderChanged("header:expiration")' />
                             </label>
                             <label class="issue-issued-header-slot__field @(HeaderCueClass("header:category", true, IssueComposeFieldCue.HasText(_visaCategoryIdText)))">
                                 <span>@ApplicationProfileLocalization.Field("VisaCategory")</span>
                                 <select class="issue-issued-header-slot__input"
                                         @bind="_visaCategoryIdText"
-                                        @bind:after='() => ReviewField("header:category")'
+                                        @bind:after='() => OnInvitationSplitHeaderChanged("header:category")'
                                         @onfocusout='() => ReviewField("header:category")'>
                                     <option value="">—</option>
                                     @foreach (var opt in _draft.VisaCategories)
@@ -98,7 +98,7 @@
                                 <span>@ApplicationProfileLocalization.Field("VisaPeriod")</span>
                                 <select class="issue-issued-header-slot__input"
                                         @bind="_visaPeriodIdText"
-                                        @bind:after='() => ReviewField("header:period")'
+                                        @bind:after='() => OnInvitationSplitHeaderChanged("header:period")'
                                         @onfocusout='() => ReviewField("header:period")'>
                                     <option value="">—</option>
                                     @foreach (var opt in _draft.VisaPeriods)
@@ -107,12 +107,12 @@
                                     }
                                 </select>
                             </label>
-                            <div class="issue-issued-header-slot__field issue-issued-header-slot__field--wide @(HeaderCueClass("header:borderZone", true, IssueComposeFieldCue.HasText(_draft.BorderZoneLocation)))">
+                            <div class="issue-issued-header-slot__field issue-issued-header-slot__field--wide @(HeaderCueClass("header:borderZone", false, IssueComposeFieldCue.HasText(_draft.BorderZoneLocation)))">
                                 <span>@ApplicationProfileLocalization.Field("BorderZone")</span>
                                 <LocationMultiSelectField Value="@_draft.BorderZoneLocation" Suggestions="@LoadIssuedSavedLocations(ApplicationProfileSavedLocationField.BorderZone)" NoneValue="@CommaSeparatedSelectionHelper.NoneValue" FieldName="border zone location" Placeholder="Start typing a location" EmptyHint="Search saved locations. Use the + button to add a new one." AddSaved="text => OnIssuedLocationAddAsync(ApplicationProfileSavedLocationField.BorderZone, text)" RenameSaved="pair => OnIssuedLocationRenameAsync(ApplicationProfileSavedLocationField.BorderZone, pair)" ValueChanged="OnInvitationBorderZoneChanged" />
                             </div>
                             <label class="issue-issued-header-slot__field issue-issued-header-slot__field--wide issue-issued-header-slot__check-field">
-                                <input type="checkbox" @bind="_visaWindowDefined" />
+                                <input type="checkbox" @bind="_visaWindowDefined" @bind:after="OnInvitationWindowChanged" />
                                 <span>Visa start and end date defined</span>
                             </label>
                             @if (_visaWindowDefined)
@@ -120,21 +120,22 @@
                                 <label class="issue-issued-header-slot__field @(HeaderCueClass("header:visaStart", true, IssueComposeFieldCue.HasDate(_visaStartDate)))">
                                     <span>Visa start date</span>
                                     <OfficerDateEdit @bind-Date="_visaStartDate"
-                                                     @bind-Date:after='() => ReviewField("header:visaStart")' />
+                                                     @bind-Date:after='() => OnInvitationSplitHeaderChanged("header:visaStart")' />
                                 </label>
                                 <label class="issue-issued-header-slot__field @(HeaderCueClass("header:visaEnd", true, IssueComposeFieldCue.HasDate(_visaEndDate)))">
                                     <span>Visa end date</span>
                                     <OfficerDateEdit @bind-Date="_visaEndDate"
-                                                     @bind-Date:after='() => ReviewField("header:visaEnd")' />
+                                                     @bind-Date:after='() => OnInvitationSplitHeaderChanged("header:visaEnd")' />
                                 </label>
                             }
                         }
                         @if (_draft.Kind == IssueIssuedHeaderKind.Rejection)
                         {
-                            <label class="issue-issued-header-slot__field issue-issued-header-slot__field--wide @(HeaderCueClass("header:reason", true, IssueComposeFieldCue.HasText(_draft.Reason)))">
+                            <label class="issue-issued-header-slot__field issue-issued-header-slot__field--wide @(HeaderCueClass("header:reason", false, IssueComposeFieldCue.HasText(_draft.Reason)))">
                                 <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Reason")</span>
                                 <textarea class="issue-issued-header-slot__input issue-issued-header-slot__textarea"
                                           @bind="_draft.Reason"
+                                          @bind:after="SaveRejectionHeaderFieldsAsync"
                                           @onfocusout='() => ReviewField("header:reason")'
                                           rows="3"></textarea>
                             </label>
@@ -172,7 +173,81 @@
                     </div>
                 </section>
 
-                @if (_draft.Kind == IssueIssuedHeaderKind.Invitation)
+                @if (_draft.Kind == IssueIssuedHeaderKind.Invitation && _draft.IsEditMode)
+                {
+                    <section class="issue-issued-header-slot__section wp-split-items">
+                        <div class="issue-issued-header-slot__section-head">
+                            <h3 class="issue-issued-header-slot__section-title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleInvitation")</h3>
+                            <span class="issue-issued-header-slot__muted">@InvitationItemsAdded.Count()</span>
+                        </div>
+                        @if (_invItemDeleteVisible)
+                        {
+                            <div class="wp-split-confirm" role="dialog" aria-labelledby="inv-split-confirm-title">
+                                <h4 id="inv-split-confirm-title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")</h4>
+                                <p>@_invItemDeleteMessage</p>
+                                <div class="wp-split-confirm__actions">
+                                    <button type="button" class="issue-issued-header-slot__btn" @onclick="CancelRemoveInvitationItem">
+                                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Cancel")
+                                    </button>
+                                    <button type="button" class="issue-issued-header-slot__btn wp-split-confirm__delete" @onclick="ConfirmRemoveInvitationItemAsync">
+                                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                        @if (!InvitationItemsAdded.Any())
+                        {
+                            <p class="issue-issued-header-slot__muted">No one is on this invitation yet.</p>
+                        }
+                        else
+                        {
+                            <ul class="wp-split-item-list">
+                                @foreach (var person in InvitationItemsAdded)
+                                {
+                                    <li class="wp-split-item wp-split-item--invitation" @key="@($"{_boundOccupantKey}:inv-item:{person.PersonId:N}")">
+                                        <button type="button"
+                                                class="cw-issued-list__icon"
+                                                title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
+                                                @onclick="() => OpenInvitationPerson(person)">
+                                            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                <path d="M11.4 2.2a1.4 1.4 0 0 1 2 2L6.2 11.4 3.2 12.4l1-3 7.2-7.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                                                <path d="M10.2 3.4l2.4 2.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                                            </svg>
+                                        </button>
+                                        @if (!person.IncludeLocked)
+                                        {
+                                            <button type="button"
+                                                    class="cw-issued-list__icon cw-issued-list__icon--delete"
+                                                    title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
+                                                    @onclick="() => AskRemoveInvitationItem(person)">
+                                                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                    <path d="M3.2 4.4h9.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                                                    <path d="M6.2 4.4V3.1h3.6v1.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                                                    <path d="M4.4 4.4l.6 8.2h6l.6-8.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                                                </svg>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span></span>
+                                        }
+                                        <div class="wp-split-item__who">
+                                            <strong>@person.PersonName</strong>
+                                            <span>@(string.IsNullOrWhiteSpace(person.PassportNumber) ? "—" : person.PassportNumber)</span>
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        <button type="button"
+                                class="wp-split-add"
+                                disabled="@(!InvitationPeopleToAdd.Any() || _busy)"
+                                @onclick="StartAddInvitationPerson">
+                            @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.AddPerson")
+                        </button>
+                    </section>
+                }
+                else if (_draft.Kind == IssueIssuedHeaderKind.Invitation)
                 {
                     <section class="issue-issued-header-slot__section">
                         <div class="issue-issued-header-slot__section-head">
@@ -572,6 +647,73 @@
                         }
                     </section>
                 }
+                else if (_draft.Kind == IssueIssuedHeaderKind.Rejection && _draft.IsEditMode)
+                {
+                    <section class="issue-issued-header-slot__section wp-split-items">
+                        <div class="issue-issued-header-slot__section-head">
+                            <h3 class="issue-issued-header-slot__section-title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleRejection")</h3>
+                            <span class="issue-issued-header-slot__muted">@RejectionItemsAdded.Count()</span>
+                        </div>
+                        @if (_rejItemDeleteVisible)
+                        {
+                            <div class="wp-split-confirm" role="dialog" aria-labelledby="rej-split-confirm-title">
+                                <h4 id="rej-split-confirm-title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")</h4>
+                                <p>@_rejItemDeleteMessage</p>
+                                <div class="wp-split-confirm__actions">
+                                    <button type="button" class="issue-issued-header-slot__btn" @onclick="CancelRemoveRejectionItem">
+                                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Cancel")
+                                    </button>
+                                    <button type="button" class="issue-issued-header-slot__btn wp-split-confirm__delete" @onclick="ConfirmRemoveRejectionItemAsync">
+                                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                        @if (!RejectionItemsAdded.Any())
+                        {
+                            <p class="issue-issued-header-slot__muted">No one is on this rejection yet.</p>
+                        }
+                        else
+                        {
+                            <ul class="wp-split-item-list">
+                                @foreach (var person in RejectionItemsAdded)
+                                {
+                                    <li class="wp-split-item wp-split-item--rejection" @key="@($"{_boundOccupantKey}:rej-item:{person.PersonId:N}")">
+                                        <button type="button"
+                                                class="cw-issued-list__icon"
+                                                title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
+                                                @onclick="() => OpenRejectionPerson(person)">
+                                            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                <path d="M11.4 2.2a1.4 1.4 0 0 1 2 2L6.2 11.4 3.2 12.4l1-3 7.2-7.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                                                <path d="M10.2 3.4l2.4 2.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                                            </svg>
+                                        </button>
+                                        <button type="button"
+                                                class="cw-issued-list__icon cw-issued-list__icon--delete"
+                                                title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
+                                                @onclick="() => AskRemoveRejectionItem(person)">
+                                            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                <path d="M3.2 4.4h9.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                                                <path d="M6.2 4.4V3.1h3.6v1.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                                                <path d="M4.4 4.4l.6 8.2h6l.6-8.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                                            </svg>
+                                        </button>
+                                        <div class="wp-split-item__who">
+                                            <strong>@person.PersonName</strong>
+                                            <span>@(string.IsNullOrWhiteSpace(person.PassportNumber) ? "—" : person.PassportNumber)</span>
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        <button type="button"
+                                class="wp-split-add"
+                                disabled="@(!RejectionPeopleToAdd.Any() || _busy)"
+                                @onclick="StartAddRejectionPerson">
+                            @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.AddPerson")
+                        </button>
+                    </section>
+                }
                 else
                 {
                 <section class="issue-issued-header-slot__section">
@@ -618,7 +760,7 @@
                 </section>
                 }
 
-                <section class="issue-issued-header-slot__section @(WorkPermitPeopleOnly ? "wp-split-copy" : null)">
+                <section class="issue-issued-header-slot__section @(SplitPeoplePane ? "wp-split-copy" : null)">
                     <div class="issue-issued-header-slot__section-head">
                         <h3 class="issue-issued-header-slot__section-title">@CopySectionTitle</h3>
                         <span class="issue-issued-header-slot__muted">@CopyFileCountLabel</span>
@@ -811,6 +953,108 @@
             </div>
         </div>
     }
+    @if (_invPersonDialog is IssueIssuedHeaderPersonLineDraft invitePerson)
+    {
+        <div class="issue-issued-wp-dialog-back" @onclick="CancelInvitationPersonDialog">
+            <div class="issue-issued-wp-dialog" role="dialog" aria-modal="true" @onclick:stopPropagation="true">
+                <header class="issue-issued-wp-dialog__head">
+                    <h2 class="issue-issued-wp-dialog__title">@invitePerson.PersonName</h2>
+                    <button type="button"
+                            class="issue-issued-wp-dialog__close"
+                            title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Cancel")"
+                            @onclick="CancelInvitationPersonDialog">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                </header>
+                <div class="issue-issued-header-slot__grid">
+                    @if (_invPickingPerson)
+                    {
+                        <label class="issue-issued-header-slot__field issue-issued-header-slot__field--wide">
+                            <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Person")</span>
+                            <select class="issue-issued-header-slot__input" value="@invitePerson.PersonId" @onchange="OnAddInvitationPersonChanged">
+                                @foreach (var person in InvitationPeopleToAdd)
+                                {
+                                    <option value="@person.PersonId">@person.PersonName</option>
+                                }
+                            </select>
+                        </label>
+                    }
+                    <label class="issue-issued-header-slot__field issue-issued-header-slot__field--wide">
+                        <span>@ApplicationProfileLocalization.Msg("ApplicationProfile.Person.Passport")</span>
+                        <input class="issue-issued-header-slot__input" value="@(string.IsNullOrWhiteSpace(invitePerson.PassportNumber) ? "—" : invitePerson.PassportNumber)" disabled />
+                    </label>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(_actionError))
+                {
+                    <p class="issue-issued-header-slot__error">@_actionError</p>
+                }
+                <footer class="issue-issued-wp-dialog__actions">
+                    <button type="button" class="issue-issued-header-slot__btn" @onclick="CancelInvitationPersonDialog">
+                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Cancel")
+                    </button>
+                    <button type="button"
+                            class="issue-issued-header-slot__btn issue-issued-header-slot__btn--primary"
+                            disabled="@_invDialogSaving"
+                            @onclick="SaveInvitationPersonDialogAsync">
+                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Save")
+                    </button>
+                </footer>
+            </div>
+        </div>
+    }
+    @if (_rejPersonDialog is IssueIssuedHeaderPersonLineDraft rejectionPerson)
+    {
+        <div class="issue-issued-wp-dialog-back" @onclick="CancelRejectionPersonDialog">
+            <div class="issue-issued-wp-dialog" role="dialog" aria-modal="true" @onclick:stopPropagation="true">
+                <header class="issue-issued-wp-dialog__head">
+                    <h2 class="issue-issued-wp-dialog__title">@rejectionPerson.PersonName</h2>
+                    <button type="button"
+                            class="issue-issued-wp-dialog__close"
+                            title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Cancel")"
+                            @onclick="CancelRejectionPersonDialog">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                </header>
+                <div class="issue-issued-header-slot__grid">
+                    @if (_rejPickingPerson)
+                    {
+                        <label class="issue-issued-header-slot__field issue-issued-header-slot__field--wide">
+                            <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Person")</span>
+                            <select class="issue-issued-header-slot__input" value="@rejectionPerson.PersonId" @onchange="OnAddRejectionPersonChanged">
+                                @foreach (var person in RejectionPeopleToAdd)
+                                {
+                                    <option value="@person.PersonId">@person.PersonName</option>
+                                }
+                            </select>
+                        </label>
+                    }
+                    <label class="issue-issued-header-slot__field issue-issued-header-slot__field--wide">
+                        <span>@ApplicationProfileLocalization.Msg("ApplicationProfile.Person.Passport")</span>
+                        <input class="issue-issued-header-slot__input" value="@(string.IsNullOrWhiteSpace(rejectionPerson.PassportNumber) ? "—" : rejectionPerson.PassportNumber)" disabled />
+                    </label>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(_actionError))
+                {
+                    <p class="issue-issued-header-slot__error">@_actionError</p>
+                }
+                <footer class="issue-issued-wp-dialog__actions">
+                    <button type="button" class="issue-issued-header-slot__btn" @onclick="CancelRejectionPersonDialog">
+                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Cancel")
+                    </button>
+                    <button type="button"
+                            class="issue-issued-header-slot__btn issue-issued-header-slot__btn--primary"
+                            disabled="@_rejDialogSaving"
+                            @onclick="SaveRejectionPersonDialogAsync">
+                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Save")
+                    </button>
+                </footer>
+            </div>
+        </div>
+    }
 </div>
 
 @implements IDisposable
@@ -911,6 +1155,18 @@
     private bool _wpDialogSaving;
     private bool _wpPickingPerson;
     private bool _wpItemDeleteVisible;
+    private bool _invPickingPerson;
+    private bool _invDialogSaving;
+    private bool _invItemDeleteVisible;
+    private Guid _invItemDeletePersonId;
+    private string _invItemDeleteMessage = string.Empty;
+    private IssueIssuedHeaderPersonLineDraft? _invPersonDialog;
+    private bool _rejPickingPerson;
+    private bool _rejDialogSaving;
+    private bool _rejItemDeleteVisible;
+    private Guid _rejItemDeletePersonId;
+    private string _rejItemDeleteMessage = string.Empty;
+    private IssueIssuedHeaderPersonLineDraft? _rejPersonDialog;
     private Guid _wpItemDeletePersonId;
     private string _wpItemDeleteMessage = string.Empty;
     private readonly HashSet<string> _reviewedFields = new(StringComparer.Ordinal);
@@ -966,6 +1222,26 @@
     /// <summary>Saved work permit: the right side lists people who are not on it yet.</summary>
     private bool WorkPermitPeopleOnly =>
         _draft?.Kind == IssueIssuedHeaderKind.WorkPermit && _draft.IsEditMode;
+
+    private bool InvitationPeopleOnly =>
+        _draft?.Kind == IssueIssuedHeaderKind.Invitation && _draft.IsEditMode;
+
+    private bool RejectionPeopleOnly =>
+        _draft?.Kind == IssueIssuedHeaderKind.Rejection && _draft.IsEditMode;
+
+    private bool SplitPeoplePane => WorkPermitPeopleOnly || InvitationPeopleOnly || RejectionPeopleOnly;
+
+    private IEnumerable<IssueIssuedHeaderPersonLineDraft> RejectionPeopleToAdd =>
+        _draft?.People.Where(person => !person.Include) ?? Array.Empty<IssueIssuedHeaderPersonLineDraft>();
+
+    private IEnumerable<IssueIssuedHeaderPersonLineDraft> RejectionItemsAdded =>
+        _draft?.People.Where(person => person.Include) ?? Array.Empty<IssueIssuedHeaderPersonLineDraft>();
+
+    private IEnumerable<IssueIssuedHeaderPersonLineDraft> InvitationPeopleToAdd =>
+        _draft?.People.Where(person => !person.Include) ?? Array.Empty<IssueIssuedHeaderPersonLineDraft>();
+
+    private IEnumerable<IssueIssuedHeaderPersonLineDraft> InvitationItemsAdded =>
+        _draft?.People.Where(person => person.Include) ?? Array.Empty<IssueIssuedHeaderPersonLineDraft>();
 
     private IEnumerable<IssueIssuedHeaderPersonLineDraft> WorkPermitPeopleToAdd =>
         WorkPermitPeopleInOrder.Where(person => person.IsEmployee && !person.Include);
@@ -1539,7 +1815,7 @@
         _actionError = null;
         _saveMessage = null;
         ReviewField("header:borderZone");
-        return Task.CompletedTask;
+        return InvitationPeopleOnly ? SaveInvitationHeaderFieldsAsync() : Task.CompletedTask;
     }
 
     private void CapturePristine()
@@ -1672,6 +1948,10 @@
         ReviewField("header:date");
         if (WorkPermitPeopleOnly)
             await SaveWorkPermitHeaderFieldsAsync();
+        if (InvitationPeopleOnly)
+            await SaveInvitationHeaderFieldsAsync();
+        if (RejectionPeopleOnly)
+            await SaveRejectionHeaderFieldsAsync();
     }
 
     private async Task OnWorkPermitHeaderNumberBlur()
@@ -1679,6 +1959,10 @@
         ReviewField("header:number");
         if (WorkPermitPeopleOnly)
             await SaveWorkPermitHeaderFieldsAsync();
+        if (InvitationPeopleOnly)
+            await SaveInvitationHeaderFieldsAsync();
+        if (RejectionPeopleOnly)
+            await SaveRejectionHeaderFieldsAsync();
     }
 
     private async Task SaveWorkPermitHeaderFieldsAsync()
@@ -1713,6 +1997,325 @@
         finally
         {
             _busy = false;
+        }
+    }
+
+    private Task OnInvitationSplitHeaderChanged(string key)
+    {
+        ReviewField(key);
+        return SaveInvitationHeaderFieldsAsync();
+    }
+
+    private Task OnInvitationWindowChanged() => SaveInvitationHeaderFieldsAsync();
+
+    private async Task SaveInvitationHeaderFieldsAsync()
+    {
+        if (!InvitationPeopleOnly || _draft?.ExistingHeaderId is not Guid headerId || headerId == Guid.Empty || _busy)
+            return;
+
+        ApplyBoundFieldsToDraft();
+        _busy = true;
+        _actionError = null;
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var result = IssueIssuedHeaderComposeService.UpdateInvitationHeader(objectSpace, headerId, _draft);
+            if (!result.Succeeded)
+            {
+                _actionError = result.ErrorMessage;
+                return;
+            }
+
+            if (WorkspaceActions != null)
+                await WorkspaceActions.NotifyWorkspaceChangedAsync();
+        }
+        catch (Exception ex)
+        {
+            _actionError = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void OpenInvitationPerson(IssueIssuedHeaderPersonLineDraft person)
+    {
+        _actionError = null;
+        _invPickingPerson = false;
+        _invPersonDialog = person;
+    }
+
+    private void StartAddInvitationPerson()
+    {
+        var people = InvitationPeopleToAdd.ToList();
+        var first = people.FirstOrDefault();
+        if (first == null)
+            return;
+        OpenInvitationPerson(first);
+        _invPickingPerson = people.Count > 1;
+    }
+
+    private void OnAddInvitationPersonChanged(ChangeEventArgs e)
+    {
+        if (!Guid.TryParse(e.Value?.ToString(), out var personId))
+            return;
+        var person = _draft?.People.FirstOrDefault(p => p.PersonId == personId);
+        if (person == null)
+            return;
+        _invPersonDialog = person;
+    }
+
+    private void AskRemoveInvitationItem(IssueIssuedHeaderPersonLineDraft person)
+    {
+        _invItemDeletePersonId = person.PersonId;
+        _invItemDeleteMessage = VisaUiMessages.Format(
+            "ApplicationProfileInstance.Workspace.ConfirmDelete",
+            person.PersonName);
+        _invItemDeleteVisible = true;
+    }
+
+    private void CancelRemoveInvitationItem() => _invItemDeleteVisible = false;
+
+    private async Task ConfirmRemoveInvitationItemAsync()
+    {
+        var personId = _invItemDeletePersonId;
+        _invItemDeleteVisible = false;
+        if (_draft?.ExistingHeaderId is not Guid headerId || personId == Guid.Empty || _busy)
+            return;
+
+        _busy = true;
+        _actionError = null;
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var result = IssueIssuedHeaderComposeService.RemoveInvitationPerson(objectSpace, headerId, personId);
+            if (!result.Succeeded)
+            {
+                _actionError = result.ErrorMessage;
+                return;
+            }
+
+            LoadDraft();
+            if (WorkspaceActions != null)
+                await WorkspaceActions.NotifyWorkspaceChangedAsync();
+        }
+        catch (Exception ex)
+        {
+            _actionError = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void CancelInvitationPersonDialog()
+    {
+        _invPersonDialog = null;
+        _invPickingPerson = false;
+    }
+
+    private async Task SaveInvitationPersonDialogAsync()
+    {
+        if (_invDialogSaving || _busy)
+            return;
+
+        var edit = _invPersonDialog;
+        if (edit == null || _draft?.ExistingHeaderId is not Guid headerId || headerId == Guid.Empty)
+        {
+            CancelInvitationPersonDialog();
+            return;
+        }
+
+        if (edit.Include)
+        {
+            CancelInvitationPersonDialog();
+            return;
+        }
+
+        _invDialogSaving = true;
+        _actionError = null;
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var result = IssueIssuedHeaderComposeService.AddInvitationPerson(objectSpace, headerId, edit.PersonId);
+            if (!result.Succeeded)
+            {
+                _actionError = result.ErrorMessage;
+                return;
+            }
+
+            CancelInvitationPersonDialog();
+            LoadDraft();
+            if (WorkspaceActions != null)
+                await WorkspaceActions.NotifyWorkspaceChangedAsync();
+        }
+        catch (Exception ex)
+        {
+            _actionError = ex.Message;
+        }
+        finally
+        {
+            _invDialogSaving = false;
+        }
+    }
+
+    private async Task SaveRejectionHeaderFieldsAsync()
+    {
+        if (!RejectionPeopleOnly || _draft?.ExistingHeaderId is not Guid headerId || headerId == Guid.Empty || _busy)
+            return;
+
+        ApplyBoundFieldsToDraft();
+        _busy = true;
+        _actionError = null;
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var result = IssueIssuedHeaderComposeService.UpdateRejectionHeader(
+                objectSpace,
+                headerId,
+                _draft.HeaderNumber,
+                _draft.PrimaryDate,
+                _draft.Reason);
+            if (!result.Succeeded)
+            {
+                _actionError = result.ErrorMessage;
+                return;
+            }
+
+            if (WorkspaceActions != null)
+                await WorkspaceActions.NotifyWorkspaceChangedAsync();
+        }
+        catch (Exception ex)
+        {
+            _actionError = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void OpenRejectionPerson(IssueIssuedHeaderPersonLineDraft person)
+    {
+        _actionError = null;
+        _rejPickingPerson = false;
+        _rejPersonDialog = person;
+    }
+
+    private void StartAddRejectionPerson()
+    {
+        var people = RejectionPeopleToAdd.ToList();
+        var first = people.FirstOrDefault();
+        if (first == null)
+            return;
+        OpenRejectionPerson(first);
+        _rejPickingPerson = people.Count > 1;
+    }
+
+    private void OnAddRejectionPersonChanged(ChangeEventArgs e)
+    {
+        if (!Guid.TryParse(e.Value?.ToString(), out var personId))
+            return;
+        var person = _draft?.People.FirstOrDefault(p => p.PersonId == personId);
+        if (person == null)
+            return;
+        _rejPersonDialog = person;
+    }
+
+    private void AskRemoveRejectionItem(IssueIssuedHeaderPersonLineDraft person)
+    {
+        _rejItemDeletePersonId = person.PersonId;
+        _rejItemDeleteMessage = VisaUiMessages.Format(
+            "ApplicationProfileInstance.Workspace.ConfirmDelete",
+            person.PersonName);
+        _rejItemDeleteVisible = true;
+    }
+
+    private void CancelRemoveRejectionItem() => _rejItemDeleteVisible = false;
+
+    private async Task ConfirmRemoveRejectionItemAsync()
+    {
+        var personId = _rejItemDeletePersonId;
+        _rejItemDeleteVisible = false;
+        if (_draft?.ExistingHeaderId is not Guid headerId || personId == Guid.Empty || _busy)
+            return;
+
+        _busy = true;
+        _actionError = null;
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var result = IssueIssuedHeaderComposeService.RemoveRejectionPerson(objectSpace, headerId, personId);
+            if (!result.Succeeded)
+            {
+                _actionError = result.ErrorMessage;
+                return;
+            }
+
+            LoadDraft();
+            if (WorkspaceActions != null)
+                await WorkspaceActions.NotifyWorkspaceChangedAsync();
+        }
+        catch (Exception ex)
+        {
+            _actionError = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void CancelRejectionPersonDialog()
+    {
+        _rejPersonDialog = null;
+        _rejPickingPerson = false;
+    }
+
+    private async Task SaveRejectionPersonDialogAsync()
+    {
+        if (_rejDialogSaving || _busy)
+            return;
+
+        var edit = _rejPersonDialog;
+        if (edit == null || _draft?.ExistingHeaderId is not Guid headerId || headerId == Guid.Empty)
+        {
+            CancelRejectionPersonDialog();
+            return;
+        }
+
+        if (edit.Include)
+        {
+            CancelRejectionPersonDialog();
+            return;
+        }
+
+        _rejDialogSaving = true;
+        _actionError = null;
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var result = IssueIssuedHeaderComposeService.AddRejectionPerson(objectSpace, headerId, edit.PersonId);
+            if (!result.Succeeded)
+            {
+                _actionError = result.ErrorMessage;
+                return;
+            }
+
+            CancelRejectionPersonDialog();
+            LoadDraft();
+            if (WorkspaceActions != null)
+                await WorkspaceActions.NotifyWorkspaceChangedAsync();
+        }
+        catch (Exception ex)
+        {
+            _actionError = ex.Message;
+        }
+        finally
+        {
+            _rejDialogSaving = false;
         }
     }
 
@@ -2039,7 +2642,7 @@
         }
     }
 
-    private Task RequestCloseFromChrome() => IssuedCompose.RequestHostCloseAsync();
+    private Task RequestCloseFromChrome() => ClosePanelAsync();
 
     private string HeaderRibbonToken()
     {
