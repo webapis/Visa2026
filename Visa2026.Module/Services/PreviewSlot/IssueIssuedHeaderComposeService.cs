@@ -1256,6 +1256,96 @@ public static partial class IssueIssuedHeaderComposeService
         };
     }
 
+    /// <summary>
+    /// Saves the work-permit header only. People are added afterwards, one item dialog at a time.
+    /// </summary>
+    public static IssueIssuedHeaderCreateResult CreateWorkPermitHeader(
+        IObjectSpace objectSpace,
+        Guid applicationProfileInstanceId,
+        string? headerNumber,
+        DateTime issuedDate)
+    {
+        if (objectSpace == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Compose session is not available.",
+            };
+        }
+
+        if (string.IsNullOrWhiteSpace(headerNumber))
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Work permit number is required.",
+            };
+        }
+
+        var instance = objectSpace.GetObjectByKey<ApplicationProfileInstance>(applicationProfileInstanceId);
+        if (instance == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Application profile instance was not found.",
+            };
+        }
+
+        if (!ApplicationTypeCapabilities.CanIssueWorkPermit(instance))
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "ApplicationProfileInstance must be a type that can issue a work permit.",
+            };
+        }
+
+        if (!ApplicationProcessNumberHelper.TryRequireForIssued(instance, out var processNumberError))
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = processNumberError,
+            };
+        }
+
+        var already = objectSpace.GetObjectsQuery<WorkPermit>()
+            .Any(w => w.ApplicationProfileInstance != null
+                && w.ApplicationProfileInstance.ID == instance.ID);
+        if (already)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "This case already has a work permit.",
+            };
+        }
+
+        var draft = new IssueIssuedHeaderComposeDraft
+        {
+            Kind = IssueIssuedHeaderKind.WorkPermit,
+            ApplicationProfileInstanceId = instance.ID,
+            HeaderNumber = headerNumber.Trim(),
+            PrimaryDate = issuedDate == default ? DateTime.Today : issuedDate.Date,
+        };
+
+        try
+        {
+            using (WorkPermitIssuedRosterItemsHelper.SuppressRosterFill())
+                return CreateWorkPermit(objectSpace, instance, draft, new List<IssueIssuedHeaderPersonLineDraft>());
+        }
+        catch (Exception ex)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = ex.Message,
+            };
+        }
+    }
+
     private static IssueIssuedHeaderCreateResult CreateWorkPermit(
         IObjectSpace objectSpace,
         ApplicationProfileInstance instance,
@@ -1887,6 +1977,123 @@ public static partial class IssueIssuedHeaderComposeService
                 PassportNumber = i.Passport?.PassportNumber?.Trim() ?? string.Empty,
                 CanIssueVisa = !IssuedDocumentLifecycle.IsClosedOrUsed(i) && i.Passport != null,
             }).ToList(),
+        };
+    }
+
+    public static IssueIssuedHeaderCreateResult UpdateWorkPermitHeader(
+        IObjectSpace objectSpace,
+        Guid headerId,
+        string? headerNumber,
+        DateTime issuedDate)
+    {
+        if (objectSpace == null || headerId == Guid.Empty)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Edit session is not available.",
+            };
+        }
+
+        if (string.IsNullOrWhiteSpace(headerNumber))
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Work permit number is required.",
+            };
+        }
+
+        var workPermit = objectSpace.GetObjectByKey<WorkPermit>(headerId);
+        if (workPermit == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Work permit was not found.",
+            };
+        }
+
+        workPermit.WorkPermitNumber = headerNumber.Trim();
+        workPermit.IssuedDate = issuedDate == default ? DateTime.Today : issuedDate.Date;
+        try
+        {
+            using (WorkPermitIssuedRosterItemsHelper.SuppressRosterFill())
+                objectSpace.CommitChanges();
+        }
+        catch (Exception ex)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = ex.Message,
+            };
+        }
+
+        return new IssueIssuedHeaderCreateResult
+        {
+            Succeeded = true,
+            HeaderId = workPermit.ID,
+            HeaderCaption = workPermit.WorkPermitNumber,
+        };
+    }
+
+    public static IssueIssuedHeaderCreateResult RemoveWorkPermitPerson(
+        IObjectSpace objectSpace,
+        Guid headerId,
+        Guid personId)
+    {
+        if (objectSpace == null || headerId == Guid.Empty || personId == Guid.Empty)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Edit session is not available.",
+            };
+        }
+
+        var workPermit = objectSpace.GetObjectByKey<WorkPermit>(headerId);
+        if (workPermit == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Work permit was not found.",
+            };
+        }
+
+        var item = workPermit.WorkPermitItems?
+            .FirstOrDefault(i => i.Person != null && i.Person.ID == personId);
+        if (item == null)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "Work permit item was not found.",
+            };
+        }
+
+        workPermit.WorkPermitItems!.Remove(item);
+        objectSpace.Delete(item);
+        try
+        {
+            using (WorkPermitIssuedRosterItemsHelper.SuppressRosterFill())
+                objectSpace.CommitChanges();
+        }
+        catch (Exception ex)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = ex.Message,
+            };
+        }
+
+        return new IssueIssuedHeaderCreateResult
+        {
+            Succeeded = true,
+            HeaderId = workPermit.ID,
+            HeaderCaption = workPermit.WorkPermitNumber,
         };
     }
 

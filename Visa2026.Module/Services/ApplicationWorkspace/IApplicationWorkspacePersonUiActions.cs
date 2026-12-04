@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 
 namespace Visa2026.Module.Services.ApplicationWorkspace;
 
@@ -9,6 +10,9 @@ public interface IApplicationWorkspacePersonUiActions
 {
     event Action? WorkspaceChanged;
 
+    /// <summary>Refresh the open case and complete when the new snapshot is loaded.</summary>
+    event Func<Task>? WorkspaceRefreshAsync;
+
     bool IsAvailable { get; }
 
     void LinkPerson();
@@ -16,4 +20,6 @@ public interface IApplicationWorkspacePersonUiActions
     void UnlinkPerson();
 
     void NotifyWorkspaceChanged();
+
+    Task NotifyWorkspaceChangedAsync();
 }

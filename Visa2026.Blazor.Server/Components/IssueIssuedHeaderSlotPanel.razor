@@ -34,24 +34,8 @@
         </div>
     </div>
 
-    @if (_draft != null)
-    {
-        <DetailRecordRibbon @ref="_ribbon"
-                            RecordTitle="@RibbonTitle"
-                            IsDirty="@RibbonDirty"
-                            CanSave="@CanPersist"
-                            CanCreate="true"
-                            CanDelete="true"
-                            HoldFocus="false"
-                            IsBusy="@_busy"
-                            TrySave="TrySaveAsync"
-                            CloseRequested="ClosePanelAsync"
-                            NewRequested="StartNewAsync"
-                            DeleteRequested="DeleteFromRibbonAsync" />
-    }
-
     <div class="resminamalar-slot-panel__body">
-        <div class="resminamalar-slot-panel__catalog issue-issued-header-slot">
+        <div class="resminamalar-slot-panel__catalog issue-issued-header-slot @(WorkPermitPeopleOnly ? "issue-issued-header-slot--wp-split" : null)">
             @if (_loadError != null)
             {
                 <p class="issue-issued-header-slot__error">@_loadError</p>
@@ -68,18 +52,22 @@
                         @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.WpBanner")
                     </p>
                 }
-                @if (UseFieldCues)
+                @if (UseFieldCues && !WorkPermitPeopleOnly)
                 {
                     <IssueComposeFieldCueLegend />
                 }
-                <section class="issue-issued-header-slot__section">
-                    <h3 class="issue-issued-header-slot__section-title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Header")</h3>
+                <section class="issue-issued-header-slot__section @(WorkPermitPeopleOnly ? "wp-split-permit" : null)">
+                    <h3 class="issue-issued-header-slot__section-title">@(WorkPermitPeopleOnly ? ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.WorkPermit") : ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Header"))</h3>
+                    @if (WorkPermitPeopleOnly && !string.IsNullOrWhiteSpace(_draft.ApplicationCaption))
+                    {
+                        <p class="issue-issued-header-slot__muted">Linked to @_draft.ApplicationCaption</p>
+                    }
                     <div class="issue-issued-header-slot__grid">
                         <label class="issue-issued-header-slot__field @(HeaderCueClass("header:number", true, IssueComposeFieldCue.HasText(_draft.HeaderNumber)))">
                             <span>@NumberLabel</span>
                             <input class="issue-issued-header-slot__input"
                                    @bind="_draft.HeaderNumber"
-                                   @onfocusout='() => ReviewField("header:number")' />
+                                   @onfocusout="OnWorkPermitHeaderNumberBlur" />
                         </label>
                         <label class="issue-issued-header-slot__field @(HeaderCueClass("header:date", true, IssueComposeFieldCue.HasDate(_primaryDate)))">
                             <span>@PrimaryDateLabel</span>
@@ -219,7 +207,8 @@
                                                 {
                                                     <button type="button"
                                                             class="issue-issued-header-slot__link-btn"
-                                                            @onclick="() => SetInclude(person, false)">
+                                                            @onclick="() => SetInclude(person, false)"
+                                                            @onclick:stopPropagation="true">
                                                         Remove
                                                     </button>
                                                 }
@@ -276,6 +265,75 @@
                         </section>
                     }
                 }
+                else if (_draft.Kind == IssueIssuedHeaderKind.WorkPermit && _draft.IsEditMode)
+                {
+                    <section class="issue-issued-header-slot__section wp-split-items">
+                        <div class="issue-issued-header-slot__section-head">
+                            <h3 class="issue-issued-header-slot__section-title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWorkPermit")</h3>
+                            <span class="issue-issued-header-slot__muted">@WorkPermitItemsAdded.Count()</span>
+                        </div>
+                        @if (_wpItemDeleteVisible)
+                        {
+                            <div class="wp-split-confirm" role="dialog" aria-labelledby="wp-split-confirm-title">
+                                <h4 id="wp-split-confirm-title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")</h4>
+                                <p>@_wpItemDeleteMessage</p>
+                                <div class="wp-split-confirm__actions">
+                                    <button type="button" class="issue-issued-header-slot__btn" @onclick="CancelRemoveWorkPermitItem">
+                                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Cancel")
+                                    </button>
+                                    <button type="button" class="issue-issued-header-slot__btn wp-split-confirm__delete" @onclick="ConfirmRemoveWorkPermitItemAsync">
+                                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                        @if (!WorkPermitItemsAdded.Any())
+                        {
+                            <p class="issue-issued-header-slot__muted">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.NoEmployees")</p>
+                        }
+                        else
+                        {
+                            <ul class="wp-split-item-list">
+                                @foreach (var person in WorkPermitItemsAdded)
+                                {
+                                    <li class="wp-split-item" @key="@($"{_boundOccupantKey}:wp-item:{person.PersonId:N}")">
+                                        <button type="button"
+                                                class="cw-issued-list__icon"
+                                                title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
+                                                @onclick="() => OpenWorkPermitPerson(person)">
+                                            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                <path d="M11.4 2.2a1.4 1.4 0 0 1 2 2L6.2 11.4 3.2 12.4l1-3 7.2-7.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                                                <path d="M10.2 3.4l2.4 2.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                                            </svg>
+                                        </button>
+                                        <button type="button"
+                                                class="cw-issued-list__icon cw-issued-list__icon--delete"
+                                                title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
+                                                @onclick="() => AskRemoveWorkPermitItem(person)">
+                                            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                <path d="M3.2 4.4h9.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                                                <path d="M6.2 4.4V3.1h3.6v1.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                                                <path d="M4.4 4.4l.6 8.2h6l.6-8.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                                            </svg>
+                                        </button>
+                                        <div class="wp-split-item__who">
+                                            <strong>@person.PersonName</strong>
+                                            <span>@(string.IsNullOrWhiteSpace(person.ItemNumber) ? "—" : person.ItemNumber)</span>
+                                        </div>
+                                        <span>@WorkPermitPeriod(person)</span>
+                                        <span>@ShortLocations(person.WorkPermittedLocations)</span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        <button type="button"
+                                class="wp-split-add"
+                                disabled="@(!WorkPermitPeopleToAdd.Any() || _busy)"
+                                @onclick="StartAddWorkPermitPerson">
+                            @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.AddPerson")
+                        </button>
+                    </section>
+                }
                 else if (_draft.Kind == IssueIssuedHeaderKind.WorkPermit)
                 {
                     <section class="issue-issued-header-slot__section">
@@ -283,11 +341,7 @@
                             <h3 class="issue-issued-header-slot__section-title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWorkPermit")</h3>
                             <span class="issue-issued-header-slot__muted">@ApplicationProfileLocalization.Format("ApplicationProfileInstance.Issued.ReadyOf", SelectedReadyCount, SelectedCount)</span>
                         </div>
-                        <div class="issue-issued-header-slot__people-actions">
-                            <button type="button" class="issue-issued-header-slot__link-btn" @onclick="SelectAllReady">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.SelectAllReady")</button>
-                            <button type="button" class="issue-issued-header-slot__link-btn" @onclick="SelectNone">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.SelectNone")</button>
-                        </div>
-                        @if (_draft.People.Count == 0)
+                        @if (!WorkPermitPeopleInOrder.Any(person => person.Include || !person.IncludeLocked))
                         {
                             <p class="issue-issued-header-slot__muted">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.NoEmployees")</p>
                         }
@@ -296,7 +350,6 @@
                             <table class="issue-issued-header-slot__table" @key="@($"{_boundOccupantKey}:wp-list")">
                                 <thead>
                                     <tr>
-                                        <th></th>
                                         <th>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Person")</th>
                                         <th>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.ItemWorkPermitNumber")</th>
                                         <th>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Start")</th>
@@ -305,17 +358,11 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var person in WorkPermitPeopleInOrder)
+                                    @foreach (var person in WorkPermitPeopleInOrder.Where(person => person.Include || !person.IncludeLocked))
                                     {
                                         <tr @key="@($"{_boundOccupantKey}:wp:{person.PersonId:N}")"
                                             class="@WorkPermitRowClass(person)"
                                             @onclick="() => OpenWorkPermitPerson(person)">
-                                            <td @onclick:stopPropagation="true">
-                                                <input type="checkbox"
-                                                       disabled="@person.IncludeLocked"
-                                                       checked="@person.Include"
-                                                       @onchange="e => ToggleInclude(person, e)" />
-                                            </td>
                                             <td>@person.PersonName</td>
                                             <td>@(string.IsNullOrWhiteSpace(person.ItemNumber) ? "—" : person.ItemNumber)</td>
                                             <td>@WorkPermitPeriod(person)</td>
@@ -341,25 +388,17 @@
                             <h3 class="issue-issued-header-slot__section-title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWorkPermit")</h3>
                             <span class="issue-issued-header-slot__muted">@ApplicationProfileLocalization.Format("ApplicationProfileInstance.Issued.ReadyOf", SelectedReadyCount, SelectedCount)</span>
                         </div>
-                        <div class="issue-issued-header-slot__people-actions">
-                            <button type="button" class="issue-issued-header-slot__link-btn" @onclick="SelectAllReady">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.SelectAllReady")</button>
-                            <button type="button" class="issue-issued-header-slot__link-btn" @onclick="SelectNone">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.SelectNone")</button>
-                        </div>
-                        @if (_draft.People.Count == 0)
+                        @if (!WorkPermitPeopleInOrder.Any(person => person.Include || !person.IncludeLocked))
                         {
                             <p class="issue-issued-header-slot__muted">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.NoEmployees")</p>
                         }
                         else
                         {
-                            @foreach (var person in WorkPermitPeopleInOrder)
+                            @foreach (var person in WorkPermitPeopleInOrder.Where(person => person.Include || !person.IncludeLocked))
                             {
                                 var cardClass = "issue-issued-visa-slot__card";
                                 <article class="@cardClass" @key="@($"{_boundOccupantKey}:wp:{person.PersonId:N}")">
-                                    <div class="issue-issued-visa-slot__card-head">
-                                        <input type="checkbox"
-                                               disabled="@person.IncludeLocked"
-                                               checked="@person.Include"
-                                               @onchange="e => ToggleInclude(person, e)" />
+                                    <div class="issue-issued-visa-slot__card-head" @onclick="() => IncludePersonFromRow(person)">
                                         <span class="issue-issued-visa-slot__avatar">@Initials(person.PersonName)</span>
                                         <span class="issue-issued-visa-slot__person">@person.PersonName</span>
                                         @if (!person.IsReady)
@@ -368,7 +407,7 @@
                                         }
                                         else if (person.Include && !_draft.IsEditMode && !person.IncludeLocked)
                                         {
-                                            <button type="button" class="issue-issued-header-slot__link-btn" @onclick="() => SetInclude(person, false)">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Remove")</button>
+                                            <button type="button" class="issue-issued-header-slot__link-btn" @onclick="() => SetInclude(person, false)" @onclick:stopPropagation="true">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Remove")</button>
                                         }
                                     </div>
                                     @if (person.Include)
@@ -463,27 +502,19 @@
                             <h3 class="issue-issued-header-slot__section-title">@PeopleOnRecordTitle</h3>
                             <span class="issue-issued-header-slot__muted">@ApplicationProfileLocalization.Format("ApplicationProfileInstance.Issued.ReadyOf", SelectedReadyCount, SelectedCount)</span>
                         </div>
-                        <div class="issue-issued-header-slot__people-actions">
-                            <button type="button" class="issue-issued-header-slot__link-btn" @onclick="SelectAllReady">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.SelectAllReady")</button>
-                            <button type="button" class="issue-issued-header-slot__link-btn" @onclick="SelectNone">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.SelectNone")</button>
-                        </div>
-                        @if (_draft.People.Count == 0)
+                        @if (!_draft.People.Any(person => person.Include || !person.IncludeLocked))
                         {
                             <p class="issue-issued-header-slot__muted">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.NoPeopleRoster")</p>
                         }
                         else
                         {
-                            @foreach (var person in _draft.People)
+                            @foreach (var person in _draft.People.Where(person => person.Include || !person.IncludeLocked))
                             {
                                 var cardClass = !person.Include
                                     ? "issue-issued-visa-slot__card issue-issued-visa-slot__card--off"
                                     : "issue-issued-visa-slot__card";
                                 <article class="@cardClass" @key="@($"{_boundOccupantKey}:bz:{person.PersonId:N}")">
-                                    <div class="issue-issued-visa-slot__card-head">
-                                        <input type="checkbox"
-                                               disabled="@person.IncludeLocked"
-                                               checked="@person.Include"
-                                               @onchange="e => ToggleInclude(person, e)" />
+                                    <div class="issue-issued-visa-slot__card-head" @onclick="() => IncludePersonFromRow(person)">
                                         <span class="issue-issued-visa-slot__avatar">@Initials(person.PersonName)</span>
                                         <span class="issue-issued-visa-slot__person">@person.PersonName</span>
                                         @if (!person.IsReady)
@@ -492,7 +523,7 @@
                                         }
                                         else if (person.Include && !_draft.IsEditMode && !person.IncludeLocked)
                                         {
-                                            <button type="button" class="issue-issued-header-slot__link-btn" @onclick="() => SetInclude(person, false)">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Remove")</button>
+                                            <button type="button" class="issue-issued-header-slot__link-btn" @onclick="() => SetInclude(person, false)" @onclick:stopPropagation="true">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Remove")</button>
                                         }
                                     </div>
                                     @if (person.Include)
@@ -548,11 +579,7 @@
                         <h3 class="issue-issued-header-slot__section-title">@PeopleOnRecordTitle</h3>
                         <span class="issue-issued-header-slot__muted">@ApplicationProfileLocalization.Format("ApplicationProfileInstance.Issued.ReadyOf", SelectedReadyCount, SelectedCount)</span>
                     </div>
-                    <div class="issue-issued-header-slot__people-actions">
-                        <button type="button" class="issue-issued-header-slot__link-btn" @onclick="SelectAllReady">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.SelectAllReady")</button>
-                        <button type="button" class="issue-issued-header-slot__link-btn" @onclick="SelectNone">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.SelectNone")</button>
-                    </div>
-                    @if (_draft.People.Count == 0)
+                    @if (!_draft.People.Any(person => person.Include || !person.IncludeLocked))
                     {
                         <p class="issue-issued-header-slot__muted">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.NoPeopleRoster")</p>
                     }
@@ -561,25 +588,17 @@
                         <table class="issue-issued-header-slot__table" @key="@(_boundOccupantKey ?? _draft.HeaderNumber)">
                             <thead>
                                 <tr>
-                                    <th class="issue-issued-header-slot__check-col"></th>
                                     <th>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Person")</th>
                                     <th>@ApplicationProfileLocalization.Msg("ApplicationProfile.Person.Passport")</th>
                                     <th>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Status")</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach (var person in _draft.People)
+                                @foreach (var person in _draft.People.Where(person => person.Include || !person.IncludeLocked))
                                 {
-                                    var disabled = person.IncludeLocked;
                                     <tr @key="@($"{_boundOccupantKey}:{person.PersonId:N}:{person.Include}:{person.StatusCaption}")"
-                                        class="@(person.IsReady ? null : "issue-issued-header-slot__row--warn") @(disabled && !person.Include ? "issue-issued-header-slot__row--disabled" : null)">
-                                        <td>
-                                            <input type="checkbox"
-                                                   @key="@($"{_boundOccupantKey}:{person.PersonId:N}:chk:{person.Include}")"
-                                                   checked="@person.Include"
-                                                   disabled="@disabled"
-                                                   @onchange="e => ToggleInclude(person, e)" />
-                                        </td>
+                                        class="@(person.IsReady ? null : "issue-issued-header-slot__row--warn") @(person.Include ? "is-selected" : null)"
+                                        @onclick="() => IncludePersonFromRow(person)">
                                         <td>
                                             @person.PersonName
                                         </td>
@@ -599,7 +618,7 @@
                 </section>
                 }
 
-                <section class="issue-issued-header-slot__section">
+                <section class="issue-issued-header-slot__section @(WorkPermitPeopleOnly ? "wp-split-copy" : null)">
                     <div class="issue-issued-header-slot__section-head">
                         <h3 class="issue-issued-header-slot__section-title">@CopySectionTitle</h3>
                         <span class="issue-issued-header-slot__muted">@CopyFileCountLabel</span>
@@ -698,6 +717,20 @@
                         </svg>
                     </button>
                 </header>
+                @if (_wpPickingPerson)
+                {
+                    <label class="issue-issued-header-slot__field">
+                        <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Person")</span>
+                        <select class="issue-issued-header-slot__input"
+                                value="@editPerson.PersonId.ToString("D")"
+                                @onchange="OnAddWorkPermitPersonChanged">
+                            @foreach (var candidate in WorkPermitPeopleToAdd)
+                            {
+                                <option value="@candidate.PersonId.ToString("D")">@candidate.PersonName</option>
+                            }
+                        </select>
+                    </label>
+                }
                 <div class="issue-issued-header-slot__grid">
                     <label class="issue-issued-header-slot__field @(WpCueClass(editPerson, "itemNumber", true, IssueComposeFieldCue.HasText(editPerson.ItemNumber)))">
                         <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.ItemWorkPermitNumber")</span>
@@ -755,12 +788,24 @@
                 {
                     <p class="issue-issued-visa-slot__note">@editPerson.DatePrefillNote</p>
                 }
+                @if (!string.IsNullOrWhiteSpace(_actionError))
+                {
+                    <p class="issue-issued-header-slot__error">@_actionError</p>
+                }
                 <footer class="issue-issued-wp-dialog__actions">
                     <button type="button" class="issue-issued-header-slot__btn" @onclick="CancelWorkPermitPersonDialog">
                         @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Cancel")
                     </button>
-                    <button type="button" class="issue-issued-header-slot__btn issue-issued-header-slot__btn--primary" @onclick="KeepWorkPermitPersonDialog">
-                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.KeepItem")
+                    <button type="button"
+                            class="issue-issued-header-slot__btn issue-issued-header-slot__btn--primary @(_wpDialogSaving ? "is-saving" : null)"
+                            aria-busy="@(_wpDialogSaving ? "true" : "false")"
+                            disabled="@_wpDialogSaving"
+                            @onclick="SaveWorkPermitPersonDialogAsync">
+                        @if (_wpDialogSaving)
+                        {
+                            <span class="issue-issued-header-slot__btn-spin" role="status" aria-hidden="true"></span>
+                        }
+                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Save")
                     </button>
                 </footer>
             </div>
@@ -768,13 +813,17 @@
     }
 </div>
 
+@implements IDisposable
 @code {
+    private readonly Guid _composeOwner = Guid.NewGuid();
+
     [Parameter] public IssueIssuedHeaderSlotRequest? Request { get; set; }
     [Parameter] public EventCallback CloseRequested { get; set; }
 
     [Inject] private INonSecuredObjectSpaceFactory ObjectSpaceFactory { get; set; } = null!;
     [Inject] private IVisaPreviewSlotService SlotService { get; set; } = null!;
     [Inject] private IApplicationWorkspacePersonUiActions? WorkspaceActions { get; set; }
+    [Inject] private IssuedComposeRibbonBridge IssuedCompose { get; set; } = null!;
 
     private readonly Dictionary<string, IReadOnlyList<CaseAddressAutocomplete.SavedEntry>> _issuedLocCache = new(StringComparer.Ordinal);
 
@@ -840,7 +889,6 @@
     private string? _saveMessage;
     private string? _boundOccupantKey;
     private bool _busy;
-    private DetailRecordRibbon? _ribbon;
     private Guid? _sessionHeaderId;
     private Guid? _loadedExistingHeaderId;
     private DateTime _primaryDate = DateTime.Today;
@@ -860,6 +908,11 @@
     private IssueIssuedHeaderPersonLineDraft? _workPermitPersonDialog;
     private ElementReference _wpDialog;
     private bool _wpDialogFocus;
+    private bool _wpDialogSaving;
+    private bool _wpPickingPerson;
+    private bool _wpItemDeleteVisible;
+    private Guid _wpItemDeletePersonId;
+    private string _wpItemDeleteMessage = string.Empty;
     private readonly HashSet<string> _reviewedFields = new(StringComparer.Ordinal);
     private readonly HashSet<string> _defaultFields = new(StringComparer.Ordinal);
 
@@ -909,6 +962,16 @@
                 .ThenBy(p => p.PersonName, StringComparer.CurrentCultureIgnoreCase);
         }
     }
+
+    /// <summary>Saved work permit: the right side lists people who are not on it yet.</summary>
+    private bool WorkPermitPeopleOnly =>
+        _draft?.Kind == IssueIssuedHeaderKind.WorkPermit && _draft.IsEditMode;
+
+    private IEnumerable<IssueIssuedHeaderPersonLineDraft> WorkPermitPeopleToAdd =>
+        WorkPermitPeopleInOrder.Where(person => person.IsEmployee && !person.Include);
+
+    private IEnumerable<IssueIssuedHeaderPersonLineDraft> WorkPermitItemsAdded =>
+        WorkPermitPeopleInOrder.Where(person => person.IsEmployee && person.Include);
 
     private string CopySectionTitle => ApplicationProfileLocalization.Format(
         "ApplicationProfileInstance.Issued.Copy",
@@ -1042,8 +1105,28 @@
         LoadDraft();
     }
 
+    private bool _disposed;
+
+    public void Dispose()
+    {
+        _disposed = true;
+        IssuedCompose.Clear(_composeOwner);
+    }
+
+    private string? _publishedRibbon;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_disposed)
+            return;
+
+        var token = HeaderRibbonToken();
+        if (!string.Equals(token, _publishedRibbon, StringComparison.Ordinal))
+        {
+            _publishedRibbon = token;
+            PublishRibbon();
+        }
+
         if (!_wpDialogFocus || _workPermitPersonDialog == null)
             return;
         _wpDialogFocus = false;
@@ -1060,6 +1143,7 @@
     private void OpenWorkPermitPerson(IssueIssuedHeaderPersonLineDraft person)
     {
         _actionError = null;
+        _wpPickingPerson = false;
         if (_workPermitPersonDialog?.PersonId == person.PersonId)
             return;
         _workPermitPersonDialog = CloneWorkPermitPerson(person);
@@ -1067,16 +1151,85 @@
         _wpDialogFocus = true;
     }
 
+    private void StartAddWorkPermitPerson()
+    {
+        var people = WorkPermitPeopleToAdd.ToList();
+        var first = people.FirstOrDefault();
+        if (first == null)
+            return;
+        OpenWorkPermitPerson(first);
+        _wpPickingPerson = people.Count > 1;
+    }
+
+    private void OnAddWorkPermitPersonChanged(ChangeEventArgs e)
+    {
+        if (!Guid.TryParse(e.Value?.ToString(), out var personId))
+            return;
+        var person = _draft?.People.FirstOrDefault(p => p.PersonId == personId);
+        if (person == null)
+            return;
+        _workPermitPersonDialog = CloneWorkPermitPerson(person);
+        _openWorkPermitPersonId = person.PersonId;
+    }
+
+    private void AskRemoveWorkPermitItem(IssueIssuedHeaderPersonLineDraft person)
+    {
+        _wpItemDeletePersonId = person.PersonId;
+        _wpItemDeleteMessage = VisaUiMessages.Format(
+            "ApplicationProfileInstance.Workspace.ConfirmDelete",
+            person.PersonName);
+        _wpItemDeleteVisible = true;
+    }
+
+    private void CancelRemoveWorkPermitItem() => _wpItemDeleteVisible = false;
+
+    private async Task ConfirmRemoveWorkPermitItemAsync()
+    {
+        var personId = _wpItemDeletePersonId;
+        _wpItemDeleteVisible = false;
+        if (_draft?.ExistingHeaderId is not Guid headerId || personId == Guid.Empty || _busy)
+            return;
+
+        _busy = true;
+        _actionError = null;
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var result = IssueIssuedHeaderComposeService.RemoveWorkPermitPerson(objectSpace, headerId, personId);
+            if (!result.Succeeded)
+            {
+                _actionError = result.ErrorMessage;
+                return;
+            }
+
+            LoadDraft();
+            if (WorkspaceActions != null)
+                await WorkspaceActions.NotifyWorkspaceChangedAsync();
+        }
+        catch (Exception ex)
+        {
+            _actionError = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
     private void CancelWorkPermitPersonDialog()
     {
         _workPermitPersonDialog = null;
         _openWorkPermitPersonId = null;
+        _wpPickingPerson = false;
     }
 
-    private void KeepWorkPermitPersonDialog()
+    private async Task SaveWorkPermitPersonDialogAsync()
     {
+        if (_wpDialogSaving || _busy)
+            return;
+
         var edit = _workPermitPersonDialog;
-        if (edit == null || _draft == null)
+        if (edit == null || _draft == null || _draft.Kind != IssueIssuedHeaderKind.WorkPermit)
         {
             CancelWorkPermitPersonDialog();
             return;
@@ -1089,6 +1242,7 @@
             return;
         }
 
+        _actionError = null;
         var changed = !string.Equals(target.ItemNumber?.Trim(), edit.ItemNumber?.Trim(), StringComparison.Ordinal)
             || !string.Equals(target.ASNumber?.Trim(), edit.ASNumber?.Trim(), StringComparison.Ordinal)
             || target.PositionId != edit.PositionId
@@ -1106,6 +1260,11 @@
 
         if (changed)
             MarkWorkPermitPersonEdited(target);
+        if (!target.Include && !target.IncludeLocked)
+        {
+            target.Include = true;
+            _peopleDirty = true;
+        }
 
         ReviewField(WpCueKey(target, "itemNumber"));
         ReviewField(WpCueKey(target, "asNumber"));
@@ -1113,7 +1272,20 @@
         ReviewField(WpCueKey(target, "start"));
         ReviewField(WpCueKey(target, "end"));
         ReviewField(WpCueKey(target, "locations"));
-        CancelWorkPermitPersonDialog();
+
+        _wpDialogSaving = true;
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+            await Task.Yield();
+            await SaveAsync();
+            if (string.IsNullOrWhiteSpace(_actionError))
+                CancelWorkPermitPersonDialog();
+        }
+        finally
+        {
+            _wpDialogSaving = false;
+        }
     }
 
     private void OnWorkPermitDialogKeyDown(KeyboardEventArgs e)
@@ -1266,6 +1438,13 @@
         _peopleDirty = true;
         _actionError = null;
         _saveMessage = null;
+    }
+
+    private void IncludePersonFromRow(IssueIssuedHeaderPersonLineDraft person)
+    {
+        if (person.Include || person.IncludeLocked || !person.IsReady)
+            return;
+        SetInclude(person, true);
     }
 
     private void SetInclude(IssueIssuedHeaderPersonLineDraft person, bool include)
@@ -1485,13 +1664,56 @@
         _reviewedFields.Add(key);
     }
 
-    private Task OnPrimaryDateChangedAsync(DateTime? value)
+    private async Task OnPrimaryDateChangedAsync(DateTime? value)
     {
         _primaryDate = value ?? DateTime.Today;
         if (_draft?.Kind == IssueIssuedHeaderKind.Invitation)
             _expirationDate = Invitation.ExpirationFromIssued(_primaryDate);
         ReviewField("header:date");
-        return Task.CompletedTask;
+        if (WorkPermitPeopleOnly)
+            await SaveWorkPermitHeaderFieldsAsync();
+    }
+
+    private async Task OnWorkPermitHeaderNumberBlur()
+    {
+        ReviewField("header:number");
+        if (WorkPermitPeopleOnly)
+            await SaveWorkPermitHeaderFieldsAsync();
+    }
+
+    private async Task SaveWorkPermitHeaderFieldsAsync()
+    {
+        if (!WorkPermitPeopleOnly || _draft?.ExistingHeaderId is not Guid headerId || headerId == Guid.Empty || _busy)
+            return;
+
+        ApplyBoundFieldsToDraft();
+        _busy = true;
+        _actionError = null;
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var result = IssueIssuedHeaderComposeService.UpdateWorkPermitHeader(
+                objectSpace,
+                headerId,
+                _draft.HeaderNumber,
+                _draft.PrimaryDate);
+            if (!result.Succeeded)
+            {
+                _actionError = result.ErrorMessage;
+                return;
+            }
+
+            if (WorkspaceActions != null)
+                await WorkspaceActions.NotifyWorkspaceChangedAsync();
+        }
+        catch (Exception ex)
+        {
+            _actionError = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
     }
 
     private void MarkWorkPermitPersonEdited(IssueIssuedHeaderPersonLineDraft person)
@@ -1634,7 +1856,8 @@
                         _actionError = attach.ErrorMessage;
                 }
 
-                WorkspaceActions?.NotifyWorkspaceChanged();
+                if (WorkspaceActions != null)
+                    await WorkspaceActions.NotifyWorkspaceChangedAsync();
 
                 _draft = IssueIssuedHeaderComposeService.LoadExistingDraft(
                     objectSpace,
@@ -1790,18 +2013,121 @@
 
     private async Task<bool> TrySaveAsync()
     {
-        if (!CanPersist)
-            return false;
-        await SaveAsync();
-        return string.IsNullOrWhiteSpace(_actionError) && _draft?.IsEditMode == true && !IsDirty;
+        try
+        {
+            if (!CanPersist)
+            {
+                _actionError = "Nothing to save yet. Add a person first.";
+                return false;
+            }
+
+            await SaveAsync();
+            return string.IsNullOrWhiteSpace(_actionError) && _draft?.IsEditMode == true && !IsDirty;
+        }
+        finally
+        {
+            if (!_disposed)
+            {
+                try
+                {
+                    await InvokeAsync(StateHasChanged);
+                }
+                catch (ObjectDisposedException)
+                {
+                }
+            }
+        }
     }
 
-    private async Task RequestCloseFromChrome()
+    private Task RequestCloseFromChrome() => IssuedCompose.RequestHostCloseAsync();
+
+    private string HeaderRibbonToken()
     {
-        if (_ribbon != null)
-            await _ribbon.RequestClose();
-        else
-            await ClosePanelAsync();
+        if (_draft == null || Request == null)
+            return string.Empty;
+        return string.Join("|",
+            RibbonDirty,
+            CanPersist,
+            _busy,
+            _actionError,
+            _draft.HeaderNumber,
+            SelectedCount,
+            _primaryDate.ToString("yyyy-MM-dd"),
+            string.Join(",", _draft.People.Where(p => p.Include).Select(p => p.PersonId.ToString("N"))));
+    }
+
+    private void PublishRibbon()
+    {
+        if (_draft == null || Request == null)
+        {
+            IssuedCompose.Clear(_composeOwner);
+            return;
+        }
+
+        var catalogKey = string.IsNullOrWhiteSpace(Request.CatalogKey)
+            ? IssueIssuedHeaderComposeService.CatalogKeyFor(_draft.Kind)
+            : Request.CatalogKey;
+        IssuedCompose.Publish(new IssuedComposeRibbonSnapshot
+        {
+            Owner = _composeOwner,
+            CatalogKey = catalogKey,
+            Title = string.IsNullOrWhiteSpace(RibbonTitle)
+                ? ApplicationProfileLocalization.IssuedComposeTitle(_draft.Title)
+                : RibbonTitle,
+            IsDirty = RibbonDirty,
+            CanSave = CanPersist,
+            CanCreate = true,
+            CanDelete = true,
+            IsBusy = _busy,
+            Error = _actionError,
+            PendingRows = PendingHeaderRows(),
+            TrySave = () => TrySaveAsync(),
+            New = StartNewAsync,
+            Delete = DeleteFromRibbonAsync,
+            Close = ClosePanelAsync,
+        });
+    }
+
+    private IReadOnlyList<IssuedComposePendingRow> PendingHeaderRows()
+    {
+        if (_draft == null || _draft.IsEditMode || SelectedCount == 0)
+            return Array.Empty<IssuedComposePendingRow>();
+
+        var count = SelectedCount.ToString();
+        var date = _primaryDate.ToString("dd.MM.yyyy");
+        var number = string.IsNullOrWhiteSpace(_draft.HeaderNumber) ? "—" : _draft.HeaderNumber.Trim();
+        var copy = string.IsNullOrWhiteSpace(_pendingCopyName) && _draft.Documents.Count == 0 ? "—" : "Yes";
+        string[] cells = _draft.Kind switch
+        {
+            IssueIssuedHeaderKind.Invitation =>
+            [
+                number,
+                "—",
+                "—",
+                date,
+                _expirationDate?.ToString("dd.MM.yyyy") ?? "—",
+                count,
+                copy,
+            ],
+            IssueIssuedHeaderKind.WorkPermit => [number, date, count, copy],
+            IssueIssuedHeaderKind.BorderZone =>
+            [
+                number,
+                date,
+                _expirationDate?.ToString("dd.MM.yyyy") ?? "—",
+                count,
+                copy,
+            ],
+            IssueIssuedHeaderKind.WorkPermitLocationGrant => [number, date, "—", count, copy],
+            _ => [number, date, string.IsNullOrWhiteSpace(_draft.Reason) ? "—" : _draft.Reason.Trim(), count, copy],
+        };
+        return
+        [
+            new IssuedComposePendingRow
+            {
+                Cells = cells,
+            },
+        ];
     }
 
     private async Task StartNewAsync()

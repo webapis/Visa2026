@@ -26,6 +26,7 @@
 @inject IVisaPreviewSlotService PreviewSlotService
 @inject INonSecuredObjectSpaceFactory ObjectSpaceFactory
 @inject IApplicationWorkspacePersonUiActions WorkspaceActions
+@inject IssuedComposeRibbonBridge IssuedCompose
 @inject ApplicationWordReportPackageCatalogService WordReportCatalogService
 
 <div class="officer-case-workspace @(IsLoading || Snapshot == null ? "officer-case-workspace--loading" : null)">
@@ -243,6 +244,46 @@
                                 Message="@_issuedDeleteConfirmMessage"
                                 Confirmed="ConfirmPendingIssuedDeleteAsync"
                                 Cancelled="CancelPendingIssuedDelete" />
+
+    <DxPopup Visible="@_wpHeaderVisible"
+             VisibleChanged="OnWorkPermitHeaderVisibleChanged"
+             HeaderText="@ApplicationProfileLocalization.IssuedComposeTitle("New work permit")"
+             ShowFooter="true"
+             CloseOnOutsideClick="false"
+             Width="min(36rem, 92vw)"
+             CssClass="officer-work-permit-header-popup">
+        <BodyContentTemplate>
+            @if (!string.IsNullOrWhiteSpace(_wpHeaderLink))
+            {
+                <p class="wp-header-dialog__link">Linked to Application N° @_wpHeaderLink</p>
+            }
+            <div class="wp-header-dialog__grid">
+                <label class="wp-header-dialog__field">
+                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.WorkPermitNumber")</span>
+                    <input class="wp-header-dialog__input" @bind="_wpHeaderNumber" @bind:event="oninput" disabled="@_wpHeaderSaving" />
+                </label>
+                <label class="wp-header-dialog__field">
+                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.IssuedDate")</span>
+                    <OfficerDateEdit Date="_wpHeaderDate" DateChanged="OnWorkPermitHeaderDateChanged" />
+                </label>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(_wpHeaderError))
+            {
+                <p class="wp-header-dialog__error" role="alert">@_wpHeaderError</p>
+            }
+        </BodyContentTemplate>
+        <FooterContentTemplate>
+            <div class="cs-multi-select-popup__footer">
+                <DxButton Text="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Cancel")"
+                          Enabled="@(!_wpHeaderSaving)"
+                          Click="CancelWorkPermitHeader" />
+                <DxButton Text="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Save")"
+                          RenderStyle="ButtonRenderStyle.Primary"
+                          Enabled="@(!_wpHeaderSaving)"
+                          Click="SaveWorkPermitHeaderAsync" />
+            </div>
+        </FooterContentTemplate>
+    </DxPopup>
 </div>
 
 @code {
@@ -458,12 +499,148 @@
     {
         _previewSlotMode = PreviewSlotService.State.Mode;
         PreviewSlotService.StateChanged += OnPreviewSlotStateChanged;
+        IssuedCompose.Changed += OnIssuedComposeChanged;
     }
+
+    private void OnIssuedComposeChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private Task RequestIssuedComposeCloseAsync() =>
+        _issuedComposeRibbon != null
+            ? _issuedComposeRibbon.RequestClose()
+            : IssuedCompose.CloseAsync();
+
+    private Task OpenPendingIssuedAsync(Guid personId) => IssuedCompose.OpenPendingAsync(personId);
+
+    private Task DismissPendingIssuedAsync(Guid personId) => IssuedCompose.DismissPendingAsync(personId);
+
+    private DetailRecordRibbon? _issuedComposeRibbon;
+
+    private static bool IsIssuedVisaKey(string? catalogKey) =>
+        string.Equals(catalogKey, ApplicationWorkspaceIssuedRecordsCatalog.IssuedVisa, StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsIssuedWorkPermitKey(string? catalogKey) =>
+        string.Equals(catalogKey, ApplicationWorkspaceIssuedRecordsCatalog.WorkPermit, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Issued visa and work permit rows use the same New-only ribbon and leading pen/delete buttons.</summary>
+    private static bool UsesIssuedRowActions(string? catalogKey) =>
+        IsIssuedVisaKey(catalogKey) || IsIssuedWorkPermitKey(catalogKey);
+
+    private static string? IssuedLeadListClass(string? catalogKey) =>
+        IsIssuedVisaKey(catalogKey) ? "cw-issued-list--visa"
+        : IsIssuedWorkPermitKey(catalogKey) ? "cw-issued-list--work-permit"
+        : null;
+
+    private ApplicationWorkspaceCaseIssuedTile? IssuedTile(string? catalogKey) =>
+        Snapshot?.CaseView?.IssuedRecordTiles?.FirstOrDefault(tile =>
+            string.Equals(tile.Key, catalogKey, StringComparison.OrdinalIgnoreCase));
+
+    private bool CanStartIssued(string catalogKey)
+    {
+        var tile = IssuedTile(catalogKey);
+        return tile != null && ApplicationWorkspaceIssuedResultOverview.CanCreateMore(tile);
+    }
+
+    private string IssuedListTitle(string catalogKey)
+    {
+        var tile = IssuedTile(catalogKey);
+        if (tile == null)
+            return string.Empty;
+        var title = ApplicationProfileLocalization.IssuedPanelTitle(tile.PanelTitle);
+        return string.IsNullOrWhiteSpace(title)
+            ? ApplicationProfileLocalization.IssuedRecordLabel(tile.Label)
+            : title;
+    }
+
+    private Task<bool> IdleIssuedSaveAsync() => Task.FromResult(true);
+
+    private Task IdleIssuedNewAsync(string catalogKey) => NewIssuedHeaderAsync(catalogKey);
+
+    private Task IdleIssuedCloseAsync() => Task.CompletedTask;
+
+    private RenderFragment IssuedComposeRibbonView(string catalogKey) => __builder =>
+    {
+        if (!IssuedCompose.IsFor(catalogKey))
+        {
+            if (!UsesIssuedRowActions(catalogKey))
+                return;
+
+            <DetailRecordRibbon RecordTitle="@IssuedListTitle(catalogKey)"
+                                IsDirty="false"
+                                CanSave="false"
+                                CanWrite="false"
+                                ShowClose="false"
+                                CanCreate="@CanStartIssued(catalogKey)"
+                                CanDelete="false"
+                                TrySave="IdleIssuedSaveAsync"
+                                NewRequested="@(() => IdleIssuedNewAsync(catalogKey))"
+                                CloseRequested="IdleIssuedCloseAsync" />
+            return;
+        }
+
+        <DetailRecordRibbon @ref="_issuedComposeRibbon"
+                            RecordTitle="@IssuedCompose.Title"
+                            IsDirty="@IssuedCompose.IsDirty"
+                            CanSave="@IssuedCompose.CanSave"
+                            CanWrite="@(!UsesIssuedRowActions(catalogKey))"
+                            ShowClose="@(!UsesIssuedRowActions(catalogKey))"
+                            CanCreate="@IssuedCompose.CanCreate"
+                            CanDelete="@(IssuedCompose.CanDelete && !UsesIssuedRowActions(catalogKey))"
+                            IsBusy="@IssuedCompose.IsBusy"
+                            TrySave="IssuedCompose.SaveAsync"
+                            CloseRequested="IssuedCompose.CloseAsync"
+                            NewRequested="IssuedCompose.NewAsync"
+                            DeleteRequested="IssuedCompose.DeleteAsync" />
+        @if (!string.IsNullOrWhiteSpace(IssuedCompose.Error))
+        {
+            <p class="cw-issued-panel__error" role="alert">@IssuedCompose.Error</p>
+        }
+    };
+
+    private RenderFragment PendingIssuedRows(string catalogKey, bool deleteColumn) => __builder =>
+    {
+        if (!IssuedCompose.IsFor(catalogKey))
+            return;
+
+        foreach (var pending in IssuedCompose.PendingRows)
+        {
+            var personId = pending.PersonId;
+            <li class="cw-issued-list__row cw-issued-list__row--cols is-pending"
+                @onclick="() => OpenPendingIssuedAsync(personId)">
+                @if (UsesIssuedRowActions(catalogKey))
+                {
+                    <span></span>
+                    <span></span>
+                }
+                @foreach (var cell in pending.Cells)
+                {
+                    <span>@cell</span>
+                }
+                @if (pending.CanDismiss)
+                {
+                    <button type="button"
+                            class="cw-issued-list__delete"
+                            @onclick="() => DismissPendingIssuedAsync(personId)"
+                            @onclick:stopPropagation="true">
+                        @Msg("ApplicationProfileInstance.Workspace.Delete")
+                    </button>
+                }
+                else
+                {
+                    <span></span>
+                }
+                @if (deleteColumn && !UsesIssuedRowActions(catalogKey))
+                {
+                    <span></span>
+                }
+            </li>
+        }
+    };
 
     public void Dispose()
     {
         _catalogPersist.Dispose();
         PreviewSlotService.StateChanged -= OnPreviewSlotStateChanged;
+        IssuedCompose.Changed -= OnIssuedComposeChanged;
         ReleaseCaseNav();
         if (_leaveWarned)
         {
@@ -664,6 +841,7 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        IssuedCompose.HostRequestClose = RequestIssuedComposeCloseAsync;
         await SyncLeaveWarningAsync();
 
         if (firstRender && !_caseNavHeld)
@@ -1480,6 +1658,74 @@
     private string? _pendingIssuedDeleteCatalogKey;
     private Guid _pendingIssuedDeleteId;
     private bool _pendingIssuedDeleteIsVisa;
+    private bool _wpHeaderVisible;
+    private bool _wpHeaderSaving;
+    private string _wpHeaderNumber = string.Empty;
+    private DateTime _wpHeaderDate = DateTime.Today;
+    private string? _wpHeaderError;
+    private string _wpHeaderLink = string.Empty;
+
+    private void OpenWorkPermitHeaderDialog()
+    {
+        _wpHeaderNumber = string.Empty;
+        _wpHeaderDate = DateTime.Today;
+        _wpHeaderError = null;
+        _wpHeaderSaving = false;
+        _wpHeaderLink = Snapshot?.CaseView?.Chrome?.DisplayNumber?.Trim() ?? string.Empty;
+        _wpHeaderVisible = true;
+    }
+
+    private Task OnWorkPermitHeaderVisibleChanged(bool visible)
+    {
+        _wpHeaderVisible = visible;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private Task OnWorkPermitHeaderDateChanged(DateTime? value)
+    {
+        _wpHeaderDate = value?.Date ?? DateTime.Today;
+        return Task.CompletedTask;
+    }
+
+    private void CancelWorkPermitHeader() => _wpHeaderVisible = false;
+
+    private async Task SaveWorkPermitHeaderAsync()
+    {
+        if (_wpHeaderSaving || Snapshot == null || Snapshot.ApplicationProfileInstanceId == Guid.Empty)
+            return;
+
+        _wpHeaderSaving = true;
+        _wpHeaderError = null;
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var result = IssueIssuedHeaderComposeService.CreateWorkPermitHeader(
+                objectSpace,
+                Snapshot.ApplicationProfileInstanceId,
+                _wpHeaderNumber,
+                _wpHeaderDate);
+            if (!result.Succeeded)
+            {
+                _wpHeaderError = result.ErrorMessage;
+                return;
+            }
+
+            _wpHeaderVisible = false;
+            WorkspaceActions.NotifyWorkspaceChanged();
+            await OpenIssuedHeaderInSlotAsync(
+                ApplicationWorkspaceIssuedRecordsCatalog.WorkPermit,
+                result.HeaderId);
+        }
+        catch (Exception ex)
+        {
+            _wpHeaderError = ex.Message;
+        }
+        finally
+        {
+            _wpHeaderSaving = false;
+        }
+    }
 
     private static string IssuedEmptyHint(ApplicationWorkspaceCaseView view, ApplicationWorkspaceCaseIssuedTile tile) =>
         ApplicationProfileLocalization.IssuedEmptyHint(tile.Label, view.Chrome.DisplayNumber);
@@ -1518,6 +1764,12 @@
         if (tile != null && !ApplicationWorkspaceIssuedResultOverview.CanCreateMore(tile))
             return;
 
+        if (IsIssuedWorkPermitKey(key))
+        {
+            OpenWorkPermitHeaderDialog();
+            return;
+        }
+
         if (IssueIssuedHeaderComposeService.TryResolveKind(key, out _))
         {
             await OpenIssuedHeaderInSlotAsync(key, existingHeaderId: null);
@@ -1533,6 +1785,11 @@
         if (IssuedHeaderNewRequested.HasDelegate)
             await IssuedHeaderNewRequested.InvokeAsync(key);
     }
+
+    private EventCallback<MouseEventArgs> IssuedRowClick(bool ignoreRowClick, string key, Guid id) =>
+        ignoreRowClick
+            ? EventCallback<MouseEventArgs>.Empty
+            : EventCallback.Factory.Create<MouseEventArgs>(this, () => OpenIssuedHeaderAsync(key, id));
 
     private async Task OpenIssuedHeaderAsync(string key, Guid id)
     {
@@ -1701,8 +1958,7 @@
             _issuedDeleteConfirmMessage = VisaUiMessages.Format(
                 "ApplicationProfileInstance.Workspace.ConfirmDelete",
                 visaLabel);
-            _issuedDeleteConfirmVisible = true;
-            return Task.CompletedTask;
+            return ShowIssuedDeleteConfirmAsync();
         }
 
         if (!IssueIssuedHeaderComposeService.TryResolveKind(catalogKey, out var kind))
@@ -1716,8 +1972,13 @@
         _issuedDeleteConfirmMessage = VisaUiMessages.Format(
             "ApplicationProfileInstance.Workspace.ConfirmDelete",
             label);
+        return ShowIssuedDeleteConfirmAsync();
+    }
+
+    private Task ShowIssuedDeleteConfirmAsync()
+    {
         _issuedDeleteConfirmVisible = true;
-        return Task.CompletedTask;
+        return InvokeAsync(StateHasChanged);
     }
 
     private void CancelPendingIssuedDelete()
@@ -2370,35 +2631,44 @@
             return;
         }
 
-        var canAdd = ApplicationWorkspaceIssuedResultOverview.CanCreateMore(tile);
-        var addCaption = ApplicationProfileLocalization.IssuedAddCaption(tile.AddCaption);
-        var addTitle = canAdd
-            ? addCaption
-            : VisaUiMessages.Format(
-                "ApplicationProfileInstance.Issued.AddQuotaFull",
-                ApplicationProfileLocalization.IssuedRecordLabel(tile.Label));
         <div class="cw-overview cw-hybrid-issued">
-            <div class="cw-issued-xaf-toolbar" role="toolbar" aria-label="@ApplicationProfileLocalization.IssuedPanelTitle(tile.PanelTitle)">
-                <button type="button"
-                        class="os-btn os-btn--primary"
-                        title="@addTitle"
-                        disabled="@(!canAdd)"
-                        @onclick="() => AddIssuedHeaderAsync(tile)">
-                    @addCaption
-                </button>
-            </div>
+            @if (!UsesIssuedRowActions(tile.Key))
+            {
+                var canAdd = ApplicationWorkspaceIssuedResultOverview.CanCreateMore(tile);
+                var addCaption = ApplicationProfileLocalization.IssuedAddCaption(tile.AddCaption);
+                var addTitle = canAdd
+                    ? addCaption
+                    : VisaUiMessages.Format(
+                        "ApplicationProfileInstance.Issued.AddQuotaFull",
+                        ApplicationProfileLocalization.IssuedRecordLabel(tile.Label));
+                <div class="cw-issued-xaf-toolbar" role="toolbar" aria-label="@ApplicationProfileLocalization.IssuedPanelTitle(tile.PanelTitle)">
+                    <button type="button"
+                            class="os-btn os-btn--primary"
+                            title="@addTitle"
+                            disabled="@(!canAdd)"
+                            @onclick="() => AddIssuedHeaderAsync(tile)">
+                        @addCaption
+                    </button>
+                </div>
+            }
             <section class="cw-card cw-issued-panel">
-                @if (tile.Count == 0)
+                @IssuedComposeRibbonView(tile.Key)
+                @if (tile.Count == 0 && !IssuedCompose.IsFor(tile.Key))
                 {
                     <p class="cw-issued-panel__hint">@IssuedEmptyHint(view, tile)</p>
                 }
                 else
                 {
-                    <ul class="cw-issued-list @(tile.ColumnKeys.Count > 0 ? "cw-issued-list--table" : null)"
+                    <ul class="cw-issued-list @(tile.ColumnKeys.Count > 0 ? "cw-issued-list--table" : null) @IssuedLeadListClass(tile.Key)"
                         style="@(tile.ColumnKeys.Count > 0 ? $"--issued-cols:{tile.ColumnKeys.Count}" : null)">
                         @if (tile.ColumnKeys.Count > 0)
                         {
                             <li class="cw-issued-list__head" aria-hidden="true">
+                                @if (UsesIssuedRowActions(tile.Key))
+                                {
+                                    <span></span>
+                                    <span></span>
+                                }
                                 @foreach (var columnKey in tile.ColumnKeys)
                                 {
                                     <span>@IssuedColumnCaption(columnKey)</span>
@@ -2406,16 +2676,28 @@
                                 <span></span>
                             </li>
                         }
+                        @PendingIssuedRows(tile.Key, deleteColumn: false)
                         @foreach (var row in tile.Rows)
                         {
                             var issuedRowId = row.Id;
                             var isSelected = IsIssuedRowOpen(tile.Key, issuedRowId);
                             var canPreviewIssued = IssueIssuedHeaderComposeService.TryResolveKind(tile.Key, out _)
                                 || string.Equals(tile.Key, ApplicationWorkspaceIssuedRecordsCatalog.IssuedVisa, StringComparison.OrdinalIgnoreCase);
+                            var isIssuedVisaRow = UsesIssuedRowActions(tile.Key);
                             @if (row.Cells.Count > 0)
                             {
-                                <li class="cw-issued-list__row cw-issued-list__row--cols @(isSelected ? "is-selected" : null)"
-                                    @onclick="() => OpenIssuedHeaderAsync(tile.Key, issuedRowId)">
+                                <li class="cw-issued-list__row cw-issued-list__row--cols @(isSelected ? "is-selected" : null) @(isIssuedVisaRow ? "cw-issued-list__row--static" : null)"
+                                    @onclick="IssuedRowClick(isIssuedVisaRow, tile.Key, issuedRowId)">
+                                    @if (isIssuedVisaRow)
+                                    {
+                                        <IssuedVisaRowActions CatalogKey="@tile.Key"
+                                                              RowId="@issuedRowId"
+                                                              Title="@row.Title"
+                                                              EditTitle="@Msg("ApplicationProfileInstance.Workspace.Edit")"
+                                                              DeleteTitle="@Msg("ApplicationProfileInstance.Workspace.Delete")"
+                                                              OnEdit="OpenIssuedHeaderAsync"
+                                                              OnDelete="DeleteIssuedHeaderAsync" />
+                                    }
                                     @foreach (var cell in row.Cells)
                                     {
                                         <span>@cell</span>
@@ -2439,11 +2721,21 @@
                             }
                             else
                             {
-                                <li class="cw-issued-list__row @(isSelected ? "is-selected" : null)">
+                                <li class="cw-issued-list__row @(isSelected ? "is-selected" : null) @(isIssuedVisaRow ? "cw-issued-list__row--static" : null)">
+                                    @if (isIssuedVisaRow)
+                                    {
+                                        <IssuedVisaRowActions CatalogKey="@tile.Key"
+                                                              RowId="@issuedRowId"
+                                                              Title="@row.Title"
+                                                              EditTitle="@Msg("ApplicationProfileInstance.Workspace.Edit")"
+                                                              DeleteTitle="@Msg("ApplicationProfileInstance.Workspace.Delete")"
+                                                              OnEdit="OpenIssuedHeaderAsync"
+                                                              OnDelete="DeleteIssuedHeaderAsync" />
+                                    }
                                     <button type="button"
                                             class="cw-issued-list__item"
                                             aria-current="@(isSelected ? "true" : null)"
-                                            @onclick="() => OpenIssuedHeaderAsync(tile.Key, issuedRowId)">
+                                            @onclick="IssuedRowClick(isIssuedVisaRow, tile.Key, issuedRowId)">
                                         <strong>@row.Title</strong>
                                         <span>@row.Subtitle</span>
                                     </button>
@@ -2582,13 +2874,16 @@
                                         <strong class="cw-issued-btn__count">@(tile.Count == 0 ? "—" : tile.Count.ToString())</strong>
                                     </span>
                                 </button>
-                                <button type="button"
-                                        class="cw-issued-btn__cta"
-                                        title="@addTitle"
-                                        disabled="@(!canAdd)"
-                                        @onclick="() => AddIssuedHeaderAsync(tile)">
-                                    @addCaption
-                                </button>
+                                @if (!UsesIssuedRowActions(tile.Key))
+                                {
+                                    <button type="button"
+                                            class="cw-issued-btn__cta"
+                                            title="@addTitle"
+                                            disabled="@(!canAdd)"
+                                            @onclick="() => AddIssuedHeaderAsync(tile)">
+                                        @addCaption
+                                    </button>
+                                }
                             </div>
                         }
                     </div>
@@ -2596,41 +2891,58 @@
                     {
                         <div class="cw-issued-panel">
                             <h3 class="cw-issued-panel__title">@ApplicationProfileLocalization.IssuedPanelTitle(selectedIssued.PanelTitle)</h3>
-                            @if (selectedIssued.Count == 0)
+                            @IssuedComposeRibbonView(selectedIssued.Key)
+                            @if (selectedIssued.Count == 0 && !IssuedCompose.IsFor(selectedIssued.Key))
                             {
                                 <p class="cw-issued-panel__hint">@IssuedEmptyHint(view, selectedIssued)</p>
                             }
                             else
                             {
-                                <ul class="cw-issued-list @(selectedIssued.ColumnKeys.Count > 0 ? "cw-issued-list--table" : null)"
+                                <ul class="cw-issued-list @(selectedIssued.ColumnKeys.Count > 0 ? "cw-issued-list--table" : null) @IssuedLeadListClass(selectedIssued.Key)"
                                     style="@(selectedIssued.ColumnKeys.Count > 0 ? $"--issued-cols:{selectedIssued.ColumnKeys.Count}" : null)">
                                     @if (selectedIssued.ColumnKeys.Count > 0)
                                     {
                                         <li class="cw-issued-list__head" aria-hidden="true">
+                                            @if (UsesIssuedRowActions(selectedIssued.Key))
+                                            {
+                                                <span></span>
+                                                <span></span>
+                                            }
                                             @foreach (var columnKey in selectedIssued.ColumnKeys)
                                             {
                                                 <span>@IssuedColumnCaption(columnKey)</span>
                                             }
                                             <span></span>
-                                            <span></span>
+                                            @if (!UsesIssuedRowActions(selectedIssued.Key))
+                                            {
+                                                <span></span>
+                                            }
                                         </li>
                                     }
+                                    @PendingIssuedRows(selectedIssued.Key, deleteColumn: true)
                                     @foreach (var row in selectedIssued.Rows)
                                     {
                                         var issuedRowId = row.Id;
                                         var issuedCatalogKey = selectedIssued.Key;
                                         var issuedTitle = row.Title;
                                         var canDeleteIssued = IssueIssuedHeaderComposeService.TryResolveKind(issuedCatalogKey, out _);
-                                        var isIssuedVisa = string.Equals(
-                                            issuedCatalogKey,
-                                            ApplicationWorkspaceIssuedRecordsCatalog.IssuedVisa,
-                                            StringComparison.OrdinalIgnoreCase);
+                                        var isIssuedVisa = UsesIssuedRowActions(issuedCatalogKey);
                                         var canPreviewIssued = canDeleteIssued || isIssuedVisa;
                                         var issuedRowOpen = IsIssuedRowOpen(issuedCatalogKey, issuedRowId);
                                         @if (row.Cells.Count > 0)
                                         {
-                                            <li class="cw-issued-list__row cw-issued-list__row--cols @(issuedRowOpen ? "is-selected" : null)"
-                                                @onclick="() => OpenIssuedHeaderAsync(issuedCatalogKey, issuedRowId)">
+                                            <li class="cw-issued-list__row cw-issued-list__row--cols @(issuedRowOpen ? "is-selected" : null) @(isIssuedVisa ? "cw-issued-list__row--static" : null)"
+                                                @onclick="IssuedRowClick(isIssuedVisa, issuedCatalogKey, issuedRowId)">
+                                                @if (isIssuedVisa)
+                                                {
+                                                    <IssuedVisaRowActions CatalogKey="@issuedCatalogKey"
+                                                                          RowId="@issuedRowId"
+                                                                          Title="@issuedTitle"
+                                                                          EditTitle="@Msg("ApplicationProfileInstance.Workspace.Edit")"
+                                                                          DeleteTitle="@Msg("ApplicationProfileInstance.Workspace.Delete")"
+                                                                          OnEdit="OpenIssuedHeaderAsync"
+                                                                          OnDelete="DeleteIssuedHeaderAsync" />
+                                                }
                                                 @foreach (var cell in row.Cells)
                                                 {
                                                     <span>@cell</span>
@@ -2650,7 +2962,7 @@
                                                 {
                                                     <span></span>
                                                 }
-                                                @if (canDeleteIssued || isIssuedVisa)
+                                                @if (!isIssuedVisa && canDeleteIssued)
                                                 {
                                                     <button type="button"
                                                             class="cw-issued-list__delete"
@@ -2660,7 +2972,7 @@
                                                         @Msg("ApplicationProfileInstance.Workspace.Delete")
                                                     </button>
                                                 }
-                                                else
+                                                else if (!isIssuedVisa)
                                                 {
                                                     <span></span>
                                                 }
@@ -2668,11 +2980,21 @@
                                         }
                                         else
                                         {
-                                        <li class="cw-issued-list__row @(issuedRowOpen ? "is-selected" : null)">
+                                        <li class="cw-issued-list__row @(issuedRowOpen ? "is-selected" : null) @(isIssuedVisa ? "cw-issued-list__row--static" : null)">
+                                            @if (isIssuedVisa)
+                                            {
+                                                <IssuedVisaRowActions CatalogKey="@issuedCatalogKey"
+                                                                      RowId="@issuedRowId"
+                                                                      Title="@issuedTitle"
+                                                                      EditTitle="@Msg("ApplicationProfileInstance.Workspace.Edit")"
+                                                                      DeleteTitle="@Msg("ApplicationProfileInstance.Workspace.Delete")"
+                                                                      OnEdit="OpenIssuedHeaderAsync"
+                                                                      OnDelete="DeleteIssuedHeaderAsync" />
+                                            }
                                             <button type="button"
                                                     class="cw-issued-list__item"
                                                     aria-current="@(issuedRowOpen ? "true" : null)"
-                                                    @onclick="() => OpenIssuedHeaderAsync(issuedCatalogKey, issuedRowId)">
+                                                    @onclick="IssuedRowClick(isIssuedVisa, issuedCatalogKey, issuedRowId)">
                                                 <strong>@issuedTitle</strong>
                                                 <span>@row.Subtitle</span>
                                             </button>
@@ -2687,7 +3009,7 @@
                                                     @Msg("ApplicationItemDocumentCopies.Action.Preview")
                                                 </button>
                                             }
-                                            @if (canDeleteIssued || isIssuedVisa)
+                                            @if (!isIssuedVisa && canDeleteIssued)
                                             {
                                                 <button type="button"
                                                         class="cw-issued-list__delete"

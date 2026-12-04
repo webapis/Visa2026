@@ -32,22 +32,6 @@
         </div>
     </div>
 
-    @if (_draft != null)
-    {
-        <DetailRecordRibbon @ref="_ribbon"
-                            RecordTitle="@PanelTitle"
-                            IsDirty="@RibbonDirty"
-                            CanSave="@RibbonCanSave"
-                            CanCreate="true"
-                            CanDelete="true"
-                            HoldFocus="false"
-                            IsBusy="@_busy"
-                            TrySave="TrySaveAsync"
-                            CloseRequested="ClosePanelAsync"
-                            NewRequested="StartNewAsync"
-                            DeleteRequested="DeleteFromRibbonAsync" />
-    }
-
     <div class="resminamalar-slot-panel__body">
         <div class="resminamalar-slot-panel__catalog issue-issued-header-slot issue-issued-visa-slot">
             @if (_loadError != null)
@@ -95,15 +79,6 @@
                             var canOpen = CanOpenVisaPerson(person);
                             <article class="@VisaRowClass(person)" @onclick="() => OpenVisaPerson(person)">
                                 <div class="issue-issued-visa-slot__card-head">
-                                    @if (!_draft.IsEditMode)
-                                    {
-                                        <span @onclick:stopPropagation="true">
-                                            <input type="checkbox"
-                                                   disabled="@(person.AlreadyIssued || !person.IsReady)"
-                                                   checked="@person.Include"
-                                                   @onchange="e => OnIncludeChanged(person, e)" />
-                                        </span>
-                                    }
                                     <span class="issue-issued-visa-slot__avatar">@Initials(person.PersonName)</span>
                                     <span class="issue-issued-visa-slot__person">
                                         <span class="issue-issued-visa-slot__person-name">@person.PersonName</span>
@@ -111,15 +86,6 @@
                                     @if (!_draft.IsEditMode && !person.IsReady)
                                     {
                                         <span class="issue-issued-header-slot__status issue-issued-header-slot__status--warn">@ApplicationProfileLocalization.IssuedStatus("No passport")</span>
-                                    }
-                                    else if (!_draft.IsEditMode && person.Include)
-                                    {
-                                        <button type="button"
-                                                class="issue-issued-header-slot__link-btn"
-                                                @onclick="() => RemovePerson(person)"
-                                                @onclick:stopPropagation="true">
-                                            @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Remove")
-                                        </button>
                                     }
                                     @if (canOpen)
                                     {
@@ -348,8 +314,15 @@
                     <button type="button" class="issue-issued-header-slot__btn" @onclick="DismissVisaDialogAsync">
                         @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Cancel")
                     </button>
-                    <button type="button" class="issue-issued-header-slot__btn issue-issued-header-slot__btn--primary" disabled="@_busy" @onclick="KeepVisaDialogAsync">
-                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.KeepItem")
+                    <button type="button"
+                            class="issue-issued-header-slot__btn issue-issued-header-slot__btn--primary @(_dialogSaving ? "is-saving" : null)"
+                            aria-busy="@(_dialogSaving ? "true" : "false")"
+                            @onclick="SaveVisaDialogAsync">
+                        @if (_dialogSaving)
+                        {
+                            <span class="issue-issued-header-slot__btn-spin" role="status" aria-hidden="true"></span>
+                        }
+                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Save")
                     </button>
                 </footer>
             </div>
@@ -357,13 +330,17 @@
     }
 </div>
 
+@implements IDisposable
 @code {
+    private readonly Guid _composeOwner = Guid.NewGuid();
+
     [Parameter] public IssueIssuedVisaSlotRequest? Request { get; set; }
     [Parameter] public EventCallback CloseRequested { get; set; }
 
     [Inject] private INonSecuredObjectSpaceFactory ObjectSpaceFactory { get; set; } = null!;
     [Inject] private IVisaPreviewSlotService SlotService { get; set; } = null!;
     [Inject] private IApplicationWorkspacePersonUiActions? WorkspaceActions { get; set; }
+    [Inject] private IssuedComposeRibbonBridge IssuedCompose { get; set; } = null!;
 
     private readonly Dictionary<string, IReadOnlyList<CaseAddressAutocomplete.SavedEntry>> _issuedLocCache = new(StringComparer.Ordinal);
 
@@ -467,8 +444,7 @@
         && _draft.SelectedUnusedCount > 0;
 
     /// <summary>
-    /// Create: people still waiting for a visa (not selected, selected, not ready — name only).
-    /// Visas already saved on this case stay on the case list and are not shown here.
+    /// Create: people who do not have a visa yet. Dialog Save writes the visa immediately.
     /// Edit: keep invitation / case grouping as loaded.
     /// </summary>
     private IEnumerable<(string Title, IReadOnlyList<IssueIssuedVisaPersonCardDraft> People)> PeopleSections
@@ -495,17 +471,12 @@
                 (
                     ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.VisaCreateNotSelected"),
                     (IReadOnlyList<IssueIssuedVisaPersonCardDraft>)people
-                        .Where(p => !p.AlreadyIssued && p.IsReady && !p.Include)
-                        .ToList()),
-                (
-                    ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.VisaCreateSelected"),
-                    (IReadOnlyList<IssueIssuedVisaPersonCardDraft>)people
-                        .Where(p => !p.AlreadyIssued && p.IsReady && p.Include)
+                        .Where(p => !p.AlreadyIssued && !p.Include && p.IsReady)
                         .ToList()),
                 (
                     ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.VisaCreateNotReady"),
                     (IReadOnlyList<IssueIssuedVisaPersonCardDraft>)people
-                        .Where(p => !p.AlreadyIssued && !p.IsReady)
+                        .Where(p => !p.AlreadyIssued && !p.Include && !p.IsReady)
                         .ToList()),
             ];
         }
@@ -521,11 +492,7 @@
 
     private bool RibbonCanSave => _draft?.IsEditMode == true ? CanSaveVisa : CanCreate;
 
-    private bool _savedClean;
-    private DetailRecordRibbon? _ribbon;
-
-    private bool RibbonDirty =>
-        _draft != null && (IsDirty || (!_draft.IsEditMode && !_savedClean));
+    private bool RibbonDirty => _draft != null && IsDirty;
 
     private bool IsDirty =>
         _draft != null
@@ -549,14 +516,13 @@
             return;
 
         _boundOccupantKey = occupantKey;
-        _savedClean = false;
         _actionError = null;
         _saveMessage = null;
         CancelVisaDialog();
-        LoadDraft();
+        LoadDraft(openExistingPerson: true);
     }
 
-    private void LoadDraft()
+    private void LoadDraft(bool openExistingPerson = false)
     {
         _loadError = null;
         _draft = null;
@@ -584,9 +550,12 @@
                 CaptureFieldCues();
                 CapturePristine();
                 _visaPlaceOptions = _draft.VisaIssuedPlaces.ToList();
-                var person = _draft.AllPeople.FirstOrDefault();
-                if (person != null)
-                    OpenVisaPerson(person);
+                if (openExistingPerson)
+                {
+                    var person = _draft.AllPeople.FirstOrDefault();
+                    if (person != null)
+                        OpenVisaPerson(person);
+                }
             }
             return;
         }
@@ -603,20 +572,6 @@
             CapturePristine();
             _visaPlaceOptions = _draft.VisaIssuedPlaces.ToList();
         }
-    }
-
-    private void OnIncludeChanged(IssueIssuedVisaPersonCardDraft person, ChangeEventArgs e)
-    {
-        if (person.AlreadyIssued || !person.IsReady)
-            return;
-
-        person.Include = e.Value is bool flag
-            ? flag
-            : bool.TryParse(e.Value?.ToString(), out var parsed) && parsed;
-        if (person.Include)
-            OpenVisaPerson(person);
-        else if (_visaDialog != null && SameVisaPerson(_visaDialog, person))
-            CancelVisaDialog();
     }
 
     private void RemovePerson(IssueIssuedVisaPersonCardDraft person)
@@ -756,7 +711,9 @@
             person.IssueDate.ToString("yyyy-MM-dd"),
             person.StartDate.ToString("yyyy-MM-dd"),
             person.ExpirationDate?.ToString("yyyy-MM-dd") ?? string.Empty,
-            person.BorderZoneLocation?.Trim() ?? string.Empty);
+            person.BorderZoneLocation?.Trim() ?? string.Empty,
+            person.PendingCopyFileName ?? string.Empty,
+            string.Join(",", person.PendingRemovedDocumentIds));
     }
 
     private async Task CreateAsync()
@@ -772,22 +729,11 @@
             var result = IssueIssuedVisaComposeService.Create(objectSpace, _draft);
             if (result.Succeeded)
             {
-                WorkspaceActions?.NotifyWorkspaceChanged();
-                var createdId = result.Rows.Count == 1 ? result.Rows[0].VisaId : Guid.Empty;
-                if (createdId != Guid.Empty && Request != null)
-                {
-                    _busy = false;
-                    await SlotService.OpenIssueIssuedVisaAsync(new IssueIssuedVisaSlotRequest
-                    {
-                        ApplicationProfileInstanceId = Request.ApplicationProfileInstanceId,
-                        ExistingVisaId = createdId,
-                    });
-                    return;
-                }
-
+                CancelVisaDialog();
                 LoadDraft();
-                _savedClean = true;
                 _saveMessage = "Saved.";
+                if (WorkspaceActions != null)
+                    await WorkspaceActions.NotifyWorkspaceChangedAsync();
                 return;
             }
 
@@ -810,12 +756,50 @@
         try
         {
             using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var person = _draft.AllPeople.FirstOrDefault();
+            if (person != null)
+            {
+                foreach (var documentId in person.PendingRemovedDocumentIds.ToList())
+                {
+                    var removed = IssueIssuedVisaComposeService.RemoveDocument(
+                        objectSpace,
+                        Request.ApplicationProfileInstanceId,
+                        person.ExistingVisaId ?? Guid.Empty,
+                        documentId);
+                    if (!removed.Succeeded)
+                    {
+                        _actionError = removed.ErrorMessage ?? "Cannot remove the visa copy.";
+                        return;
+                    }
+                }
+
+                person.PendingRemovedDocumentIds.Clear();
+                if (person.PendingCopyBytes is { Length: > 0 })
+                {
+                    var added = IssueIssuedVisaComposeService.AddDocument(
+                        objectSpace,
+                        Request.ApplicationProfileInstanceId,
+                        person.ExistingVisaId ?? Guid.Empty,
+                        person.PendingCopyFileName ?? "visa-copy.pdf",
+                        person.PendingCopyBytes);
+                    if (!added.Succeeded)
+                    {
+                        _actionError = added.ErrorMessage ?? "Cannot save the visa copy.";
+                        return;
+                    }
+
+                    person.PendingCopyFileName = null;
+                    person.PendingCopyBytes = null;
+                }
+            }
+
             var result = IssueIssuedVisaComposeService.Update(objectSpace, _draft);
             if (result.Succeeded)
             {
-                WorkspaceActions?.NotifyWorkspaceChanged();
                 LoadDraft();
                 _saveMessage = "Visa saved.";
+                if (WorkspaceActions != null)
+                    await WorkspaceActions.NotifyWorkspaceChangedAsync();
             }
             else
             {
@@ -826,12 +810,30 @@
         {
             _busy = false;
         }
-
-        await Task.CompletedTask;
     }
+
+    private bool _disposed;
+
+    public void Dispose()
+    {
+        _disposed = true;
+        IssuedCompose.Clear(_composeOwner);
+    }
+
+    private string? _publishedRibbon;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_disposed)
+            return;
+
+        var token = RibbonToken();
+        if (!string.Equals(token, _publishedRibbon, StringComparison.Ordinal))
+        {
+            _publishedRibbon = token;
+            PublishRibbon();
+        }
+
         if (!_visaDialogFocus || _visaDialog == null)
             return;
         _visaDialogFocus = false;
@@ -941,8 +943,13 @@
         CancelVisaDialog();
     }
 
-    private async Task KeepVisaDialogAsync()
+    private bool _dialogSaving;
+
+    private async Task SaveVisaDialogAsync()
     {
+        if (_dialogSaving || _busy)
+            return;
+
         var edit = _visaDialog;
         if (edit == null || _draft == null)
         {
@@ -957,6 +964,7 @@
             return;
         }
 
+        _actionError = null;
         target.VisaNumber = edit.VisaNumber?.Trim() ?? string.Empty;
         target.VisaTypeId = edit.VisaTypeId;
         target.VisaCategoryId = edit.VisaCategoryId;
@@ -979,44 +987,56 @@
         ReviewField(CueKey(target, "expiration"));
         ReviewField(CueKey(target, "borderZone"));
 
-        var removed = _visaDialogRemovedDocs.ToList();
-        var pendingName = edit.PendingCopyFileName;
-        var pendingBytes = edit.PendingCopyBytes;
-        var editMode = _draft.IsEditMode;
-        if (!editMode)
+        if (_draft.IsEditMode)
         {
-            CancelVisaDialog();
-            return;
-        }
-
-        foreach (var documentId in removed)
-            await RemoveCopyAsync(target, documentId);
-
-        if (pendingBytes is { Length: > 0 })
-        {
-            target.PendingCopyFileName = null;
-            target.PendingCopyBytes = null;
-            await SaveStagedVisaCopyAsync(target, pendingName, pendingBytes);
-        }
-
-        _busy = true;
-        _actionError = null;
-        try
-        {
-            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
-            var result = IssueIssuedVisaComposeService.Update(objectSpace, _draft);
-            if (!result.Succeeded)
+            foreach (var documentId in _visaDialogRemovedDocs)
             {
-                _actionError = result.ErrorMessage ?? "Cannot save visa.";
-                return;
+                if (documentId != Guid.Empty && !target.PendingRemovedDocumentIds.Contains(documentId))
+                    target.PendingRemovedDocumentIds.Add(documentId);
             }
 
-            WorkspaceActions?.NotifyWorkspaceChanged();
-            await ClosePanelAsync();
+            if (!IsDirty)
+            {
+                CancelVisaDialog();
+                return;
+            }
+        }
+        else if (target.AlreadyIssued || !target.IsReady)
+        {
+            _actionError = $"{target.PersonName} cannot be issued a visa yet.";
+            return;
+        }
+        else
+        {
+            foreach (var person in _draft.AllPeople)
+                person.Include = ReferenceEquals(person, target);
+        }
+
+        _dialogSaving = true;
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+            await Task.Yield();
+            if (_draft.IsEditMode)
+            {
+                await SaveAsync();
+                if (string.IsNullOrWhiteSpace(_actionError))
+                    CancelVisaDialog();
+            }
+            else
+            {
+                await CreateAsync();
+                if (_visaDialog != null)
+                {
+                    target.Include = false;
+                    if (string.IsNullOrWhiteSpace(_actionError))
+                        _actionError = "Cannot create visas.";
+                }
+            }
         }
         finally
         {
-            _busy = false;
+            _dialogSaving = false;
         }
     }
 
@@ -1153,30 +1173,135 @@
             Documents = source.Documents.ToList(),
             PendingCopyFileName = source.PendingCopyFileName,
             PendingCopyBytes = source.PendingCopyBytes,
+            PendingRemovedDocumentIds = source.PendingRemovedDocumentIds.ToList(),
         };
 
     private async Task<bool> TrySaveAsync()
     {
-        if (_draft?.IsEditMode == true)
+        try
         {
-            if (!CanSaveVisa)
-                return false;
-            await SaveAsync();
-            return string.IsNullOrWhiteSpace(_actionError) && !IsDirty;
-        }
+            if (_draft?.IsEditMode == true)
+            {
+                if (!CanSaveVisa)
+                {
+                    _actionError = "Change the visa before saving.";
+                    return false;
+                }
 
-        if (!CanCreate)
-            return false;
-        await CreateAsync();
-        return string.IsNullOrWhiteSpace(_actionError);
+                await SaveAsync();
+                return string.IsNullOrWhiteSpace(_actionError) && !IsDirty;
+            }
+
+            if (!CanCreate)
+            {
+                _actionError = "Nothing to save yet. Open a person and click Save.";
+                return false;
+            }
+
+            await CreateAsync();
+            return string.IsNullOrWhiteSpace(_actionError);
+        }
+        finally
+        {
+            if (!_disposed)
+            {
+                try
+                {
+                    await InvokeAsync(StateHasChanged);
+                }
+                catch (ObjectDisposedException)
+                {
+                }
+            }
+        }
     }
 
-    private async Task RequestCloseFromChrome()
+    private Task RequestCloseFromChrome() => IssuedCompose.RequestHostCloseAsync();
+
+    private string RibbonToken()
     {
-        if (_ribbon != null)
-            await _ribbon.RequestClose();
-        else
-            await ClosePanelAsync();
+        if (_draft == null || Request == null)
+            return string.Empty;
+        return string.Join("|",
+            RibbonDirty,
+            RibbonCanSave,
+            _busy,
+            _actionError,
+            PanelTitle,
+            string.Join(";", _draft.AllPeople.Where(p => p.Include && !p.AlreadyIssued).Select(p => p.PersonId.ToString("N") + p.VisaNumber)));
+    }
+
+    private void PublishRibbon()
+    {
+        if (_draft == null || Request == null)
+        {
+            IssuedCompose.Clear(_composeOwner);
+            return;
+        }
+
+        IssuedCompose.Publish(new IssuedComposeRibbonSnapshot
+        {
+            Owner = _composeOwner,
+            CatalogKey = ApplicationWorkspaceIssuedRecordsCatalog.IssuedVisa,
+            Title = PanelTitle,
+            IsDirty = RibbonDirty,
+            CanSave = RibbonCanSave,
+            CanCreate = true,
+            CanDelete = true,
+            IsBusy = _busy,
+            Error = _actionError,
+            PendingRows = PendingVisaRows(),
+            TrySave = () => TrySaveAsync(),
+            New = StartNewAsync,
+            Delete = DeleteFromRibbonAsync,
+            Close = ClosePanelAsync,
+            OpenPending = OpenPendingVisaAsync,
+            DismissPending = DismissPendingVisaAsync,
+        });
+    }
+
+    private IReadOnlyList<IssuedComposePendingRow> PendingVisaRows()
+    {
+        if (_draft == null || _draft.IsEditMode)
+            return Array.Empty<IssuedComposePendingRow>();
+
+        return _draft.AllPeople
+            .Where(person => person.Include && !person.AlreadyIssued)
+            .Select(person => new IssuedComposePendingRow
+            {
+                PersonId = person.PersonId,
+                CanDismiss = true,
+                Cells =
+                [
+                    person.PersonName,
+                    string.IsNullOrWhiteSpace(person.PassportNumber) ? "—" : person.PassportNumber,
+                    string.IsNullOrWhiteSpace(person.VisaNumber) ? "—" : person.VisaNumber,
+                    LookupCaption(_draft.VisaTypes, person.VisaTypeId),
+                    LookupCaption(_draft.VisaCategories, person.VisaCategoryId),
+                    person.IssueDate.ToString("dd.MM.yyyy"),
+                    person.StartDate.ToString("dd.MM.yyyy"),
+                    person.ExpirationDate?.ToString("dd.MM.yyyy") ?? "—",
+                    "—",
+                ],
+            })
+            .ToList();
+    }
+
+    private Task OpenPendingVisaAsync(Guid personId)
+    {
+        var person = _draft?.AllPeople.FirstOrDefault(item => item.PersonId == personId && item.Include);
+        if (person != null)
+            OpenVisaPerson(person);
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private Task DismissPendingVisaAsync(Guid personId)
+    {
+        var person = _draft?.AllPeople.FirstOrDefault(item =>
+            item.PersonId == personId && item.Include && !item.AlreadyIssued);
+        if (person != null)
+            RemovePerson(person);
+        return InvokeAsync(StateHasChanged);
     }
 
     private async Task StartNewAsync()
@@ -1186,7 +1311,6 @@
 
         if (Request.ExistingVisaId is not Guid existing || existing == Guid.Empty)
         {
-            _savedClean = false;
             LoadDraft();
             return;
         }

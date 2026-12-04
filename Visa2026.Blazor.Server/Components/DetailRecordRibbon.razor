@@ -5,28 +5,29 @@
 @inject IImageUrlService ImageUrls
 
 <div class="record-ribbon-host" @onmousedown:preventDefault="HoldFocus">
-    <DxRibbon @key="@($"ribbon-{CanSave}-{IsBusy}")" CssClass="record-ribbon dxbl-ribbon-hidden-tabs" SizeMode="SizeMode.Large">
+    <DxRibbon @key="@($"ribbon-{CanSave}-{IsBusy}-{_spinTarget}")" CssClass="record-ribbon dxbl-ribbon-hidden-tabs" SizeMode="SizeMode.Large">
         <DxRibbonTab Text="@T("Group")">
             @if (CanCreate)
             {
                 <DxRibbonGroup Text="@T("Group")">
                     <DxRibbonItem Text="@T("New")"
                                   IconUrl="@_newIcon"
-                                  Enabled="@(!IsBusy)"
+                                  Enabled="@(!ShowSpinner)"
                                   Click="OnNewClick" />
                 </DxRibbonGroup>
             }
             @if (CanWrite)
             {
                 <DxRibbonGroup Text="@T("Save")">
-                    <DxRibbonItem @key="@($"save-{(CanSave && !IsBusy)}")"
-                                  Text="@T("Save")"
+                    <DxRibbonItem Text="@T("Save")"
+                                  CssClass="@(SpinOn("save") ? "record-ribbon__item--busy" : null)"
                                   IconUrl="@_saveIcon"
-                                  Enabled="@(CanSave && !IsBusy)"
+                                  Enabled="@(CanSave && !ShowSpinner)"
                                   Click="OnSaveClick" />
                     <DxRibbonItem Text="@T("SaveAndClose")"
+                                  CssClass="@(SpinOn("save-close") ? "record-ribbon__item--busy" : null)"
                                   IconUrl="@_saveCloseIcon"
-                                  Enabled="@(!IsBusy)"
+                                  Enabled="@(!ShowSpinner)"
                                   Click="OnSaveAndCloseClick" />
                 </DxRibbonGroup>
             }
@@ -35,17 +36,20 @@
                 <DxRibbonGroup Text="@T("GroupEdit")">
                     <DxRibbonItem Text="@T("Delete")"
                                   IconUrl="@_deleteIcon"
-                                  Enabled="@(CanDelete && !IsBusy && !_acting)"
+                                  Enabled="@(CanDelete && !ShowSpinner && !_acting)"
                                   Tooltip="@DeleteTitle"
                                   Click="OnDeleteClick" />
                 </DxRibbonGroup>
             }
-            <DxRibbonGroup Text="@T("Close")">
-                <DxRibbonItem Text="@T("Close")"
-                              IconUrl="@_closeIcon"
-                              Enabled="@(!IsBusy)"
-                              Click="OnCloseClick" />
-            </DxRibbonGroup>
+            @if (ShowClose)
+            {
+                <DxRibbonGroup Text="@T("Close")">
+                    <DxRibbonItem Text="@T("Close")"
+                                  IconUrl="@_closeIcon"
+                                  Enabled="@(!ShowSpinner)"
+                                  Click="OnCloseClick" />
+                </DxRibbonGroup>
+            }
         </DxRibbonTab>
     </DxRibbon>
     <div class="record-ribbon__status">
@@ -97,6 +101,7 @@
     [Parameter] public bool CanWrite { get; set; } = true;
     [Parameter] public bool CanCreate { get; set; } = true;
     [Parameter] public bool CanDelete { get; set; }
+    [Parameter] public bool ShowClose { get; set; } = true;
     [Parameter] public string? DeleteTitle { get; set; }
     /// <summary>
     /// When true, clicking the ribbon does not move focus, so a case field can be read before Save.
@@ -114,6 +119,13 @@
 
     private string? _pending;
     private bool _acting;
+    private bool _saving;
+    private string? _spinTarget;
+
+    private bool ShowSpinner => _saving || IsBusy;
+
+    private bool SpinOn(string target) =>
+        ShowSpinner && (_spinTarget == target || (_spinTarget == null && target == "save"));
     private string? _newIcon;
     private string? _saveIcon;
     private string? _saveCloseIcon;
@@ -143,7 +155,7 @@
 
     private Task OnNewClick(RibbonItemClickEventArgs _) => RequestNew();
 
-    private Task OnSaveClick(RibbonItemClickEventArgs _) => RequestSave();
+    private Task OnSaveClick(RibbonItemClickEventArgs _) => SaveFrom("save");
 
     private Task OnSaveAndCloseClick(RibbonItemClickEventArgs _) => RequestSaveAndClose();
 
@@ -162,11 +174,11 @@
 
     public Task RequestNew() => BeginLeave("new");
 
-    private Task RequestSave() => TrySave == null ? Task.CompletedTask : TrySave();
+    private Task RequestSave() => SaveFrom("save");
 
     private void RequestDelete()
     {
-        if (!CanDelete || IsBusy || _acting)
+        if (!CanDelete || ShowSpinner || _acting)
             return;
         _pending = "delete";
     }
@@ -191,7 +203,7 @@
     {
         if (IsDirty)
         {
-            if (!await SaveAsync())
+            if (!await SaveFrom("save-close"))
                 return;
         }
 
@@ -200,7 +212,7 @@
 
     private Task BeginLeave(string kind)
     {
-        if (IsBusy)
+        if (ShowSpinner)
             return Task.CompletedTask;
         if (!IsDirty)
             return kind == "new" ? NewRequested.InvokeAsync() : CloseRequested.InvokeAsync();
@@ -235,11 +247,28 @@
             await CloseRequested.InvokeAsync();
     }
 
-    private async Task<bool> SaveAsync()
+    private Task<bool> SaveAsync() => SaveFrom("save");
+
+    private async Task<bool> SaveFrom(string target)
     {
+        if (_saving)
+            return false;
         if (TrySave == null)
             return !IsDirty;
-        return await TrySave();
+
+        _spinTarget = target;
+        _saving = true;
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+            await Task.Yield();
+            return await TrySave();
+        }
+        finally
+        {
+            _saving = false;
+            _spinTarget = null;
+        }
     }
 
     private static string T(string key) => VisaUiMessages.Get("RecordRibbon." + key);

@@ -65,7 +65,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         _personLinkQueryService = sp?.GetService<IApplicationProfileInstancePersonLinkQueryService>();
         _personUiActions = sp?.GetService<IApplicationWorkspacePersonUiActions>();
         if (_personUiActions != null)
-            _personUiActions.WorkspaceChanged += OnWorkspaceChanged;
+            _personUiActions.WorkspaceRefreshAsync += OnWorkspaceChangedAsync;
     }
 
     protected override IComponentModel CreateComponentModel() => new OfficerShellModel
@@ -280,15 +280,14 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
                 || model.SelectedPersonRowIndex < personTab.RowApplicationProfileInstancePersonIds.Count);
     }
 
-    private void OnWorkspaceChanged()
+    private Task OnWorkspaceChangedAsync()
     {
         var model = ComponentModel;
-        if (model == null)
-            return;
+        if (model == null || model.CaseApplicationProfileInstanceId == Guid.Empty)
+            return Task.CompletedTask;
 
         model.SelectedPersonRowIndex = -1;
-        if (model.CaseApplicationProfileInstanceId != Guid.Empty)
-            _ = LoadWorkspaceAsync(model, model.CaseApplicationProfileInstanceId);
+        return LoadWorkspaceAsync(model, model.CaseApplicationProfileInstanceId, showLoading: false);
     }
 
     private async Task NavigateAsync(OfficerShellPage page)

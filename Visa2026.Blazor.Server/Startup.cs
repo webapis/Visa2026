@@ -303,6 +303,7 @@ namespace Visa2026.Blazor.Server
             services.AddScoped<IApplicationProfileInstanceExclusionService, ApplicationProfileInstanceExclusionService>();
             services.AddScoped<IApplicationProfileInstanceStatePreviewService, ApplicationProfileInstanceStatePreviewService>();
             services.AddScoped<IApplicationProfileInstancePersonLinkQueryService, ApplicationProfileInstancePersonLinkQueryService>();
+            services.AddScoped<IssuedComposeRibbonBridge>();
             services.AddScoped<ApplicationWorkspacePersonUiActions>();
             services.AddScoped<IApplicationWorkspacePersonUiActions>(sp =>
                 sp.GetRequiredService<ApplicationWorkspacePersonUiActions>());

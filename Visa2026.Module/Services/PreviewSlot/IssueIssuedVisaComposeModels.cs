@@ -69,6 +69,8 @@ public sealed class IssueIssuedVisaPersonCardDraft
     public string? PendingCopyFileName { get; set; }
 
     public byte[]? PendingCopyBytes { get; set; }
+
+    public List<Guid> PendingRemovedDocumentIds { get; set; } = new();
 }
 
 public sealed class IssueIssuedVisaInvitationGroupDraft

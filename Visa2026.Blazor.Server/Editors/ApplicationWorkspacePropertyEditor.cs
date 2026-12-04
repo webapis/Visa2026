@@ -51,7 +51,7 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         _caseProgressService = application.ServiceProvider?.GetService<IOfficerShellCaseProgressService>();
         _personLinkQueryService = application.ServiceProvider?.GetService<IApplicationProfileInstancePersonLinkQueryService>();
         if (_personUiActions != null)
-            _personUiActions.WorkspaceChanged += OnWorkspaceChanged;
+            _personUiActions.WorkspaceRefreshAsync += OnWorkspaceChangedAsync;
     }
 
     protected override IComponentModel CreateComponentModel() => new ApplicationWorkspaceModel
@@ -125,15 +125,15 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         }
     }
 
-    private void OnWorkspaceChanged()
+    private Task OnWorkspaceChangedAsync()
     {
         var model = ComponentModel;
         if (model == null)
-            return;
+            return Task.CompletedTask;
 
         model.SelectedPersonRowIndex = -1;
         UpdateActionState(model);
-        _ = LoadAsync();
+        return LoadAsync(showLoading: false);
     }
 
     private Task LoadAsync() => LoadAsync(showLoading: true);

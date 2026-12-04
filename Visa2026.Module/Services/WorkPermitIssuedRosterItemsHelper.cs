@@ -13,8 +13,23 @@ namespace Visa2026.Module.Services;
 /// </summary>
 public static class WorkPermitIssuedRosterItemsHelper
 {
+    private static readonly System.Threading.AsyncLocal<int> RosterFillSuppressDepth = new();
+
+    /// <summary>
+    /// Header-only create must not invent a work-permit item for every employee.
+    /// Items are added one person at a time after the permit exists.
+    /// </summary>
+    public static IDisposable SuppressRosterFill()
+    {
+        RosterFillSuppressDepth.Value++;
+        return new RosterFillSuppressScope();
+    }
+
     public static void EnsureRosterWorkPermitItems(WorkPermit? workPermit)
     {
+        if (RosterFillSuppressDepth.Value > 0)
+            return;
+
         if (workPermit == null || workPermit.ApplicationProfileInstance == null)
             return;
 
@@ -66,5 +81,11 @@ public static class WorkPermitIssuedRosterItemsHelper
             workPermit.WorkPermitItems ??= new System.Collections.ObjectModel.ObservableCollection<WorkPermitItem>();
             workPermit.WorkPermitItems.Add(item);
         }
+    }
+
+    private sealed class RosterFillSuppressScope : IDisposable
+    {
+        public void Dispose() =>
+            RosterFillSuppressDepth.Value = Math.Max(0, RosterFillSuppressDepth.Value - 1);
     }
 }

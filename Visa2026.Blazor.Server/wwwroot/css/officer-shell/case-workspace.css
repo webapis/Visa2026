@@ -1786,6 +1786,10 @@ select.cw-summary-field__input option {
 .cw-issued-list--table {
   --issued-template: minmax(150px, 1.6fr) repeat(calc(var(--issued-cols, 8) - 1), minmax(96px, 1fr)) 64px 48px;
 }
+.cw-issued-list--table.cw-issued-list--visa,
+.cw-issued-list--table.cw-issued-list--work-permit {
+  --issued-template: 34px 34px minmax(150px, 1.6fr) repeat(calc(var(--issued-cols, 8) - 1), minmax(96px, 1fr)) 72px;
+}
 .cw-issued-list__head,
 .cw-issued-list__row--cols {
   display: grid;
@@ -1804,13 +1808,21 @@ select.cw-summary-field__input option {
   cursor: pointer;
   font-size: 0.8rem;
 }
+.cw-issued-list__row--static,
+.cw-issued-list__row--static.cw-issued-list__row--cols,
+.cw-issued-list__row--static .cw-issued-list__item {
+  cursor: default;
+}
 .cw-issued-list__row--cols:hover { background: var(--os-surface); color: var(--os-ink); }
+.cw-issued-list__row--cols.is-pending {
+  box-shadow: inset 3px 0 0 #7c5cff;
+}
 .cw-issued-list__row--cols > span {
   min-width: 0;
   color: var(--os-ink);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.cw-issued-list__row--cols > span:first-child { font-weight: 750; }
+.cw-issued-list__row--cols > span:first-of-type { font-weight: 750; }
 .cw-issued-list__row {
   display: flex; align-items: stretch; border-bottom: 1px solid #eef2f6;
 }
@@ -1849,6 +1861,34 @@ select.cw-summary-field__input option {
 }
 .cw-issued-list__preview:hover:not(:disabled) { background: var(--os-surface); color: var(--os-ink); text-decoration: underline; }
 .cw-issued-list__preview:disabled { color: #94a3b8; cursor: not-allowed; }
+.cw-issued-list__icon {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--os-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--os-ink);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  justify-self: center;
+}
+.cw-issued-list__icon svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+.cw-issued-list__icon:hover {
+  background: var(--os-surface);
+  color: var(--os-ink);
+}
+.cw-issued-list__icon--delete {
+  color: #b91c1c;
+}
+.dxbl-theme-fluent-mode-dark .officer-case-workspace .cw-issued-list__icon--delete {
+  color: #fca5a5;
+}
 .cw-issued-list__delete {
   flex: 0 0 auto; border: 0; background: transparent; color: #b91c1c;
   font-size: 0.78rem; font-weight: 650; padding: 10px 12px; cursor: pointer;
@@ -1856,6 +1896,9 @@ select.cw-summary-field__input option {
 .cw-issued-list__delete:hover { background: var(--os-surface); color: var(--os-ink); }
 .cw-issued-panel__error {
   margin: 0 0 10px; font-size: 0.82rem; color: #b91c1c; line-height: 1.45;
+}
+.dxbl-theme-fluent-mode-dark .officer-case-workspace .cw-issued-panel__error {
+  color: #fca5a5;
 }
 .cw-head-badge--locked {
   border-radius: 6px;
@@ -4426,6 +4469,44 @@ select.cw-summary-field__input option {
 .cw-prompts-dialog th { font-weight: 600; }
 .cw-prompts-dialog code { font-size: 0.78rem; }
 
+/* Delete confirmation is opened from inside the case popup, so it must paint above that popup. */
+body:has(.officer-case-workspace) .dxbl-modal:has(.officer-delete-confirm-popup),
+body:has(.officer-case-workspace) .dxbl-modal:has(.officer-work-permit-header-popup) {
+  z-index: 100030 !important;
+}
+
+.officer-work-permit-header-popup .wp-header-dialog__link {
+  margin: 0 0 12px;
+  color: var(--os-muted, inherit);
+}
+.officer-work-permit-header-popup .wp-header-dialog__grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 12px;
+}
+.officer-work-permit-header-popup .wp-header-dialog__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.officer-work-permit-header-popup .wp-header-dialog__field > span {
+  font-size: 0.78rem;
+}
+.officer-work-permit-header-popup .wp-header-dialog__input {
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 8px;
+  border: 1px solid var(--os-line, rgba(255,255,255,.18));
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+.officer-work-permit-header-popup .wp-header-dialog__error {
+  margin: 10px 0 0;
+  color: #fca5a5;
+}
+
 /* Case dialog: the custom workspace fills the popup. Native OK/Cancel stay hidden. */
 .dxbl-popup.xafPopup:has(.officer-case-workspace) .dxbl-popup-footer {
   display: none;
@@ -4448,6 +4529,11 @@ body:has(.dxbl-popup.xafPopup .officer-case-workspace) #visa-preview-slot.visa-p
   height: 100vh;
   max-height: 100vh;
   width: var(--visa-preview-slot-width, max(320px, 50vw));
+}
+/* Person dialog on an open work-permit slot must paint over the case popup. */
+body:has(.dxbl-popup.xafPopup .officer-case-workspace) #visa-preview-slot.visa-preview-slot--open:has(.issue-issued-wp-dialog-back) {
+  z-index: 100020;
+  overflow: visible;
 }
 body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.officer-case-workspace) {
   width: calc(100vw - var(--visa-preview-slot-width, max(320px, 50vw))) !important;

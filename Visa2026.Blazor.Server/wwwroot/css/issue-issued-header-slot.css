@@ -460,6 +460,24 @@
   cursor: not-allowed;
 }
 
+.issue-issued-header-slot__btn.is-saving {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.issue-issued-header-slot__btn-spin {
+  width: 0.9rem;
+  height: 0.9rem;
+  box-sizing: border-box;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: visa-roster-search-spin 0.7s linear infinite;
+  flex: 0 0 auto;
+}
+
 .issue-issued-header-slot__btn--primary {
   background: var(--dxds-color-surface-primary-default-rest, var(--bs-primary, #0d6efd));
   border-color: var(--dxds-color-surface-primary-default-rest, var(--bs-primary, #0d6efd));
@@ -772,4 +790,139 @@
   border-color: #6d28d9;
   color: #fff;
   filter: none;
+}
+
+.issue-issued-header-slot-panel .resminamalar-slot-panel__catalog.issue-issued-header-slot.issue-issued-header-slot--wp-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.issue-issued-header-slot--wp-split > .wp-split-permit {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  border-right: 1px solid var(--issue-line);
+  border-bottom: 1px solid var(--issue-line);
+  border-radius: 0;
+}
+
+.issue-issued-header-slot--wp-split > .wp-split-copy {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0;
+  border-right: 1px solid var(--issue-line);
+  border-radius: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.issue-issued-header-slot--wp-split > .wp-split-items {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0;
+  border-radius: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.issue-issued-header-slot--wp-split > .issue-issued-header-slot__error,
+.issue-issued-header-slot--wp-split > .issue-issued-header-slot__muted {
+  grid-column: 1 / -1;
+}
+
+.wp-split-item-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wp-split-item {
+  display: grid;
+  grid-template-columns: 34px 34px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid var(--issue-line);
+  border-radius: 8px;
+  background: var(--issue-sunken);
+}
+
+.wp-split-item__who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wp-split-item__who strong,
+.wp-split-item > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wp-split-item__who span,
+.wp-split-item > span {
+  color: var(--issue-muted);
+  font-size: 0.78rem;
+}
+
+.wp-split-confirm {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid var(--issue-line);
+  border-radius: 8px;
+  background: var(--issue-panel);
+}
+
+.wp-split-confirm h4 {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+}
+
+.wp-split-confirm p {
+  margin: 0 0 12px;
+}
+
+.wp-split-confirm__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.wp-split-confirm__delete {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #fff;
+}
+
+.wp-split-add {
+  margin-top: 12px;
+  width: 100%;
+  min-height: 36px;
+  border: 1px dashed var(--issue-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--issue-muted);
+  font-weight: 500;
+}
+
+.wp-split-add:hover:not(:disabled) {
+  color: var(--issue-ink);
+  border-color: color-mix(in srgb, var(--issue-ink) 35%, var(--issue-line));
+}
+
+.wp-split-add:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }

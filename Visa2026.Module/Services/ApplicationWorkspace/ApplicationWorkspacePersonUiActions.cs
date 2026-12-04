@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Visa2026.Module.Services.ApplicationWorkspace;
 
@@ -11,6 +13,8 @@ public sealed class ApplicationWorkspacePersonUiActions : IApplicationWorkspaceP
     private Action? _unlinkPerson;
 
     public event Action? WorkspaceChanged;
+
+    public event Func<Task>? WorkspaceRefreshAsync;
 
     public bool IsAvailable => _linkPerson != null && _unlinkPerson != null;
 
@@ -30,5 +34,22 @@ public sealed class ApplicationWorkspacePersonUiActions : IApplicationWorkspaceP
 
     public void UnlinkPerson() => _unlinkPerson?.Invoke();
 
-    public void NotifyWorkspaceChanged() => WorkspaceChanged?.Invoke();
+    public void NotifyWorkspaceChanged() => _ = NotifyWorkspaceChangedAsync();
+
+    public Task NotifyWorkspaceChangedAsync()
+    {
+        WorkspaceChanged?.Invoke();
+        var refresh = WorkspaceRefreshAsync;
+        if (refresh == null)
+            return Task.CompletedTask;
+
+        var tasks = new List<Task>();
+        foreach (var handler in refresh.GetInvocationList())
+        {
+            if (handler is Func<Task> refreshAsync)
+                tasks.Add(refreshAsync());
+        }
+
+        return tasks.Count == 0 ? Task.CompletedTask : Task.WhenAll(tasks);
+    }
 }

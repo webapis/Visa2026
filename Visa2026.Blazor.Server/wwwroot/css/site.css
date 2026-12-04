@@ -3158,6 +3158,13 @@ body:has(#force-xaf-db-update-banner) #visa-app-shell {
 }
 
 #visa-preview-slot.visa-preview-slot--dialog-only {
+    position: fixed;
+    inset: 0;
+    z-index: 100020;
+    width: auto;
+    height: auto;
+    max-height: none;
+    flex: none;
     overflow: visible;
     background: transparent;
     border: 0;
@@ -6595,6 +6602,37 @@ body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.p
 
 .record-ribbon-host .dxbl-tabs-tablist {
     display: none;
+}
+
+.record-ribbon .record-ribbon__item--busy {
+    position: relative;
+    opacity: 1 !important;
+}
+
+.record-ribbon .record-ribbon__item--busy .dxbl-image,
+.record-ribbon .record-ribbon__item--busy img {
+    visibility: hidden;
+}
+
+.record-ribbon .record-ribbon__item--busy::before {
+    content: "";
+    position: absolute;
+    top: 0.55rem;
+    left: 50%;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-left: -0.675rem;
+    border: 3px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #c4b5fd;
+    border-radius: 50%;
+    animation: visa-roster-search-spin 0.7s linear infinite;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.dxbl-theme-fluent-mode-light .record-ribbon .record-ribbon__item--busy::before {
+    border-color: rgba(20, 32, 51, 0.2);
+    border-top-color: #5b4bdb;
 }
 
 .record-ribbon__status {
