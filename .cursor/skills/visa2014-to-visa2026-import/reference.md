@@ -66,6 +66,15 @@ Shared repo root: `_lib/Get-RepoRoot.ps1`. Dot-source **after** `param()`, not i
 
 Per-entity import without a dedicated script: `dotnet run --project Visa2026.DataImporter -- --import-visa2014 --entity <BO> …`
 
+## Production insert-only catch-up (`visa2026_prod` on 10.100.128.26)
+
+Repeated verified procedure (learnings from 2026-11 onward). Source is only `10.100.128.15` / `VISA2015`, profile `calik-energi-onprem-prod`, `--inprocess`. Target is Docker project `visa2026-prod` through SSH tunnel `127.0.0.1:15432` to host `127.0.0.1:5432` (`ssh -N -L 127.0.0.1:15432:127.0.0.1:5432 visa2026-onprem-26`). Database name `visa2026_prod` only. Do not open `visa2026_staging`. Do not back up unless asked.
+
+1. Isolated-build `Visa2026.DataImporter` (`scripts/local/Build-Isolated.ps1 -SessionId prodcatch…`) and stage the output into `%TEMP%\visa2026-importer-run`, including `legacy-sources.yaml` and `field-maps`. Module and Blazor file versions must match. Set `VISA2026_MIGRATION_IMPORT_URLS=http://127.0.0.1:15005` and `VISA2026_SOLUTION_ROOT` to the repo.
+2. `--rebuild-visa2014-id-maps --legacy-source calik-energi-onprem-prod --inprocess` against live `visa2026_prod`. Keep the document id-maps from the last file pass (`REBUILD_DOCS_UNCHANGED`). Do not restore July application or document maps. Do not pass an application id-map.
+3. Insert only. Stop on the first non-zero exit. Pass `--skip-children-of-existing-persons` on Person and every later step. Scalars: Person, Passport, Education, EmployeePositionHistory, AddressOfResidence, EmployeeSalary. Then files (redirected `Start-Process`): Person Photo, Passport PassportDocument, Education EducationDocument, Person FamilyProofDocument. A legacy id already in the id-map is skipped. Fill missing files only.
+4. Do not import Visa, VisaDocument, WorkPermit, WorkPermitItem, WorkPermitDocument, Invitation, InvitationItem, InvitationDocument, ApplicationProfileInstance, roster, progress, Rejection, BorderZone, or MedicalRecord. Do not run remainder or `--correct-*` flags. Id-map rebuild may still map rows already on production.
+
 ## Import confirmation gate
 
 Per entity — **before** `--import-visa2014` code or OData POST:

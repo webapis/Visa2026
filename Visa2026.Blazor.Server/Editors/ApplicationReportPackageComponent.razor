@@ -205,6 +205,12 @@
             else
             {
                 <div class="resminamalar-catalog">
+                    @if (_packageStatusIsError && !string.IsNullOrWhiteSpace(_packageStatusMessage))
+                    {
+                        <p class="app-item-doc-copies__toolbar-hint app-item-doc-copies__toolbar-hint--error" role="alert">
+                            @_packageStatusMessage
+                        </p>
+                    }
                     <div class="resminamalar-catalog__cards">
                         @foreach (var entry in VisibleRecycleBinEntries)
                         {
@@ -228,25 +234,29 @@
                                                 @GetRecycleBusyPrompt()
                                             </span>
                                         }
-                                        else
+                                        else if (!IsRecycleConfirmFor(entry))
                                         {
-                                        <DxButton Text="@Msg("ApplicationReportPackage.Restore")"
-                                                  RenderStyle="ButtonRenderStyle.Link"
-                                                  SizeMode="SizeMode.Small"
-                                                  CssClass="app-item-doc-copies__action-btn"
-                                                  title="@Msg("ApplicationReportPackage.Restore.Tooltip")"
-                                                  Enabled="@(!_recycleBusy && !_packageBusy && !_previewBusy)"
-                                                  Click="@(() => RestoreFromRecycleBinAsync(entry))" />
-                                        <DxButton Text="@Msg("ApplicationReportPackage.DeletePermanently")"
-                                                  RenderStyle="ButtonRenderStyle.Link"
-                                                  SizeMode="SizeMode.Small"
-                                                  CssClass="app-item-doc-copies__action-btn"
-                                                  title="@Msg("ApplicationReportPackage.DeletePermanently.Tooltip")"
-                                                  Enabled="@(!_recycleBusy && !_packageBusy && !_previewBusy)"
-                                                  Click="@(() => BeginPurgeConfirm(entry))" />
+                                            <button type="button"
+                                                    class="resminamalar-catalog__edit-template-btn"
+                                                    title="@Msg("ApplicationReportPackage.Restore.Tooltip")"
+                                                    disabled="@(_recycleBusy || _packageBusy || _previewBusy)"
+                                                    @onclick="() => RestoreFromRecycleBinAsync(entry)">
+                                                @Msg("ApplicationReportPackage.Restore")
+                                            </button>
+                                            <button type="button"
+                                                    class="resminamalar-catalog__edit-template-btn"
+                                                    title="@Msg("ApplicationReportPackage.DeletePermanently.Tooltip")"
+                                                    disabled="@(_recycleBusy || _packageBusy || _previewBusy)"
+                                                    @onclick="() => BeginPurgeConfirm(entry)">
+                                                @Msg("ApplicationReportPackage.DeletePermanently")
+                                            </button>
                                         }
                                     </div>
                                 </div>
+                                @if (IsRecycleConfirmFor(entry))
+                                {
+                                    @RecycleConfirmOnCard
+                                }
                                 @if (IsRecyclingEntry(entry))
                                 {
                                     <div class="resminamalar-catalog__card-body">
