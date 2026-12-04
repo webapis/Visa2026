@@ -507,6 +507,17 @@ namespace Visa2026.Module.BusinessObjects
             StateChangeTrackingHelper.TrackOnSave(this);
         }
 
+        /// <summary>
+        /// Soft-delete must release the invitation-item slot; otherwise compose treats the line as free
+        /// while <c>IX_Visas_IssuingInvitationItemID</c> still blocks a new visa.
+        /// </summary>
+        public virtual void OnDeleting()
+        {
+            IssuingInvitationItem = null;
+            IssuingApplicationProfileInstance = null;
+            CrossObjectSyncHelper.SyncOnDelete(this);
+        }
+
         public override void OnCreated()
         {
             base.OnCreated();

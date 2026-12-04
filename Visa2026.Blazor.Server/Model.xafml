@@ -695,6 +695,7 @@
                   <LayoutItem Id="DaysRemaining" ViewItem="DaysRemaining" Index="1" RelativeSize="50.04651162790697" IsNewNode="True" />
                 </LayoutGroup>
                 <LayoutItem Id="IsCancelled" ViewItem="IsCancelled" Index="6" RelativeSize="15.5893536121673" IsNewNode="True" />
+                <LayoutItem Id="Notes" ViewItem="Notes" Index="7" RelativeSize="18" IsNewNode="True" />
                 <LayoutItem Id="ShowOptionalFields" Removed="True" />
               </LayoutGroup>
               <LayoutGroup Id="Passport_col2" RelativeSize="30.823680823680824" Caption="Passport_col2">

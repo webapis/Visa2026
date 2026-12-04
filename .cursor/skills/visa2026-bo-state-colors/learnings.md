@@ -81,3 +81,12 @@ Keep **`SKILL.md`** stable; **promote** repeated lessons into **`SKILL.md`** or 
 - **Prevent next time**: Prefer `ToolbarTemplate` over custom ListEditor for strip-above-grid; map SLA appearance back to primary state for bucket
 - **Refs**: `docs/APPLICATION_PROFILE_LISTVIEW_PROGRESS_COLORS.md` §6; prototype `docs/prototypes/application-profile-instance-listview-process-color-tabs-prototype-dark.jpg`
 
+### 2026-12-04 — [+] Person Intake passport rows are a custom DxGrid
+
+- **Outcome**: positive
+- **Context**: Person Intake Passports step (`PersonIntakeRecordStep`), not `Passport_ListView`
+- **What we tried**: Class `[Appearance]` on `Passport` for the intake row colors
+- **What worked / failed**: That grid does not read XAF appearance. Row class is set in `CustomizeElement` from `PersonIntakePassportListToneResolver`. Registry hues: cancelled `#f8d7da`, expired `#fecdd3`, expiring `#ffd8a8`, archived `#e9ecef`. Dark shell mixes the hue into the surface, same as invitation rows. Unit tests passed. Browser check was not run against a restarted host.
+- **Reuse next time**: Color this grid in the razor component. Leave the severity-bucket `[Appearance]` for the other Passport lists.
+- **Promote**: pending
+

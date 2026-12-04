@@ -27,6 +27,10 @@ namespace Visa2026.Module.BusinessObjects
         Criteria = "StateSeverityLevel = 2", Context = "ListView", BackColor = "LightSalmon")]
     [Appearance("PassportStateCritical", Priority = 300, AppearanceItemType = "ViewItem", TargetItems = "*",
         Criteria = "StateSeverityLevel >= 3", Context = "ListView", BackColor = "LightCoral")]
+    [Appearance("Passport_NotesHiddenUnlessCancelled", AppearanceItemType = "ViewItem", TargetItems = "Notes",
+        Criteria = "!IsCancelled", Context = "DetailView", Visibility = ViewItemVisibility.Hide)]
+    [Appearance("Passport_NotesLayoutHiddenUnlessCancelled", AppearanceItemType = "LayoutItem", TargetItems = "Notes",
+        Criteria = "!IsCancelled", Context = "DetailView", Visibility = ViewItemVisibility.Hide)]
     [SupportsOptionalDetailFields]
     public class Passport : BaseObject, IExpirationLogic, IOptionalDetailFields
     {
@@ -144,9 +148,21 @@ namespace Visa2026.Module.BusinessObjects
 
         public int DaysRemaining => ExpirationLogicHelper.CalculateDaysRemaining(ExpirationDate, IsCancelled);
 
-        /// <summary>Optional; hidden behind detail-view gear when not expanded.</summary>
+        /// <summary>
+        /// Officer marks the passport withdrawn, including when it was replaced before <see cref="ExpirationDate"/>.
+        /// Always on the detail form. <see cref="Notes"/> records the reason and is required while this is set.
+        /// </summary>
+        [ExcludeFromOptionalDetailFields]
+        [ImmediatePostData]
         [VisibleInListView(false)]
         public virtual bool IsCancelled { get; set; }
+
+        /// <summary>Reason the passport was replaced or withdrawn. Shown only while <see cref="IsCancelled"/> is set.</summary>
+        [FieldSize(FieldSizeAttribute.Unlimited)]
+        [RuleRequiredField("Passport_NotesRequiredWhenCancelled", DefaultContexts.Save, TargetCriteria = "IsCancelled = True")]
+        [ModelDefault("RowCount", "3")]
+        [VisibleInLookupListView(false)]
+        public virtual string Notes { get; set; }
 
 
         [NotMapped]

@@ -1498,6 +1498,7 @@
         <Member Name="ExpirationState" Caption="Süre Durumu" />
         <Member Name="IsCancelled" Caption="İptal Edildi" />
         <Member Name="IssueDate" Caption="Veriliş Tarihi" />
+        <Member Name="Notes" Caption="Notlar" />
         <Member Name="IssuedCountry" Caption="Veriliş Ülkesi" />
         <Member Name="PassportNumber" Caption="Pasaport Numarası" />
         <Member Name="PassportType" Caption="Pasaport Türü" />

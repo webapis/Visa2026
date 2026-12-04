@@ -12,6 +12,7 @@
 @using Visa2026.Module.BusinessObjects
 @using Visa2026.Module.Localization
 @using Visa2026.Module.Services.PersonIntake
+@using Visa2026.Module.Services.StateEvaluation
 @using Visa2026.Module.Services.PreviewSlot
 
 @{
@@ -87,6 +88,7 @@ else if (UsesGrid)
                 SelectedDataItems="_selected"
                 SelectedDataItemsChanged="OnSelectionChanged"
                 UnboundColumnData="OnUnboundColumnData"
+                CustomizeElement="CustomizeGridRow"
                 RowClick="OnRowClick">
             <Columns>
                 <DxGridSelectionColumn Width="2.75rem" />
@@ -448,6 +450,17 @@ else
                         <input class="@FilledCss(card.DaysRemaining)" disabled value="@(card.DaysRemaining?.ToString() ?? string.Empty)" /></div>
                     <div class="person-intake-wizard__field-row"><label>@L("IsCancelled", "Cancelled")</label>
                         <label class="person-intake-wizard__toggle"><input type="checkbox" @bind="card.IsCancelled" @bind:after="NotifyAsync" /><span>@L("IsCancelled", "Cancelled")</span></label></div>
+                    @if (card.IsCancelled)
+                    {
+                        <div class="person-intake-wizard__field-row person-intake-wizard__field-row--top person-intake-wizard__field-row--full">
+                            <label>@L("Notes", "Notes")</label>
+                            <textarea class="@FilledCss(card.Notes)" rows="3" @bind="card.Notes" @bind:event="oninput" @bind:after="NotifyAsync"></textarea>
+                        </div>
+                        @if (_notesMissing)
+                        {
+                            <p class="person-intake-wizard__record-hint">@T("Passport.NotesRequired")</p>
+                        }
+                    }
                 </div>
                 @RenderCopies(L("Documents", "Passport copies"), card.Copies, () => PreviewCopiesAsync(card.ExistingId, card.CardId, "Passport", card.PassportNumber, typeof(PassportDocument), card.Copies))
             }
@@ -568,6 +581,8 @@ else
     private PersonIntakeDraftSnapshot? _snapshot;
     private IReadOnlyList<object> _selected = Array.Empty<object>();
     private bool _confirmDelete;
+    private bool _notesMissing;
+    private int? _passportWarningDays;
     private string? _columnsKey;
     private IReadOnlyList<GridColumn> _columns = Array.Empty<GridColumn>();
 
@@ -659,7 +674,7 @@ else
         if (listView?.Columns == null)
             return Array.Empty<GridColumn>();
 
-        return listView.Columns
+        var columns = listView.Columns
             .Where(c => c != null && (c.Index ?? 0) >= 0 && !string.IsNullOrEmpty(c.PropertyName))
             .Where(c => c.ModelMember?.Type != typeof(Person))
             .OrderBy(c => c.Index ?? int.MaxValue)
@@ -679,6 +694,48 @@ else
                     kind == GridUnboundColumnType.DateTime ? "dd.MM.yyyy" : null);
             })
             .ToList();
+
+        if (RecordKey == PersonPendingTargets.Passport
+            && columns.All(c => !string.Equals(c.PropertyName, nameof(Passport.Notes), StringComparison.Ordinal)))
+        {
+            columns.Add(new GridColumn(
+                $"pi_col_{columns.Count}",
+                L("Notes", "Notes"),
+                nameof(Passport.Notes),
+                typeof(string),
+                GridUnboundColumnType.String,
+                null));
+        }
+
+        return columns;
+    }
+
+    private void CustomizeGridRow(GridCustomizeElementEventArgs e)
+    {
+        if (RecordKey != PersonPendingTargets.Passport || e.ElementType != GridElementType.DataRow || e.VisibleIndex < 0)
+            return;
+        if (e.Grid.GetDataItem(e.VisibleIndex) is not PersonIntakePassportDraft draft)
+            return;
+
+        var tone = PersonIntakePassportListToneResolver.Resolve(
+            draft,
+            State.PassportDrafts,
+            PassportWarningDays,
+            DateTime.Today);
+        var css = PersonIntakePassportListToneResolver.CssClass(tone);
+        if (string.IsNullOrEmpty(css))
+            return;
+        e.CssClass = string.IsNullOrEmpty(e.CssClass) ? css : $"{e.CssClass} {css}";
+    }
+
+    private int PassportWarningDays
+    {
+        get
+        {
+            _passportWarningDays ??= StateEvaluationSettings.FromObjectSpace(ObjectSpace)
+                .GetExpiringSoonDays(ExpirationAlertBusinessObjectKeys.Passport);
+            return _passportWarningDays.Value;
+        }
     }
 
     private void OnUnboundColumnData(GridUnboundColumnDataEventArgs e)
@@ -776,6 +833,7 @@ else
             return;
         _editing = item;
         _editingIsNew = false;
+        _notesMissing = false;
         _dialogDirty = false;
         _confirmLeave = false;
         _snapshot = PersonIntakeDraftSnapshot.Take(item);
@@ -789,6 +847,7 @@ else
         await AddCard();
         _editing = GridItems.LastOrDefault();
         _editingIsNew = _editing != null;
+        _notesMissing = false;
         _dialogDirty = false;
         _confirmLeave = false;
         _snapshot = null;
@@ -797,6 +856,15 @@ else
 
     private async Task AcceptEditAsync()
     {
+        if (_editing is PersonIntakePassportDraft passport
+            && passport.IsCancelled
+            && string.IsNullOrWhiteSpace(passport.Notes))
+        {
+            _notesMissing = true;
+            return;
+        }
+
+        _notesMissing = false;
         _editing = null;
         _dialogDirty = false;
         _confirmLeave = false;

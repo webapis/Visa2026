@@ -35,21 +35,24 @@
   border-radius: 0.45rem;
   font-size: 0.82rem;
   line-height: 1.45;
+  /* Prefer panel ink so Fluent/Blazing dark stays readable (avoid hardcoded light-theme browns/greens). */
+  color: var(--issue-ink, var(--DS-color-content-neutral-default-rest, var(--dxds-color-content-neutral-default-rest, var(--dxbl-text-color, var(--bs-body-color, #212529)))));
+  border: 1px solid transparent;
 }
 
 .issue-issued-visa-slot__banner--info {
-  background: color-mix(in srgb, var(--bs-primary, #0d6efd) 12%, transparent);
-  color: color-mix(in srgb, var(--bs-primary, #0d6efd) 55%, #212529);
+  background: color-mix(in srgb, var(--issue-accent, var(--bs-primary, #0d6efd)) 18%, var(--issue-panel, transparent));
+  border-color: color-mix(in srgb, var(--issue-accent, var(--bs-primary, #0d6efd)) 40%, transparent);
 }
 
 .issue-issued-visa-slot__banner--warn {
-  background: color-mix(in srgb, #f0ad4e 22%, transparent);
-  color: #7a4b00;
+  background: color-mix(in srgb, #f0ad4e 28%, var(--issue-panel, transparent));
+  border-color: color-mix(in srgb, #f0ad4e 50%, transparent);
 }
 
 .issue-issued-visa-slot__banner--success {
-  background: color-mix(in srgb, #28a745 16%, transparent);
-  color: #146c2e;
+  background: color-mix(in srgb, #28a745 22%, var(--issue-panel, transparent));
+  border-color: color-mix(in srgb, #28a745 45%, transparent);
 }
 
 .issue-issued-visa-slot__group {

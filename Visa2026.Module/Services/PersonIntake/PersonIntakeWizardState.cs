@@ -322,6 +322,7 @@ public sealed class PersonIntakePassportDraft
     public DateTime? IssueDate { get; set; }
     public DateTime? ExpirationDate { get; set; }
     public bool IsCancelled { get; set; }
+    public string Notes { get; set; } = string.Empty;
     public List<PersonIntakeDocumentCopyDraft> Copies { get; } = new();
 
     public string SavedPassportNumber { get; set; } = string.Empty;
@@ -331,6 +332,7 @@ public sealed class PersonIntakePassportDraft
     public DateTime? SavedIssueDate { get; set; }
     public DateTime? SavedExpirationDate { get; set; }
     public bool SavedIsCancelled { get; set; }
+    public string SavedNotes { get; set; } = string.Empty;
 
     /// <summary>Required passport fields are present and the expiration date is after the issue date.</summary>
     public bool IsComplete =>
@@ -351,7 +353,8 @@ public sealed class PersonIntakePassportDraft
         && string.Equals(Authority?.Trim() ?? string.Empty, SavedAuthority?.Trim() ?? string.Empty, StringComparison.Ordinal)
         && IssueDate == SavedIssueDate
         && ExpirationDate == SavedExpirationDate
-        && IsCancelled == SavedIsCancelled;
+        && IsCancelled == SavedIsCancelled
+        && string.Equals(Notes?.Trim() ?? string.Empty, SavedNotes?.Trim() ?? string.Empty, StringComparison.Ordinal);
 
     public bool HasContent =>
         !string.IsNullOrWhiteSpace(PassportNumber)
@@ -361,6 +364,7 @@ public sealed class PersonIntakePassportDraft
         || IssueDate.HasValue
         || ExpirationDate.HasValue
         || IsCancelled
+        || !string.IsNullOrWhiteSpace(Notes)
         || Copies.Any(c => c != null && (!c.IsExisting || (c.Content?.Length ?? 0) > 0));
 
     public int? DaysRemaining
@@ -395,13 +399,15 @@ public sealed class PersonIntakePassportDraft
             IssueDate = passport.IssueDate,
             ExpirationDate = passport.ExpirationDate,
             IsCancelled = passport.IsCancelled,
+            Notes = passport.Notes ?? string.Empty,
             SavedPassportNumber = passport.PassportNumber ?? string.Empty,
             SavedPassportTypeId = passport.PassportType?.ID,
             SavedIssuedCountryId = passport.IssuedCountry?.ID,
             SavedAuthority = passport.Authority ?? string.Empty,
             SavedIssueDate = passport.IssueDate,
             SavedExpirationDate = passport.ExpirationDate,
-            SavedIsCancelled = passport.IsCancelled
+            SavedIsCancelled = passport.IsCancelled,
+            SavedNotes = passport.Notes ?? string.Empty
         };
 
         if (passport.Documents != null)

@@ -90,6 +90,19 @@ public static class VisaIssuingInvitationItemSchemaSql
               r.indexname,
               replace(r.indexname, 'InvitationItemID', 'IssuingInvitationItemID'));
           END LOOP;
+
+          -- Soft-deleted visas must not keep the invitation-item slot (compose ignores GC rows;
+          -- an unfiltered unique index then blocks re-issue with 23505).
+          UPDATE public."Visas"
+          SET "IssuingInvitationItemID" = NULL,
+              "IssuingApplicationProfileInstanceID" = NULL
+          WHERE COALESCE("GCRecord", 0) <> 0
+            AND ("IssuingInvitationItemID" IS NOT NULL OR "IssuingApplicationProfileInstanceID" IS NOT NULL);
+
+          DROP INDEX IF EXISTS public."IX_Visas_IssuingInvitationItemID";
+          CREATE UNIQUE INDEX "IX_Visas_IssuingInvitationItemID"
+            ON public."Visas" ("IssuingInvitationItemID")
+            WHERE "IssuingInvitationItemID" IS NOT NULL AND COALESCE("GCRecord", 0) = 0;
         END
         $migrate$;
         """;
@@ -110,6 +123,17 @@ public static class VisaIssuingInvitationItemSchemaSql
                 EXEC(N'UPDATE dbo.Visas SET IssuingInvitationItemID = InvitationItemID WHERE IssuingInvitationItemID IS NULL AND InvitationItemID IS NOT NULL');
                 ALTER TABLE dbo.Visas DROP COLUMN InvitationItemID;
             END
+
+            UPDATE dbo.Visas
+            SET IssuingInvitationItemID = NULL,
+                IssuingApplicationProfileInstanceID = NULL
+            WHERE COALESCE(GCRecord, 0) <> 0
+              AND (IssuingInvitationItemID IS NOT NULL OR IssuingApplicationProfileInstanceID IS NOT NULL);
+
+            IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Visas_IssuingInvitationItemID' AND object_id = OBJECT_ID(N'dbo.Visas'))
+                DROP INDEX IX_Visas_IssuingInvitationItemID ON dbo.Visas;
+
+            EXEC(N'CREATE UNIQUE INDEX IX_Visas_IssuingInvitationItemID ON dbo.Visas (IssuingInvitationItemID) WHERE IssuingInvitationItemID IS NOT NULL AND COALESCE(GCRecord, 0) = 0');
         END
         """;
 }

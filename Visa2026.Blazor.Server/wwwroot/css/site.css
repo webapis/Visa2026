@@ -7806,6 +7806,23 @@ button.state-preview-doc {
 .pi-lv__grid .dxbl-grid-table > tbody > tr {
     cursor: pointer;
 }
+.pi-lv__grid tr.pi-lv__row--cancelled { --visa-row-hue: #f8d7da; }
+.pi-lv__grid tr.pi-lv__row--expired { --visa-row-hue: #fecdd3; }
+.pi-lv__grid tr.pi-lv__row--expiring { --visa-row-hue: #ffd8a8; }
+.pi-lv__grid tr.pi-lv__row--archived { --visa-row-hue: #e9ecef; }
+.pi-lv__grid tr[class*="pi-lv__row--"] {
+    --visa-row-surface: var(--DS-color-surface-neutral-default-rest, var(--bs-body-bg, #1b2430));
+    --visa-row-ink: var(--DS-color-content-neutral-default-rest, var(--bs-body-color, #142033));
+    --dxbl-grid-row-bg: color-mix(in srgb, var(--visa-row-hue) 55%, var(--visa-row-surface));
+}
+.dxbl-theme-fluent-mode-light .pi-lv__grid tr[class*="pi-lv__row--"] {
+    --dxbl-grid-row-bg: var(--visa-row-hue);
+}
+.pi-lv__grid tr[class*="pi-lv__row--"] > td {
+    background-color: var(--dxbl-grid-row-bg) !important;
+    background-image: none !important;
+    color: var(--visa-row-ink) !important;
+}
 .pi-dlg.pi-dlg--record {
     top: 8vh;
     left: 0;

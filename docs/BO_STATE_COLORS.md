@@ -253,6 +253,8 @@ Progress **history** list: each row uses its own `State.Code` tone; `Location` a
 
 Evaluators on `Visa`, `WorkPermitItem`, `Passport`, etc. still map to three bucket row colours in code. Target state: per-code tone from this registry.
 
+**Person Intake passport list** (`PersonIntakeRecordStep`) paints each row from this registry, and only that list: `IsCancelled` LightCoral (`#f8d7da`) wins even when a newer passport exists; the current passport uses `Expired` LightPink (`#fecdd3`) or `Expiring` LightSalmon (`#ffd8a8`); an older passport that is not cancelled uses `IsArchived` Gainsboro (`#e9ecef`); a current valid passport has no tint. Other Passport lists keep the severity-bucket colours above.
+
 | Evaluator result | State code | Family |
 |---|---|---|
 | `Cancelled` | `IsCancelled` | Red T1 |

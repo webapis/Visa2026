@@ -43,7 +43,11 @@ public static class PersonIntakeWizardPersistHelper
         SyncPendingItems(objectSpace, person, state);
 
         if (!state.PendingKeys.Contains(PersonPendingTargets.Passport))
+        {
+            if (state.PassportDrafts.Any(d => d != null && d.IsCancelled && string.IsNullOrWhiteSpace(d.Notes)))
+                return new PersonIntakeSaveResult { Succeeded = false, Message = PersonIntakeText.Get("Passport.NotesRequired") };
             SyncPassports(objectSpace, person, state.PassportDrafts);
+        }
 
         if (!state.PendingKeys.Contains(PersonPendingTargets.Education))
             SyncEducations(objectSpace, person, state.EducationDrafts);
@@ -142,6 +146,7 @@ public static class PersonIntakeWizardPersistHelper
             passport.IssueDate = draft.IssueDate;
             passport.ExpirationDate = draft.ExpirationDate;
             passport.IsCancelled = draft.IsCancelled;
+            passport.Notes = string.IsNullOrWhiteSpace(draft.Notes) ? null : draft.Notes.Trim();
             passport.PassportType = draft.PassportTypeId is Guid typeId
                 ? objectSpace.GetObjectByKey<PassportType>(typeId)
                 : null;

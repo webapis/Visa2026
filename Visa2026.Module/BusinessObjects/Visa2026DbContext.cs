@@ -1408,11 +1408,18 @@ namespace Visa2026.Module.BusinessObjects
                 b.HasIndex("IssuingApplicationProfileInstanceID")
                     .HasDatabaseName("IX_Visas_IssuingApplicationProfileInstanceID");
                 // Single-use by validation (Visa_IssuingInvitationItemSingleUse).
+                // Unique only among live rows — soft-deleted must not block re-issue on the same invitation item.
                 b.HasOne(v => v.IssuingInvitationItem)
                     .WithOne(ii => ii.IssuedVisa)
                     .HasForeignKey<Visa>("IssuingInvitationItemID")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired(false);
+                b.HasIndex("IssuingInvitationItemID")
+                    .IsUnique()
+                    .HasFilter((Database.ProviderName ?? string.Empty).Contains("Npgsql", StringComparison.OrdinalIgnoreCase)
+                        ? "\"IssuingInvitationItemID\" IS NOT NULL AND COALESCE(\"GCRecord\", 0) = 0"
+                        : "[IssuingInvitationItemID] IS NOT NULL AND COALESCE([GCRecord], 0) = 0")
+                    .HasDatabaseName("IX_Visas_IssuingInvitationItemID");
                 b.Metadata.UseSqlOutputClause(false);
                 b.Property(v => v.ExtensionRequired).HasDefaultValue(true);
                 b.Property(v => v.BorderZoneLocation).HasMaxLength(500);

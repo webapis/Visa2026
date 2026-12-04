@@ -1303,8 +1303,8 @@ public static class IssueIssuedVisaComposeService
                 };
             }
 
-            var invitationItem = visa.IssuingInvitationItem;
             visa.IssuingInvitationItem = null;
+            visa.IssuingApplicationProfileInstance = null;
 
             var inputLinks = visa.ApplicationProfileInstances;
             if (inputLinks != null && inputLinks.Count > 0)
