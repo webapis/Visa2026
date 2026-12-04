@@ -553,9 +553,11 @@
   margin: 0;
   padding: 0.65rem 0.75rem;
   border-radius: 0.4rem;
-  background: color-mix(in srgb, #dc3545 10%, transparent);
-  color: #a71d2a;
+  background: color-mix(in srgb, #dc3545 18%, var(--issue-panel, var(--DS-color-surface-neutral-default-rest, var(--dxds-color-surface-neutral-default-rest, transparent))));
+  color: var(--issue-ink, var(--DS-color-content-neutral-default-rest, var(--dxds-color-content-neutral-default-rest, var(--dxbl-text-color, var(--bs-body-color, #212529)))));
+  border: 1px solid color-mix(in srgb, #dc3545 45%, transparent);
   font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .issue-issued-header-slot__muted {
@@ -855,6 +857,141 @@
   grid-column: 1 / -1;
 }
 
+/* Case tab: permit band above the items, one document with a small gap. */
+.issue-issued-header-slot-panel .resminamalar-slot-panel__catalog.issue-issued-header-slot.issue-issued-header-slot--wp-split.issue-issued-header-slot--wp-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.75rem 0.85rem 1rem;
+}
+
+.issue-issued-header-slot--wp-stack > .wp-permit-band,
+.issue-issued-header-slot--wp-stack > .wp-split-permit {
+  order: 1;
+}
+
+.issue-issued-header-slot--wp-stack > .wp-split-copy {
+  order: 2;
+}
+
+.issue-issued-header-slot--wp-stack > .wp-split-items {
+  order: 3;
+}
+
+.issue-issued-header-slot--wp-stack > .wp-split-permit,
+.issue-issued-header-slot--wp-stack > .wp-split-copy,
+.issue-issued-header-slot--wp-stack > .wp-split-items {
+  grid-column: auto;
+  grid-row: auto;
+  border-right: 0;
+  border-bottom: 0;
+  margin: 0;
+}
+
+.wp-permit-band {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem 0.95rem;
+  background: color-mix(in srgb, var(--issue-ink) 8%, var(--issue-panel));
+  border: 1px solid var(--issue-line);
+  border-left: 3px solid #7c3aed;
+  border-radius: 0.35rem;
+}
+
+.wp-permit-band__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--issue-muted);
+}
+
+.wp-permit-band__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 7rem;
+}
+
+.wp-permit-band__key {
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--issue-muted);
+}
+
+.wp-permit-band__actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.wp-permit-band__edit {
+  margin-left: 0;
+}
+
+.wp-permit-band__delete {
+  color: #b91c1c;
+}
+
+.dxbl-theme-fluent-mode-dark .wp-permit-band__delete {
+  color: #fca5a5;
+}
+
+.wp-permit-copy-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wp-permit-copy-list__item {
+  display: block;
+  max-width: 16rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wp-permit-copy-list__item:hover {
+  color: var(--issue-ink);
+}
+
+.wp-permit-back {
+  margin-bottom: 0.55rem;
+}
+
+.issue-issued-wp-dialog--header {
+  width: min(36rem, calc(100vw - 2.5rem));
+}
+
+.wp-header-dialog-files {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+}
+
+.wp-header-dialog-files li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+}
+
 .wp-split-item-list {
   list-style: none;
   margin: 0;
@@ -949,4 +1086,44 @@
 .wp-split-add:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.wp-split-items-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+}
+
+.wp-split-items-table th,
+.wp-split-items-table td {
+  padding: 0.45rem 0.55rem;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--issue-line);
+  white-space: nowrap;
+}
+
+.wp-split-items-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--issue-muted);
+  font-weight: 650;
+  background: var(--issue-panel);
+}
+
+.wp-split-items-table tbody tr {
+  cursor: pointer;
+}
+
+.wp-split-items-table tbody tr:hover {
+  background: var(--issue-hover);
+}
+
+.wp-split-items-table .wp-split-actions {
+  width: 1%;
+  white-space: nowrap;
 }

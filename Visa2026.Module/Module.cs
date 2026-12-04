@@ -112,6 +112,7 @@ namespace Visa2026.Module
                 new DatabaseUpdate.PersonIncompleteDataSchemaUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.CompanyProfileRegistrationDateSchemaUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.AuthorizedSignatoryPassportExpirationDateSchemaUpdater(objectSpace, versionFromDB),
+                new DatabaseUpdate.PassportCancellationSchemaUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.PersonPreviousWorkplacesInTurkmenistanSchemaUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.PersonExportBatchSchemaUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.EmployeePositionHistoryDocumentSchemaUpdater(objectSpace, versionFromDB),

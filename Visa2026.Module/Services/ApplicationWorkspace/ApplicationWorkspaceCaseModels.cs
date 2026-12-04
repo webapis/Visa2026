@@ -254,6 +254,27 @@ public sealed class ApplicationWorkspaceCaseIssuedRow
 
     /// <summary>True when this header has at least one uploaded scan/PDF copy.</summary>
     public bool HasCopy { get; init; }
+
+    /// <summary>People already on this work permit. Empty for other issued headers.</summary>
+    public IReadOnlyList<ApplicationWorkspaceWorkPermitPersonLine> WorkPermitPeople { get; init; }
+        = Array.Empty<ApplicationWorkspaceWorkPermitPersonLine>();
+}
+
+public sealed class ApplicationWorkspaceWorkPermitPersonLine
+{
+    public string PersonName { get; init; } = string.Empty;
+
+    public string ItemNumber { get; init; } = string.Empty;
+
+    public string AsNumber { get; init; } = string.Empty;
+
+    public string PassportNumber { get; init; } = string.Empty;
+
+    public string Start { get; init; } = string.Empty;
+
+    public string End { get; init; } = string.Empty;
+
+    public string Locations { get; init; } = string.Empty;
 }
 
 public sealed class ApplicationWorkspaceIssuedHeaderOpenRequest

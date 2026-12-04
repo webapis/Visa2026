@@ -1,6 +1,8 @@
 @using System.Globalization
 @using System.Collections.Generic
+@using System.IO
 @using System.Linq
+@using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.EntityFrameworkCore
 @using Microsoft.JSInterop
 @using DevExpress.Blazor
@@ -265,6 +267,38 @@
                 <label class="wp-header-dialog__field">
                     <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.IssuedDate")</span>
                     <OfficerDateEdit Date="_wpHeaderDate" DateChanged="OnWorkPermitHeaderDateChanged" />
+                </label>
+            </div>
+            <div class="wp-header-dialog__copies">
+                <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.File")</span>
+                @if (_wpHeaderCopies.Count == 0)
+                {
+                    <p class="wp-header-dialog__hint">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.NoCopy")</p>
+                }
+                else
+                {
+                    <ul class="wp-header-dialog__files">
+                        @for (var i = 0; i < _wpHeaderCopies.Count; i++)
+                        {
+                            var index = i;
+                            <li>
+                                <span>@_wpHeaderCopies[index].FileName</span>
+                                <button type="button"
+                                        class="wp-header-dialog__remove"
+                                        disabled="@_wpHeaderSaving"
+                                        @onclick="() => RemoveWorkPermitHeaderCopy(index)">
+                                    @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Remove")
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                }
+                <label class="wp-header-dialog__upload">
+                    <InputFile OnChange="OnWorkPermitHeaderCopiesSelectedAsync"
+                               multiple
+                               accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp"
+                               disabled="@_wpHeaderSaving" />
+                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.UploadCopy")</span>
                 </label>
             </div>
             @if (!string.IsNullOrWhiteSpace(_wpHeaderError))
@@ -664,9 +698,16 @@
 
     private bool CanStartIssued(string catalogKey)
     {
+        if (!CanAddAnotherIssuedHeader(catalogKey))
+            return false;
+
         var tile = IssuedTile(catalogKey);
         return tile != null && ApplicationWorkspaceIssuedResultOverview.CanCreateMore(tile);
     }
+
+    /// <summary>One work permit header per case. New stays on screen and does not open another.</summary>
+    private bool CanAddAnotherIssuedHeader(string catalogKey) =>
+        !IsIssuedWorkPermitKey(catalogKey) || CurrentWorkPermitId() == Guid.Empty;
 
     private string IssuedListTitle(string catalogKey)
     {
@@ -700,6 +741,7 @@
                                 CanWrite="false"
                                 ShowClose="false"
                                 CanCreate="@CanStartIssued(catalogKey)"
+                                NewEnabled="@CanAddAnotherIssuedHeader(catalogKey)"
                                 CanDelete="false"
                                 TrySave="IdleIssuedSaveAsync"
                                 NewRequested="@(() => IdleIssuedNewAsync(catalogKey))"
@@ -714,6 +756,7 @@
                             CanWrite="@(!UsesIssuedRowActions(catalogKey))"
                             ShowClose="@(!UsesIssuedRowActions(catalogKey))"
                             CanCreate="@IssuedCompose.CanCreate"
+                            NewEnabled="@CanAddAnotherIssuedHeader(catalogKey)"
                             CanDelete="@(IssuedCompose.CanDelete && !UsesIssuedRowActions(catalogKey))"
                             IsBusy="@IssuedCompose.IsBusy"
                             TrySave="IssuedCompose.SaveAsync"
@@ -831,6 +874,78 @@
         _ = InvokeAsync(StateHasChanged);
     }
 
+    private bool WorkPermitEditorOpen =>
+        Snapshot != null
+        && PreviewSlotService.State.Mode == VisaPreviewSlotMode.IssueIssuedHeader
+        && WorkPermitEditBridge.IsSavedWorkPermit(PreviewSlotService.State.IssueIssuedHeader)
+        && PreviewSlotService.State.IssueIssuedHeader!.ApplicationProfileInstanceId == Snapshot.ApplicationProfileInstanceId;
+
+    private bool _workPermitWaitingRequested;
+    private IssueIssuedHeaderSlotRequest? _workPermitTabRequest;
+
+    private IssueIssuedHeaderSlotRequest? WorkPermitTabRequest()
+    {
+        var id = CurrentWorkPermitId();
+        var appId = Snapshot?.ApplicationProfileInstanceId ?? Guid.Empty;
+        if (id == Guid.Empty || appId == Guid.Empty)
+            return null;
+
+        var existing = _workPermitTabRequest;
+        if (existing != null
+            && existing.ExistingHeaderId == id
+            && existing.ApplicationProfileInstanceId == appId)
+            return existing;
+
+        return _workPermitTabRequest = new IssueIssuedHeaderSlotRequest
+        {
+            ApplicationProfileInstanceId = appId,
+            Kind = IssueIssuedHeaderKind.WorkPermit,
+            CatalogKey = ApplicationWorkspaceIssuedRecordsCatalog.WorkPermit,
+            ExistingHeaderId = id,
+        };
+    }
+
+    private Guid CurrentWorkPermitId()
+    {
+        var tile = Snapshot?.CaseView?.IssuedRecordTiles?.FirstOrDefault(t => IsIssuedWorkPermitKey(t.Key));
+        return tile?.Rows.FirstOrDefault()?.Id ?? Guid.Empty;
+    }
+
+    private async Task OpenWorkPermitWaitingPeopleAsync()
+    {
+        var id = CurrentWorkPermitId();
+        if (id == Guid.Empty)
+            return;
+
+        _workPermitWaitingRequested = true;
+        if (WorkPermitEditorOpen
+            && PreviewSlotService.State.IssueIssuedHeader?.ExistingHeaderId == id)
+            return;
+
+        await OpenIssuedHeaderInSlotAsync(ApplicationWorkspaceIssuedRecordsCatalog.WorkPermit, id);
+    }
+
+    private async Task CloseWorkPermitPreviewForTabAsync()
+    {
+        _workPermitWaitingRequested = false;
+        if (PreviewSlotService.State.Mode == VisaPreviewSlotMode.Closed)
+            return;
+
+        await PreviewSlotService.CloseAsync();
+    }
+
+    private async Task KeepWorkPermitPreviewClosedUnlessRequestedAsync()
+    {
+        if (_workPermitWaitingRequested)
+            return;
+        if (!IsHybridIssuedSubTab || !IsIssuedWorkPermitKey(_selectedIssuedKey))
+            return;
+        if (!WorkPermitEditorOpen)
+            return;
+
+        await PreviewSlotService.CloseAsync();
+    }
+
     private bool IsIssuedRowOpen(string catalogKey, Guid rowId)
     {
         if (rowId == Guid.Empty || Snapshot == null)
@@ -906,6 +1021,7 @@
         if (instanceId != _caseSummaryInstanceId)
         {
             _caseSummaryInstanceId = instanceId;
+            _workPermitWaitingRequested = false;
             _caseSummaryEditing = false;
             _summaryCatalogGearOn = false;
             _summarySaving = false;
@@ -967,6 +1083,8 @@
             _rightCaseTab = null;
             _resminamalarCatalogPending = false;
         }
+
+        await KeepWorkPermitPreviewClosedUnlessRequestedAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -1794,6 +1912,9 @@
     private DateTime _wpHeaderDate = DateTime.Today;
     private string? _wpHeaderError;
     private string _wpHeaderLink = string.Empty;
+    private readonly List<WorkPermitPendingCopy> _wpHeaderCopies = new();
+
+    private sealed record WorkPermitPendingCopy(string FileName, byte[] Content);
     private bool _invHeaderVisible;
     private bool _invHeaderSaving;
     private string _invHeaderNumber = string.Empty;
@@ -1820,6 +1941,7 @@
         _wpHeaderDate = DateTime.Today;
         _wpHeaderError = null;
         _wpHeaderSaving = false;
+        _wpHeaderCopies.Clear();
         _wpHeaderLink = Snapshot?.CaseView?.Chrome?.DisplayNumber?.Trim() ?? string.Empty;
         _wpHeaderVisible = true;
     }
@@ -1836,7 +1958,53 @@
         return Task.CompletedTask;
     }
 
-    private void CancelWorkPermitHeader() => _wpHeaderVisible = false;
+    private void CancelWorkPermitHeader()
+    {
+        _wpHeaderCopies.Clear();
+        _wpHeaderVisible = false;
+    }
+
+    private void RemoveWorkPermitHeaderCopy(int index)
+    {
+        if (index < 0 || index >= _wpHeaderCopies.Count || _wpHeaderSaving)
+            return;
+
+        _wpHeaderCopies.RemoveAt(index);
+    }
+
+    private async Task OnWorkPermitHeaderCopiesSelectedAsync(InputFileChangeEventArgs args)
+    {
+        if (_wpHeaderSaving || args.FileCount == 0)
+            return;
+
+        _wpHeaderError = null;
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var maxMb = SystemSettings.TryGetInstance(objectSpace)?.MaxDocumentSizeInMB
+                ?? SystemSettings.DefaultMaxDocumentSizeInMB;
+            var maxBytes = Math.Max(1, maxMb) * 1024L * 1024L;
+            foreach (var file in args.GetMultipleFiles(20))
+            {
+                await using var stream = file.OpenReadStream(maxBytes);
+                using var memory = new MemoryStream();
+                await stream.CopyToAsync(memory);
+                var content = memory.ToArray();
+                var error = IssueIssuedHeaderComposeService.ValidateDocumentBytes(objectSpace, file.Name, content);
+                if (!string.IsNullOrEmpty(error))
+                {
+                    _wpHeaderError = error;
+                    continue;
+                }
+
+                _wpHeaderCopies.Add(new WorkPermitPendingCopy(file.Name, content));
+            }
+        }
+        catch (Exception ex)
+        {
+            _wpHeaderError = ex.Message;
+        }
+    }
 
     private async Task SaveWorkPermitHeaderAsync()
     {
@@ -1845,6 +2013,8 @@
 
         _wpHeaderSaving = true;
         _wpHeaderError = null;
+        _issuedDeleteError = null;
+        var createdId = Guid.Empty;
         try
         {
             await InvokeAsync(StateHasChanged);
@@ -1860,15 +2030,40 @@
                 return;
             }
 
+            createdId = result.HeaderId;
+            foreach (var copy in _wpHeaderCopies)
+            {
+                var uploaded = IssueIssuedHeaderComposeService.AddDocument(
+                    objectSpace,
+                    Snapshot.ApplicationProfileInstanceId,
+                    IssueIssuedHeaderKind.WorkPermit,
+                    result.HeaderId,
+                    copy.FileName,
+                    copy.Content);
+                if (!uploaded.Succeeded)
+                {
+                    _issuedDeleteError = uploaded.ErrorMessage;
+                    break;
+                }
+            }
+
+            _wpHeaderCopies.Clear();
             _wpHeaderVisible = false;
             WorkspaceActions.NotifyWorkspaceChanged();
-            await OpenIssuedHeaderInSlotAsync(
-                ApplicationWorkspaceIssuedRecordsCatalog.WorkPermit,
-                result.HeaderId);
         }
         catch (Exception ex)
         {
-            _wpHeaderError = ex.Message;
+            if (createdId == Guid.Empty)
+            {
+                _wpHeaderError = ex.Message;
+            }
+            else
+            {
+                _wpHeaderCopies.Clear();
+                _wpHeaderVisible = false;
+                _issuedDeleteError = ex.Message;
+                WorkspaceActions.NotifyWorkspaceChanged();
+            }
         }
         finally
         {
@@ -2070,6 +2265,9 @@
 
         if (IsIssuedWorkPermitKey(key))
         {
+            if (CurrentWorkPermitId() != Guid.Empty)
+                return;
+
             OpenWorkPermitHeaderDialog();
             return;
         }
@@ -2258,6 +2456,16 @@
         }
     }
 
+    private Task DeleteWorkPermitHeaderAsync()
+    {
+        var tile = Snapshot?.CaseView?.IssuedRecordTiles?.FirstOrDefault(t => IsIssuedWorkPermitKey(t.Key));
+        var row = tile?.Rows.FirstOrDefault();
+        if (tile == null || row == null || row.Id == Guid.Empty)
+            return Task.CompletedTask;
+
+        return DeleteIssuedHeaderAsync(tile.Key, row.Id, row.Title);
+    }
+
     private Task DeleteIssuedHeaderAsync(string catalogKey, Guid headerId, string caption)
     {
         _issuedDeleteError = null;
@@ -2394,6 +2602,7 @@
         if (Snapshot == null || headerId == Guid.Empty)
             return;
 
+        var state = PreviewSlotService.State;
         var expected = VisaPreviewSlotOccupantKeys.ForIssueIssuedHeader(new IssueIssuedHeaderSlotRequest
         {
             ApplicationProfileInstanceId = Snapshot.ApplicationProfileInstanceId,
@@ -2401,7 +2610,11 @@
             CatalogKey = IssueIssuedHeaderComposeService.CatalogKeyFor(kind),
             ExistingHeaderId = headerId,
         });
-        if (!string.Equals(PreviewSlotService.State.OccupantKey, expected, StringComparison.Ordinal))
+        var copies = state.HeaderDocumentCopies;
+        var showingCopies = state.Mode == VisaPreviewSlotMode.HeaderDocumentCopies
+            && copies?.ParentId == headerId
+            && HeaderCopiesMatch(kind, copies.Family);
+        if (!string.Equals(state.OccupantKey, expected, StringComparison.Ordinal) && !showingCopies)
             return;
 
         await PreviewSlotService.CloseAsync();
@@ -2416,6 +2629,16 @@
         {
         }
     }
+
+    private static bool HeaderCopiesMatch(IssueIssuedHeaderKind kind, HeaderDocumentCopiesFamily family) =>
+        kind switch
+        {
+            IssueIssuedHeaderKind.WorkPermit => family == HeaderDocumentCopiesFamily.WorkPermit,
+            IssueIssuedHeaderKind.Invitation => family == HeaderDocumentCopiesFamily.Invitation,
+            IssueIssuedHeaderKind.Rejection => family == HeaderDocumentCopiesFamily.Rejection,
+            IssueIssuedHeaderKind.BorderZone => family == HeaderDocumentCopiesFamily.BorderZone,
+            _ => false,
+        };
 
     private static string IssuedHeaderNounLocalized(IssueIssuedHeaderKind kind) => kind switch
     {
@@ -2950,7 +3173,20 @@
         <div class="cw-overview cw-hybrid-issued">
             <section class="cw-card cw-issued-panel">
                 @IssuedComposeRibbonView(tile.Key)
-                @if (tile.Count == 0 && !IssuedCompose.IsFor(tile.Key))
+                @if (IsIssuedWorkPermitKey(tile.Key) && WorkPermitTabRequest() is IssueIssuedHeaderSlotRequest wpRequest)
+                {
+                    <div class="cw-wp-tab">
+                        <IssueIssuedHeaderSlotPanel Request="wpRequest"
+                                                    EmbedInCaseTab="true"
+                                                    ShowWaitingPeopleRequested="OpenWorkPermitWaitingPeopleAsync"
+                                                    DeleteHeaderRequested="DeleteWorkPermitHeaderAsync" />
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(_issuedDeleteError))
+                    {
+                        <p class="cw-issued-panel__error" role="alert">@_issuedDeleteError</p>
+                    }
+                }
+                else if (tile.Count == 0 && !IssuedCompose.IsFor(tile.Key))
                 {
                     <p class="cw-issued-panel__hint">@IssuedEmptyHint(view, tile)</p>
                 }
@@ -4285,11 +4521,15 @@
         _selectedIssuedKey = issuedKey;
         if (string.Equals(ActiveTab, "result", StringComparison.OrdinalIgnoreCase) && _tabContentReady)
         {
+            if (IsIssuedWorkPermitKey(issuedKey))
+                await CloseWorkPermitPreviewForTabAsync();
             await InvokeAsync(StateHasChanged);
             return;
         }
 
         await SelectTab("result");
+        if (IsIssuedWorkPermitKey(issuedKey))
+            await CloseWorkPermitPreviewForTabAsync();
     }
 
     private IReadOnlyList<ApplicationWorkspaceCaseIssuedTile> HybridIssuedTiles(ApplicationWorkspaceCaseView view)

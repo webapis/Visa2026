@@ -98,9 +98,18 @@ else if (_state.Mode == VisaPreviewSlotMode.PlaceholderManual)
 }
 else if (_state.Mode == VisaPreviewSlotMode.IssueIssuedHeader && _state.IssueIssuedHeader != null)
 {
-    <IssueIssuedHeaderSlotPanel @key="@($"{_state.OccupantKey}|{_state.Version}")"
-                                Request="_state.IssueIssuedHeader"
-                                CloseRequested="CloseFromPanelAsync" />
+    @if (WorkPermitEditBridge.IsSavedWorkPermit(_state.IssueIssuedHeader))
+    {
+        <WorkPermitWaitingPeoplePanel @key="@($"{_state.OccupantKey}|{_state.Version}")"
+                                      Request="_state.IssueIssuedHeader"
+                                      CloseRequested="CloseFromPanelAsync" />
+    }
+    else
+    {
+        <IssueIssuedHeaderSlotPanel @key="@($"{_state.OccupantKey}|{_state.Version}")"
+                                    Request="_state.IssueIssuedHeader"
+                                    CloseRequested="CloseFromPanelAsync" />
+    }
 }
 else if (_state.Mode == VisaPreviewSlotMode.IssueIssuedVisa && _state.IssueIssuedVisa != null)
 {
@@ -208,10 +217,20 @@ else if (_state.Mode == VisaPreviewSlotMode.ApprovalLegCatalog)
                 builder.CloseComponent();
                 break;
             case VisaPreviewSlotMode.IssueIssuedHeader when occupant.IssueIssuedHeader != null:
-                builder.OpenComponent<IssueIssuedHeaderSlotPanel>(70);
-                builder.AddAttribute(71, "Request", occupant.IssueIssuedHeader);
-                builder.AddAttribute(72, "CloseRequested", EventCallback.Factory.Create(this, CloseFromPanelAsync));
-                builder.CloseComponent();
+                if (WorkPermitEditBridge.IsSavedWorkPermit(occupant.IssueIssuedHeader))
+                {
+                    builder.OpenComponent<WorkPermitWaitingPeoplePanel>(70);
+                    builder.AddAttribute(71, "Request", occupant.IssueIssuedHeader);
+                    builder.AddAttribute(72, "CloseRequested", EventCallback.Factory.Create(this, CloseFromPanelAsync));
+                    builder.CloseComponent();
+                }
+                else
+                {
+                    builder.OpenComponent<IssueIssuedHeaderSlotPanel>(70);
+                    builder.AddAttribute(71, "Request", occupant.IssueIssuedHeader);
+                    builder.AddAttribute(72, "CloseRequested", EventCallback.Factory.Create(this, CloseFromPanelAsync));
+                    builder.CloseComponent();
+                }
                 break;
             case VisaPreviewSlotMode.IssueIssuedVisa when occupant.IssueIssuedVisa != null:
                 builder.OpenComponent<IssueIssuedVisaSlotPanel>(80);

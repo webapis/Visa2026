@@ -817,17 +817,8 @@ internal static class ApplicationWorkspaceCaseBuilder
         IReadOnlyList<WorkPermit> permits,
         HashSet<Guid> copyIds)
     {
-        var peopleByHeader = CountPeopleByHeader(
-            objectSpace != null && application.ID != Guid.Empty
-                ? objectSpace.GetObjectsQuery<WorkPermitItem>()
-                    .Where(i => i.WorkPermit != null
-                        && i.WorkPermit.ApplicationProfileInstance != null
-                        && i.WorkPermit.ApplicationProfileInstance.ID == application.ID)
-                    .Select(i => new { HeaderId = i.WorkPermit!.ID, PersonId = i.Person != null ? i.Person.ID : Guid.Empty })
-                    .ToList()
-                    .Select(x => (x.HeaderId, x.PersonId))
-                : permits.SelectMany(h => (h.WorkPermitItems ?? Array.Empty<WorkPermitItem>())
-                    .Select(i => (h.ID, i.Person?.ID ?? Guid.Empty))));
+        var peopleLines = LoadWorkPermitPeople(application, objectSpace, permits);
+        var peopleByHeader = CountPeopleByHeader(peopleLines.Select(line => (line.HeaderId, line.PersonId)));
 
         return permits
             .OrderByDescending(w => w.IssuedDate)
@@ -845,8 +836,87 @@ internal static class ApplicationWorkspaceCaseBuilder
                         Cell(FormatIssuedDate(w.IssuedDate)),
                         people.ToString(CultureInfo.CurrentUICulture),
                         CopyAvailableCell(hasCopy),
-                    ]);
+                    ],
+                    peopleLines
+                        .Where(line => line.HeaderId == w.ID)
+                        .OrderBy(line => line.PersonName, StringComparer.CurrentCultureIgnoreCase)
+                        .Select(line => new ApplicationWorkspaceWorkPermitPersonLine
+                        {
+                            PersonName = Cell(line.PersonName),
+                            ItemNumber = Cell(line.ItemNumber),
+                            AsNumber = Cell(line.AsNumber),
+                            PassportNumber = Cell(line.PassportNumber),
+                            Start = Cell(line.Start),
+                            End = Cell(line.End),
+                            Locations = Cell(line.Locations),
+                        })
+                        .ToList());
             })
+            .ToList();
+    }
+
+    private readonly record struct WorkPermitPersonSource(
+        Guid HeaderId,
+        Guid PersonId,
+        string PersonName,
+        string ItemNumber,
+        string AsNumber,
+        string PassportNumber,
+        string Start,
+        string End,
+        string Locations);
+
+    private static List<WorkPermitPersonSource> LoadWorkPermitPeople(
+        ApplicationProfileInstance application,
+        IObjectSpace? objectSpace,
+        IReadOnlyList<WorkPermit> permits)
+    {
+        if (objectSpace != null && application.ID != Guid.Empty)
+        {
+            return objectSpace.GetObjectsQuery<WorkPermitItem>()
+                .Where(i => i.WorkPermit != null
+                    && i.WorkPermit.ApplicationProfileInstance != null
+                    && i.WorkPermit.ApplicationProfileInstance.ID == application.ID)
+                .Select(i => new
+                {
+                    HeaderId = i.WorkPermit!.ID,
+                    PersonId = i.Person != null ? i.Person.ID : Guid.Empty,
+                    First = i.Person != null ? i.Person.FirstName : null,
+                    Middle = i.Person != null ? i.Person.MiddleName : null,
+                    Last = i.Person != null ? i.Person.LastName : null,
+                    ItemNumber = i.WorkPermitNumber,
+                    AsNumber = i.ASNumber,
+                    Passport = i.Passport != null ? i.Passport.PassportNumber : null,
+                    Start = i.StartDate,
+                    End = i.ExpirationDate,
+                    Locations = i.WorkPermittedLocations,
+                })
+                .ToList()
+                .Select(i => new WorkPermitPersonSource(
+                    i.HeaderId,
+                    i.PersonId,
+                    JoinIssuedParts(i.First, i.Middle, i.Last),
+                    i.ItemNumber ?? string.Empty,
+                    i.AsNumber ?? string.Empty,
+                    i.Passport ?? string.Empty,
+                    FormatIssuedDate(i.Start),
+                    FormatIssuedDate(i.End),
+                    i.Locations ?? string.Empty))
+                .ToList();
+        }
+
+        return permits
+            .SelectMany(permit => (permit.WorkPermitItems ?? Array.Empty<WorkPermitItem>())
+                .Select(item => new WorkPermitPersonSource(
+                    permit.ID,
+                    item.Person?.ID ?? Guid.Empty,
+                    item.Person?.FullName ?? string.Empty,
+                    item.WorkPermitNumber ?? string.Empty,
+                    item.ASNumber ?? string.Empty,
+                    item.Passport?.PassportNumber ?? string.Empty,
+                    FormatIssuedDate(item.StartDate),
+                    FormatIssuedDate(item.ExpirationDate),
+                    item.WorkPermittedLocations ?? string.Empty)))
             .ToList();
     }
 
@@ -996,7 +1066,8 @@ internal static class ApplicationWorkspaceCaseBuilder
         string? title,
         string subtitle,
         bool hasCopy = false,
-        IReadOnlyList<string>? cells = null) =>
+        IReadOnlyList<string>? cells = null,
+        IReadOnlyList<ApplicationWorkspaceWorkPermitPersonLine>? workPermitPeople = null) =>
         new()
         {
             Id = id,
@@ -1004,6 +1075,7 @@ internal static class ApplicationWorkspaceCaseBuilder
             Subtitle = subtitle,
             HasCopy = hasCopy,
             Cells = cells ?? [],
+            WorkPermitPeople = workPermitPeople ?? Array.Empty<ApplicationWorkspaceWorkPermitPersonLine>(),
         };
 
     private static string Cell(string? value) =>

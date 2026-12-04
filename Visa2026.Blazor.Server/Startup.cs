@@ -180,6 +180,7 @@ namespace Visa2026.Blazor.Server
                         PersonPendingItemSchemaSql.ApplyIfMissing(connectionString);
                         CompanyProfileRegistrationDateSchemaSql.ApplyIfMissing(connectionString);
                         AuthorizedSignatoryPassportExpirationDateSchemaSql.ApplyIfMissing(connectionString);
+                        PassportCancellationSchemaSql.ApplyIfMissing(connectionString);
                         PersonPreviousWorkplacesInTurkmenistanSchemaSql.ApplyIfMissing(connectionString);
                         InvitationLegacyShapeSchemaSql.ApplyIfMissing(connectionString);
                         ApplicationProfileInstanceListQueryIndexesSchemaSql.ApplyIfMissing(connectionString);
@@ -304,6 +305,7 @@ namespace Visa2026.Blazor.Server
             services.AddScoped<IApplicationProfileInstanceStatePreviewService, ApplicationProfileInstanceStatePreviewService>();
             services.AddScoped<IApplicationProfileInstancePersonLinkQueryService, ApplicationProfileInstancePersonLinkQueryService>();
             services.AddScoped<IssuedComposeRibbonBridge>();
+            services.AddScoped<WorkPermitEditBridge>();
             services.AddScoped<ApplicationWorkspacePersonUiActions>();
             services.AddScoped<IApplicationWorkspacePersonUiActions>(sp =>
                 sp.GetRequiredService<ApplicationWorkspacePersonUiActions>());
@@ -397,6 +399,7 @@ namespace Visa2026.Blazor.Server
                 PersonPendingItemSchemaSql.ApplyIfMissing(connectionString);
                 CompanyProfileRegistrationDateSchemaSql.ApplyIfMissing(connectionString);
                 AuthorizedSignatoryPassportExpirationDateSchemaSql.ApplyIfMissing(connectionString);
+                PassportCancellationSchemaSql.ApplyIfMissing(connectionString);
                 PersonPreviousWorkplacesInTurkmenistanSchemaSql.ApplyIfMissing(connectionString);
                 InvitationLegacyShapeSchemaSql.ApplyIfMissing(connectionString);
                 PersonExportBatchSchemaSql.ApplyIfMissing(connectionString);

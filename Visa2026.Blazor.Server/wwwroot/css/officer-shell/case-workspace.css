@@ -4560,6 +4560,52 @@ body:has(.officer-case-workspace) .dxbl-modal:has(.officer-work-permit-header-po
   margin: 10px 0 0;
   color: #fca5a5;
 }
+.officer-work-permit-header-popup .wp-header-dialog__copies {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+.officer-work-permit-header-popup .wp-header-dialog__hint {
+  margin: 0;
+  color: var(--os-muted, inherit);
+}
+.officer-work-permit-header-popup .wp-header-dialog__files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.officer-work-permit-header-popup .wp-header-dialog__files li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+.officer-work-permit-header-popup .wp-header-dialog__remove {
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.officer-work-permit-header-popup .wp-header-dialog__upload {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px dashed var(--os-line, rgba(255,255,255,.28));
+  border-radius: 6px;
+  cursor: pointer;
+}
+.officer-work-permit-header-popup .wp-header-dialog__upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
 
 /* Case dialog: the custom workspace fills the popup. Native OK/Cancel stay hidden. */
 .dxbl-popup.xafPopup:has(.officer-case-workspace) .dxbl-popup-footer {
@@ -4594,4 +4640,166 @@ body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.o
   max-width: calc(100vw - var(--visa-preview-slot-width, max(320px, 50vw))) !important;
   margin-right: auto;
   margin-left: 0;
+}
+
+.cw-wp-people {
+  margin-top: 14px;
+  min-width: 0;
+}
+
+.cw-wp-people__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.cw-wp-people__title {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--os-muted, var(--issue-muted, inherit));
+}
+
+.cw-wp-people__count {
+  color: var(--os-muted, inherit);
+  font-size: 0.78rem;
+}
+
+.cw-wp-people__scroll {
+  overflow: auto;
+  max-width: 100%;
+}
+
+.cw-wp-people__table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.cw-wp-people__table th,
+.cw-wp-people__table td {
+  padding: 0.4rem 0.55rem;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--os-line, rgba(255, 255, 255, 0.12));
+  white-space: nowrap;
+}
+
+.cw-wp-people__table th {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 650;
+  color: var(--os-muted, inherit);
+}
+
+/* Work permit split sits in the Work permit tab, under the application form. */
+.cw-wp-tab {
+  min-height: 28rem;
+  height: 34rem;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--os-line, rgba(255, 255, 255, 0.12));
+}
+
+.cw-wp-tab > .issue-issued-header-slot-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.cw-wp-tab .issue-issued-header-slot-panel .resminamalar-slot-panel__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cw-wp-tab .issue-issued-header-slot--wp-split {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Saved work permit editor (legacy full-case host). */
+.cw-layout--wp-editor {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  min-height: calc(100vh - 11rem);
+}
+
+.cw-wp-editor {
+  min-width: 0;
+  min-height: calc(100vh - 11rem);
+  height: calc(100vh - 11rem);
+  display: flex;
+  flex-direction: column;
+}
+
+.cw-wp-editor > .issue-issued-header-slot-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.cw-wp-editor .issue-issued-header-slot-panel .resminamalar-slot-panel__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cw-wp-editor .issue-issued-header-slot--wp-split {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Item form opens from the case. The preview column rule (z-index 4000) is more
+   specific than a bare slot selector, so match that chain and drop the column
+   while the person dialog is open. The dialog itself stays in the case column. */
+body:has(.dxbl-popup.xafPopup .officer-case-workspace):has(.issue-issued-wp-dialog-back) #visa-preview-slot.visa-preview-slot--open,
+body:has(.dxbl-popup.xafPopup .officer-case-workspace):has(.issue-issued-wp-dialog-back) .visa-preview-slot__resize-handle {
+  z-index: 1;
+}
+
+body:has(#visa-preview-slot.visa-preview-slot--open) .cw-wp-tab .issue-issued-wp-dialog-back,
+body:has(#visa-preview-slot.visa-preview-slot--open) .cw-wp-editor .issue-issued-wp-dialog-back {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: 0;
+  width: calc(100vw - var(--visa-preview-slot-width, max(320px, 50vw)));
+  height: 100vh;
+  z-index: 100040;
+  overflow: auto;
+}
+
+body:has(#visa-preview-slot.visa-preview-slot--open) .cw-wp-tab .issue-issued-wp-dialog,
+body:has(#visa-preview-slot.visa-preview-slot--open) .cw-wp-editor .issue-issued-wp-dialog {
+  width: min(40rem, calc(100vw - var(--visa-preview-slot-width, max(320px, 50vw)) - 2.5rem));
+}
+
+body:has(.cw-wp-tab .issue-issued-wp-dialog-back) .dxbl-popup.xafPopup:has(.officer-case-workspace),
+body:has(.cw-wp-tab .issue-issued-wp-dialog-back) .dxbl-popup.xafPopup:has(.officer-case-workspace) .dxbl-popup-content,
+body:has(.cw-wp-tab .issue-issued-wp-dialog-back) .dxbl-popup.xafPopup:has(.officer-case-workspace) .dxbl-popup-body,
+body:has(.cw-wp-tab .issue-issued-wp-dialog-back) .dxbl-popup.xafPopup:has(.officer-case-workspace) .dxbl-popup-body-content,
+body:has(.cw-wp-tab .issue-issued-wp-dialog-back) .cw-main,
+body:has(.cw-wp-tab .issue-issued-wp-dialog-back) .cw-hybrid,
+body:has(.cw-wp-tab .issue-issued-wp-dialog-back) .cw-overview,
+body:has(.cw-wp-tab .issue-issued-wp-dialog-back) .cw-issued-panel,
+body:has(.cw-wp-tab .issue-issued-wp-dialog-back) .cw-wp-tab,
+body:has(.cw-wp-tab .issue-issued-wp-dialog-back) .cw-wp-tab .issue-issued-header-slot-panel,
+body:has(.cw-wp-tab .issue-issued-wp-dialog-back) .cw-wp-tab .resminamalar-slot-panel__body,
+body:has(.cw-wp-tab .issue-issued-wp-dialog-back) .cw-wp-tab .issue-issued-header-slot--wp-split {
+  overflow: visible;
 }

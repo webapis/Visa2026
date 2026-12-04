@@ -4128,6 +4128,18 @@
     "tk-TM": "Bu iş rugsadynyň adamlary",
     "ru-RU": "Люди в этом разрешении на работу"
   },
+  "ApplicationProfileInstance.Issued.PeopleWaitingWorkPermit": {
+    "en-US": "People waiting to be added",
+    "tr-TR": "Eklenmeyi bekleyen kişiler",
+    "tk-TM": "Goşulmagyna garaşýan adamlar",
+    "ru-RU": "Люди, ожидающие добавления"
+  },
+  "ApplicationProfileInstance.Issued.PeopleWaitingWorkPermitEmpty": {
+    "en-US": "Everyone on this case is already on this work permit.",
+    "tr-TR": "Bu davadaki herkes zaten bu çalışma izninde.",
+    "tk-TM": "Bu ýüztutmadaky adamlar eýýäm bu iş rugsadynda.",
+    "ru-RU": "Все люди этого дела уже в этом разрешении на работу."
+  },
   "ApplicationProfileInstance.Issued.PeopleRejection": {
     "en-US": "People on this rejection",
     "tr-TR": "Bu reddeki kişiler",

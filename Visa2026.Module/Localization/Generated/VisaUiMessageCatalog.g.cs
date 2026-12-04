@@ -3288,6 +3288,20 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Bu iş rugsadynyň adamlary",
             ["ru-RU"] = "Люди в этом разрешении на работу",
         },
+        ["ApplicationProfileInstance.Issued.PeopleWaitingWorkPermit"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "People waiting to be added",
+            ["tr-TR"] = "Eklenmeyi bekleyen kişiler",
+            ["tk-TM"] = "Goşulmagyna garaşýan adamlar",
+            ["ru-RU"] = "Люди, ожидающие добавления",
+        },
+        ["ApplicationProfileInstance.Issued.PeopleWaitingWorkPermitEmpty"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Everyone on this case is already on this work permit.",
+            ["tr-TR"] = "Bu davadaki herkes zaten bu çalışma izninde.",
+            ["tk-TM"] = "Bu ýüztutmadaky adamlar eýýäm bu iş rugsadynda.",
+            ["ru-RU"] = "Все люди этого дела уже в этом разрешении на работу.",
+        },
         ["ApplicationProfileInstance.Issued.Person"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Person",
@@ -15243,6 +15257,13 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Eksik",
             ["tk-TM"] = "Doly däl",
             ["ru-RU"] = "Неполные данные",
+        },
+        ["PersonIntake.Passport.NotesRequired"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Enter the reason this passport was replaced.",
+            ["tr-TR"] = "Bu pasaportun değiştirilme nedenini yazın.",
+            ["tk-TM"] = "Bu pasportyň çalşyrylmagynyň sebäbini ýazyň.",
+            ["ru-RU"] = "Укажите причину замены этого паспорта.",
         },
         ["PersonIntake.Photo.Alt"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

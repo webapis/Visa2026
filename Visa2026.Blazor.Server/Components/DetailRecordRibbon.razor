@@ -5,14 +5,14 @@
 @inject IImageUrlService ImageUrls
 
 <div class="record-ribbon-host" @onmousedown:preventDefault="HoldFocus">
-    <DxRibbon @key="@($"ribbon-{CanSave}-{IsBusy}-{_spinTarget}")" CssClass="record-ribbon dxbl-ribbon-hidden-tabs" SizeMode="SizeMode.Large">
+    <DxRibbon @key="@($"ribbon-{CanSave}-{IsBusy}-{NewEnabled}-{_spinTarget}")" CssClass="record-ribbon dxbl-ribbon-hidden-tabs" SizeMode="SizeMode.Large">
         <DxRibbonTab Text="@T("Group")">
             @if (CanCreate)
             {
                 <DxRibbonGroup Text="@T("Group")">
                     <DxRibbonItem Text="@T("New")"
                                   IconUrl="@_newIcon"
-                                  Enabled="@(!ShowSpinner)"
+                                  Enabled="@(NewEnabled && !ShowSpinner)"
                                   Click="OnNewClick" />
                 </DxRibbonGroup>
             }
@@ -100,6 +100,8 @@
     [Parameter] public bool CanSave { get; set; }
     [Parameter] public bool CanWrite { get; set; } = true;
     [Parameter] public bool CanCreate { get; set; } = true;
+    /// <summary>When false, New stays visible and does not start another record.</summary>
+    [Parameter] public bool NewEnabled { get; set; } = true;
     [Parameter] public bool CanDelete { get; set; }
     [Parameter] public bool ShowClose { get; set; } = true;
     [Parameter] public string? DeleteTitle { get; set; }
@@ -172,7 +174,7 @@
 
     public Task RequestClose() => BeginLeave("close");
 
-    public Task RequestNew() => BeginLeave("new");
+    public Task RequestNew() => NewEnabled ? BeginLeave("new") : Task.CompletedTask;
 
     private Task RequestSave() => SaveFrom("save");
 
