@@ -11,6 +11,7 @@
 @using Visa2026.Module.Services.ApplicationProfilePicker
 @using Visa2026.Module.Services.ApplicationWorkspace
 @inject INonSecuredObjectSpaceFactory ObjectSpaceFactory
+@inject IJSRuntime Js
 
 <div class="ap-picker @(Step == 2 || Step == 4 ? "ap-picker--wide" : null) @(Step == 4 ? "ap-picker--case-summary" : null)" aria-busy="@(IsAdvancing || _busyVersionId != Guid.Empty)">
     @if (IsLoading)
@@ -180,8 +181,6 @@
     }
     else if (Step == 4)
     {
-        var missing = ApplicationWorkspaceCaseSummaryCompletenessGate.MissingRequiredFields(CaseSummaryFields);
-
         <header class="ap-picker__header ap-picker__header--with-gear">
             <div>
                 <h1 class="ap-picker__title">@Msg("ApplicationProfileInstance.Picker.CaseSummary")</h1>
@@ -218,16 +217,12 @@
             <div class="ap-picker__callout" role="note">
                 @Msg("ApplicationProfileInstance.Picker.CreateOpensPeople")
             </div>
-            @if (missing.Count > 0)
-            {
-                <div class="ap-picker__status is-error" role="status">@ApplicationWorkspaceCaseSummaryCompletenessGate.FormatBannerMessage(missing)</div>
-            }
             <div class="ap-picker__actions">
                 @RenderAdvance()
                 <button type="button" class="ap-picker__btn" disabled="@IsAdvancing" @onclick="BackStepAsync">@Msg("ApplicationProfileInstance.Picker.Back")</button>
                 <button type="button"
                         class="ap-picker__btn ap-picker__btn--primary"
-                        disabled="@(IsAdvancing || !CanCreateOnCaseSummaryStep)"
+                        disabled="@IsAdvancing"
                         @onclick="UseProfileAsync">
                     @Msg("ApplicationProfileInstance.Picker.Create")
                 </button>
@@ -262,16 +257,12 @@
                     <div class="ap-picker__callout" role="note">
                         @Msg("ApplicationProfileInstance.Picker.CreateOpensPeople")
                     </div>
-                    @if (missing.Count > 0)
-                    {
-                        <div class="ap-picker__status is-error" role="status">@ApplicationWorkspaceCaseSummaryCompletenessGate.FormatBannerMessage(missing)</div>
-                    }
                     <div class="ap-picker__actions">
                         @RenderAdvance()
                         <button type="button" class="ap-picker__btn" disabled="@IsAdvancing" @onclick="BackStepAsync">@Msg("ApplicationProfileInstance.Picker.Back")</button>
                         <button type="button"
                                 class="ap-picker__btn ap-picker__btn--primary"
-                                disabled="@(IsAdvancing || !CanCreateOnCaseSummaryStep)"
+                                disabled="@IsAdvancing"
                                 @onclick="UseProfileAsync">
                             @Msg("ApplicationProfileInstance.Picker.Create")
                         </button>
@@ -520,6 +511,8 @@
     [Parameter] public EventCallback OpenApprovalLegCatalogRequested { get; set; }
     [Parameter] public EventCallback<Guid> MakeDefaultApprovalLegRequested { get; set; }
     [Parameter] public IReadOnlyList<ApplicationWorkspaceCaseHeaderField> CaseSummaryFields { get; set; } = Array.Empty<ApplicationWorkspaceCaseHeaderField>();
+    [Parameter] public bool HighlightMissingRequired { get; set; }
+    [Parameter] public int RequiredAttentionTick { get; set; }
     [Parameter] public EventCallback<ApplicationWorkspaceCaseHeaderFieldUpdate> CaseSummaryFieldChanged { get; set; }
     [Parameter] public IReadOnlyList<ApplicationProfilePickerCaseSummaryRecentEntry> CaseSummaryRecentEntries { get; set; }
         = Array.Empty<ApplicationProfilePickerCaseSummaryRecentEntry>();
@@ -551,6 +544,8 @@
     /// <summary>Create-wizard saved address and location catalog: + stays behind the gear. Resets when leaving Case summary.</summary>
     private bool _savedCatalogGearOn;
     private int _address1ToolsGearStep = -1;
+    private int _seenAttentionTick = -1;
+    private bool _pendingRequiredScroll;
 
     private string VersionBusyText =>
         !string.IsNullOrWhiteSpace(StatusMessage)
@@ -586,9 +581,6 @@
     private string SelectedProfileName =>
         string.IsNullOrWhiteSpace(SelectedRow?.Name) ? Msg("ApplicationProfileInstance.Picker.Unnamed") : SelectedRow.Name;
 
-    private bool CanCreateOnCaseSummaryStep =>
-        ApplicationProfilePickerCaseSummaryDraft.CanCreate(CaseSummaryFields);
-
     protected override void OnParametersSet()
     {
         EnsureDefaultTab();
@@ -597,13 +589,57 @@
         {
             _savedCatalogGearOn = false;
             _address1ToolsGearStep = Step;
+            _pendingRequiredScroll = false;
         }
         else if (_address1ToolsGearStep != 4)
         {
             _savedCatalogGearOn = false;
             _address1ToolsGearStep = 4;
         }
+
+        if (Step == 4 && HighlightMissingRequired && RequiredAttentionTick != _seenAttentionTick)
+        {
+            _seenAttentionTick = RequiredAttentionTick;
+            _pendingRequiredScroll = true;
+        }
     }
+
+    private static string FieldDomId(string key) =>
+        "ap-cs-field-" + new string((key ?? string.Empty).Select(ch => char.IsLetterOrDigit(ch) ? ch : '-').ToArray());
+
+    private bool FieldNeedsAttention(ApplicationWorkspaceCaseHeaderField field) =>
+        HighlightMissingRequired
+        && field.FillState == ApplicationWorkspaceCaseSummaryFillState.Empty
+        && !string.Equals(
+            field.Key,
+            ApplicationWorkspaceCaseHeaderFieldsHelper.ProcessNumber,
+            StringComparison.Ordinal);
+
+    private bool IsFirstMissing(ApplicationWorkspaceCaseHeaderField field)
+    {
+        var first = ApplicationWorkspaceCaseSummaryCompletenessGate
+            .MissingRequiredFields(CaseSummaryFields)
+            .FirstOrDefault();
+        return first != null && string.Equals(first.Key, field.Key, StringComparison.Ordinal);
+    }
+
+    private RenderFragment RequiredFieldAlert(ApplicationWorkspaceCaseHeaderField field) => __builder =>
+    {
+        if (!FieldNeedsAttention(field))
+            return;
+
+        var text = string.IsNullOrWhiteSpace(field.Label)
+            ? Msg("ApplicationProfileInstance.Picker.FieldRequiredPlain")
+            : VisaUiMessages.Format("ApplicationProfileInstance.Picker.FieldRequired", field.Label);
+        <p @key="@($"req-{field.Key}-{RequiredAttentionTick}")"
+           class="ap-picker__field-alert"
+           role="@(IsFirstMissing(field) ? "alert" : null)">
+            <svg class="ap-picker__field-alert-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M10 1.75a8.25 8.25 0 1 0 .001 16.501A8.25 8.25 0 0 0 10 1.75zm.9 4.15v5.1a.9.9 0 1 1-1.8 0v-5.1a.9.9 0 1 1 1.8 0zM10 14.6a1.05 1.05 0 1 1 0-2.1 1.05 1.05 0 0 1 0 2.1z" />
+            </svg>
+            <span>@text</span>
+        </p>
+    };
 
     private void EnsureDefaultTab()
     {
@@ -723,6 +759,25 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_pendingRequiredScroll)
+        {
+            _pendingRequiredScroll = false;
+            var key = ApplicationWorkspaceCaseSummaryCompletenessGate
+                .MissingRequiredFields(CaseSummaryFields)
+                .FirstOrDefault()?.Key;
+            if (!string.IsNullOrEmpty(key))
+            {
+                try
+                {
+                    await Js.InvokeVoidAsync("visaPickerFocusField", FieldDomId(key));
+                }
+                catch (JSException)
+                {
+                    // The page script is not on this host yet.
+                }
+            }
+        }
+
         if (!firstRender || _initialLoadStarted || !InitialLoadRequested.HasDelegate)
             return;
 
@@ -871,7 +926,13 @@
     {
         var required = field.FillState == ApplicationWorkspaceCaseSummaryFillState.Empty
             && !ApplicationWorkspaceCaseHeaderFieldsHelper.IsIdentityField(field.Key);
-        <div class="cw-summary-field cw-summary-field--fill-@ApplicationWorkspaceCaseSummaryFill.CssToken(field.FillState)">
+        var fieldKey = field.Key;
+        var alert = FieldNeedsAttention(field);
+        var focusTarget = alert && IsFirstMissing(field);
+        <div id="@FieldDomId(fieldKey)"
+             class="cw-summary-field cw-summary-field--fill-@ApplicationWorkspaceCaseSummaryFill.CssToken(field.FillState) @(alert ? "is-required-alert" : null)"
+             tabindex="@(focusTarget ? -1 : null)"
+             aria-invalid="@(alert ? "true" : null)">
             <span class="cw-summary-field__label">
                 @field.Label
                 @if (required)
@@ -1024,6 +1085,7 @@
                        disabled="@field.ReadOnly"
                        @onchange="e => OnCaseSummaryFieldChanged(field.Key, e.Value?.ToString())" />
             }
+            @RequiredFieldAlert(field)
         </div>
     };
 
@@ -1087,7 +1149,13 @@
         var suggestions = LoadCaseSavedAddresses(savedField);
         var required = field.FillState == ApplicationWorkspaceCaseSummaryFillState.Empty;
         var fieldName = isAddress1 ? "Address 1" : "Address 2";
-        <div class="cw-summary-field cw-summary-field--fill-@ApplicationWorkspaceCaseSummaryFill.CssToken(field.FillState) cw-summary-field--address-ac">
+        var fieldKey = field.Key;
+        var alert = FieldNeedsAttention(field);
+        var focusTarget = alert && IsFirstMissing(field);
+        <div id="@FieldDomId(fieldKey)"
+             class="cw-summary-field cw-summary-field--fill-@ApplicationWorkspaceCaseSummaryFill.CssToken(field.FillState) cw-summary-field--address-ac @(alert ? "is-required-alert" : null)"
+             tabindex="@(focusTarget ? -1 : null)"
+             aria-invalid="@(alert ? "true" : null)">
             <span class="cw-summary-field__label">
                 @field.Label
                 @if (required)
@@ -1116,6 +1184,7 @@
                                       ValueChanged="text => OnCaseSummaryFieldChanged(field.Key, text)"
                                       AddSaved="text => OnPickerAddressAddAsync(savedField, text)"
                                       RenameSaved="pair => OnPickerAddressRenameAsync(savedField, pair)" />
+            @RequiredFieldAlert(field)
         </div>
     };
     private readonly Dictionary<string, IReadOnlyList<CaseAddressAutocomplete.SavedEntry>> _caseSavedAddressCache = new(StringComparer.Ordinal);

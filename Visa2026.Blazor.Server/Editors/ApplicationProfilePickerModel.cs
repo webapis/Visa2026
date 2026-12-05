@@ -262,6 +262,22 @@ public sealed class ApplicationProfilePickerModel : ComponentModelBase
         set => SetPropertyValue(value);
     }
 
+    /// <summary>
+    /// After Create application is clicked with empty required fields, show a warning on each of those fields.
+    /// </summary>
+    public bool HighlightMissingRequired
+    {
+        get => GetPropertyValue<bool>();
+        set => SetPropertyValue(value);
+    }
+
+    /// <summary>Bumps on each failed Create click so the warnings replay and the first field is brought into view.</summary>
+    public int RequiredAttentionTick
+    {
+        get => GetPropertyValue<int>();
+        set => SetPropertyValue(value);
+    }
+
     public EventCallback<ApplicationWorkspaceCaseHeaderFieldUpdate> CaseSummaryFieldChanged
     {
         get => GetPropertyValue<EventCallback<ApplicationWorkspaceCaseHeaderFieldUpdate>>();

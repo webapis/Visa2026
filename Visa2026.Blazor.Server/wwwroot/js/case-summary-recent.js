@@ -54,4 +54,22 @@
             return false;
         }
     };
+
+    window.visaPickerFocusField = function (id) {
+        try {
+            if (!id) {
+                return;
+            }
+            var el = document.getElementById(String(id));
+            if (!el) {
+                return;
+            }
+            el.scrollIntoView({ block: "center", inline: "nearest" });
+            if (typeof el.focus === "function") {
+                el.focus({ preventScroll: true });
+            }
+        } catch (e) {
+            // Focus is a convenience; the warning text is already on the field.
+        }
+    };
 })();

@@ -275,6 +275,7 @@ public class ApplicationProfilePickerPropertyEditor : BlazorPropertyEditorBase, 
             model.StatusMessage = null;
             model.IsStatusError = false;
             model.IsStatusWarning = false;
+            model.HighlightMissingRequired = false;
         }
         finally
         {
@@ -387,6 +388,7 @@ public class ApplicationProfilePickerPropertyEditor : BlazorPropertyEditorBase, 
             model.Step = 4;
             model.StatusMessage = null;
             model.IsStatusError = false;
+            model.HighlightMissingRequired = false;
         }
         finally
         {
@@ -423,11 +425,14 @@ public class ApplicationProfilePickerPropertyEditor : BlazorPropertyEditorBase, 
 
         if (!ApplicationProfilePickerCaseSummaryDraft.CanCreate(model.CaseSummaryFields))
         {
-            model.StatusMessage = ApplicationWorkspaceCaseSummaryCompletenessGate.FormatBannerMessage(
-                ApplicationWorkspaceCaseSummaryCompletenessGate.MissingRequiredFields(model.CaseSummaryFields));
-            model.IsStatusError = true;
+            model.StatusMessage = null;
+            model.IsStatusError = false;
+            model.HighlightMissingRequired = true;
+            model.RequiredAttentionTick++;
             return;
         }
+
+        model.HighlightMissingRequired = false;
 
         if (!await ShowAdvanceAsync(model, VisaUiMessages.Get("ApplicationProfileInstance.Picker.Creating"), moving: false))
             return;
@@ -484,6 +489,7 @@ public class ApplicationProfilePickerPropertyEditor : BlazorPropertyEditorBase, 
         model.StatusMessage = null;
         model.IsStatusError = false;
         model.IsStatusWarning = false;
+        model.HighlightMissingRequired = false;
         _caseSummaryUpdates = Array.Empty<ApplicationWorkspaceCaseHeaderFieldUpdate>();
         model.CaseSummaryFields = Array.Empty<ApplicationWorkspaceCaseHeaderField>();
         _versionExplicitlyChosen = false;

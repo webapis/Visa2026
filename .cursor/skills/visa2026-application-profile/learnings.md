@@ -1,3 +1,11 @@
+## 2026-12-05 — Create application stays available and warns on the empty fields
+
+- **Need**: Create application on the instance wizard was disabled until every required Case summary field was filled. The only message was a list under the form.
+- **Fix**: The button stays available. A click that is missing required fields does not create the case. Each empty required field gets a localized line under the control (`{0} is required.` in en, tr, tk, ru). The first of those fields is scrolled into view. Filling a field removes its line. The button pauses only while “Creating the application…” is showing.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open Choose Application Profile and reach Application. Create application is clickable with empty required fields. Click it: each empty required field shows the warning under the box, and the page moves to the first one. Fill one: that warning goes away. Fill the rest and click again: the case opens.
+- **Prevent**: Do not disable Create application because `CanCreate` is false. Do not put the missing-field list back under the buttons.
+- **Verify**: Isolated Blazor build succeeded (session creqwarn1). The open localhost host is still the previous process, so the new warning was not clicked there.
+
 ## 2026-12-05 — Purpose uses the address autocomplete
 
 - **Need**: Purpose on create and on the case summary was a plain textarea. Officers should search, pick, add, and edit it the same way as Address 1 and Address 2.

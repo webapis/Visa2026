@@ -1533,6 +1533,18 @@
     "tk-TM": "Ýüztutma döret",
     "ru-RU": "Создать заявку"
   },
+  "ApplicationProfileInstance.Picker.FieldRequired": {
+    "en-US": "{0} is required.",
+    "tr-TR": "{0} zorunludur.",
+    "tk-TM": "{0} hökmany.",
+    "ru-RU": "Поле «{0}» обязательно."
+  },
+  "ApplicationProfileInstance.Picker.FieldRequiredPlain": {
+    "en-US": "This field is required.",
+    "tr-TR": "Bu alan zorunludur.",
+    "tk-TM": "Bu meýdan hökmany.",
+    "ru-RU": "Это поле обязательно."
+  },
   "ApplicationProfileInstance.Picker.Back": {
     "en-US": "Back",
     "tr-TR": "Geri",
