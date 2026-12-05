@@ -146,6 +146,14 @@ button.cw-person:focus-visible {
   min-width: 0;
   position: relative;
 }
+/* Match the case column. height:0 keeps this panel from growing the row;
+   min-height:100% fills the row the case already sized. */
+.cw-layout--no-nav.cw-layout--right-case > .cw-case-right {
+  align-self: stretch;
+  height: 0;
+  min-height: 100%;
+  max-height: 100%;
+}
 .cw-case-level1 {
   display: flex;
   flex-wrap: wrap;
@@ -326,9 +334,46 @@ button.cw-person:focus-visible {
 .cw-case-right__body .ct-resmi-info {
   flex: 0 0 auto;
 }
+.cw-case-right .resminamalar-catalog__cards {
+  gap: 6px;
+  padding: 0.1rem 0;
+}
 .cw-case-right .resminamalar-catalog__card-head {
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
+  gap: 8px;
+}
+.cw-case-right .resminamalar-catalog__card-head:has(.resminamalar-catalog__preview-hit) {
+  padding: 0 8px 0 0;
+}
+.cw-case-right .resminamalar-catalog__preview-hit {
+  gap: 8px;
+  padding: 6px 8px;
+}
+.cw-case-right .resminamalar-catalog__main {
+  gap: 0;
+}
+.cw-case-right .resminamalar-catalog__card-head:has(.resminamalar-catalog__preview-hit) .resminamalar-catalog__actions {
+  padding: 6px 0;
+}
+.cw-case-right .resminamalar-catalog__nav-icon {
+  width: 34px;
+  height: 34px;
+}
+.cw-case-right .resminamalar-catalog__nav-icon svg {
+  width: 17px;
+  height: 17px;
+}
+.cw-case-right .resminamalar-catalog__title {
+  line-height: 1.2;
+}
+.cw-case-right .resminamalar-catalog__summary,
+.cw-case-right .resminamalar-catalog__meta {
+  line-height: 1.2;
+}
+.cw-case-right .resminamalar-catalog__shared-chip {
+  margin-top: 0.05rem;
+  padding: 0 0.4rem;
 }
 .cw-case-right .resminamalar-catalog__actions {
   flex: 1 1 100%;
@@ -362,6 +407,9 @@ button.cw-person:focus-visible {
   }
   .cw-layout--no-nav.cw-layout--right-case > .cw-case-right {
     grid-column: 1;
+    height: auto;
+    min-height: 0;
+    max-height: none;
   }
 }
 

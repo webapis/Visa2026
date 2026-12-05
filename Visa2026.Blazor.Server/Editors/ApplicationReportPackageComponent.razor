@@ -314,13 +314,6 @@
                            title="@Msg("ApplicationReportPackage.InstallPcSetup.Tooltip")">
                             @Msg("ApplicationReportPackage.InstallPcSetup")
                         </a>
-                        <button type="button"
-                                class="dxbl-btn dxbl-btn-link app-item-doc-copies__action-btn app-report-package__sync-templates-btn"
-                                data-visa-sync-templates="true"
-                                disabled="@(_syncBusy || _editTemplateId != null || _packageBusy || _previewBusy)"
-                                title="@Msg("ApplicationReportPackage.SyncTemplates")">
-                            @Msg("ApplicationReportPackage.SyncTemplates")
-                        </button>
                         @if (!string.IsNullOrWhiteSpace(_copyPath))
                         {
                             <button type="button"
