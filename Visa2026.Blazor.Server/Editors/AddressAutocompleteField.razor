@@ -42,7 +42,7 @@
                 <input id="@_inputId"
                        type="text"
                        class="@SearchCss"
-                       maxlength="@CaseAddressAutocomplete.MaxLength"
+                       maxlength="@EffectiveMaxLength"
                        disabled="@(!Enabled || ReadOnly)"
                        readonly="@ReadOnly"
                        placeholder="@EffectivePlaceholder"
@@ -82,7 +82,7 @@
                 <textarea id="@_inputId"
                           class="@SearchCss"
                           rows="3"
-                          maxlength="@CaseAddressAutocomplete.MaxLength"
+                          maxlength="@EffectiveMaxLength"
                           disabled="@(!Enabled || ReadOnly)"
                           readonly="@ReadOnly"
                           placeholder="@EffectivePlaceholder"
@@ -136,6 +136,7 @@
 </div>
 
 <SavedValueDialog IsOpen="@_dialogOpen"
+                  Kind="@DialogKind"
                   Mode="@_dialogMode"
                   FieldName="@FieldName"
                   InitialText="@_dialogInitial"
@@ -172,6 +173,15 @@
         BrowseOnFocus ? "Click or type to search" : Placeholder;
     [Parameter] public string ItemNoun { get; set; } = "address";
     [Parameter] public string ItemNounPlural { get; set; } = "addresses";
+    /// <summary>address | purpose. Location uses <c>LocationMultiSelectField</c>.</summary>
+    [Parameter] public string DialogKind { get; set; } = "address";
+    [Parameter] public int MaxLength { get; set; } = CaseAddressAutocomplete.MaxLength;
+
+    private int EffectiveMaxLength => MaxLength > 0 ? MaxLength : CaseAddressAutocomplete.MaxLength;
+    private string ItemTitle =>
+        string.IsNullOrEmpty(ItemNoun) ? "Item" : char.ToUpperInvariant(ItemNoun[0]) + ItemNoun[1..];
+    private string ItemsTitle =>
+        string.IsNullOrEmpty(ItemNounPlural) ? "Items" : char.ToUpperInvariant(ItemNounPlural[0]) + ItemNounPlural[1..];
 
     private readonly string _inputId = "cw-addr-ac-" + Guid.NewGuid().ToString("N")[..8];
     private readonly string _listId = "cw-addr-ac-list-" + Guid.NewGuid().ToString("N")[..8];
@@ -414,7 +424,7 @@
                 if (RenameSaved.HasDelegate)
                     await RenameSaved.InvokeAsync((previous, text));
                 _dialogOpen = false;
-                _announce = "Address updated.";
+                _announce = ItemTitle + " updated.";
                 await SelectAsync(text);
                 return;
             }
@@ -426,7 +436,7 @@
             {
                 _dialogOpen = false;
                 _search = string.Empty;
-                _announce = "Address selected.";
+                _announce = ItemTitle + " selected.";
                 await SelectAsync(text);
                 return;
             }
@@ -435,7 +445,7 @@
                 await AddSaved.InvokeAsync(text);
             _dialogOpen = false;
             _search = string.Empty;
-            _announce = "New address added and selected.";
+            _announce = "New " + ItemNoun + " added and selected.";
             await SelectAsync(text);
         }
         catch (Exception ex)
@@ -450,7 +460,7 @@
         if (_suggestionsFailed)
         {
             _statusState = "new";
-            _statusText = "Addresses unavailable";
+            _statusText = ItemsTitle + " unavailable";
             _listOpen = false;
             return;
         }
@@ -481,7 +491,7 @@
                 _statusState = string.Empty;
                 _statusText = _hits.Count == 0
                     ? EmptyHint
-                    : "Pick a saved address, or type to narrow the list.";
+                    : $"Pick a saved {ItemNoun}, or type to narrow the list.";
                 return;
             }
 

@@ -13,18 +13,21 @@ public static class CaseAddressAutocomplete
 {
     public const int MaxResults = 6;
     public const int MaxLength = 500;
+    public const int PurposeMaxLength = 700;
 
     public sealed record SavedEntry(string Text, int UseCount, DateTime UsedAtUtc);
 
     public sealed record SearchResult(IReadOnlyList<SavedEntry> Items, int Total);
 
-    public static string NormalizeDisplay(string? text)
+    public static string NormalizeDisplay(string? text) => NormalizeDisplay(text, MaxLength);
+
+    public static string NormalizeDisplay(string? text, int maxLength)
     {
         if (string.IsNullOrWhiteSpace(text))
             return string.Empty;
         var collapsed = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        if (collapsed.Length > MaxLength)
-            collapsed = collapsed[..MaxLength];
+        if (maxLength > 0 && collapsed.Length > maxLength)
+            collapsed = collapsed[..maxLength];
         return collapsed;
     }
 
@@ -88,15 +91,19 @@ public static class CaseAddressAutocomplete
     public static string? ValidateDialogText(
         string? text,
         IEnumerable<SavedEntry> store,
-        string? excludeText = null)
+        string? excludeText = null,
+        int maxLength = MaxLength,
+        string emptyMessage = "Enter an address.")
     {
-        var display = NormalizeDisplay(text);
-        if (string.IsNullOrEmpty(display))
-            return "Enter an address.";
-        if (display.Length > MaxLength)
-            return "Use at most 500 characters.";
+        var collapsed = NormalizeDisplay(text, int.MaxValue);
+        if (string.IsNullOrEmpty(collapsed))
+            return emptyMessage;
+        if (maxLength > 0 && collapsed.Length > maxLength)
+            return $"Use at most {maxLength} characters.";
         if (text != null && text.Any(ch => char.IsControl(ch) && !char.IsWhiteSpace(ch)))
-            return "Enter an address.";
+            return emptyMessage;
+
+        var display = collapsed;
 
         var key = FoldKey(display);
         var excludeKey = string.IsNullOrWhiteSpace(excludeText) ? null : FoldKey(excludeText);

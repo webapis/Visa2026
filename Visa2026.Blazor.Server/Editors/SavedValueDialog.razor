@@ -56,16 +56,21 @@
     private bool _wasOpen;
 
     private bool IsLocation => string.Equals(Kind, "location", StringComparison.OrdinalIgnoreCase);
+    private bool IsPurpose => string.Equals(Kind, "purpose", StringComparison.OrdinalIgnoreCase);
     private bool IsEdit => string.Equals(Mode, "edit", StringComparison.OrdinalIgnoreCase);
-    private int MaxLength => IsLocation ? CaseLocationAutocomplete.MaxLength : CaseAddressAutocomplete.MaxLength;
+    private int MaxLength => IsLocation
+        ? CaseLocationAutocomplete.MaxLength
+        : IsPurpose ? CaseAddressAutocomplete.PurposeMaxLength : CaseAddressAutocomplete.MaxLength;
     private int InputRows => IsLocation ? 2 : 4;
-    private string InputLabel => IsLocation ? "Location name" : "Address";
+    private string Noun => IsLocation ? "location" : IsPurpose ? "purpose" : "address";
+    private string InputLabel => IsLocation ? "Location name" : IsPurpose ? "Purpose" : "Address";
+    private string EmptyMessage => IsPurpose ? "Enter a purpose." : IsLocation ? "Enter a location." : "Enter an address.";
     private string Title => IsEdit ? $"Edit {FieldName}" : $"Add {FieldName}";
     private string PrimaryLabel => IsEdit
         ? "Save changes"
-        : (IsLocation ? "Add location" : "Add address");
+        : (IsLocation ? "Add location" : IsPurpose ? "Add purpose" : "Add address");
     private string Hint => IsEdit
-        ? $"Used {(UseCount <= 0 ? 0 : UseCount)}×. Renaming changes this {(IsLocation ? "location" : "address")} wherever it is selected."
+        ? $"Used {(UseCount <= 0 ? 0 : UseCount)}×. Renaming changes this {Noun} wherever it is selected."
             + (IsLocation ? string.Empty : " Line breaks become spaces.")
         : (IsLocation
             ? "It is saved to the list right away and added to this field."
@@ -114,13 +119,13 @@
         var exclude = IsEdit ? ExcludeText : null;
         _error = IsLocation
             ? CaseLocationAutocomplete.ValidateDialogText(_draft, store, exclude)
-            : CaseAddressAutocomplete.ValidateDialogText(_draft, store, exclude);
+            : CaseAddressAutocomplete.ValidateDialogText(_draft, store, exclude, MaxLength, EmptyMessage);
         if (!string.IsNullOrEmpty(_error))
             return;
 
         var normalized = IsLocation
             ? CaseLocationAutocomplete.NormalizeDisplay(_draft)
-            : CaseAddressAutocomplete.NormalizeDisplay(_draft);
+            : CaseAddressAutocomplete.NormalizeDisplay(_draft, MaxLength);
         if (OnSave.HasDelegate)
             await OnSave.InvokeAsync(normalized);
     }

@@ -63,6 +63,45 @@ public class CaseAddressAutocompleteTests
             CaseAddressAutocomplete.ValidateDialogText("asgabat yoly", store));
         Assert.Null(CaseAddressAutocomplete.ValidateDialogText("asgabat yoly", store, excludeText: "Aşgabat ýoly"));
         Assert.Null(CaseAddressAutocomplete.ValidateDialogText("Mary welaýaty", store));
+        Assert.Equal(
+            "Use at most 500 characters.",
+            CaseAddressAutocomplete.ValidateDialogText(new string('a', 501), store));
+    }
+
+    [Fact]
+    public void ValidateDialogText_PurposeAllows700AndRejectsLonger()
+    {
+        var store = Array.Empty<CaseAddressAutocomplete.SavedEntry>();
+        Assert.Null(CaseAddressAutocomplete.ValidateDialogText(
+            new string('a', CaseAddressAutocomplete.PurposeMaxLength),
+            store,
+            excludeText: null,
+            maxLength: CaseAddressAutocomplete.PurposeMaxLength,
+            emptyMessage: "Enter a purpose."));
+        Assert.Equal(
+            "Use at most 700 characters.",
+            CaseAddressAutocomplete.ValidateDialogText(
+                new string('a', CaseAddressAutocomplete.PurposeMaxLength + 1),
+                store,
+                excludeText: null,
+                maxLength: CaseAddressAutocomplete.PurposeMaxLength,
+                emptyMessage: "Enter a purpose."));
+        Assert.Equal(
+            "Enter a purpose.",
+            CaseAddressAutocomplete.ValidateDialogText(
+                "  ",
+                store,
+                excludeText: null,
+                maxLength: CaseAddressAutocomplete.PurposeMaxLength,
+                emptyMessage: "Enter a purpose."));
+    }
+
+    [Fact]
+    public void NormalizeDisplay_RespectsCallerMaxLength()
+    {
+        var text = new string('b', 600);
+        Assert.Equal(600, CaseAddressAutocomplete.NormalizeDisplay(text, CaseAddressAutocomplete.PurposeMaxLength).Length);
+        Assert.Equal(CaseAddressAutocomplete.MaxLength, CaseAddressAutocomplete.NormalizeDisplay(text).Length);
     }
 
     [Fact]

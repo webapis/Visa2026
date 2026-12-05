@@ -51,7 +51,7 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
     public const string InvitationPrivateHouse = "InvitationPrivateHouse";
     public const string InvitationAlternativeAddress = "InvitationAlternativeAddress";
     public const string Purpose = "Purpose";
-    public const int PurposeMaxLength = 700;
+    public const int PurposeMaxLength = CaseAddressAutocomplete.PurposeMaxLength;
 
     /// <summary>Case Address 2 default — large notes; keep a hard ceiling for SetText.</summary>
     public const int Address2DefaultTextMaxLength = 8000;
@@ -788,7 +788,10 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
             case Purpose:
                 if (!Visible(profile, p => p.RequirePurpose, ApplicationProfileConfigurationResolver.ShowPurpose, application))
                     return Hidden(out error);
-                return SetText(value, PurposeMaxLength, text => application.Purpose = text, out error);
+                if (!SetText(value, PurposeMaxLength, text => application.Purpose = text, out error))
+                    return false;
+                CaseSavedAddress.Remember(objectSpace, application, ApplicationProfileSavedAddressField.Purpose, application.Purpose);
+                return true;
             case Project:
                 if (!Visible(profile, p => p.RequireProject, ApplicationProfileConfigurationResolver.ShowProjectContract, application))
                     return Hidden(out error);
@@ -1242,6 +1245,9 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
 
     public static bool IsAddress2DefaultTextField(string? key) =>
         string.Equals(key, Address2, StringComparison.Ordinal);
+
+    public static bool IsPurposeTextField(string? key) =>
+        string.Equals(key, Purpose, StringComparison.Ordinal);
 
     public static int AddressSlotForKey(string? key) =>
         string.Equals(key, Address2, StringComparison.Ordinal) ? 2 : 1;

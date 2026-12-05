@@ -810,6 +810,7 @@
     private bool CaseSummaryShowsCatalogGear =>
         CaseSummaryFields.Any(field =>
             ApplicationWorkspaceCaseHeaderFieldsHelper.IsAddressDefaultTextField(field.Key)
+            || ApplicationWorkspaceCaseHeaderFieldsHelper.IsPurposeTextField(field.Key)
             || ApplicationWorkspaceCaseHeaderFieldsHelper.UsesCatalogSearch(field.Key)
             || field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.CommaSeparatedMultiSelect);
 
@@ -981,6 +982,32 @@
                        disabled="@field.ReadOnly"
                        @onchange="e => OnCaseSummaryFieldChanged(field.Key, e.Value?.ToString())" />
             }
+            else if (field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.Text
+                     && ApplicationWorkspaceCaseHeaderFieldsHelper.IsPurposeTextField(field.Key))
+            {
+                var purposeField = ApplicationProfileSavedAddressField.Purpose;
+                EnsurePickerAddressHydrated(purposeField, field.Value);
+                var purposeSuggestions = LoadCaseSavedAddresses(purposeField);
+                <AddressAutocompleteField Value="@field.Value"
+                                          FieldName="@field.Label"
+                                          DialogKind="purpose"
+                                          ItemNoun="purpose"
+                                          ItemNounPlural="purposes"
+                                          MaxLength="@ApplicationWorkspaceCaseHeaderFieldsHelper.PurposeMaxLength"
+                                          Required="@required"
+                                          Enabled="@(!field.ReadOnly)"
+                                          ReadOnly="@field.ReadOnly"
+                                          Suggestions="@purposeSuggestions"
+                                          BrowseOnFocus="true"
+                                          Placeholder="Start typing a purpose"
+                                          EmptyHint="@(_savedCatalogGearOn
+                                              ? "Start typing to search saved purposes. Use the + button to add a new one."
+                                              : "Start typing to search saved purposes.")"
+                                          ShowAdd="_savedCatalogGearOn"
+                                          ValueChanged="text => OnCaseSummaryFieldChanged(field.Key, text)"
+                                          AddSaved="text => OnPickerAddressAddAsync(purposeField, text)"
+                                          RenameSaved="pair => OnPickerAddressRenameAsync(purposeField, pair)" />
+            }
             else if (field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.Text)
             {
                 <textarea class="cw-summary-field__input cw-summary-field__textarea"
@@ -1117,7 +1144,7 @@
 
     private void EnsurePickerAddressHydrated(ApplicationProfileSavedAddressField field, string? value)
     {
-        var text = CaseAddressAutocomplete.NormalizeDisplay(value);
+        var text = CaseAddressAutocomplete.NormalizeDisplay(value, CaseSavedAddress.MaxTextLength(field));
         if (string.IsNullOrEmpty(text) || SelectedProfileId == Guid.Empty)
             return;
         if (CaseAddressAutocomplete.IsExactSaved(text, LoadCaseSavedAddresses(field)))

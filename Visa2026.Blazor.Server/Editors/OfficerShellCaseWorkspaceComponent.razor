@@ -1216,6 +1216,7 @@
 
     private static bool IsSavedCatalogHeaderField(ApplicationWorkspaceCaseHeaderField field) =>
         ApplicationWorkspaceCaseHeaderFieldsHelper.IsAddressDefaultTextField(field.Key)
+        || ApplicationWorkspaceCaseHeaderFieldsHelper.IsPurposeTextField(field.Key)
         || ApplicationWorkspaceCaseHeaderFieldsHelper.UsesCatalogSearch(field.Key)
         || field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.CommaSeparatedMultiSelect;
 
@@ -1330,7 +1331,8 @@
         // Focused DOM may be the search box or edit button (empty .value) — do not overwrite.
         if (field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.CommaSeparatedMultiSelect)
             return;
-        if (ApplicationWorkspaceCaseHeaderFieldsHelper.IsAddressDefaultTextField(field.Key))
+        if (ApplicationWorkspaceCaseHeaderFieldsHelper.IsAddressDefaultTextField(field.Key)
+            || ApplicationWorkspaceCaseHeaderFieldsHelper.IsPurposeTextField(field.Key))
             return;
 
         var value = NormalizeFocusedSummaryValue(field, focused.Value);
@@ -2828,6 +2830,32 @@
                                           ValueChanged="text => OnHeaderFieldChanged(field.Key, text)"
                                           AddSaved="text => OnCaseAddressAddAsync(savedField, text)"
                                           RenameSaved="pair => OnCaseAddressRenameAsync(savedField, pair)" />
+            }
+            else if (field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.Text
+                     && ApplicationWorkspaceCaseHeaderFieldsHelper.IsPurposeTextField(field.Key))
+            {
+                var purposeField = ApplicationProfileSavedAddressField.Purpose;
+                EnsureCasePurposeHydrated(field.Value);
+                var purposeSuggestions = LoadCaseSummarySavedAddresses(purposeField);
+                <AddressAutocompleteField Value="@field.Value"
+                                          FieldName="@field.Label"
+                                          DialogKind="purpose"
+                                          ItemNoun="purpose"
+                                          ItemNounPlural="purposes"
+                                          MaxLength="@ApplicationWorkspaceCaseHeaderFieldsHelper.PurposeMaxLength"
+                                          Required="@(field.FillState == ApplicationWorkspaceCaseSummaryFillState.Empty)"
+                                          Enabled="@(!readOnly)"
+                                          ReadOnly="@readOnly"
+                                          Suggestions="@purposeSuggestions"
+                                          BrowseOnFocus="true"
+                                          Placeholder="Start typing a purpose"
+                                          EmptyHint="@(_summaryCatalogGearOn
+                                              ? "Start typing to search saved purposes. Use the + button to add a new one."
+                                              : "Start typing to search saved purposes.")"
+                                          ShowAdd="_summaryCatalogGearOn"
+                                          ValueChanged="text => OnHeaderFieldChanged(field.Key, text)"
+                                          AddSaved="text => OnCaseAddressAddAsync(purposeField, text)"
+                                          RenameSaved="pair => OnCaseAddressRenameAsync(purposeField, pair)" />
             }
             else if (field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.Text)
             {
@@ -5013,6 +5041,45 @@
     }
 
 
+    private readonly HashSet<string> _purposeHydrated = new(StringComparer.Ordinal);
+
+    private void EnsureCasePurposeHydrated(string? value)
+    {
+        var field = ApplicationProfileSavedAddressField.Purpose;
+        var text = CaseAddressAutocomplete.NormalizeDisplay(value, CaseSavedAddress.MaxTextLength(field));
+        if (string.IsNullOrEmpty(text))
+            return;
+
+        var caseId = Snapshot?.ApplicationProfileInstanceId ?? Guid.Empty;
+        if (caseId == Guid.Empty)
+            return;
+
+        var token = caseId.ToString("N") + "|" + CaseAddressAutocomplete.FoldKey(text);
+        if (!_purposeHydrated.Add(token))
+            return;
+        if (CaseAddressAutocomplete.IsExactSaved(text, LoadCaseSummarySavedAddresses(field)))
+            return;
+
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(caseId);
+            if (application?.ApplicationProfile == null)
+                return;
+            if (!CaseSavedAddress.EnsureExists(objectSpace, application.ApplicationProfile, field, text))
+                return;
+            if (objectSpace.IsModified)
+            {
+                objectSpace.CommitChanges();
+                RefreshSavedCatalog();
+            }
+        }
+        catch
+        {
+            _purposeHydrated.Remove(token);
+        }
+    }
+
     private readonly Dictionary<string, IReadOnlyList<CaseAddressAutocomplete.SavedEntry>> _caseSummarySavedAddressCache = new(StringComparer.Ordinal);
     private Guid _caseSummarySavedAddressCaseId;
     private Guid _catalogPreloadCaseId;
@@ -5060,7 +5127,8 @@
                     Work: CaseSavedLocation.List(objectSpace, ApplicationProfileSavedLocationField.WorkPermitLocation),
                     Border: CaseSavedLocation.List(objectSpace, ApplicationProfileSavedLocationField.BorderZone),
                     Address1: CaseSavedAddress.List(objectSpace, ApplicationProfileSavedAddressField.Address1),
-                    Address2: CaseSavedAddress.List(objectSpace, ApplicationProfileSavedAddressField.Address2));
+                    Address2: CaseSavedAddress.List(objectSpace, ApplicationProfileSavedAddressField.Address2),
+                    Purpose: CaseSavedAddress.List(objectSpace, ApplicationProfileSavedAddressField.Purpose));
             });
 
             await InvokeAsync(() =>
@@ -5071,6 +5139,7 @@
                 _caseSummarySavedLocationCache[ApplicationProfileSavedLocationField.BorderZone.ToString()] = data.Border;
                 _caseSummarySavedAddressCache[ApplicationProfileSavedAddressField.Address1.ToString()] = data.Address1;
                 _caseSummarySavedAddressCache[ApplicationProfileSavedAddressField.Address2.ToString()] = data.Address2;
+                _caseSummarySavedAddressCache[ApplicationProfileSavedAddressField.Purpose.ToString()] = data.Purpose;
                 _caseSummarySavedAddressCaseId = caseId;
                 StateHasChanged();
             });

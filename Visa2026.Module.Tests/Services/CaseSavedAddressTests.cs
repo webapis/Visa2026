@@ -1,3 +1,4 @@
+using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.Services;
 using Xunit;
 
@@ -9,5 +10,13 @@ public class CaseSavedAddressTests
     public void Cap_IsPositiveTenantWideLimit()
     {
         Assert.True(CaseSavedAddress.Cap >= 1);
+    }
+
+    [Fact]
+    public void MaxTextLength_PurposeIs700_AddressesStay500()
+    {
+        Assert.Equal(700, CaseSavedAddress.MaxTextLength(ApplicationProfileSavedAddressField.Purpose));
+        Assert.Equal(500, CaseSavedAddress.MaxTextLength(ApplicationProfileSavedAddressField.Address1));
+        Assert.Equal(500, CaseSavedAddress.MaxTextLength(ApplicationProfileSavedAddressField.Address2));
     }
 }

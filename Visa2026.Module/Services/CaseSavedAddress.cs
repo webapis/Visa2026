@@ -7,7 +7,7 @@ using Visa2026.Module.BusinessObjects;
 namespace Visa2026.Module.Services;
 
 /// <summary>
-/// Officer-added Address 1–2 suggestions only (tenant-wide per field). No AddressOfResidence catalog.
+/// Officer-added Address 1, Address 2, and Purpose suggestions (tenant-wide per field). No AddressOfResidence catalog.
 /// </summary>
 /// <remarks>
 /// Suggestions are reusable across all applications — not scoped by Application Profile,
@@ -20,6 +20,44 @@ public static class CaseSavedAddress
     public const string DuplicateError =
         "This address already exists in the list. Close this dialog and search for it.";
 
+    public static int MaxTextLength(ApplicationProfileSavedAddressField field) =>
+        field == ApplicationProfileSavedAddressField.Purpose
+            ? CaseAddressAutocomplete.PurposeMaxLength
+            : CaseAddressAutocomplete.MaxLength;
+
+    private static string DisplayText(ApplicationProfileSavedAddressField field, string? text) =>
+        CaseAddressAutocomplete.NormalizeDisplay(text, MaxTextLength(field));
+
+    private static string EmptyMessage(ApplicationProfileSavedAddressField field) =>
+        field == ApplicationProfileSavedAddressField.Purpose ? "Enter a purpose." : "Enter an address.";
+
+    private static string LengthMessage(ApplicationProfileSavedAddressField field) =>
+        $"Use at most {MaxTextLength(field)} characters.";
+
+    private static bool TryNormalize(
+        ApplicationProfileSavedAddressField field,
+        string? text,
+        out string display,
+        out string? error)
+    {
+        display = CaseAddressAutocomplete.NormalizeDisplay(text, int.MaxValue);
+        if (string.IsNullOrEmpty(display))
+        {
+            error = EmptyMessage(field);
+            return false;
+        }
+
+        if (display.Length > MaxTextLength(field))
+        {
+            error = LengthMessage(field);
+            display = string.Empty;
+            return false;
+        }
+
+        error = null;
+        return true;
+    }
+
     /// <summary>Create a saved address with use count 0. Fails with <see cref="DuplicateError"/> if folded text exists.</summary>
     public static bool TryAdd(
         IObjectSpace objectSpace,
@@ -31,27 +69,17 @@ public static class CaseSavedAddress
         error = null;
         if (objectSpace == null || profile == null || profile.ID == Guid.Empty)
         {
-            error = "Enter an address.";
+            error = EmptyMessage(field);
             return false;
         }
 
-        var display = CaseAddressAutocomplete.NormalizeDisplay(text);
-        if (string.IsNullOrEmpty(display))
-        {
-            error = "Enter an address.";
+        if (!TryNormalize(field, text, out var display, out error))
             return false;
-        }
-
-        if (display.Length > CaseAddressAutocomplete.MaxLength)
-        {
-            error = "Use at most 500 characters.";
-            return false;
-        }
 
         var key = CaseAddressAutocomplete.FoldKey(display);
         if (string.IsNullOrEmpty(key))
         {
-            error = "Enter an address.";
+            error = EmptyMessage(field);
             return false;
         }
 
@@ -88,29 +116,19 @@ public static class CaseSavedAddress
         error = null;
         if (objectSpace == null || profile == null || profile.ID == Guid.Empty)
         {
-            error = "Enter an address.";
+            error = EmptyMessage(field);
             return false;
         }
 
-        var from = CaseAddressAutocomplete.NormalizeDisplay(previous);
-        var to = CaseAddressAutocomplete.NormalizeDisplay(next);
-        if (string.IsNullOrEmpty(to))
-        {
-            error = "Enter an address.";
+        var from = DisplayText(field, previous);
+        if (!TryNormalize(field, next, out var to, out error))
             return false;
-        }
-
-        if (to.Length > CaseAddressAutocomplete.MaxLength)
-        {
-            error = "Use at most 500 characters.";
-            return false;
-        }
 
         var fromKey = CaseAddressAutocomplete.FoldKey(from);
         var toKey = CaseAddressAutocomplete.FoldKey(to);
         if (string.IsNullOrEmpty(toKey))
         {
-            error = "Enter an address.";
+            error = EmptyMessage(field);
             return false;
         }
 
@@ -150,8 +168,7 @@ public static class CaseSavedAddress
         if (objectSpace == null || profile == null || profile.ID == Guid.Empty)
             return false;
 
-        var display = CaseAddressAutocomplete.NormalizeDisplay(text);
-        if (string.IsNullOrEmpty(display))
+        if (!TryNormalize(field, text, out var display, out _))
             return false;
 
         var key = CaseAddressAutocomplete.FoldKey(display);
@@ -181,8 +198,7 @@ public static class CaseSavedAddress
         if (objectSpace == null || profile == null || profile.ID == Guid.Empty)
             return false;
 
-        var display = CaseAddressAutocomplete.NormalizeDisplay(text);
-        if (string.IsNullOrEmpty(display))
+        if (!TryNormalize(field, text, out var display, out _))
             return false;
 
         var key = CaseAddressAutocomplete.FoldKey(display);
@@ -234,8 +250,8 @@ public static class CaseSavedAddress
         if (objectSpace == null || profile == null || profile.ID == Guid.Empty)
             return;
 
-        var prev = CaseAddressAutocomplete.NormalizeDisplay(previous);
-        var nxt = CaseAddressAutocomplete.NormalizeDisplay(next);
+        var prev = DisplayText(field, previous);
+        var nxt = DisplayText(field, next);
         if (string.IsNullOrEmpty(nxt))
             return;
 
@@ -256,7 +272,7 @@ public static class CaseSavedAddress
         string from,
         string to)
     {
-        var toDisplay = CaseAddressAutocomplete.NormalizeDisplay(to);
+        var toDisplay = DisplayText(field, to);
         var toKey = CaseAddressAutocomplete.FoldKey(toDisplay);
         var fromKey = CaseAddressAutocomplete.FoldKey(from);
         if (string.IsNullOrEmpty(toKey))
@@ -311,7 +327,7 @@ public static class CaseSavedAddress
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var row in rows)
         {
-            var text = CaseAddressAutocomplete.NormalizeDisplay(row.Text);
+            var text = DisplayText(field, row.Text);
             if (string.IsNullOrEmpty(text))
                 continue;
             var fold = CaseAddressAutocomplete.FoldKey(text);

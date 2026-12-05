@@ -1,3 +1,11 @@
+## 2026-12-05 — Purpose uses the address autocomplete
+
+- **Need**: Purpose on create and on the case summary was a plain textarea. Officers should search, pick, add, and edit it the same way as Address 1 and Address 2.
+- **Fix**: Purpose uses `AddressAutocompleteField` (own saved list, `ApplicationProfileSavedAddressField.Purpose`). The + button stays behind the catalog gear. Add and edit go through the dialog. Typing does not create a purpose. Saved text is tenant-wide, up to 700 characters. Saving the case remembers the chosen purpose. Existing text is added to the list when the screen opens.
+- **Officer**: Stop F5, rebuild, hard-refresh. On a profile that requires Purpose, open Choose Application Profile → Application, or edit Case summary. Click the box to see saved purposes. Turn the gear on, then + to add one that is not in the list. Click the selected text to edit it. × clears it.
+- **Prevent**: Do not put Purpose suggestions in the Address 1 or Address 2 list. Do not treat `BusinessTripPurpose` as this field. The profile wizard default stays a plain textarea.
+- **Verify**: Isolated Blazor build 0 errors (session purposeac1). `CaseAddressAutocompleteTests` and `CaseSavedAddressTests` passed (10). Live create screen not re-clicked; the host was not running.
+
 ## 2026-12-01 — Cancellation templates hide case Address 1
 
 - **Need**: Create and case summary for cancelling a visa, invitation, work permit, border zone, or application still required Address 1 (Wiza we Iş Rugsatnamany Ýatyrmak showed Missing: Address 1).
