@@ -90,3 +90,12 @@ Keep **`SKILL.md`** stable; **promote** repeated lessons into **`SKILL.md`** or 
 - **Reuse next time**: Color this grid in the razor component. Leave the severity-bucket `[Appearance]` for the other Passport lists.
 - **Promote**: pending
 
+### 2026-12-05 — [+] Person Intake passport state words
+
+- **Outcome**: positive
+- **Context**: Same Person Intake passport grid. Officers asked to read the state, not only the row color.
+- **What we tried**: A Ýagdaýy column fed by `PersonIntakePassportListToneResolver.TextKey` (Ýatyryldy, Möhleti geçdi, Möhleti ýakynlaşýar, Öňki, Häzirki).
+- **What worked / failed**: Unit test covers the five keys. Blazor build passed. The column is intake-only and sits after Galan gün.
+- **Reuse next time**: Keep the words on the same tone as the row color. Do not add the column to other Passport lists unless asked.
+- **Promote**: pending
+

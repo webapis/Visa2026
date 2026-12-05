@@ -47,6 +47,16 @@ public class PersonIntakePassportListToneTests
     }
 
     [Fact]
+    public void TextKey_Covers_Every_Tone()
+    {
+        Assert.Equal("Passport.State.Cancelled", PersonIntakePassportListToneResolver.TextKey(PersonIntakePassportListTone.Cancelled));
+        Assert.Equal("Passport.State.Expired", PersonIntakePassportListToneResolver.TextKey(PersonIntakePassportListTone.Expired));
+        Assert.Equal("Passport.State.Expiring", PersonIntakePassportListToneResolver.TextKey(PersonIntakePassportListTone.Expiring));
+        Assert.Equal("Passport.State.Previous", PersonIntakePassportListToneResolver.TextKey(PersonIntakePassportListTone.Archived));
+        Assert.Equal("Passport.State.Current", PersonIntakePassportListToneResolver.TextKey(PersonIntakePassportListTone.None));
+    }
+
+    [Fact]
     public void Passport_Without_Issue_Date_Is_Not_Archived()
     {
         var passport = Draft(null, new DateTime(2030, 1, 1));

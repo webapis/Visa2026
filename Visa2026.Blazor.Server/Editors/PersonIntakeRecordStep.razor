@@ -97,7 +97,8 @@ else if (UsesGrid)
                     <DxGridDataColumn FieldName="@column.Key"
                                       Caption="@column.Caption"
                                       UnboundType="@column.UnboundType"
-                                      DisplayFormat="@column.DisplayFormat" />
+                                      DisplayFormat="@column.DisplayFormat"
+                                      AllowSort="@column.AllowSort" />
                 }
                 @if (ShowsCopyPreview)
                 {
@@ -572,7 +573,8 @@ else
         string PropertyName,
         Type? MemberType,
         GridUnboundColumnType UnboundType,
-        string? DisplayFormat);
+        string? DisplayFormat,
+        bool AllowSort = true);
 
     private object? _editing;
     private bool _editingIsNew;
@@ -695,16 +697,33 @@ else
             })
             .ToList();
 
-        if (RecordKey == PersonPendingTargets.Passport
-            && columns.All(c => !string.Equals(c.PropertyName, nameof(Passport.Notes), StringComparison.Ordinal)))
+        if (RecordKey == PersonPendingTargets.Passport)
         {
-            columns.Add(new GridColumn(
-                $"pi_col_{columns.Count}",
-                L("Notes", "Notes"),
-                nameof(Passport.Notes),
+            if (columns.All(c => !string.Equals(c.PropertyName, nameof(Passport.Notes), StringComparison.Ordinal)))
+            {
+                columns.Add(new GridColumn(
+                    $"pi_col_{columns.Count}",
+                    L("Notes", "Notes"),
+                    nameof(Passport.Notes),
+                    typeof(string),
+                    GridUnboundColumnType.String,
+                    null));
+            }
+
+            var stateColumn = new GridColumn(
+                "pi_state",
+                T("Passport.State"),
+                "pi_state",
                 typeof(string),
                 GridUnboundColumnType.String,
-                null));
+                null,
+                AllowSort: false);
+            var daysIndex = columns.FindIndex(c =>
+                string.Equals(c.PropertyName, nameof(Passport.DaysRemaining), StringComparison.Ordinal));
+            if (daysIndex >= 0)
+                columns.Insert(daysIndex + 1, stateColumn);
+            else
+                columns.Add(stateColumn);
         }
 
         return columns;
@@ -728,6 +747,16 @@ else
         e.CssClass = string.IsNullOrEmpty(e.CssClass) ? css : $"{e.CssClass} {css}";
     }
 
+    private string PassportStateText(PersonIntakePassportDraft draft)
+    {
+        var tone = PersonIntakePassportListToneResolver.Resolve(
+            draft,
+            State.PassportDrafts,
+            PassportWarningDays,
+            DateTime.Today);
+        return PersonIntakeText.Get(PersonIntakePassportListToneResolver.TextKey(tone));
+    }
+
     private int PassportWarningDays
     {
         get
@@ -743,6 +772,14 @@ else
         if (e.FieldName == "pi_preview")
         {
             e.Value = string.Empty;
+            return;
+        }
+
+        if (e.FieldName == "pi_state")
+        {
+            e.Value = e.DataItem is PersonIntakePassportDraft draft
+                ? PassportStateText(draft)
+                : string.Empty;
             return;
         }
 

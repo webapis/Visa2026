@@ -4331,6 +4331,20 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Ýüztutma döret",
             ["ru-RU"] = "Создать заявку",
         },
+        ["ApplicationProfileInstance.Picker.FieldRequired"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "{0} is required.",
+            ["tr-TR"] = "{0} zorunludur.",
+            ["tk-TM"] = "{0} hökmany.",
+            ["ru-RU"] = "Поле «{0}» обязательно.",
+        },
+        ["ApplicationProfileInstance.Picker.FieldRequiredPlain"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "This field is required.",
+            ["tr-TR"] = "Bu alan zorunludur.",
+            ["tk-TM"] = "Bu meýdan hökmany.",
+            ["ru-RU"] = "Это поле обязательно.",
+        },
         ["ApplicationProfileInstance.Picker.CreateOpensPeople"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Required Case summary fields must be set here. Create opens the case workspace ready for People & links.",
@@ -15327,6 +15341,48 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Bu pasaportun değiştirilme nedenini yazın.",
             ["tk-TM"] = "Bu pasportyň çalşyrylmagynyň sebäbini ýazyň.",
             ["ru-RU"] = "Укажите причину замены этого паспорта.",
+        },
+        ["PersonIntake.Passport.State"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "State",
+            ["tr-TR"] = "Durum",
+            ["tk-TM"] = "Ýagdaýy",
+            ["ru-RU"] = "Состояние",
+        },
+        ["PersonIntake.Passport.State.Cancelled"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Cancelled",
+            ["tr-TR"] = "İptal edildi",
+            ["tk-TM"] = "Ýatyryldy",
+            ["ru-RU"] = "Аннулирован",
+        },
+        ["PersonIntake.Passport.State.Current"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Current",
+            ["tr-TR"] = "Güncel",
+            ["tk-TM"] = "Häzirki",
+            ["ru-RU"] = "Текущий",
+        },
+        ["PersonIntake.Passport.State.Expired"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Expired",
+            ["tr-TR"] = "Süresi doldu",
+            ["tk-TM"] = "Möhleti geçdi",
+            ["ru-RU"] = "Истёк",
+        },
+        ["PersonIntake.Passport.State.Expiring"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Expiring soon",
+            ["tr-TR"] = "Süresi dolmak üzere",
+            ["tk-TM"] = "Möhleti ýakynlaşýar",
+            ["ru-RU"] = "Скоро истекает",
+        },
+        ["PersonIntake.Passport.State.Previous"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Previous",
+            ["tr-TR"] = "Önceki",
+            ["tk-TM"] = "Öňki",
+            ["ru-RU"] = "Предыдущий",
         },
         ["PersonIntake.Photo.Alt"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

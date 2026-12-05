@@ -64,4 +64,14 @@ public static class PersonIntakePassportListToneResolver
         PersonIntakePassportListTone.Archived => "pi-lv__row--archived",
         _ => null
     };
+
+    /// <summary>Key under <c>PersonIntake.</c> for the list-column words.</summary>
+    public static string TextKey(PersonIntakePassportListTone tone) => tone switch
+    {
+        PersonIntakePassportListTone.Cancelled => "Passport.State.Cancelled",
+        PersonIntakePassportListTone.Expired => "Passport.State.Expired",
+        PersonIntakePassportListTone.Expiring => "Passport.State.Expiring",
+        PersonIntakePassportListTone.Archived => "Passport.State.Previous",
+        _ => "Passport.State.Current"
+    };
 }
