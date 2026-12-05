@@ -1,0 +1,92 @@
+#nullable enable
+
+using System;
+using System.IO;
+using System.Linq;
+using DevExpress.ExpressApp;
+using DevExpress.Persistent.BaseImpl.EF;
+using Visa2026.Module.BusinessObjects;
+using Visa2026.Module.Localization;
+using Visa2026.Module.Services.UserReports;
+
+namespace Visa2026.Module.Services.WordReports;
+
+/// <summary>
+/// Renames a nested Resminamalar template after it has been added.
+/// </summary>
+public static class ApplicationProfileTemplateRename
+{
+    public const int MaxNameLength = 255;
+
+    public static string? RejectionKey(string? requestedName, string? currentName, System.Collections.Generic.IEnumerable<string?> siblingNames)
+    {
+        var name = requestedName?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(name))
+            return "ApplicationReportPackage.Rename.NameRequired";
+        if (name.Length > MaxNameLength)
+            return "ApplicationReportPackage.Rename.NameTooLong";
+        if (string.Equals(name, currentName?.Trim(), StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        foreach (var sibling in siblingNames ?? Array.Empty<string?>())
+        {
+            if (string.Equals(sibling?.Trim(), name, StringComparison.OrdinalIgnoreCase))
+                return "ApplicationReportPackage.Rename.NameTaken";
+        }
+
+        return null;
+    }
+
+    public static void Rename(IObjectSpace objectSpace, ApplicationProfileTemplate template, string? requestedName)
+    {
+        ArgumentNullException.ThrowIfNull(objectSpace);
+        ArgumentNullException.ThrowIfNull(template);
+
+        var current = template.TemplateName?.Trim() ?? string.Empty;
+        var siblings = objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
+            .Where(row => row.ID != template.ID
+                && row.ApplicationProfileId == template.ApplicationProfileId
+                && row.TemplateKind != ApplicationProfileTemplateKind.PdfForm)
+            .Select(row => row.TemplateName)
+            .ToList();
+        var rejection = RejectionKey(requestedName, current, siblings);
+        if (rejection != null)
+            throw new UserFriendlyException(VisaUiMessages.Get(rejection));
+
+        var name = requestedName!.Trim();
+        if (string.Equals(name, current, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        var linked = ApplicationProfileNestedTemplateCatalogHelper.TryResolveMergeTemplate(objectSpace, template);
+        var othersUseCurrentName = !string.IsNullOrEmpty(current)
+            && objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
+                .Where(row => row.ID != template.ID && row.TemplateName != null)
+                .Select(row => row.TemplateName)
+                .ToList()
+                .Any(rowName => string.Equals(rowName?.Trim(), current, StringComparison.OrdinalIgnoreCase));
+
+        template.TemplateName = name;
+        RenameMatchingFile(template.TemplateFile, current, name);
+
+        if (linked != null && !othersUseCurrentName)
+        {
+            linked.TemplateName = name;
+            RenameMatchingFile(linked.TemplateFile, current, name);
+        }
+
+        ApplicationProfileTemplateUserReportBridge.EnsureLinkedUserReportTemplate(objectSpace, template);
+    }
+
+    private static void RenameMatchingFile(FileData? file, string oldName, string newName)
+    {
+        if (file == null || string.IsNullOrWhiteSpace(file.FileName) || string.IsNullOrWhiteSpace(oldName))
+            return;
+
+        var stem = Path.GetFileNameWithoutExtension(file.FileName);
+        if (!string.Equals(stem, oldName, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        var extension = Path.GetExtension(file.FileName);
+        file.FileName = newName + extension;
+    }
+}

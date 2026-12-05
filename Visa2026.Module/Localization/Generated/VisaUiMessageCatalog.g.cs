@@ -7957,6 +7957,62 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Görmek",
             ["ru-RU"] = "Просмотр",
         },
+        ["ApplicationReportPackage.Rename"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Rename",
+            ["tr-TR"] = "Yeniden adlandır",
+            ["tk-TM"] = "Adyny üýtget",
+            ["ru-RU"] = "Переименовать",
+        },
+        ["ApplicationReportPackage.Rename.Save"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Save",
+            ["tr-TR"] = "Kaydet",
+            ["tk-TM"] = "Ýatda sakla",
+            ["ru-RU"] = "Сохранить",
+        },
+        ["ApplicationReportPackage.Rename.Cancel"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Cancel",
+            ["tr-TR"] = "İptal",
+            ["tk-TM"] = "Ýatyr",
+            ["ru-RU"] = "Отмена",
+        },
+        ["ApplicationReportPackage.Rename.Saved"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Renamed to {0}.",
+            ["tr-TR"] = "{0} olarak adlandırıldı.",
+            ["tk-TM"] = "Ady {0} boldy.",
+            ["ru-RU"] = "Переименовано в {0}.",
+        },
+        ["ApplicationReportPackage.Rename.Failed"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "The template could not be renamed.",
+            ["tr-TR"] = "Şablon yeniden adlandırılamadı.",
+            ["tk-TM"] = "Şablonyň ady üýtgedilmedi.",
+            ["ru-RU"] = "Не удалось переименовать шаблон.",
+        },
+        ["ApplicationReportPackage.Rename.NameRequired"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Enter a template name.",
+            ["tr-TR"] = "Bir şablon adı yazın.",
+            ["tk-TM"] = "Şablon adyny ýazyň.",
+            ["ru-RU"] = "Введите имя шаблона.",
+        },
+        ["ApplicationReportPackage.Rename.NameTooLong"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Template name must be 255 characters or fewer.",
+            ["tr-TR"] = "Şablon adı 255 karakter veya daha kısa olmalıdır.",
+            ["tk-TM"] = "Şablon ady 255 harpdan köp bolmaly däl.",
+            ["ru-RU"] = "Имя шаблона должно быть не длиннее 255 символов.",
+        },
+        ["ApplicationReportPackage.Rename.NameTaken"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "A template with this name is already on this profile.",
+            ["tr-TR"] = "Bu ada sahip bir şablon bu profilde zaten var.",
+            ["tk-TM"] = "Bu atda şablon eýýäm bu profilde bar.",
+            ["ru-RU"] = "Шаблон с таким именем уже есть в этом профиле.",
+        },
         ["ApplicationReportPackage.Preview.Converting"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Preparing PDF preview for {0}…",
@@ -8173,6 +8229,13 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Geri dönüşüm ({0})",
             ["tk-TM"] = "Geri gaýtaryş ({0})",
             ["ru-RU"] = "Корзина ({0})",
+        },
+        ["ApplicationReportPackage.AddExistingTemplate"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Add existing template",
+            ["tr-TR"] = "Var olan şablonu ekle",
+            ["tk-TM"] = "Bar bolan şablony goş",
+            ["ru-RU"] = "Добавить существующий шаблон",
         },
         ["ApplicationReportPackage.Refresh"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

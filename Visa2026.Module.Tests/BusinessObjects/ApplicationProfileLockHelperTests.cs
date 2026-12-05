@@ -1,6 +1,7 @@
 using System;
 using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.Controllers;
+using Visa2026.Module.Services.WordReports;
 using Xunit;
 
 namespace Visa2026.Module.Tests.BusinessObjects;
@@ -96,6 +97,32 @@ public class ApplicationProfileLockHelperTests
             [nameof(ApplicationProfileTemplate.TemplateFile), nameof(ApplicationProfileTemplate.CatalogScope)]));
         Assert.False(ApplicationProfileLockHelper.IsAllowedTemplateContentMutation(
             [nameof(ApplicationProfileTemplate.ModifiedOnUtc)]));
+    }
+
+    [Fact]
+    public void IsAllowedTemplateRenameMutation_AllowsNameAndAuditOnly()
+    {
+        Assert.True(ApplicationProfileLockHelper.IsAllowedTemplateRenameMutation(
+            [nameof(ApplicationProfileTemplate.TemplateName), nameof(ApplicationProfileTemplate.ModifiedOnUtc)]));
+        Assert.False(ApplicationProfileLockHelper.IsAllowedTemplateRenameMutation(
+            [nameof(ApplicationProfileTemplate.TemplateName), nameof(ApplicationProfileTemplate.CatalogScope)]));
+        Assert.False(ApplicationProfileLockHelper.IsAllowedTemplateRenameMutation(
+            [nameof(ApplicationProfileTemplate.ModifiedOnUtc)]));
+    }
+
+    [Fact]
+    public void TemplateRename_RejectsBlankTakenAndOverlongNames()
+    {
+        Assert.Equal(
+            "ApplicationReportPackage.Rename.NameRequired",
+            ApplicationProfileTemplateRename.RejectionKey("  ", "Old", ["Other"]));
+        Assert.Equal(
+            "ApplicationReportPackage.Rename.NameTaken",
+            ApplicationProfileTemplateRename.RejectionKey("Other", "Old", ["Other"]));
+        Assert.Null(ApplicationProfileTemplateRename.RejectionKey("old", "Old", ["Other"]));
+        Assert.Equal(
+            "ApplicationReportPackage.Rename.NameTooLong",
+            ApplicationProfileTemplateRename.RejectionKey(new string('a', 256), "Old", []));
     }
 
     [Fact]

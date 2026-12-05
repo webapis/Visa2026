@@ -51,11 +51,7 @@
                 <div class="resminamalar-catalog__utilities">
                     @if (ShowRecycleBinTab)
                     {
-                        <DxButton Text="@FormatMsg("ApplicationReportPackage.RecycleBinTab", VisibleRecycleBinEntries.Count)"
-                                  RenderStyle="ButtonRenderStyle.Link"
-                                  SizeMode="SizeMode.Small"
-                                  CssClass="app-item-doc-copies__action-btn"
-                                  Click="@ShowRecycleBinPaneAsync" />
+                        @RecycleBinIconButton
                     }
                     @if (IsThisProfilePane && _packageSelectMode && VisibleCatalogEntries.Count > 0)
                     {
@@ -75,30 +71,9 @@
                               CssClass="app-item-doc-copies__action-btn"
                               Click="@CancelPackageSelectModeAsync" />
                     }
-                    @if (IsThisProfilePane)
+                    @if (IsThisProfilePane && ShowConvertEntry)
                     {
-                    <DxButton Text="@Msg("ApplicationReportPackage.PlaceholderManual")"
-                              RenderStyle="ButtonRenderStyle.Link"
-                              SizeMode="SizeMode.Small"
-                              CssClass="app-item-doc-copies__action-btn"
-                              Click="@OpenPlaceholderManualAsync" />
-                    @if (ShowScanEntryVisible)
-                    {
-                        <DxButton Text="@Msg("TemplateScan.Entry.Create")"
-                                  RenderStyle="ButtonRenderStyle.Link"
-                                  SizeMode="SizeMode.Small"
-                                  CssClass="app-item-doc-copies__action-btn"
-                                  title="@ScanEntryTitle"
-                                  Click="@OpenScanAsync" />
-                    }
-                    @if (ShowConvertEntry)
-                    {
-                        <DxButton Text="Add existing template"
-                                  RenderStyle="ButtonRenderStyle.Link"
-                                  SizeMode="SizeMode.Small"
-                                  CssClass="app-item-doc-copies__action-btn"
-                                  Click="@(() => OpenConvertAsync(manual: true))" />
-                    }
+                        @AddExistingTemplateIconButton
                     }
                     <label class="resminamalar-catalog__sort">
                         <span class="resminamalar-catalog__sort-label">@Msg("ApplicationReportPackage.Sort")</span>
@@ -123,11 +98,7 @@
                               SizeMode="SizeMode.Small"
                               CssClass="@CatalogPaneTabCss"
                               Click="@ShowCatalogPaneAsync" />
-                    <DxButton Text="@FormatMsg("ApplicationReportPackage.RecycleBinTab", VisibleRecycleBinEntries.Count)"
-                              RenderStyle="ButtonRenderStyle.Link"
-                              SizeMode="SizeMode.Small"
-                              CssClass="@RecycleBinPaneTabCss"
-                              Click="@ShowRecycleBinPaneAsync" />
+                    @RecycleBinIconButton
                 </div>
             }
             @if (IsCatalogPane && _packageSelectMode && VisibleCatalogEntries.Count > 0)
@@ -150,27 +121,9 @@
             }
             @if (IsCatalogPane)
             {
-            <DxButton Text="@Msg("ApplicationReportPackage.PlaceholderManual")"
-                      RenderStyle="ButtonRenderStyle.Link"
-                      SizeMode="SizeMode.Small"
-                      CssClass="app-item-doc-copies__action-btn"
-                      Click="@OpenPlaceholderManualAsync" />
-            @if (ShowScanEntryVisible)
-            {
-                <DxButton Text="@Msg("TemplateScan.Entry.Create")"
-                          RenderStyle="ButtonRenderStyle.Link"
-                          SizeMode="SizeMode.Small"
-                          CssClass="app-item-doc-copies__action-btn"
-                          title="@ScanEntryTitle"
-                          Click="@OpenScanAsync" />
-            }
             @if (ShowConvertEntry)
             {
-                <DxButton Text="Add existing template"
-                          RenderStyle="ButtonRenderStyle.Link"
-                          SizeMode="SizeMode.Small"
-                          CssClass="app-item-doc-copies__action-btn"
-                          Click="@(() => OpenConvertAsync(manual: true))" />
+                @AddExistingTemplateIconButton
             }
             <label class="resminamalar-catalog__sort">
                 <span class="resminamalar-catalog__sort-label">@Msg("ApplicationReportPackage.Sort")</span>
@@ -498,7 +451,6 @@
     [Inject] private IVisaPreviewSlotService PreviewSlotService { get; set; } = null!;
     [Inject] private IOptions<TemplateAiConvertOptions> ConvertOptions { get; set; } = null!;
     [Inject] private IOptions<TemplateAiScanOptions> ScanOptions { get; set; } = null!;
-    [Inject] private ITemplateScanAiProvider ScanAiProvider { get; set; } = null!;
 
     private ApplicationReportPackagePreviewDialog? _previewDialog;
     private TemplateConvertDialog? _convertDialog;
@@ -513,6 +465,9 @@
     private readonly HashSet<string> _knownCatalogKeys = new(StringComparer.Ordinal);
     private bool _selectionInitialized;
     private string? _pendingSelectTemplateName;
+    private string? _renameEntryKey;
+    private string _renameDraft = string.Empty;
+    private bool _renameBusy;
     private string? _highlightEntryKey;
     private bool _packageConfirmPending;
     private bool _packageBusy;
@@ -566,48 +521,73 @@
         }
     </text>;
 
-    private RenderFragment EditTemplateButton(ApplicationWordReportPackageCatalogEntry entry) =>
+    private const string PreviewIconSvg =
+        """<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>""";
+
+    private const string RenameIconSvg =
+        """<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>""";
+
+    private const string EditTemplateIconSvg =
+        """<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.4-9.4z"/></svg>""";
+
+    private const string RecycleBinIconSvg =
+        """<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1.2 13.2A1 1 0 0 0 8.2 21h7.6a1 1 0 0 0 1-.8L18 7"/><path d="M10 11v6M14 11v6"/></svg>""";
+
+    private const string AddExistingTemplateIconSvg =
+        """<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>""";
+
+    private const string DownloadTemplateIconSvg =
+        """<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>""";
+
+    private RenderFragment RecycleBinIconButton =>
     @<button type="button"
-             class="resminamalar-catalog__edit-template-btn"
-             title="@Msg("ApplicationReportPackage.EditTemplate.Tooltip")"
-             data-visa-edit-template="@entry.UserReportTemplateId"
-             disabled="@(_packageBusy || _previewBusy || _refreshBusy || _syncBusy || _recycleBusy || _editTemplateId != null || _downloadTemplateId != null || _uploadTemplateId != null)">
-        @(IsEditingTemplate(entry)
-            ? Msg("ApplicationReportPackage.EditTemplate.Exporting")
-            : Msg("ApplicationReportPackage.EditTemplate"))
+             class="resminamalar-catalog__icon-btn @(_showRecycleBinPane ? "resminamalar-catalog__icon-btn--on" : null)"
+             title="@FormatMsg("ApplicationReportPackage.RecycleBinTab", VisibleRecycleBinEntries.Count)"
+             aria-label="@FormatMsg("ApplicationReportPackage.RecycleBinTab", VisibleRecycleBinEntries.Count)"
+             aria-pressed="@(_showRecycleBinPane ? "true" : "false")"
+             @onclick="ShowRecycleBinPaneAsync">
+        @((MarkupString)RecycleBinIconSvg)
+        <span class="resminamalar-catalog__icon-count">@VisibleRecycleBinEntries.Count</span>
     </button>;
 
-    private RenderFragment DownloadUploadButtons(ApplicationWordReportPackageCatalogEntry entry) =>
-    @<span class="resminamalar-catalog__manual-edit">
-        <button type="button"
-                class="resminamalar-catalog__edit-template-btn"
-                title="@Msg("ApplicationReportPackage.DownloadTemplate.Tooltip")"
-                disabled="@TemplateFileActionBusy"
-                @onclick="() => DownloadTemplateAsync(entry)">
-            @(IsDownloadingTemplate(entry)
-                ? Msg("ApplicationReportPackage.EditTemplate.Exporting")
-                : Msg("ApplicationReportPackage.DownloadTemplate"))
-        </button>
-        @if (CanPickUpload)
-        {
-            <label class="resminamalar-catalog__edit-template-btn resminamalar-catalog__file-btn"
-                   title="@Msg("ApplicationReportPackage.UploadTemplate.Tooltip")">
-                @Msg("ApplicationReportPackage.UploadTemplate")
-                <InputFile OnChange="e => UploadTemplateAsync(entry, e)" accept="@AcceptFor(entry)" />
-            </label>
-        }
-        else
-        {
-            <button type="button"
-                    class="resminamalar-catalog__edit-template-btn"
-                    title="@Msg("ApplicationReportPackage.UploadTemplate.Tooltip")"
-                    disabled>
-                @(IsUploadingTemplate(entry)
-                    ? Msg("ApplicationReportPackage.UploadTemplate.Uploading")
-                    : Msg("ApplicationReportPackage.UploadTemplate"))
-            </button>
-        }
-    </span>;
+    private RenderFragment AddExistingTemplateIconButton =>
+    @<button type="button"
+             class="resminamalar-catalog__icon-btn"
+             title="@Msg("ApplicationReportPackage.AddExistingTemplate")"
+             aria-label="@Msg("ApplicationReportPackage.AddExistingTemplate")"
+             @onclick="() => OpenConvertAsync(manual: true)">
+        @((MarkupString)AddExistingTemplateIconSvg)
+    </button>;
+
+    private RenderFragment CatalogIconButton(string label, bool enabled, Func<Task> onClick, string svg) =>
+    @<button type="button"
+             class="resminamalar-catalog__icon-btn"
+             title="@label"
+             aria-label="@label"
+             disabled="@(!enabled)"
+             @onclick="onClick">
+        @((MarkupString)svg)
+    </button>;
+
+    private RenderFragment EditTemplateButton(ApplicationWordReportPackageCatalogEntry entry) =>
+    @<button type="button"
+             class="resminamalar-catalog__icon-btn"
+             title="@(IsEditingTemplate(entry) ? Msg("ApplicationReportPackage.EditTemplate.Exporting") : Msg("ApplicationReportPackage.EditTemplate.Tooltip"))"
+             aria-label="@(IsEditingTemplate(entry) ? Msg("ApplicationReportPackage.EditTemplate.Exporting") : Msg("ApplicationReportPackage.EditTemplate"))"
+             data-visa-edit-template="@entry.UserReportTemplateId"
+             disabled="@(_packageBusy || _previewBusy || _refreshBusy || _syncBusy || _recycleBusy || _editTemplateId != null || _downloadTemplateId != null || _uploadTemplateId != null)">
+        @((MarkupString)EditTemplateIconSvg)
+    </button>;
+
+    private RenderFragment DownloadTemplateIconButton(ApplicationWordReportPackageCatalogEntry entry) =>
+    @<button type="button"
+             class="resminamalar-catalog__icon-btn"
+             title="@(IsDownloadingTemplate(entry) ? Msg("ApplicationReportPackage.EditTemplate.Exporting") : Msg("ApplicationReportPackage.DownloadTemplate.Tooltip"))"
+             aria-label="@(IsDownloadingTemplate(entry) ? Msg("ApplicationReportPackage.EditTemplate.Exporting") : Msg("ApplicationReportPackage.DownloadTemplate"))"
+             disabled="@TemplateFileActionBusy"
+             @onclick="() => DownloadTemplateAsync(entry)">
+        @((MarkupString)DownloadTemplateIconSvg)
+    </button>;
     private bool ShowDetails;
     private bool _recycleBusy;
     private RecycleConfirmKind _recycleBusyKind = RecycleConfirmKind.None;
@@ -648,12 +628,11 @@
                             }
                             else
                             {
-                                <DxButton Text="@Msg("ApplicationReportPackage.Preview")"
-                                          RenderStyle="ButtonRenderStyle.Link"
-                                          SizeMode="SizeMode.Small"
-                                          CssClass="app-item-doc-copies__action-btn"
-                                          Enabled="@(!_packageBusy && !_previewBusy && !_recycleBusy)"
-                                          Click="@PreviewApplicationFormAsync" />
+                                @CatalogIconButton(
+                                    Msg("ApplicationReportPackage.Preview"),
+                                    !_packageBusy && !_previewBusy && !_recycleBusy,
+                                    PreviewApplicationFormAsync,
+                                    PreviewIconSvg)
                             }
                         </div>
                     </div>
@@ -689,7 +668,19 @@
                             @((MarkupString)ResminamalarCatalogFormatIcons.Svg(entry.Kind))
                         </span>
                         <div class="resminamalar-catalog__main">
-                            <span class="resminamalar-catalog__title">@entry.DisplayName</span>
+                            @if (IsRenaming(entry))
+                            {
+                                <input class="resminamalar-catalog__rename-input"
+                                       @bind="_renameDraft"
+                                       @bind:event="oninput"
+                                       disabled="@_renameBusy"
+                                       aria-label="@Msg("ApplicationReportPackage.Rename")"
+                                       @onkeydown="e => OnRenameKeyDown(e, entry)" />
+                            }
+                            else
+                            {
+                                <span class="resminamalar-catalog__title">@entry.DisplayName</span>
+                            }
                             <span class="resminamalar-catalog__summary">@FormatKindSummary(entry)</span>
                             @if (entry.ShowsSharedChip)
                             {
@@ -723,31 +714,43 @@
                                     @FormatMsg("ApplicationReportPackage.Preview.Downloading", entry.DisplayName)
                                 </span>
                             }
-                            else
+                            else if (IsRenaming(entry))
                             {
-                                <DxButton Text="@Msg("ApplicationReportPackage.Preview")"
+                                <DxButton Text="@Msg("ApplicationReportPackage.Rename.Save")"
                                           RenderStyle="ButtonRenderStyle.Link"
                                           SizeMode="SizeMode.Small"
                                           CssClass="app-item-doc-copies__action-btn"
-                                          Enabled="@(!_packageBusy && !_previewBusy && !_recycleBusy)"
-                                          Click="@(() => PreviewEntryAsync(entry))" />
+                                          Enabled="@(!_renameBusy)"
+                                          Click="@(() => SaveRenameAsync(entry))" />
+                                <DxButton Text="@Msg("ApplicationReportPackage.Rename.Cancel")"
+                                          RenderStyle="ButtonRenderStyle.Link"
+                                          SizeMode="SizeMode.Small"
+                                          CssClass="app-item-doc-copies__action-btn"
+                                          Enabled="@(!_renameBusy)"
+                                          Click="@CancelRename" />
+                            }
+                            else
+                            {
+                                @CatalogIconButton(
+                                    Msg("ApplicationReportPackage.Preview"),
+                                    !_packageBusy && !_previewBusy && !_recycleBusy,
+                                    () => PreviewEntryAsync(entry),
+                                    PreviewIconSvg)
+                                @if (CanRenameTemplate(entry))
+                                {
+                                    @CatalogIconButton(
+                                        Msg("ApplicationReportPackage.Rename"),
+                                        !_packageBusy && !_previewBusy && !_recycleBusy && !_renameBusy,
+                                        () => { BeginRename(entry); return Task.CompletedTask; },
+                                        RenameIconSvg)
+                                }
                                 @if (CanEditTemplate(entry))
                                 {
                                     @EditTemplateButton(entry)
                                 }
                                 @if (ShowDetails && CanDownloadTemplate(entry))
                                 {
-                                    @DownloadUploadButtons(entry)
-                                }
-                                @if (ShowDetails && CanReviewPlaceholders(entry))
-                                {
-                                    <DxButton Text="@Msg("TemplateScan.Entry.ReviewPlaceholders")"
-                                              RenderStyle="ButtonRenderStyle.Link"
-                                              SizeMode="SizeMode.Small"
-                                              CssClass="app-item-doc-copies__action-btn"
-                                              title="@Msg("TemplateScan.Entry.ReviewPlaceholdersTitle")"
-                                              Enabled="@(!_packageBusy && !_previewBusy && !_recycleBusy && !_scanReviewBusy)"
-                                              Click="@(() => OpenScanReviewAsync(entry))" />
+                                    @DownloadTemplateIconButton(entry)
                                 }
                                 @if (ShowDetails && entry.CanMoveToRecycleBin)
                                 {
@@ -832,7 +835,19 @@
                             @((MarkupString)ResminamalarCatalogFormatIcons.Svg(entry.Kind))
                         </span>
                         <div class="resminamalar-catalog__main">
-                            <span class="resminamalar-catalog__title">@entry.DisplayName</span>
+                            @if (IsRenaming(entry))
+                            {
+                                <input class="resminamalar-catalog__rename-input"
+                                       @bind="_renameDraft"
+                                       @bind:event="oninput"
+                                       disabled="@_renameBusy"
+                                       aria-label="@Msg("ApplicationReportPackage.Rename")"
+                                       @onkeydown="e => OnRenameKeyDown(e, entry)" />
+                            }
+                            else
+                            {
+                                <span class="resminamalar-catalog__title">@entry.DisplayName</span>
+                            }
                             <span class="resminamalar-catalog__summary">@FormatKindSummary(entry)</span>
                         </div>
                         <div class="resminamalar-catalog__actions">
@@ -840,16 +855,43 @@
                             {
                                 <span class="resminamalar-catalog__folder-chip">@Msg("ApplicationReportPackage.EditTemplate.OnLocalFolder")</span>
                             }
-                            <DxButton Text="@Msg("ApplicationReportPackage.Preview")"
-                                      RenderStyle="ButtonRenderStyle.Link"
-                                      SizeMode="SizeMode.Small"
-                                      CssClass="app-item-doc-copies__action-btn"
-                                      Enabled="@(!_packageBusy && !_previewBusy && !_recycleBusy && !_sharedToggleBusy)"
-                                      Click="@(() => PreviewEntryAsync(entry))" />
+                            @if (IsRenaming(entry))
+                            {
+                                <DxButton Text="@Msg("ApplicationReportPackage.Rename.Save")"
+                                          RenderStyle="ButtonRenderStyle.Link"
+                                          SizeMode="SizeMode.Small"
+                                          CssClass="app-item-doc-copies__action-btn"
+                                          Enabled="@(!_renameBusy)"
+                                          Click="@(() => SaveRenameAsync(entry))" />
+                                <DxButton Text="@Msg("ApplicationReportPackage.Rename.Cancel")"
+                                          RenderStyle="ButtonRenderStyle.Link"
+                                          SizeMode="SizeMode.Small"
+                                          CssClass="app-item-doc-copies__action-btn"
+                                          Enabled="@(!_renameBusy)"
+                                          Click="@CancelRename" />
+                            }
+                            else
+                            {
+                            @CatalogIconButton(
+                                Msg("ApplicationReportPackage.Preview"),
+                                !_packageBusy && !_previewBusy && !_recycleBusy && !_sharedToggleBusy,
+                                () => PreviewEntryAsync(entry),
+                                PreviewIconSvg)
+                            @if (CanRenameTemplate(entry))
+                            {
+                                @CatalogIconButton(
+                                    Msg("ApplicationReportPackage.Rename"),
+                                    !_packageBusy && !_previewBusy && !_recycleBusy && !_renameBusy && !_sharedToggleBusy,
+                                    () => { BeginRename(entry); return Task.CompletedTask; },
+                                    RenameIconSvg)
+                            }
                             @if (CanEditTemplate(entry))
                             {
                                 @EditTemplateButton(entry)
-                                @DownloadUploadButtons(entry)
+                                @if (CanDownloadTemplate(entry))
+                                {
+                                    @DownloadTemplateIconButton(entry)
+                                }
                             }
                             <button type="button"
                                     class="resminamalar-catalog__toggle @(entry.IsSharedIncluded ? "resminamalar-catalog__toggle--on" : "resminamalar-catalog__toggle--off")"
@@ -877,6 +919,7 @@
                                         <path d="M10 11v6M14 11v6" />
                                     </svg>
                                 </button>
+                            }
                             }
                         </div>
                     </div>
@@ -1037,11 +1080,6 @@
         IsSharedPane
             ? "resminamalar-catalog__pane-tab resminamalar-catalog__pane-tab--active"
             : "resminamalar-catalog__pane-tab";
-
-    private string RecycleBinPaneTabCss =>
-        !IsCatalogPane
-            ? "app-item-doc-copies__action-btn resminamalar-catalog__pane-tab resminamalar-catalog__pane-tab--active"
-            : "app-item-doc-copies__action-btn resminamalar-catalog__pane-tab";
 
     private static readonly JsonSerializerOptions SyncResultJsonOptions = new()
     {
@@ -1403,23 +1441,8 @@
         && _canScanTemplates
         && ApplicationProfileInstanceId != Guid.Empty;
 
-    private bool ScanEntryEnabled => ScanAiProvider.IsEnabled;
-
-    private string ScanEntryTitle =>
-        ScanEntryEnabled
-            ? Msg("TemplateScan.Entry.CreateTitle")
-            : Msg("TemplateScan.Entry.CreateTitleDisabled");
-
     private Task OpenConvertAsync(bool manual) =>
         _convertDialog?.OpenAsync(ApplicationProfileInstanceId, ApplicationNumber, manual) ?? Task.CompletedTask;
-
-    private Task OpenScanAsync()
-    {
-        if (!ShowScanEntryVisible || _scanDialog == null)
-            return Task.CompletedTask;
-
-        return _scanDialog.OpenAsync(ApplicationProfileInstanceId, ApplicationNumber);
-    }
 
     private bool CanReviewPlaceholders(ApplicationWordReportPackageCatalogEntry entry) =>
         ShowScanEntryVisible
@@ -2005,16 +2028,6 @@
         }
     }
 
-    private async Task OpenPlaceholderManualAsync()
-    {
-        var rootBoType = PackageScope == WordReportPackageScope.RosterPerson
-            ? UserReportBoType.ApplicationItem
-            : UserReportBoType.ApplicationProfileInstance;
-
-        await PreviewSlotService.OpenPlaceholderManualAsync(
-            new PlaceholderManualSlotRequest { FilterRootBoType = rootBoType });
-    }
-
     private static string FormatKind(ApplicationWordReportPackageEntryKind kind) =>
         kind switch
         {
@@ -2083,6 +2096,84 @@
                     ApplicationWordReportPackageReadinessEvaluator.InvalidPlaceholderHintKey,
                     StringComparison.Ordinal))
                 .ToList();
+
+    private bool CanRenameTemplate(ApplicationWordReportPackageCatalogEntry entry) =>
+        entry.ApplicationProfileTemplateId is Guid templateId
+        && templateId != Guid.Empty
+        && entry.RecycledAtUtc == null;
+
+    private bool IsRenaming(ApplicationWordReportPackageCatalogEntry entry) =>
+        _renameEntryKey != null
+        && string.Equals(_renameEntryKey, entry.EntryKey, StringComparison.Ordinal);
+
+    private void BeginRename(ApplicationWordReportPackageCatalogEntry entry)
+    {
+        _renameEntryKey = entry.EntryKey;
+        _renameDraft = entry.DisplayName;
+        ClearStatusMessages();
+    }
+
+    private void CancelRename()
+    {
+        _renameEntryKey = null;
+        _renameDraft = string.Empty;
+    }
+
+    private Task OnRenameKeyDown(KeyboardEventArgs args, ApplicationWordReportPackageCatalogEntry entry)
+    {
+        if (string.Equals(args.Key, "Escape", StringComparison.Ordinal))
+        {
+            CancelRename();
+            return Task.CompletedTask;
+        }
+
+        if (string.Equals(args.Key, "Enter", StringComparison.Ordinal))
+            return SaveRenameAsync(entry);
+
+        return Task.CompletedTask;
+    }
+
+    private async Task SaveRenameAsync(ApplicationWordReportPackageCatalogEntry entry)
+    {
+        if (_renameBusy || entry.ApplicationProfileTemplateId is not Guid templateId || templateId == Guid.Empty)
+            return;
+
+        _renameBusy = true;
+        ClearStatusMessages();
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileTemplate>();
+            var template = ApplicationProfileNestedTemplateCatalogHelper.LoadProfileTemplate(objectSpace, templateId);
+            if (template == null)
+            {
+                _packageStatusMessage = Msg("ApplicationReportPackage.Rename.Failed");
+                _packageStatusIsError = true;
+                return;
+            }
+
+            ApplicationProfileTemplateRename.Rename(objectSpace, template, _renameDraft);
+            objectSpace.CommitChanges();
+            var savedName = template.TemplateName?.Trim() ?? _renameDraft.Trim();
+            CancelRename();
+            if (RefreshRequested.HasDelegate)
+                await RefreshRequested.InvokeAsync();
+            _packageStatusMessage = FormatMsg("ApplicationReportPackage.Rename.Saved", savedName);
+            _packageStatusIsError = false;
+        }
+        catch (Exception ex)
+        {
+            _packageStatusMessage = ex is UserFriendlyException
+                ? ex.Message
+                : Msg("ApplicationReportPackage.Rename.Failed");
+            _packageStatusIsError = true;
+        }
+        finally
+        {
+            _renameBusy = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
 
     private bool CanEditTemplate(ApplicationWordReportPackageCatalogEntry entry) =>
         _canEditUserTemplates

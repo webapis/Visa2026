@@ -837,6 +837,7 @@ public static class ApplicationProfileLockHelper
     /// Resminamalar Recycle Bin (recycle / restore / purge) may change existing template rows;
     /// Resminamalar Shared-tab exclude may delete a live Category/Global include;
     /// Review placeholders / Create from yellow marks may replace the Word/Excel file and review snapshot;
+    /// Resminamalar may rename an existing template;
     /// other existing template edits stay blocked (see <see cref="EnsureNestedConfigurationEditable"/>).
     /// </summary>
     public static bool AllowsNestedEditWhenConfigLocked(object? nested, IObjectSpace? objectSpace = null) =>
@@ -847,6 +848,8 @@ public static class ApplicationProfileLockHelper
                 when objectSpace != null && objectSpace.IsNewObject(template) => true,
             ApplicationProfileTemplate template
                 when objectSpace != null && IsTemplateContentMutation(objectSpace, template) => true,
+            ApplicationProfileTemplate template
+                when objectSpace != null && IsTemplateRenameMutation(objectSpace, template) => true,
             ApplicationProfileTemplate template
                 when objectSpace != null && IsResminamalarRecycleBinMutation(objectSpace, template) => true,
             ApplicationProfileTemplate template
@@ -914,6 +917,58 @@ public static class ApplicationProfileLockHelper
             n.StartsWith("TemplateFile", StringComparison.Ordinal)
             || n.StartsWith("SourceFile", StringComparison.Ordinal)
             || string.Equals(n, nameof(ApplicationProfileTemplate.ReviewPlanJson), StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Resminamalar rename: change <see cref="ApplicationProfileTemplate.TemplateName"/> only.
+    /// </summary>
+    public static bool IsTemplateRenameMutation(
+        IObjectSpace objectSpace,
+        ApplicationProfileTemplate template)
+    {
+        if (objectSpace == null || template == null)
+            return false;
+
+        if (objectSpace.IsNewObject(template) || objectSpace.IsObjectToDelete(template))
+            return false;
+
+        if (objectSpace is not EFCoreObjectSpace { DbContext: { } dbContext })
+            return false;
+
+        var entry = dbContext.Entry(template);
+        if (entry.State != EntityState.Modified)
+            return false;
+
+        var modified = entry.Properties
+            .Where(p => p.IsModified)
+            .Select(p => p.Metadata.Name)
+            .ToList();
+
+        return IsAllowedTemplateRenameMutation(modified);
+    }
+
+    internal static bool IsAllowedTemplateRenameMutation(IEnumerable<string> modifiedMemberNames)
+    {
+        var allowed = new HashSet<string>(StringComparer.Ordinal)
+        {
+            nameof(ApplicationProfileTemplate.TemplateName),
+            nameof(ApplicationProfileTemplate.ModifiedOnUtc),
+            nameof(ApplicationProfileTemplate.ModifiedByUserName),
+            nameof(ApplicationProfileTemplate.CreatedOnUtc),
+            nameof(ApplicationProfileTemplate.CreatedByUserName),
+            "OptimisticLockField",
+            "GCRecord",
+        };
+
+        var modified = modifiedMemberNames
+            .Where(n => !string.IsNullOrEmpty(n))
+            .ToList();
+        if (modified.Count == 0)
+            return false;
+        if (modified.Any(n => !allowed.Contains(n)))
+            return false;
+
+        return modified.Contains(nameof(ApplicationProfileTemplate.TemplateName));
     }
 
     /// <summary>
