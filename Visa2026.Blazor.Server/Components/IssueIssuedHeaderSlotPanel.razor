@@ -930,7 +930,7 @@
                  @onclick:stopPropagation="true">
                 <header class="issue-issued-wp-dialog__head">
                     <h2 id="issue-issued-wp-header-dialog-title" class="issue-issued-wp-dialog__title">@ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.WorkPermit")</h2>
-                    <button type="button"
+                        <button type="button"
                             class="issue-issued-wp-dialog__close"
                             title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Cancel")"
                             @onclick="CancelWorkPermitHeaderDialog">
@@ -967,10 +967,10 @@
                                     <span>@doc.FileName</span>
                                     <button type="button"
                                             class="issue-issued-header-slot__link-btn"
-                                            disabled="@_busy"
+                                disabled="@_busy"
                                             @onclick="() => RemoveCopyAsync(doc.DocumentId)">
                                         @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Remove")
-                                    </button>
+                        </button>
                                 </li>
                             }
                         </ul>
@@ -1220,8 +1220,8 @@
                         @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Save")
                     </button>
                 </footer>
-            </div>
         </div>
+    </div>
     }
 </div>
 

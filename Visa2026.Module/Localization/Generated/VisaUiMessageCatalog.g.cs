@@ -6652,7 +6652,7 @@ public static partial class VisaUiMessageCatalog
         {
             ["en-US"] = "Templates",
             ["tr-TR"] = "Şablonlar",
-            ["tk-TM"] = "Nusgalar",
+            ["tk-TM"] = "Şablonlar",
             ["ru-RU"] = "Шаблоны",
         },
         ["ApplicationProfileInstance.Workspace.TemplatePrompts"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
