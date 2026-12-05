@@ -62,6 +62,9 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("`{{.VNUM}}`", file.Markdown);
         Assert.Contains("Do not return the file until every row is accepted.", file.Markdown);
         Assert.Contains("Also read that cell's **column header**.", file.Markdown);
+        Assert.Contains("Türkmenistandaky salgysy", file.Markdown);
+        Assert.Contains("Write `{{.ADRS}}` only.", file.Markdown);
+        Assert.Contains("Do not write `{{.BTAD}}`", file.Markdown);
         Assert.Contains("| # | Column header | Sample | Will write | Prints |", file.Markdown);
     }
 
@@ -143,8 +146,12 @@ public class TemplateAuthorPromptBuilderTests
         var excel = _builder.Build(profile, TemplateAuthorPromptShape.ExcelList);
         Assert.Contains("`30 (otuz) gün`", excel.Markdown);
         Assert.Contains("{{.AVPRD}}", excel.Markdown);
+        Assert.Contains("| PLN | {{.PLN}} |", excel.Markdown);
+        Assert.Contains("| PPN |", excel.Markdown);
+        Assert.Contains("{{#ds.rows}}", excel.Markdown);
         Assert.DoesNotContain("6 aý, köp gezeklik", excel.Markdown);
-        Assert.DoesNotContain("| PLN |", excel.Markdown);
+        Assert.DoesNotContain("Leave that yellow text as printed", excel.Markdown);
+        Assert.DoesNotContain("employee invitation letter", excel.Markdown);
 
         var both = _builder.PlaceholderTables(profile, TemplateAuthorPromptShape.HeaderWithPeopleList);
         Assert.Contains(both[0].Rows, row => row.Code == "VPER" && row.Example == "30 (otuz) gün");

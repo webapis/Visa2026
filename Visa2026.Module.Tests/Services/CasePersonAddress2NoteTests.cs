@@ -162,7 +162,33 @@ public class CasePersonAddress2NoteTests
             Address1Text = "Free text address one",
         };
         Assert.Equal("Free text address one", line.Address1_FullAddress);
+        Assert.Equal("Free text address one", line.Address_FullAddress);
         Assert.Equal(string.Empty, line.Address1_Type);
+    }
+
+    [Fact]
+    public void MergeLine_Address_FullAddress_AppendsAddress2WhenSet()
+    {
+        var both = new ApplicationRosterMergeLine
+        {
+            Address1Text = "Mary wel. Çalyk Enerji UÝT",
+            Address2Text = "Aşgabat şäheri, Bagtyýarlyk",
+        };
+        Assert.Equal("Mary wel. Çalyk Enerji UÝT", both.Address1_FullAddress);
+        Assert.Equal("Mary wel. Çalyk Enerji UÝT, Aşgabat şäheri, Bagtyýarlyk", both.Address_FullAddress);
+
+        var firstOnly = new ApplicationRosterMergeLine { Address1Text = "Mary wel. Çalyk Enerji UÝT" };
+        Assert.Equal("Mary wel. Çalyk Enerji UÝT", firstOnly.Address_FullAddress);
+
+        var secondOnly = new ApplicationRosterMergeLine { Address2Text = "Aşgabat şäheri" };
+        Assert.Equal("Aşgabat şäheri", secondOnly.Address_FullAddress);
+
+        var blankSecond = new ApplicationRosterMergeLine
+        {
+            Address1Text = "Mary wel. Çalyk Enerji UÝT",
+            Address2Text = "—",
+        };
+        Assert.Equal("Mary wel. Çalyk Enerji UÝT", blankSecond.Address_FullAddress);
     }
 
     [Fact]

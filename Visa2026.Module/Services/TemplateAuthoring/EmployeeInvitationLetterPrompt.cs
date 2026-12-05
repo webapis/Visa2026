@@ -7,7 +7,8 @@ namespace Visa2026.Module.Services.TemplateAuthoring;
 
 /// <summary>
 /// Letter placeholders for the employee invitation profile (code <c>get_invitation</c>,
-/// Çakylyk Almak). Other profiles keep the full placeholder set.
+/// Çakylyk Almak). Word prompts keep this short set. The Excel list prompt keeps the
+/// profile's person-row placeholders so a sanaw can be mapped. Other profiles are unchanged.
 /// </summary>
 public static class EmployeeInvitationLetterPrompt
 {
@@ -49,9 +50,10 @@ public static class EmployeeInvitationLetterPrompt
             or UserReportPlaceholderRelatedBo.AuthorizedRepresentative;
     }
 
-    public static string Guidance(TemplateAuthorPromptShape shape) => shape switch
+    public static string? Guidance(TemplateAuthorPromptShape shape) => shape switch
     {
-        TemplateAuthorPromptShape.OneDocumentPerPerson or TemplateAuthorPromptShape.ExcelList =>
+        TemplateAuthorPromptShape.ExcelList => null,
+        TemplateAuthorPromptShape.OneDocumentPerPerson =>
             "This prompt is the employee invitation letter. The yellow number beside №, such as 11/-2271, is the application number. On a person row write {{.AFNN}}. Leave the printed №. A stay such as 30 (otuz) gün is the visa period. On a person row write {{.AVPRD}}. That placeholder already includes the word gün. Person name, passport, education, position, and address are not in this table. Leave that yellow text as printed.",
         TemplateAuthorPromptShape.HeaderWithPeopleList =>
             "This prompt is the employee invitation letter. The yellow number beside № in the letter (once) is {{ds.AFNUM}}. The same number on the repeating people line is {{.AFNN}}. Leave the printed №. A stay such as 30 (otuz) gün in the letter (once) is {{ds.VPER}}. The same stay on the repeating people line is {{.AVPRD}}. Each placeholder already includes the word gün. Person name, passport, education, position, and address are not in these tables. Leave that yellow text as printed.",

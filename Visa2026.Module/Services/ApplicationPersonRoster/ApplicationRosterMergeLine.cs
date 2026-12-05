@@ -845,16 +845,27 @@ namespace Visa2026.Module.BusinessObjects
         #endregion
 
         #region Address
+        /// <summary>
+        /// Linked person's stay in Turkmenistan: Address 1, then Address 2 when that note is set.
+        /// </summary>
         [XafDisplayName("Address Full Address"), VisibleInDetailView(false), VisibleInListView(false)]
-        public string Address_FullAddress
+        public string Address_FullAddress => JoinAddressTexts(Address1_FullAddress, Address2_FullAddress);
+
+        private static string JoinAddressTexts(string? first, string? second)
         {
-            get
-            {
-                var free = Address1Text?.Trim();
-                if (!string.IsNullOrWhiteSpace(free) && free != "—")
-                    return free;
-                return AddressOfResidenceReportText.CityAndStreet(CurrentAddressOfResidence);
-            }
+            var primary = CleanAddressText(first);
+            var extra = CleanAddressText(second);
+            if (primary.Length == 0)
+                return extra;
+            if (extra.Length == 0)
+                return primary;
+            return primary + ", " + extra;
+        }
+
+        private static string CleanAddressText(string? value)
+        {
+            var text = value?.Trim() ?? string.Empty;
+            return text == "—" ? string.Empty : text;
         }
 
         [XafDisplayName("Address Type"), VisibleInDetailView(false), VisibleInListView(false)]
@@ -875,9 +886,18 @@ namespace Visa2026.Module.BusinessObjects
         [XafDisplayName("Address City (Tm)"), VisibleInDetailView(false), VisibleInListView(false)]
         public string Address_CityTm => CurrentAddressOfResidence?.City?.NameTm;
 
-        // Address 1 aliases (slot 1 / current)
+        // Address 1 is the linked person's first address only. Address 2 is appended on Address_FullAddress.
         [XafDisplayName("Address1 Full Address"), VisibleInDetailView(false), VisibleInListView(false)]
-        public string Address1_FullAddress => Address_FullAddress;
+        public string Address1_FullAddress
+        {
+            get
+            {
+                var free = Address1Text?.Trim();
+                if (!string.IsNullOrWhiteSpace(free) && free != "—")
+                    return free;
+                return AddressOfResidenceReportText.CityAndStreet(CurrentAddressOfResidence);
+            }
+        }
 
         [XafDisplayName("Address1 Type"), VisibleInDetailView(false), VisibleInListView(false)]
         public string Address1_Type => Address_Type;

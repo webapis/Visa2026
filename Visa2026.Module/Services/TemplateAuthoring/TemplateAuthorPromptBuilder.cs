@@ -144,7 +144,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
 
         var allowed = set.Allowed
             .Where(static entry => !OmittedShortCodes.Contains(entry.ShortCode));
-        if (EmployeeInvitationLetterPrompt.Applies(profile))
+        if (EmployeeInvitationLetterPrompt.Applies(profile)
+            && shape != TemplateAuthorPromptShape.ExcelList)
             allowed = allowed.Where(EmployeeInvitationLetterPrompt.Allows);
 
         return allowed.ToList();
@@ -526,6 +527,14 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
 
                 sb.AppendLine();
             }
+        }
+
+        if (Has(table, "ADRS"))
+        {
+            sb.AppendLine("**Türkmenistandaky salgysy**");
+            sb.AppendLine();
+            sb.AppendLine("That column is the linked person's Address 1. When Address 2 is set, Visa2026 prints it after Address 1 in the same placeholder. Write `{{.ADRS}}` only. Do not write `{{.BTAD}}`, `{{.ADR1}}`, or `{{.ADR2}}` in that cell.");
+            sb.AppendLine();
         }
 
         if (Has(table, "VNUM"))
