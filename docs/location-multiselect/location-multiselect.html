@@ -105,7 +105,12 @@ select:focus-visible, .ta:focus-visible { outline: 2px solid var(--ctl); outline
 .add-btn { flex: none; width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--ctl); background: var(--hover); color: var(--fg); cursor: pointer; display: grid; place-items: center; padding: 0; }
 .add-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 
-.list { position: absolute; z-index: 20; top: 100%; left: 0; right: 0; margin: 4px 0 0; padding: 4px; list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); max-height: 252px; overflow-y: auto; }
+.list { position: absolute; z-index: 20; top: 100%; left: 0; right: 0; margin: 4px 0 0; padding: 4px; list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); max-height: 252px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 70%, transparent) transparent; }
+.list::-webkit-scrollbar, .saved::-webkit-scrollbar, .ms-box::-webkit-scrollbar { width: 10px; height: 10px; }
+.list::-webkit-scrollbar-track, .saved::-webkit-scrollbar-track { margin-block: 6px; background: transparent; }
+.list::-webkit-scrollbar-thumb, .saved::-webkit-scrollbar-thumb, .ms-box::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--muted) 70%, transparent); border: 2px solid transparent; border-radius: 999px; background-clip: padding-box; }
+.list::-webkit-scrollbar-thumb:hover, .saved::-webkit-scrollbar-thumb:hover, .ms-box::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--fg) 45%, transparent); border: 2px solid transparent; background-clip: padding-box; }
+.list::-webkit-scrollbar-button, .saved::-webkit-scrollbar-button, .ms-box::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 .list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 10px; border-radius: 6px; cursor: pointer; }
 .list li.active { background: var(--hover); }
 .list .main { min-width: 0; overflow-wrap: anywhere; }
@@ -148,7 +153,7 @@ dialog form { display: flex; flex-direction: column; }
 .side h2 { font-size: 14px; margin: 0; font-weight: 700; }
 .side > p { margin: 2px 0 4px; font-size: 11.5px; color: var(--muted); }
 .side h3 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; padding-left: 8px; font-weight: 700; }
-.saved { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 232px; overflow-y: auto; }
+.saved { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 232px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 70%, transparent) transparent; }
 .saved li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 8px; border-radius: 6px; font-size: 12.5px; }
 .saved li.fresh { background: var(--info-bg); }
 .saved .n { flex: none; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }

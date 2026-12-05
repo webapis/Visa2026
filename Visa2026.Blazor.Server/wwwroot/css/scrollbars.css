@@ -1,0 +1,77 @@
+/* Native overflow scrollbars.
+   Thin pill, transparent track, no arrow buttons — same idea as the Fluent
+   overlay bar (dxbl-scroll-viewer thumb uses --dxds-color-content-neutral-subdued-rest).
+   Leave .dxbl-scroll-viewer-content alone: DevExpress hides its native bar
+   (scrollbar-width: none) and paints dxbl-scroll-viewer-vert-scroll-bar.
+   Do not set scrollbar-gutter — it changes viewport width and jitters XAF popups. */
+
+:root {
+  --visa-scroll-size: 8px;
+  --visa-scroll-thumb: color-mix(in srgb, var(--dxds-color-content-neutral-subdued-rest, #6e6e80) 62%, transparent);
+  --visa-scroll-thumb-hover: color-mix(in srgb, var(--dxds-color-content-neutral-subdued-rest, #6e6e80) 92%, transparent);
+}
+
+*:not(.dxbl-scroll-viewer-content) {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(110, 110, 128, 0.55) transparent;
+  scrollbar-color: var(--visa-scroll-thumb) transparent;
+}
+
+*:not(.dxbl-scroll-viewer-content)::-webkit-scrollbar {
+  width: var(--visa-scroll-size);
+  height: var(--visa-scroll-size);
+}
+
+*:not(.dxbl-scroll-viewer-content)::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*:not(.dxbl-scroll-viewer-content)::-webkit-scrollbar-thumb {
+  background-color: rgba(110, 110, 128, 0.55);
+  background-color: var(--visa-scroll-thumb);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+*:not(.dxbl-scroll-viewer-content)::-webkit-scrollbar-thumb:hover,
+*:not(.dxbl-scroll-viewer-content)::-webkit-scrollbar-thumb:active {
+  background-color: rgba(110, 110, 128, 0.9);
+  background-color: var(--visa-scroll-thumb-hover);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*:not(.dxbl-scroll-viewer-content)::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+*:not(.dxbl-scroll-viewer-content)::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Address autocomplete and location multi-select menus.
+   The thumb stays inside the 8px panel radius and does not scroll the page underneath. */
+.cw-addr-ac__list {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.cw-addr-ac__list::-webkit-scrollbar {
+  width: 10px;
+}
+
+.cw-addr-ac__list::-webkit-scrollbar-track {
+  margin-block: 6px;
+  background: transparent;
+}
+
+.cw-loc-ms__box,
+.cw-addr-ac__ta,
+.cw-addr-ac__selected,
+.cw-addr-ac__value {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
