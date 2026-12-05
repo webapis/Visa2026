@@ -66,6 +66,49 @@
   min-width: 0;
 }
 
+.resminamalar-catalog__card-head:has(.resminamalar-catalog__preview-hit) {
+  padding: 0 12px 0 0;
+}
+
+.resminamalar-catalog__preview-hit {
+  appearance: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.resminamalar-catalog__preview-hit:disabled {
+  cursor: default;
+}
+
+.resminamalar-catalog__preview-hit:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--rmc-link) 70%, transparent);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.resminamalar-catalog__card-head:has(.resminamalar-catalog__preview-hit) .resminamalar-catalog__include {
+  position: relative;
+  z-index: 2;
+  margin-left: 12px;
+}
+
+.resminamalar-catalog__card-head:has(.resminamalar-catalog__preview-hit) .resminamalar-catalog__actions {
+  position: relative;
+  z-index: 2;
+  padding: 12px 0;
+}
+
 .resminamalar-catalog__include {
   display: inline-flex;
   align-items: center;

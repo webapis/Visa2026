@@ -521,9 +521,6 @@
         }
     </text>;
 
-    private const string PreviewIconSvg =
-        """<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>""";
-
     private const string RenameIconSvg =
         """<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>""";
 
@@ -557,6 +554,32 @@
              aria-label="@Msg("ApplicationReportPackage.AddExistingTemplate")"
              @onclick="() => OpenConvertAsync(manual: true)">
         @((MarkupString)AddExistingTemplateIconSvg)
+    </button>;
+
+    private RenderFragment TemplatePreviewTarget(ApplicationWordReportPackageCatalogEntry entry, bool extraBusy) =>
+    @<button type="button"
+             class="resminamalar-catalog__preview-hit"
+             title="@Msg("ApplicationReportPackage.Preview")"
+             disabled="@(_packageBusy || _previewBusy || _recycleBusy || extraBusy)"
+             @onclick="() => PreviewEntryAsync(entry)">
+        <span class="resminamalar-catalog__nav-icon @ResminamalarCatalogFormatIcons.CssClass(entry.Kind)" aria-hidden="true">
+            @((MarkupString)ResminamalarCatalogFormatIcons.Svg(entry.Kind))
+        </span>
+        <span class="resminamalar-catalog__main">
+            <span class="resminamalar-catalog__title">@entry.DisplayName</span>
+            <span class="resminamalar-catalog__summary">@FormatKindSummary(entry)</span>
+            @if (entry.ShowsSharedChip)
+            {
+                <span class="resminamalar-catalog__shared-chip">@Msg("ApplicationReportPackage.SharedChip")</span>
+            }
+            @{
+                var activity = FormatCatalogActivity(entry);
+            }
+            @if (!string.IsNullOrEmpty(activity))
+            {
+                <span class="resminamalar-catalog__meta" title="@FormatCatalogActivityTitle(entry)">@activity</span>
+            }
+        </span>
     </button>;
 
     private RenderFragment CatalogIconButton(string label, bool enabled, Func<Task> onClick, string svg) =>
@@ -609,13 +632,19 @@
                 <section class="resminamalar-catalog__card app-report-package__entry app-report-package__entry--ready @(_applicationFormPreviewBusy ? "app-report-package__entry--previewing" : null)"
                          aria-label="@ApplicationFormTitle">
                     <div class="resminamalar-catalog__card-head">
-                        <span class="resminamalar-catalog__nav-icon resminamalar-catalog__nav-icon--pdf" aria-hidden="true">
-                            @((MarkupString)ApplicationFormIconSvg)
-                        </span>
-                        <div class="resminamalar-catalog__main">
-                            <span class="resminamalar-catalog__title">@ApplicationFormTitle</span>
-                            <span class="resminamalar-catalog__summary">@ApplicationFormSummary</span>
-                        </div>
+                        <button type="button"
+                                class="resminamalar-catalog__preview-hit"
+                                title="@Msg("ApplicationReportPackage.Preview")"
+                                disabled="@(_packageBusy || _previewBusy || _recycleBusy || _applicationFormPreviewBusy)"
+                                @onclick="PreviewApplicationFormAsync">
+                            <span class="resminamalar-catalog__nav-icon resminamalar-catalog__nav-icon--pdf" aria-hidden="true">
+                                @((MarkupString)ApplicationFormIconSvg)
+                            </span>
+                            <span class="resminamalar-catalog__main">
+                                <span class="resminamalar-catalog__title">@ApplicationFormTitle</span>
+                                <span class="resminamalar-catalog__summary">@ApplicationFormSummary</span>
+                            </span>
+                        </button>
                         <div class="resminamalar-catalog__actions">
                             <span class="app-report-package__readiness app-report-package__readiness--ready">
                                 @Msg("ApplicationReportPackage.Readiness.Ready")
@@ -625,14 +654,6 @@
                                 <span class="app-report-package__preview-busy-label" role="status">
                                     @FormatMsg("ApplicationReportPackage.Preview.Downloading", ApplicationFormTitle)
                                 </span>
-                            }
-                            else
-                            {
-                                @CatalogIconButton(
-                                    Msg("ApplicationReportPackage.Preview"),
-                                    !_packageBusy && !_previewBusy && !_recycleBusy,
-                                    PreviewApplicationFormAsync,
-                                    PreviewIconSvg)
                             }
                         </div>
                     </div>
@@ -663,37 +684,26 @@
                                    @onchange="e => OnIncludeChanged(entry, e)" />
                         </label>
                         }
-                        <span class="resminamalar-catalog__nav-icon @ResminamalarCatalogFormatIcons.CssClass(entry.Kind)"
-                              aria-hidden="true">
-                            @((MarkupString)ResminamalarCatalogFormatIcons.Svg(entry.Kind))
-                        </span>
-                        <div class="resminamalar-catalog__main">
-                            @if (IsRenaming(entry))
-                            {
+                        @if (IsRenaming(entry))
+                        {
+                            <span class="resminamalar-catalog__nav-icon @ResminamalarCatalogFormatIcons.CssClass(entry.Kind)"
+                                  aria-hidden="true">
+                                @((MarkupString)ResminamalarCatalogFormatIcons.Svg(entry.Kind))
+                            </span>
+                            <div class="resminamalar-catalog__main">
                                 <input class="resminamalar-catalog__rename-input"
                                        @bind="_renameDraft"
                                        @bind:event="oninput"
                                        disabled="@_renameBusy"
                                        aria-label="@Msg("ApplicationReportPackage.Rename")"
                                        @onkeydown="e => OnRenameKeyDown(e, entry)" />
-                            }
-                            else
-                            {
-                                <span class="resminamalar-catalog__title">@entry.DisplayName</span>
-                            }
-                            <span class="resminamalar-catalog__summary">@FormatKindSummary(entry)</span>
-                            @if (entry.ShowsSharedChip)
-                            {
-                                <span class="resminamalar-catalog__shared-chip">@Msg("ApplicationReportPackage.SharedChip")</span>
-                            }
-                            @{
-                                var activity = FormatCatalogActivity(entry);
-                            }
-                            @if (!string.IsNullOrEmpty(activity))
-                            {
-                                <span class="resminamalar-catalog__meta" title="@FormatCatalogActivityTitle(entry)">@activity</span>
-                            }
-                        </div>
+                                <span class="resminamalar-catalog__summary">@FormatKindSummary(entry)</span>
+                            </div>
+                        }
+                        else
+                        {
+                            @TemplatePreviewTarget(entry, false)
+                        }
                         <div class="resminamalar-catalog__actions">
                             <span class="app-report-package__readiness @GetReadinessCssClass(entry)">
                                 @ReadinessLabel(entry)
@@ -731,11 +741,6 @@
                             }
                             else
                             {
-                                @CatalogIconButton(
-                                    Msg("ApplicationReportPackage.Preview"),
-                                    !_packageBusy && !_previewBusy && !_recycleBusy,
-                                    () => PreviewEntryAsync(entry),
-                                    PreviewIconSvg)
                                 @if (CanRenameTemplate(entry))
                                 {
                                     @CatalogIconButton(
@@ -830,26 +835,26 @@
                          class="resminamalar-catalog__card app-report-package__entry"
                          aria-label="@entry.DisplayName">
                     <div class="resminamalar-catalog__card-head">
-                        <span class="resminamalar-catalog__nav-icon @ResminamalarCatalogFormatIcons.CssClass(entry.Kind)"
-                              aria-hidden="true">
-                            @((MarkupString)ResminamalarCatalogFormatIcons.Svg(entry.Kind))
-                        </span>
-                        <div class="resminamalar-catalog__main">
-                            @if (IsRenaming(entry))
-                            {
+                        @if (IsRenaming(entry))
+                        {
+                            <span class="resminamalar-catalog__nav-icon @ResminamalarCatalogFormatIcons.CssClass(entry.Kind)"
+                                  aria-hidden="true">
+                                @((MarkupString)ResminamalarCatalogFormatIcons.Svg(entry.Kind))
+                            </span>
+                            <div class="resminamalar-catalog__main">
                                 <input class="resminamalar-catalog__rename-input"
                                        @bind="_renameDraft"
                                        @bind:event="oninput"
                                        disabled="@_renameBusy"
                                        aria-label="@Msg("ApplicationReportPackage.Rename")"
                                        @onkeydown="e => OnRenameKeyDown(e, entry)" />
-                            }
-                            else
-                            {
-                                <span class="resminamalar-catalog__title">@entry.DisplayName</span>
-                            }
-                            <span class="resminamalar-catalog__summary">@FormatKindSummary(entry)</span>
-                        </div>
+                                <span class="resminamalar-catalog__summary">@FormatKindSummary(entry)</span>
+                            </div>
+                        }
+                        else
+                        {
+                            @TemplatePreviewTarget(entry, _sharedToggleBusy)
+                        }
                         <div class="resminamalar-catalog__actions">
                             @if (IsInLocalFolder(entry))
                             {
@@ -872,11 +877,6 @@
                             }
                             else
                             {
-                            @CatalogIconButton(
-                                Msg("ApplicationReportPackage.Preview"),
-                                !_packageBusy && !_previewBusy && !_recycleBusy && !_sharedToggleBusy,
-                                () => PreviewEntryAsync(entry),
-                                PreviewIconSvg)
                             @if (CanRenameTemplate(entry))
                             {
                                 @CatalogIconButton(
