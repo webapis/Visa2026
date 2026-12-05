@@ -1,3 +1,11 @@
+## 2026-12-05 — New-visa preview drops the source banner
+
+- **Need**: The new-visa preview opened with a purple note: one visa per person who already has an issued invitation, and linked invitation items are not a visa source. Officers do not need that note.
+- **Fix**: `IssueIssuedVisaSlotPanel` no longer renders `VisaBannerInvitation` / `VisaBannerRoster`. The gold line still appears only when there is no unused invitation or person left to issue.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open a case and start a new visa. The purple sentence is gone. If nothing is left to issue, the gold “cannot create” line is still there.
+- **Prevent**: Do not put that source explanation back on the preview.
+- **Verify**: Isolated Blazor build 0 errors (session visaban1). The open localhost:5001 host is still the previous process, so the preview was not re-opened there.
+
 ## 2026-12-05 — Create application stays available and warns on the empty fields
 
 - **Need**: Create application on the instance wizard was disabled until every required Case summary field was filled. The only message was a list under the form.

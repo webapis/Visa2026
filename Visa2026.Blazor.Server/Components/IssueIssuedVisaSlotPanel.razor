@@ -44,19 +44,11 @@
             }
             else
             {
-                @if (!_draft.IsEditMode)
+                @if (!_draft.IsEditMode && !_draft.HasUnusedLine)
                 {
-                    <p class="issue-issued-visa-slot__banner issue-issued-visa-slot__banner--info">
-                        @(_draft.UsesInvitationSource
-                            ? ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.VisaBannerInvitation")
-                            : ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.VisaBannerRoster"))
+                    <p class="issue-issued-visa-slot__banner issue-issued-visa-slot__banner--warn">
+                        @UnusedWarningText
                     </p>
-                    @if (!_draft.HasUnusedLine)
-                    {
-                        <p class="issue-issued-visa-slot__banner issue-issued-visa-slot__banner--warn">
-                            @UnusedWarningText
-                        </p>
-                    }
                 }
                 @if (!string.IsNullOrWhiteSpace(_saveMessage))
                 {
