@@ -235,7 +235,28 @@
                         </button>
                     </div>
                     <div class="cw-case-right__body">
-                        @RenderRightCasePanel(view)
+                        @if (_rightPanelBusy)
+                        {
+                            <div class="cw-tab-loading cw-tab-loading--flow" role="status" aria-live="polite" aria-busy="true">
+                                <div class="cw-tab-loading__panel">
+                                    <div class="cw-tab-loading__label">
+                                        <span class="cw-tab-loading__spinner" aria-hidden="true"></span>
+                                        <span>@_rightPanelBusyLabel</span>
+                                    </div>
+                                    <div class="cw-tab-loading__track"
+                                         role="progressbar"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100"
+                                         aria-label="@_rightPanelBusyLabel">
+                                        <div class="cw-tab-loading__fill cw-tab-loading__fill--indeterminate"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            @RenderRightCasePanel(view)
+                        }
                     </div>
                 </aside>
             }
@@ -478,6 +499,9 @@
     private bool _tabSwitching;
     private bool _tabContentReady = true;
     private bool _resminamalarCatalogPending;
+    private bool _rightPanelBusy;
+    private int _rightPanelSwitchId;
+    private string _rightPanelBusyLabel = string.Empty;
     private Guid _relinkingPersonId;
     private string? _documentCopiesCompletenessKey;
     private bool _documentCopiesNavReady;
@@ -2907,7 +2931,7 @@
                             class="cw-hybrid__tab cw-hybrid__tab--right @(rightActive ? "is-active" : null)"
                             role="tab"
                             aria-selected="@rightActive"
-                            disabled="@_tabSwitching"
+                            disabled="@(_tabSwitching || _rightPanelBusy)"
                             title="@TabBlockedTitle(rightKey)"
                             @onclick="() => SelectRightCaseTabAsync(rightKey)">
                         @tab.Label
@@ -4486,22 +4510,49 @@
         if (!_keepBlockedSectionLabel)
             _blockedSectionLabel = null;
 
+        var alreadyOpen = string.Equals(_rightCaseTab, key, StringComparison.OrdinalIgnoreCase);
         _rightCaseTab = key;
         _resminamalarCatalogPending = string.Equals(key, "resminamalar", StringComparison.OrdinalIgnoreCase);
-
-        if (!IsHybridWorkspaceTab(ActiveTab))
+        _rightPanelSwitchId++;
+        var switchId = _rightPanelSwitchId;
+        var showOpening = !alreadyOpen && ShowsRightPanelOpening(key);
+        if (showOpening)
         {
-            await SelectTab("overview");
-            return;
+            _rightPanelBusy = true;
+            _rightPanelBusyLabel = VisaUiMessages.Format(
+                "ApplicationProfileInstance.Workspace.OpeningTab",
+                SectionLabel(key));
+        }
+        else
+        {
+            _rightPanelBusy = false;
         }
 
         await InvokeAsync(StateHasChanged);
+        if (showOpening)
+            await Task.Delay(16);
+        if (switchId != _rightPanelSwitchId)
+            return;
+
+        if (!IsHybridWorkspaceTab(ActiveTab))
+            await SelectTab("overview");
+
+        if (switchId != _rightPanelSwitchId)
+            return;
+
+        _rightPanelBusy = false;
+        await InvokeAsync(StateHasChanged);
     }
+
+    private static bool ShowsRightPanelOpening(string? key) =>
+        key is "resminamalar" or "documents" or "prompts";
 
     private Task CloseRightCasePanel()
     {
         _rightCaseTab = null;
         _resminamalarCatalogPending = false;
+        _rightPanelBusy = false;
+        _rightPanelSwitchId++;
         return InvokeAsync(StateHasChanged);
     }
 
