@@ -32,6 +32,8 @@ public class ApplicationProfileWizardTemplateScopeHelperTests
             ApplicationProfileTemplateCatalogScope.Category));
         Assert.False(ApplicationProfileWizardTemplateScopeHelper.IsShared(
             ApplicationProfileTemplateCatalogScope.ProfileSpecific));
+        Assert.False(ApplicationProfileWizardTemplateScopeHelper.IsShared(
+            ApplicationProfileTemplateCatalogScope.Clonable));
         Assert.Equal(
             ApplicationProfileTemplateCatalogScope.Global,
             ApplicationProfileWizardTemplateScopeHelper.SharedTarget(

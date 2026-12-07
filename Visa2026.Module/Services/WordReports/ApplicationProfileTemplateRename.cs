@@ -77,6 +77,55 @@ public static class ApplicationProfileTemplateRename
         ApplicationProfileTemplateUserReportBridge.EnsureLinkedUserReportTemplate(objectSpace, template);
     }
 
+    /// <summary>
+    /// Renames a Shared catalog file that is not a nested row on the open profile.
+    /// Shared includes that use the same name are renamed with it.
+    /// </summary>
+    public static void RenameSharedMaster(
+        IObjectSpace objectSpace,
+        Guid userReportTemplateId,
+        string? requestedName)
+    {
+        ArgumentNullException.ThrowIfNull(objectSpace);
+        var user = objectSpace.GetObjectByKey<UserReportTemplate>(userReportTemplateId)
+            ?? throw new UserFriendlyException(VisaUiMessages.Get("ApplicationReportPackage.Rename.Failed"));
+
+        var current = user.TemplateName?.Trim() ?? string.Empty;
+        var siblings = objectSpace.GetObjectsQuery<UserReportTemplate>()
+            .Where(row => row.ID != user.ID)
+            .Select(row => row.TemplateName)
+            .ToList();
+        siblings.AddRange(objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
+            .Where(row => row.TemplateKind != ApplicationProfileTemplateKind.PdfForm)
+            .Select(row => row.TemplateName)
+            .ToList()
+            .Where(name => !string.Equals(name?.Trim(), current, StringComparison.OrdinalIgnoreCase)));
+
+        var rejection = RejectionKey(requestedName, current, siblings);
+        if (rejection != null)
+            throw new UserFriendlyException(VisaUiMessages.Get(rejection));
+
+        var name = requestedName!.Trim();
+        if (string.Equals(name, current, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        user.TemplateName = name;
+        RenameMatchingFile(user.TemplateFile, current, name);
+
+        var sharedRows = objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
+            .Where(row => row.TemplateKind != ApplicationProfileTemplateKind.PdfForm && row.TemplateName != null)
+            .ToList();
+        foreach (var row in sharedRows)
+        {
+            if (!string.Equals(row.TemplateName?.Trim(), current, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (!ApplicationProfileWizardTemplateScopeHelper.IsShared(row.CatalogScope))
+                continue;
+            row.TemplateName = name;
+            RenameMatchingFile(row.TemplateFile, current, name);
+        }
+    }
+
     private static void RenameMatchingFile(FileData? file, string oldName, string newName)
     {
         if (file == null || string.IsNullOrWhiteSpace(file.FileName) || string.IsNullOrWhiteSpace(oldName))

@@ -6669,6 +6669,27 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Görkezmäni göçürip alyň. Şol faýly we sary belgili Word ýa-da Excel faýlyňyzy goşuň, soň aşakdaky sözlemi söhbede goýuň. Habarsyz söhbet faýllary hasaba almaýar. Gaýdyp gelen faýly Add existing template bilen ýükläň we Data bahasyny kartadaky ýaly saýlaň.",
             ["ru-RU"] = "Скачайте подсказку. Приложите этот файл и жёлтый Word или Excel, затем вставьте в чат фразу ниже. Чат без сообщения игнорирует файлы. Загрузите полученный файл через Add existing template и выберите Data как на карточке.",
         },
+        ["ApplicationProfileInstance.TemplatePrompts.Shared"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Shared templates",
+            ["tr-TR"] = "Paylaşılan şablonlar",
+            ["tk-TM"] = "Paýlaşylýan şablonlar",
+            ["ru-RU"] = "Общие шаблоны",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.NoneForProfile"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "This application type has no prompts yet.",
+            ["tr-TR"] = "Bu başvuru türü için henüz yönerge yok.",
+            ["tk-TM"] = "Bu ýüztutma görnüşi üçin entek görkezme ýok.",
+            ["ru-RU"] = "Для этого вида заявления пока нет подсказок.",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.NoneShared"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "No shared template prompts yet.",
+            ["tr-TR"] = "Paylaşılan şablon yönergesi henüz yok.",
+            ["tk-TM"] = "Paýlaşylýan şablon görkezmesi entek ýok.",
+            ["ru-RU"] = "Подсказок для общих шаблонов пока нет.",
+        },
         ["ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Employee invitation letter. These prompts list only number, date, urgency, visa period, visa category, person count, company, signatory, and representative. A stay such as 30 (otuz) gün is the visa period.",
@@ -8348,6 +8369,132 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Ortak ({0})",
             ["tk-TM"] = "Umumy ({0})",
             ["ru-RU"] = "Общие ({0})",
+        },
+        ["ApplicationReportPackage.ClonableTab"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Clonable ({0})",
+            ["tr-TR"] = "Kopyalanabilir ({0})",
+            ["tk-TM"] = "Göçürilýän ({0})",
+            ["ru-RU"] = "Копируемые ({0})",
+        },
+        ["ApplicationReportPackage.ClonableHint"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Available on this application type only. Clone onto this case.",
+            ["tr-TR"] = "Yalnız bu başvuru türünde görünür. Bu davaya kopyalayın.",
+            ["tk-TM"] = "Diňe şu ýüztutma görnüşinde görünýär. Şu ýüztutma göçüriň.",
+            ["ru-RU"] = "Видно только для этого типа заявления. Скопируйте в это дело.",
+        },
+        ["ApplicationReportPackage.ClonableEmpty"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "No clonable templates for this application type.",
+            ["tr-TR"] = "Bu başvuru türü için kopyalanabilir şablon yok.",
+            ["tk-TM"] = "Bu ýüztutma görnüşi üçin göçürilýän şablon ýok.",
+            ["ru-RU"] = "Для этого типа заявления нет копируемых шаблонов.",
+        },
+        ["ApplicationReportPackage.Clone"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Clone",
+            ["tr-TR"] = "Kopyala",
+            ["tk-TM"] = "Göçür",
+            ["ru-RU"] = "Копировать",
+        },
+        ["ApplicationReportPackage.CloneTitle"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Clone template",
+            ["tr-TR"] = "Şablonu kopyala",
+            ["tk-TM"] = "Şablony göçür",
+            ["ru-RU"] = "Копировать шаблон",
+        },
+        ["ApplicationReportPackage.CloneName"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Template name",
+            ["tr-TR"] = "Şablon adı",
+            ["tk-TM"] = "Şablonyň ady",
+            ["ru-RU"] = "Имя шаблона",
+        },
+        ["ApplicationReportPackage.CloneNameRequired"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Enter a template name.",
+            ["tr-TR"] = "Şablon adı girin.",
+            ["tk-TM"] = "Şablonyň adyny ýazyň.",
+            ["ru-RU"] = "Введите имя шаблона.",
+        },
+        ["ApplicationReportPackage.CloneToProfile"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Clone to this profile",
+            ["tr-TR"] = "Bu profile kopyala",
+            ["tk-TM"] = "Şu profilde göçür",
+            ["ru-RU"] = "Копировать в этот профиль",
+        },
+        ["ApplicationReportPackage.CloneSaveTo"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "This profile only",
+            ["tr-TR"] = "Yalnız bu profil",
+            ["tk-TM"] = "Diňe şu profil",
+            ["ru-RU"] = "Только этот профиль",
+        },
+        ["ApplicationReportPackage.CloneFromCase"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "From this case",
+            ["tr-TR"] = "Bu davadan",
+            ["tk-TM"] = "Şu ýüztutmadan",
+            ["ru-RU"] = "Из этого дела",
+        },
+        ["ApplicationReportPackage.CloneFromSource"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "From the cloned template",
+            ["tr-TR"] = "Kopyalanan şablondan",
+            ["tk-TM"] = "Göçürilýän şablondan",
+            ["ru-RU"] = "Из копируемого шаблона",
+        },
+        ["ApplicationReportPackage.CloneAllDepartments"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "All departments",
+            ["tr-TR"] = "Tüm bölümler",
+            ["tk-TM"] = "Ähli bölümler",
+            ["ru-RU"] = "Все отделы",
+        },
+        ["ApplicationReportPackage.CloneFailed"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Could not clone the template.",
+            ["tr-TR"] = "Şablon kopyalanamadı.",
+            ["tk-TM"] = "Şablony göçürip bolmady.",
+            ["ru-RU"] = "Не удалось скопировать шаблон.",
+        },
+        ["ApplicationReportPackage.SaveTo"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Save to",
+            ["tr-TR"] = "Kaydet",
+            ["tk-TM"] = "Ýatda sakla",
+            ["ru-RU"] = "Сохранить в",
+        },
+        ["ApplicationReportPackage.ProjectContract"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Project contract",
+            ["tr-TR"] = "Proje sözleşmesi",
+            ["tk-TM"] = "Taslama şertnamasy",
+            ["ru-RU"] = "Контракт проекта",
+        },
+        ["ApplicationReportPackage.Department"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Department",
+            ["tr-TR"] = "Bölüm",
+            ["tk-TM"] = "Bölüm",
+            ["ru-RU"] = "Отдел",
+        },
+        ["ApplicationReportPackage.MigrationService"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Migration service",
+            ["tr-TR"] = "Göç hizmeti",
+            ["tk-TM"] = "Migrasiýa gullugy",
+            ["ru-RU"] = "Миграционная служба",
+        },
+        ["ApplicationReportPackage.Data"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Data",
+            ["tr-TR"] = "Veri",
+            ["tk-TM"] = "Maglumat",
+            ["ru-RU"] = "Данные",
         },
         ["ApplicationReportPackage.SharedToggleFailed"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

@@ -192,6 +192,20 @@
 .tac-btn--primary { background: #1d4ed8; color: #fff; }
 .tac-btn--primary:hover { background: #1e40af; }
 .tac-btn--primary:disabled { background: #cbd5e1; color: #f8fafc; cursor: not-allowed; }
+.tac-btn__spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: tac-spin 0.7s linear infinite;
+  flex: 0 0 auto;
+}
+.tac-foot__hint .tac-btn__spinner {
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  border-top-color: currentColor;
+}
+@keyframes tac-spin { to { transform: rotate(360deg); } }
 .tac-btn--ghost { background: #fff; color: #1d4ed8; border-color: #cbd5e1; }
 .tac-btn--ghost:hover { border-color: #1d4ed8; }
 .tac-link { border: 0; background: none; color: #1d4ed8; font-size: 0.8rem; text-decoration: underline; cursor: pointer; padding: 0; }
@@ -737,6 +751,12 @@
   background: var(--tac-sunken);
   color: var(--tac-ink);
   opacity: 0.55;
+}
+.tac-modal .tac-btn--primary.is-busy:disabled {
+  background: var(--tac-accent);
+  color: #fff;
+  opacity: 1;
+  cursor: progress;
 }
 .tac-modal .tac-btn--ghost {
   background: var(--tac-panel);

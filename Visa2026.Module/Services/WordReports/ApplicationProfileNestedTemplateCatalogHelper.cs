@@ -48,6 +48,24 @@ public static class ApplicationProfileNestedTemplateCatalogHelper
         == true;
     }
 
+    /// <summary>
+    /// Clonable Word/Excel rows for this application profile. Shown on every case of the profile.
+    /// </summary>
+    public static IReadOnlyList<ApplicationProfileTemplate> GetClonableTemplates(
+        ApplicationProfileInstance? application,
+        IObjectSpace? objectSpace = null)
+    {
+        var source = ResolveMergeTemplates(application, objectSpace, recycled: false);
+        if (source.Count == 0)
+            return Array.Empty<ApplicationProfileTemplate>();
+
+        return source
+            .Where(t => t.CatalogScope == ApplicationProfileTemplateCatalogScope.Clonable)
+            .OrderBy(t => t.SortOrder)
+            .ThenBy(t => t.TemplateName, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
     public static IReadOnlyList<ApplicationProfileTemplate> GetOrderedTemplates(
         ApplicationProfileInstance? application,
         IObjectSpace? objectSpace = null)
@@ -219,6 +237,8 @@ public static class ApplicationProfileNestedTemplateCatalogHelper
         ApplicationProfileInstance? application)
     {
         if (template == null)
+            return false;
+        if (template.CatalogScope == ApplicationProfileTemplateCatalogScope.Clonable)
             return false;
         if (template.CatalogScope != ApplicationProfileTemplateCatalogScope.ProfileSpecific)
             return true;
@@ -459,12 +479,52 @@ public static class ApplicationProfileNestedTemplateCatalogHelper
         profileTemplate.TemplateFile is { Size: > 0 }
         || userTemplate?.TemplateFile is { Size: > 0 };
 
+    /// <summary>
+    /// Foreign key of a file navigation without loading <see cref="FileData.Content"/>.
+    /// </summary>
+    public static Guid? TryFileDataId(IObjectSpace objectSpace, object? owner, string navigationName)
+    {
+        if (objectSpace is not EFCoreObjectSpace { DbContext: { } db } || owner == null
+            || string.IsNullOrWhiteSpace(navigationName))
+        {
+            return null;
+        }
+
+        var entry = db.Entry(owner);
+        var navigation = entry.Metadata.FindNavigation(navigationName);
+        var fk = navigation?.ForeignKey.Properties.FirstOrDefault();
+        if (fk == null)
+            return null;
+
+        return entry.Property(fk.Name).CurrentValue is Guid fileId && fileId != Guid.Empty
+            ? fileId
+            : null;
+    }
+
+    /// <summary>Size column only. Does not read file bytes.</summary>
+    public static IReadOnlyDictionary<Guid, int> ReadStoredFileSizes(
+        IObjectSpace objectSpace,
+        IEnumerable<Guid>? fileIds)
+    {
+        var ids = (fileIds ?? Array.Empty<Guid>())
+            .Where(id => id != Guid.Empty)
+            .Distinct()
+            .ToList();
+        if (ids.Count == 0 || objectSpace is not EFCoreObjectSpace { DbContext: { } db })
+            return new Dictionary<Guid, int>();
+
+        return db.Set<FileData>().AsNoTracking()
+            .Where(file => ids.Contains(file.ID))
+            .Select(file => new { file.ID, file.Size })
+            .ToDictionary(file => file.ID, file => file.Size);
+    }
+
     public static ApplicationWordReportPackageEntryKind ResolveEntryKind(
         ApplicationProfileTemplate profileTemplate,
         UserReportTemplate? userTemplate)
     {
         if (profileTemplate.TemplateKind == ApplicationProfileTemplateKind.Excel
-            || userTemplate?.GetEffectiveOutputFormat() == TemplateOutputFormat.Excel)
+            || userTemplate?.TemplateOutputFormat == TemplateOutputFormat.Excel)
         {
             return ApplicationWordReportPackageEntryKind.UserExcel;
         }

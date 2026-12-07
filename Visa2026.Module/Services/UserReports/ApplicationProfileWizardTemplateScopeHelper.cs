@@ -22,7 +22,8 @@ public static class ApplicationProfileWizardTemplateScopeHelper
     }
 
     public static bool IsShared(ApplicationProfileTemplateCatalogScope scope) =>
-        scope != ApplicationProfileTemplateCatalogScope.ProfileSpecific;
+        scope is ApplicationProfileTemplateCatalogScope.Global
+            or ApplicationProfileTemplateCatalogScope.Category;
 
     /// <summary>
     /// Officer UI has Profile-specific vs Shared. Shared keeps an existing Category/Global

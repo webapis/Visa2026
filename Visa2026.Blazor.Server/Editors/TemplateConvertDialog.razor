@@ -161,10 +161,19 @@
                                 <span>This profile only — @_profileName</span>
                             </label>
                             <label class="tac-radio">
+                                <input type="radio" name="tac-scope" checked="@(_catalogScope == ApplicationProfileTemplateCatalogScope.Clonable)"
+                                       @onchange="() => _catalogScope = ApplicationProfileTemplateCatalogScope.Clonable" />
+                                <span>Clonable — @_profileName cases</span>
+                            </label>
+                            <label class="tac-radio">
                                 <input type="radio" name="tac-scope" checked="@(_catalogScope == ApplicationProfileTemplateCatalogScope.Global)"
                                        @onchange="() => _catalogScope = ApplicationProfileTemplateCatalogScope.Global" />
                                 <span>Shared catalog — available to every profile</span>
                             </label>
+                            @if (_catalogScope == ApplicationProfileTemplateCatalogScope.Clonable)
+                            {
+                                <p class="tac-note">Other cases of this type can clone it. It stays hidden on other application types. On clone, Project contract and Department come from that case. Data stays as set.</p>
+                            }
                             @if (_catalogScope == ApplicationProfileTemplateCatalogScope.ProfileSpecific)
                             {
                                 @if (LockCaseFields)
@@ -417,7 +426,7 @@
                                 <tbody>
                                     <tr><th>Template</th><td>@_savedTemplateName</td></tr>
                                     <tr><th>Profile</th><td>@_profileName</td></tr>
-                                    <tr><th>Available in</th><td>@(_catalogScope == ApplicationProfileTemplateCatalogScope.Global ? "Shared catalog" : "This profile only")</td></tr>
+                                    <tr><th>Available in</th><td>@SaveToLabel</td></tr>
                                     @if (_catalogScope == ApplicationProfileTemplateCatalogScope.ProfileSpecific)
                                     {
                                         <tr><th>Visible for</th><td>@ApplicabilitySummary</td></tr>
@@ -448,7 +457,10 @@
                 }
                 else if (_busy)
                 {
-                    <span class="tac-foot__hint">Working…</span>
+                    <span class="tac-foot__hint" role="status" aria-live="polite">
+                        <span class="tac-btn__spinner" aria-hidden="true"></span>
+                        Adding…
+                    </span>
                 }
                 else
                 {
@@ -462,7 +474,21 @@
                     {
                         @if (_layoutChosen)
                         {
-                            <button type="button" class="tac-btn tac-btn--primary" disabled="@(!CanAddManual)" @onclick="AddManualAsync">Add to profile</button>
+                            <button type="button"
+                                    class="tac-btn tac-btn--primary @(_busy ? "is-busy" : null)"
+                                    disabled="@(!CanAddManual)"
+                                    aria-busy="@_busy"
+                                    @onclick="AddManualAsync">
+                                @if (_busy)
+                                {
+                                    <span class="tac-btn__spinner" aria-hidden="true"></span>
+                                    <span>Adding…</span>
+                                }
+                                else
+                                {
+                                    <span>Add to profile</span>
+                                }
+                            </button>
                         }
                     }
                     else
@@ -516,11 +542,15 @@
     /// </summary>
     private enum EntrySource { Instance, Profile }
 
+    public readonly record struct TemplateConvertSavedResult(
+        string Name,
+        ApplicationProfileTemplateCatalogScope Scope);
+
     private sealed record InstanceOption(Guid Id, string Label);
 
     private sealed record ChatBubble(bool IsOfficer, string Text, bool Refused);
 
-    [Parameter] public EventCallback<string> OnTemplateSaved { get; set; }
+    [Parameter] public EventCallback<TemplateConvertSavedResult> OnTemplateSaved { get; set; }
 
     [Inject] private INonSecuredObjectSpaceFactory ObjectSpaceFactory { get; set; } = null!;
     [Inject] private ITemplateConvertOrchestrator Orchestrator { get; set; } = null!;
@@ -580,9 +610,15 @@
         (Stage.Done, 4, "Done"),
     };
 
-    public async Task OpenAsync(Guid applicationProfileInstanceId, string caseNumber, bool manual = false)
+    public async Task OpenAsync(
+        Guid applicationProfileInstanceId,
+        string caseNumber,
+        bool manual = false,
+        ApplicationProfileTemplateCatalogScope? catalogScope = null)
     {
         Reset();
+        if (catalogScope is ApplicationProfileTemplateCatalogScope scope)
+            _catalogScope = scope;
         _manual = manual;
         _instanceId = applicationProfileInstanceId;
         _caseNumber = caseNumber ?? string.Empty;
@@ -737,6 +773,13 @@
 
     private string ApplicabilityTitle =>
         _isViaMinistry ? "Project contract" : "Migration service";
+
+    private string SaveToLabel => _catalogScope switch
+    {
+        ApplicationProfileTemplateCatalogScope.Global => "Shared catalog",
+        ApplicationProfileTemplateCatalogScope.Clonable => "Clonable",
+        _ => "This profile only",
+    };
 
     private string ApplicabilityEmptyLabel =>
         _isViaMinistry ? "All contracts" : "All migration services";
@@ -1049,7 +1092,9 @@
             return;
 
         _busy = true;
+        _message = null;
         await InvokeAsync(StateHasChanged);
+        await Task.Delay(16);
 
         IObjectSpace? ownedObjectSpace = _source == EntrySource.Profile
             ? null
@@ -1110,7 +1155,7 @@
             _messageIsError = false;
 
             if (OnTemplateSaved.HasDelegate)
-                await OnTemplateSaved.InvokeAsync(_savedTemplateName);
+                await OnTemplateSaved.InvokeAsync(new TemplateConvertSavedResult(_savedTemplateName, _catalogScope));
         }
         catch (Exception ex)
         {

@@ -29,6 +29,28 @@ public class ApplicationReportPackageCatalogSortHelperTests
         Assert.Equal(["Alpha", "beta"], sorted.Select(e => e.DisplayName).ToArray());
     }
 
+    [Fact]
+    public void Fresh_clone_names_pin_above_the_chosen_sort()
+    {
+        var olderClone = Entry("List_Cloned", new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        var newest = Entry("Newest", new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc));
+        var sorted = ApplicationReportPackageCatalogSortHelper.PinFreshClones(
+            ApplicationReportPackageCatalogSortHelper.Sort(
+                [newest, olderClone],
+                ApplicationReportPackageCatalogSort.NewestFirst));
+
+        Assert.Equal(["List_Cloned", "Newest"], sorted.Select(e => e.DisplayName).ToArray());
+    }
+
+    [Fact]
+    public void WithFreshCloneName_appends_marker_once()
+    {
+        Assert.Equal("List_Cloned", ApplicationReportPackageCatalogSortHelper.WithFreshCloneName("List"));
+        Assert.Equal("List_cloned", ApplicationReportPackageCatalogSortHelper.WithFreshCloneName("List_cloned"));
+        Assert.False(ApplicationReportPackageCatalogSortHelper.IsFreshCloneName("List"));
+        Assert.True(ApplicationReportPackageCatalogSortHelper.IsFreshCloneName("List_Cloned_2"));
+    }
+
     private static ApplicationWordReportPackageCatalogEntry Entry(string name, DateTime created) =>
         new()
         {

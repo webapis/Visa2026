@@ -49,6 +49,7 @@
                                                      CatalogEntries="_catalogEntries"
                                                      RecycleBinEntries="_recycleBinEntries"
                                                      SharedEntries="_sharedEntries"
+                                                     ClonableEntries="_clonableEntries"
                                                      ShowRecycleBin="_showRecycleBin"
                                                      UiCultureName="_uiCultureName"
                                                      FocusEntryKey="_focusEntryKey"
@@ -86,6 +87,8 @@
         Array.Empty<ApplicationWordReportPackageCatalogEntry>();
     private IReadOnlyList<ApplicationWordReportPackageCatalogEntry> _sharedEntries =
         Array.Empty<ApplicationWordReportPackageCatalogEntry>();
+    private IReadOnlyList<ApplicationWordReportPackageCatalogEntry> _clonableEntries =
+        Array.Empty<ApplicationWordReportPackageCatalogEntry>();
     private bool _showRecycleBin;
     private string _emptyMessage = string.Empty;
     private string _uiCultureName = string.Empty;
@@ -114,6 +117,7 @@
             _catalogEntries = Array.Empty<ApplicationWordReportPackageCatalogEntry>();
             _recycleBinEntries = Array.Empty<ApplicationWordReportPackageCatalogEntry>();
             _sharedEntries = Array.Empty<ApplicationWordReportPackageCatalogEntry>();
+            _clonableEntries = Array.Empty<ApplicationWordReportPackageCatalogEntry>();
             _showRecycleBin = false;
             _emptyMessage = string.Empty;
             _boundOccupantKey = null;
@@ -189,6 +193,7 @@
             _catalogEntries = Array.Empty<ApplicationWordReportPackageCatalogEntry>();
             _recycleBinEntries = Array.Empty<ApplicationWordReportPackageCatalogEntry>();
             _sharedEntries = Array.Empty<ApplicationWordReportPackageCatalogEntry>();
+            _clonableEntries = Array.Empty<ApplicationWordReportPackageCatalogEntry>();
             _showRecycleBin = false;
             _applicationNumber = string.Empty;
             return;
@@ -202,6 +207,7 @@
         _catalogEntries = catalog.Entries;
         _recycleBinEntries = catalog.RecycleBinEntries;
         _sharedEntries = catalog.SharedEntries;
+        _clonableEntries = catalog.ClonableEntries;
         _showRecycleBin = catalog.HasProfileNestedCatalog;
         _applicationNumber = application.FullApplicationNumber ?? string.Empty;
         if (catalog.HasProfileNestedCatalog || catalog.RecycleBinEntries.Count > 0)

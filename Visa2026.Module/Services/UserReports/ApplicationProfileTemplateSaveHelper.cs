@@ -46,7 +46,10 @@ public static class ApplicationProfileTemplateSaveHelper
             {
                 name = AllocateUniqueTemplateName(
                     name,
-                    CollectExistingTemplateNames(objectSpace, profile));
+                    CollectExistingTemplateNames(
+                        objectSpace,
+                        profile,
+                        request.UniqueNameExceptTemplateId));
             }
 
             template = objectSpace.CreateObject<ApplicationProfileTemplate>();
@@ -65,26 +68,23 @@ public static class ApplicationProfileTemplateSaveHelper
             ? name + extension
             : request.FileName;
 
-        var writeCatalogMetadata = objectSpace.IsNewObject(template)
-            || !ApplicationProfileLockHelper.IsProfileConfigLocked(profile, objectSpace);
-        if (writeCatalogMetadata)
+        // Recycle Bin rows are not reused. A new add creates a live row even when the
+        // same name is still in the bin, including on a locked profile.
+        template.TemplateKind = request.TemplateKind;
+        template.CatalogScope = request.CatalogScope;
+        template.DataScope = request.DataScope;
+        if (request.SetApplicability)
         {
-            template.TemplateKind = request.TemplateKind;
-            template.CatalogScope = request.CatalogScope;
-            template.DataScope = request.DataScope;
-            if (request.SetApplicability)
-            {
-                ApplyCatalogApplicability(
-                    template,
-                    objectSpace,
-                    request.CatalogScope,
-                    request.ApplicableProjectContractId,
-                    request.ApplicableMigrationServiceId,
-                    request.ApplicableDepartmentId);
-            }
-            template.RecycledAtUtc = null;
-            template.RecycledByUserName = null;
+            ApplyCatalogApplicability(
+                template,
+                objectSpace,
+                request.CatalogScope,
+                request.ApplicableProjectContractId,
+                request.ApplicableMigrationServiceId,
+                request.ApplicableDepartmentId);
         }
+        template.RecycledAtUtc = null;
+        template.RecycledByUserName = null;
         var content = request.TemplateKind == ApplicationProfileTemplateKind.Excel
             ? ExcelPreviewPageLayout.StampFromContent(request.Content)
             : request.Content;
@@ -117,6 +117,7 @@ public static class ApplicationProfileTemplateSaveHelper
             objectSpace,
             template,
             ApplicationProfileWizardTemplateCatalog.RootBoFromDataScope(request.DataScope));
+        request.LinkedUserTemplate = userTemplate;
 
         if (ShouldWriteLinkedMasterFile(
                 request.CatalogScope,
@@ -165,7 +166,8 @@ public static class ApplicationProfileTemplateSaveHelper
 
     private static IReadOnlyList<string> CollectExistingTemplateNames(
         IObjectSpace objectSpace,
-        ApplicationProfile profile)
+        ApplicationProfile profile,
+        Guid? exceptTemplateId = null)
     {
         var names = new List<string>();
         if (profile?.NestedTemplates != null)
@@ -173,6 +175,8 @@ public static class ApplicationProfileTemplateSaveHelper
             foreach (var nested in profile.NestedTemplates)
             {
                 if (nested == null
+                    || nested.ID == exceptTemplateId
+                    || nested.RecycledAtUtc != null
                     || nested.TemplateKind == ApplicationProfileTemplateKind.PdfForm
                     || string.IsNullOrWhiteSpace(nested.TemplateName))
                 {
@@ -187,10 +191,15 @@ public static class ApplicationProfileTemplateSaveHelper
         if (objectSpace == null || profileId == Guid.Empty)
             return names;
 
-        var fromDb = objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
+        var query = objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
             .Where(t => t.ApplicationProfileId == profileId
+                && t.RecycledAtUtc == null
                 && t.TemplateKind != ApplicationProfileTemplateKind.PdfForm
-                && t.TemplateName != null)
+                && t.TemplateName != null);
+        if (exceptTemplateId is Guid exceptId && exceptId != Guid.Empty)
+            query = query.Where(t => t.ID != exceptId);
+
+        var fromDb = query
             .Select(t => t.TemplateName)
             .ToList();
         foreach (var nestedName in fromDb)
@@ -210,9 +219,9 @@ public static class ApplicationProfileTemplateSaveHelper
     {
         var fromCollection = profile.NestedTemplates?
             .Where(t => t != null
+                && t.RecycledAtUtc == null
                 && t.TemplateKind == kind
                 && string.Equals(t.TemplateName, name, StringComparison.OrdinalIgnoreCase))
-            .OrderBy(t => t!.RecycledAtUtc != null)
             .FirstOrDefault();
         if (fromCollection != null)
             return fromCollection;
@@ -224,11 +233,10 @@ public static class ApplicationProfileTemplateSaveHelper
         var lowered = name.ToLower();
         return objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
             .Where(t => t.ApplicationProfileId == profileId
+                && t.RecycledAtUtc == null
                 && t.TemplateKind == kind
                 && t.TemplateName != null
                 && t.TemplateName.ToLower() == lowered)
-            .AsEnumerable()
-            .OrderBy(t => t.RecycledAtUtc != null)
             .FirstOrDefault();
     }
 
@@ -239,7 +247,8 @@ public static class ApplicationProfileTemplateSaveHelper
     internal static bool ShouldWriteLinkedMasterFile(
         ApplicationProfileTemplateCatalogScope catalogScope,
         bool nameIsUsedAsSharedInclude) =>
-        catalogScope != ApplicationProfileTemplateCatalogScope.ProfileSpecific
+        catalogScope is ApplicationProfileTemplateCatalogScope.Global
+            or ApplicationProfileTemplateCatalogScope.Category
         || !nameIsUsedAsSharedInclude;
 
     /// <summary>
@@ -369,4 +378,16 @@ public sealed class ApplicationProfileTemplateSaveRequest
     /// False for Create from yellow marks so a taken Word roster name becomes <c>_2</c>.
     /// </summary>
     public bool AllowOverwriteByName { get; init; } = true;
+
+    /// <summary>
+    /// Nested row whose name may be reused. Clone ignores the clonable source so the copy
+    /// can keep the name the officer typed.
+    /// </summary>
+    public Guid? UniqueNameExceptTemplateId { get; init; }
+
+    /// <summary>
+    /// User template EnsureLinked created or reused for this save.
+    /// Still unsaved when Save returns. Clone copies validated placeholders onto this instance.
+    /// </summary>
+    public UserReportTemplate? LinkedUserTemplate { get; set; }
 }

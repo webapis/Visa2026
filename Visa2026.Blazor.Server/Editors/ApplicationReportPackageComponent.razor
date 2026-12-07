@@ -37,13 +37,23 @@
                             role="tab"
                             aria-selected="@(IsThisProfilePane ? "true" : "false")"
                             class="@ThisProfilePaneTabCss"
+                            disabled="@_paneBusy"
                             @onclick="ShowThisProfilePaneAsync">
                         @FormatMsg("ApplicationReportPackage.ThisProfileTab", ThisProfileCardCount)
                     </button>
                     <button type="button"
                             role="tab"
+                            aria-selected="@(IsClonablePane ? "true" : "false")"
+                            class="@ClonablePaneTabCss"
+                            disabled="@_paneBusy"
+                            @onclick="ShowClonablePaneAsync">
+                        @FormatMsg("ApplicationReportPackage.ClonableTab", VisibleClonableEntries.Count)
+                    </button>
+                    <button type="button"
+                            role="tab"
                             aria-selected="@(IsSharedPane ? "true" : "false")"
                             class="@SharedPaneTabCss"
+                            disabled="@_paneBusy"
                             @onclick="ShowSharedPaneAsync">
                         @FormatMsg("ApplicationReportPackage.SharedTab", SharedEntries.Count)
                     </button>
@@ -71,7 +81,7 @@
                               CssClass="app-item-doc-copies__action-btn"
                               Click="@CancelPackageSelectModeAsync" />
                     }
-                    @if (IsThisProfilePane && ShowConvertEntry)
+                    @if (ShowConvertEntry && IsCatalogPane)
                     {
                         @AddExistingTemplateIconButton
                     }
@@ -145,6 +155,13 @@
         {
             <div class="app-item-doc-copies__empty" role="status">
                 <p>@Msg("ApplicationReportPackage.Empty")</p>
+            </div>
+        }
+        else if (_paneBusy)
+        {
+            <div class="resminamalar-catalog__pane-busy" role="status" aria-live="polite" aria-busy="true">
+                <span class="resminamalar-catalog__spinner" aria-hidden="true"></span>
+                <span>@_paneBusyLabel</span>
             </div>
         }
         else if (!IsCatalogPane)
@@ -227,6 +244,22 @@
                 </div>
             }
         }
+        else if (IsClonablePane)
+        {
+            <p class="resminamalar-catalog__shared-hint">@Msg("ApplicationReportPackage.ClonableHint")</p>
+            @if (VisibleClonableEntries.Count == 0)
+            {
+                <div class="app-item-doc-copies__empty" role="status">
+                    <p>@Msg("ApplicationReportPackage.ClonableEmpty")</p>
+                </div>
+            }
+            else
+            {
+                <div class="resminamalar-catalog">
+                    @RenderClonableCards()
+                </div>
+            }
+        }
         else if (IsSharedPane)
         {
             <p class="resminamalar-catalog__shared-hint">@Msg("ApplicationReportPackage.SharedHint")</p>
@@ -264,6 +297,8 @@
     @if (ApplicationProfileInstanceId != Guid.Empty && ShouldShowFooter)
     {
         <footer class="app-item-doc-copies__footer">
+            @if (ShowPackageBar)
+            {
             <div class="app-item-doc-copies__package-bar">
                 <div class="app-item-doc-copies__package-bar-main">
                     @if (_recycleBusy && _recycleBusyEntry != null)
@@ -381,18 +416,6 @@
                     }
                 </div>
             </div>
-            @if (IsCatalogPane)
-            {
-            <button type="button"
-                    class="@GearButtonCssClass"
-                    title="@GearToolTip"
-                    aria-label="@GearToolTip"
-                    aria-pressed="@ShowDetails"
-                    @onclick="ToggleDetailsAsync">
-                <svg class="cs-multi-select-popup__gear-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94L14.4 2.81a.488.488 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.488.488 0 0 0-.59.22L2.74 8.87a.488.488 0 0 0 .12.61l2.03 1.58c-.05.3-.07.63-.07.94s.02.64.07.94l-2.03 1.58a.488.488 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.488.488 0 0 0-.12-.61l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z" />
-                </svg>
-            </button>
             }
         </footer>
     }
@@ -415,6 +438,79 @@
                         OnFocusSavedTemplate="OnFocusSavedTemplateAsync" />
 }
 
+@if (_cloneSource != null)
+{
+    <div class="resminamalar-catalog__clone-backdrop" @onclick="CancelClone">
+        <div class="resminamalar-catalog__clone-dialog"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="resminamalar-clone-title"
+             @onclick:stopPropagation="true">
+            <h2 id="resminamalar-clone-title">@Msg("ApplicationReportPackage.CloneTitle")</h2>
+            <label class="resminamalar-catalog__clone-field">
+                <span>@Msg("ApplicationReportPackage.CloneName")</span>
+                <input class="resminamalar-catalog__rename-input"
+                       value="@_cloneName"
+                       disabled="@_cloneBusy"
+                       @oninput="e => _cloneName = e.Value?.ToString() ?? string.Empty" />
+            </label>
+            <div class="resminamalar-catalog__clone-field">
+                <span>@Msg("ApplicationReportPackage.SaveTo")</span>
+                <p class="resminamalar-catalog__clone-locked">@Msg("ApplicationReportPackage.CloneSaveTo")</p>
+            </div>
+            @if (_cloneViaMinistry)
+            {
+                <div class="resminamalar-catalog__clone-field">
+                    <span>@Msg("ApplicationReportPackage.ProjectContract")</span>
+                    <p class="resminamalar-catalog__clone-locked">@_cloneContract</p>
+                    <p class="resminamalar-catalog__clone-note">@Msg("ApplicationReportPackage.CloneFromCase")</p>
+                </div>
+                <div class="resminamalar-catalog__clone-field">
+                    <span>@Msg("ApplicationReportPackage.Department")</span>
+                    <p class="resminamalar-catalog__clone-locked">@_cloneDepartment</p>
+                    <p class="resminamalar-catalog__clone-note">@Msg("ApplicationReportPackage.CloneFromCase")</p>
+                </div>
+            }
+            else
+            {
+                <div class="resminamalar-catalog__clone-field">
+                    <span>@Msg("ApplicationReportPackage.MigrationService")</span>
+                    <p class="resminamalar-catalog__clone-locked">@_cloneService</p>
+                    <p class="resminamalar-catalog__clone-note">@Msg("ApplicationReportPackage.CloneFromCase")</p>
+                </div>
+            }
+            <div class="resminamalar-catalog__clone-field">
+                <span>@Msg("ApplicationReportPackage.Data")</span>
+                <p class="resminamalar-catalog__clone-locked">@_cloneData</p>
+                <p class="resminamalar-catalog__clone-note">@Msg("ApplicationReportPackage.CloneFromSource")</p>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(_cloneError))
+            {
+                <p class="app-item-doc-copies__toolbar-hint app-item-doc-copies__toolbar-hint--error" role="alert">@_cloneError</p>
+            }
+            <div class="resminamalar-catalog__clone-actions">
+                <button type="button"
+                        class="dxbl-btn dxbl-btn-link app-item-doc-copies__action-btn"
+                        disabled="@_cloneBusy"
+                        @onclick="CancelClone">
+                    @Msg("ApplicationReportPackage.PackageCancelConfirm")
+                </button>
+                <button type="button"
+                        class="dxbl-btn dxbl-btn-link app-item-doc-copies__action-btn @(_cloneBusy ? "is-busy" : null)"
+                        disabled="@_cloneBusy"
+                        aria-busy="@_cloneBusy"
+                        @onclick="ConfirmCloneAsync">
+                    @if (_cloneBusy)
+                    {
+                        <span class="resminamalar-catalog__spinner resminamalar-catalog__spinner--btn" aria-hidden="true"></span>
+                    }
+                    <span>@Msg("ApplicationReportPackage.CloneToProfile")</span>
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
     [Parameter] public Guid ApplicationProfileInstanceId { get; set; }
     [Parameter] public WordReportPackageScope PackageScope { get; set; } = WordReportPackageScope.ApplicationProfileInstance;
@@ -425,6 +521,8 @@
     [Parameter] public IReadOnlyList<ApplicationWordReportPackageCatalogEntry> RecycleBinEntries { get; set; } =
         Array.Empty<ApplicationWordReportPackageCatalogEntry>();
     [Parameter] public IReadOnlyList<ApplicationWordReportPackageCatalogEntry> SharedEntries { get; set; } =
+        Array.Empty<ApplicationWordReportPackageCatalogEntry>();
+    [Parameter] public IReadOnlyList<ApplicationWordReportPackageCatalogEntry> ClonableEntries { get; set; } =
         Array.Empty<ApplicationWordReportPackageCatalogEntry>();
     [Parameter] public bool ShowRecycleBin { get; set; }
     [Parameter] public EventCallback RefreshRequested { get; set; }
@@ -486,7 +584,7 @@
 
     private bool ShowTemplateStagingActions =>
         _canEditUserTemplates
-        && IsCatalogPane
+        && IsThisProfilePane
         && !_packageSelectMode
         && !_packageConfirmPending
         && _recycleConfirmKind == RecycleConfirmKind.None
@@ -604,7 +702,6 @@
              @onclick="() => DownloadTemplateAsync(entry)">
         @((MarkupString)DownloadTemplateIconSvg)
     </button>;
-    private bool ShowDetails;
     private bool _recycleBusy;
     private RecycleConfirmKind _recycleBusyKind = RecycleConfirmKind.None;
     private ApplicationWordReportPackageCatalogEntry? _recycleBusyEntry;
@@ -612,6 +709,18 @@
     private ApplicationWordReportPackageCatalogEntry? _recycleConfirmEntry;
     private bool _showRecycleBinPane;
     private bool _showSharedPane;
+    private bool _showClonablePane;
+    private bool _paneBusy;
+    private string _paneBusyLabel = string.Empty;
+    private ApplicationWordReportPackageCatalogEntry? _cloneSource;
+    private string _cloneName = string.Empty;
+    private string _cloneContract = string.Empty;
+    private string _cloneDepartment = string.Empty;
+    private string _cloneService = string.Empty;
+    private bool _cloneViaMinistry = true;
+    private string _cloneData = string.Empty;
+    private bool _cloneBusy;
+    private string? _cloneError;
     private bool _sharedToggleBusy;
     private string? _sharedToggleEntryKey;
     private readonly Dictionary<string, ApplicationWordReportPackageCatalogEntry> _pendingToBin =
@@ -746,11 +855,11 @@
                                 {
                                     @EditTemplateButton(entry)
                                 }
-                                @if (ShowDetails && CanDownloadTemplate(entry))
+                                @if (CanDownloadTemplate(entry))
                                 {
                                     @DownloadTemplateIconButton(entry)
                                 }
-                                @if (ShowDetails && entry.CanMoveToRecycleBin)
+                                @if (entry.CanMoveToRecycleBin)
                                 {
                                     <button type="button"
                                             class="resminamalar-catalog__recycle-btn"
@@ -795,10 +904,9 @@
                                     {
                                         <p class="app-item-doc-copies__summary">@entry.OutputFileName</p>
                                     }
-                                    @if (ShowDetails || HasInvalidPlaceholderHints(entry))
+                                    @if (!string.IsNullOrWhiteSpace(entry.ReadinessMessageKey) || entry.ReadinessHints.Count > 0)
                                     {
-                                        @if (!string.IsNullOrWhiteSpace(entry.ReadinessMessageKey)
-                                             && (ShowDetails || HasInvalidPlaceholderHints(entry)))
+                                        @if (!string.IsNullOrWhiteSpace(entry.ReadinessMessageKey))
                                         {
                                             <p class="app-item-doc-copies__hint app-item-doc-copies__hint--warning">@Msg(entry.ReadinessMessageKey)</p>
                                         }
@@ -825,7 +933,7 @@
             @foreach (var entry in VisibleSharedEntries)
             {
                 <section @key="entry.EntryKey"
-                         class="resminamalar-catalog__card app-report-package__entry"
+                         class="resminamalar-catalog__card app-report-package__entry@JustSavedClass(entry)"
                          aria-label="@entry.DisplayName">
                     <div class="resminamalar-catalog__card-head">
                         @if (IsRenaming(entry))
@@ -881,10 +989,10 @@
                             @if (CanEditTemplate(entry))
                             {
                                 @EditTemplateButton(entry)
-                                @if (CanDownloadTemplate(entry))
-                                {
-                                    @DownloadTemplateIconButton(entry)
-                                }
+                            }
+                            @if (CanDownloadTemplate(entry))
+                            {
+                                @DownloadTemplateIconButton(entry)
                             }
                             <button type="button"
                                     class="resminamalar-catalog__toggle @(entry.IsSharedIncluded ? "resminamalar-catalog__toggle--on" : "resminamalar-catalog__toggle--off")"
@@ -897,7 +1005,7 @@
                                     ? Msg("ApplicationReportPackage.SharedToggleOn")
                                     : Msg("ApplicationReportPackage.SharedToggleOff"))
                             </button>
-                            @if (ShowDetails && entry.CanMoveToRecycleBin)
+                            @if (entry.CanMoveToRecycleBin)
                             {
                                 <button type="button"
                                         class="resminamalar-catalog__recycle-btn"
@@ -936,7 +1044,7 @@
 
     private bool IsCatalogPane => !_showRecycleBinPane;
 
-    private bool IsThisProfilePane => !_showRecycleBinPane && !_showSharedPane;
+    private bool IsThisProfilePane => !_showRecycleBinPane && !_showSharedPane && !_showClonablePane;
 
     private bool CanShowApplicationForm =>
         ApplicationProfileInstanceId != Guid.Empty
@@ -959,8 +1067,10 @@
 
     private bool IsSharedPane => !_showRecycleBinPane && _showSharedPane;
 
+    private bool IsClonablePane => !_showRecycleBinPane && _showClonablePane;
+
     private bool ShowContentTabs =>
-        ShowRecycleBin || SharedEntries.Count > 0;
+        ShowRecycleBin || SharedEntries.Count > 0 || ClonableEntries.Count > 0;
 
     private string TopSelectionCss =>
         ShowContentTabs
@@ -991,7 +1101,8 @@
                 list.Add(entry);
             }
 
-            return ApplicationReportPackageCatalogSortHelper.Sort(list, _catalogSort);
+            return ApplicationReportPackageCatalogSortHelper.PinFreshClones(
+                ApplicationReportPackageCatalogSortHelper.Sort(list, _catalogSort));
         }
     }
 
@@ -1028,6 +1139,9 @@
         }
     }
 
+    private IReadOnlyList<ApplicationWordReportPackageCatalogEntry> VisibleClonableEntries =>
+        ApplicationReportPackageCatalogSortHelper.Sort(ClonableEntries, _catalogSort);
+
     private IReadOnlyList<ApplicationWordReportPackageCatalogEntry> VisibleRecycleBinEntries
     {
         get
@@ -1055,11 +1169,18 @@
         }
     }
 
+    private bool ShowPackageBar =>
+        (_recycleBusy && _recycleBusyEntry != null)
+        || (_recycleConfirmKind != RecycleConfirmKind.None && _recycleConfirmEntry != null)
+        || IsThisProfilePane
+        || ShowTemplateStagingActions
+        || !string.IsNullOrWhiteSpace(_packageStatusMessage);
+
     private bool ShouldShowFooter =>
-        _recycleBusy
+        IsCatalogPane
+        || _recycleBusy
         || _recycleConfirmKind != RecycleConfirmKind.None
-        || (IsThisProfilePane && VisibleCatalogEntries.Count > 0)
-        || (!IsCatalogPane && VisibleRecycleBinEntries.Count > 0)
+        || VisibleRecycleBinEntries.Count > 0
         || !string.IsNullOrWhiteSpace(_packageStatusMessage);
 
     private string CatalogPaneTabCss =>
@@ -1071,6 +1192,11 @@
 
     private string SharedPaneTabCss =>
         IsSharedPane
+            ? "resminamalar-catalog__pane-tab resminamalar-catalog__pane-tab--active"
+            : "resminamalar-catalog__pane-tab";
+
+    private string ClonablePaneTabCss =>
+        IsClonablePane
             ? "resminamalar-catalog__pane-tab resminamalar-catalog__pane-tab--active"
             : "resminamalar-catalog__pane-tab";
 
@@ -1402,20 +1528,25 @@
         if (string.IsNullOrWhiteSpace(_pendingSelectTemplateName))
             return;
 
-        var key = ApplicationReportPackageSelectionHelper.FindEntryKeyByName(
-                VisibleCatalogEntries,
-                _pendingSelectTemplateName)
-            ?? ApplicationReportPackageSelectionHelper.FindEntryKeyByName(
-                CatalogEntries,
-                _pendingSelectTemplateName);
+        var scope = _pendingSavedScope;
+        var list = scope switch
+        {
+            ApplicationProfileTemplateCatalogScope.Clonable => VisibleClonableEntries,
+            ApplicationProfileTemplateCatalogScope.Global
+                or ApplicationProfileTemplateCatalogScope.Category => VisibleSharedEntries,
+            _ => VisibleCatalogEntries,
+        };
+        var key = ApplicationReportPackageSelectionHelper.FindEntryKeyByName(list, _pendingSelectTemplateName)
+            ?? ApplicationReportPackageSelectionHelper.FindEntryKeyByName(CatalogEntries, _pendingSelectTemplateName);
         if (string.IsNullOrEmpty(key))
             return;
 
-        _showRecycleBinPane = false;
-        _showSharedPane = false;
-        _selectedKeys.Add(key);
+        ApplySavedTemplatePane(scope);
+        if (scope is null or ApplicationProfileTemplateCatalogScope.ProfileSpecific)
+            _selectedKeys.Add(key);
         _highlightEntryKey = key;
         _pendingSelectTemplateName = null;
+        _pendingSavedScope = null;
     }
 
     /// <summary>
@@ -1434,8 +1565,16 @@
         && _canScanTemplates
         && ApplicationProfileInstanceId != Guid.Empty;
 
-    private Task OpenConvertAsync(bool manual) =>
-        _convertDialog?.OpenAsync(ApplicationProfileInstanceId, ApplicationNumber, manual) ?? Task.CompletedTask;
+    private Task OpenConvertAsync(bool manual)
+    {
+        var scope = IsClonablePane
+            ? ApplicationProfileTemplateCatalogScope.Clonable
+            : IsSharedPane
+                ? ApplicationProfileTemplateCatalogScope.Global
+                : ApplicationProfileTemplateCatalogScope.ProfileSpecific;
+        return _convertDialog?.OpenAsync(ApplicationProfileInstanceId, ApplicationNumber, manual, scope)
+            ?? Task.CompletedTask;
+    }
 
     private bool CanReviewPlaceholders(ApplicationWordReportPackageCatalogEntry entry) =>
         ShowScanEntryVisible
@@ -1565,8 +1704,13 @@
         return Task.CompletedTask;
     }
 
-    private async Task OnConvertSavedAsync(string savedName) =>
-        await OnCatalogTemplateSavedAsync(savedName);
+    private async Task OnConvertSavedAsync(TemplateConvertDialog.TemplateConvertSavedResult saved)
+    {
+        RememberSavedTemplate(saved.Name, saved.Scope);
+        if (RefreshRequested.HasDelegate)
+            await RefreshRequested.InvokeAsync();
+        TrySelectPendingSavedTemplate();
+    }
 
     private async Task OnCatalogTemplateSavedAsync(string savedName)
     {
@@ -1576,15 +1720,33 @@
         TrySelectPendingSavedTemplate();
     }
 
-    private void RememberSavedTemplate(string savedName)
+    private ApplicationProfileTemplateCatalogScope? _pendingSavedScope;
+
+    private void RememberSavedTemplate(
+        string savedName,
+        ApplicationProfileTemplateCatalogScope? scope = null)
     {
         _pendingSelectTemplateName = string.IsNullOrWhiteSpace(savedName)
             ? null
             : savedName.Trim();
-        _showRecycleBinPane = false;
-        _showSharedPane = false;
+        _pendingSavedScope = scope;
+        ApplySavedTemplatePane(scope);
         _highlightEntryKey = null;
     }
+
+    private void ApplySavedTemplatePane(ApplicationProfileTemplateCatalogScope? scope)
+    {
+        _showRecycleBinPane = false;
+        _showClonablePane = scope == ApplicationProfileTemplateCatalogScope.Clonable;
+        _showSharedPane = scope is ApplicationProfileTemplateCatalogScope.Global
+            or ApplicationProfileTemplateCatalogScope.Category;
+    }
+
+    private string JustSavedClass(ApplicationWordReportPackageCatalogEntry entry) =>
+        !string.IsNullOrEmpty(_highlightEntryKey)
+        && string.Equals(entry.EntryKey, _highlightEntryKey, StringComparison.Ordinal)
+            ? " resminamalar-catalog__card--just-saved"
+            : string.Empty;
 
     private string EffectiveUiCulture =>
         VisaUiCultureResolver.Resolve(CultureInfoService, HttpContextAccessor.HttpContext, UiCultureName);
@@ -1596,20 +1758,6 @@
 
     private string GetSubtitle() =>
         FormatMsg("ApplicationReportPackage.SubtitleSelected", SelectedCount, VisibleCatalogEntries.Count, ApplicationNumber);
-
-    private string GearToolTip => ShowDetails
-        ? Msg("ApplicationReportPackage.Gear.HideDetails")
-        : Msg("ApplicationReportPackage.Gear.ShowDetails");
-
-    private string GearButtonCssClass => ShowDetails
-        ? "cs-multi-select-popup__gear-btn cs-multi-select-popup__gear-btn--active"
-        : "cs-multi-select-popup__gear-btn";
-
-    private Task ToggleDetailsAsync()
-    {
-        ShowDetails = !ShowDetails;
-        return Task.CompletedTask;
-    }
 
     private bool IsSelected(ApplicationWordReportPackageCatalogEntry entry) =>
         _selectedKeys.Contains(entry.EntryKey);
@@ -1706,31 +1854,327 @@
         }
     }
 
+    private RenderFragment RenderClonableCards() =>
+        @<div class="resminamalar-catalog__cards">
+            @foreach (var entry in VisibleClonableEntries)
+            {
+                <section @key="entry.EntryKey"
+                         class="@ClonableCardClass(entry)"
+                         aria-label="@entry.DisplayName">
+                    <div class="resminamalar-catalog__card-head">
+                        @if (IsRenaming(entry))
+                        {
+                            <span class="resminamalar-catalog__nav-icon @ResminamalarCatalogFormatIcons.CssClass(entry.Kind)"
+                                  aria-hidden="true">
+                                @((MarkupString)ResminamalarCatalogFormatIcons.Svg(entry.Kind))
+                            </span>
+                            <div class="resminamalar-catalog__main">
+                                <input class="resminamalar-catalog__rename-input"
+                                       @bind="_renameDraft"
+                                       @bind:event="oninput"
+                                       disabled="@_renameBusy"
+                                       aria-label="@Msg("ApplicationReportPackage.Rename")"
+                                       @onkeydown="e => OnRenameKeyDown(e, entry)" />
+                                <span class="resminamalar-catalog__summary">@FormatDataScope(entry.DataScope)</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="resminamalar-catalog__identity">
+                                <span class="resminamalar-catalog__nav-icon @ResminamalarCatalogFormatIcons.CssClass(entry.Kind)" aria-hidden="true">
+                                    @((MarkupString)ResminamalarCatalogFormatIcons.Svg(entry.Kind))
+                                </span>
+                                <span class="resminamalar-catalog__main">
+                                    <span class="resminamalar-catalog__title">@entry.DisplayName</span>
+                                    <span class="resminamalar-catalog__summary">@FormatDataScope(entry.DataScope)</span>
+                                </span>
+                            </div>
+                        }
+                        <div class="resminamalar-catalog__actions">
+                            <span class="app-report-package__readiness @GetReadinessCssClass(entry)">
+                                @ReadinessLabel(entry)
+                            </span>
+                            @if (IsInLocalFolder(entry))
+                            {
+                                <span class="resminamalar-catalog__folder-chip">@Msg("ApplicationReportPackage.EditTemplate.OnLocalFolder")</span>
+                            }
+                            @if (IsRenaming(entry))
+                            {
+                                <DxButton Text="@Msg("ApplicationReportPackage.Rename.Save")"
+                                          RenderStyle="ButtonRenderStyle.Link"
+                                          SizeMode="SizeMode.Small"
+                                          CssClass="app-item-doc-copies__action-btn"
+                                          Enabled="@(!_renameBusy)"
+                                          Click="@(() => SaveRenameAsync(entry))" />
+                                <DxButton Text="@Msg("ApplicationReportPackage.Rename.Cancel")"
+                                          RenderStyle="ButtonRenderStyle.Link"
+                                          SizeMode="SizeMode.Small"
+                                          CssClass="app-item-doc-copies__action-btn"
+                                          Enabled="@(!_renameBusy)"
+                                          Click="@CancelRename" />
+                            }
+                            else
+                            {
+                                @if (CanRenameTemplate(entry))
+                                {
+                                    @CatalogIconButton(
+                                        Msg("ApplicationReportPackage.Rename"),
+                                        !_packageBusy && !_previewBusy && !_recycleBusy && !_renameBusy && !_cloneBusy,
+                                        () => { BeginRename(entry); return Task.CompletedTask; },
+                                        RenameIconSvg)
+                                }
+                                @if (CanEditTemplate(entry))
+                                {
+                                    @EditTemplateButton(entry)
+                                }
+                                @if (CanDownloadTemplate(entry))
+                                {
+                                    @DownloadTemplateIconButton(entry)
+                                }
+                                <button type="button"
+                                        class="dxbl-btn dxbl-btn-link app-item-doc-copies__action-btn"
+                                        disabled="@(_cloneBusy || !CanCloneEntry(entry))"
+                                        title="@(CanCloneEntry(entry) ? null : ClonableBlockedTitle(entry))"
+                                        @onclick="() => BeginClone(entry)">
+                                    @Msg("ApplicationReportPackage.Clone")
+                                </button>
+                                @if (entry.CanMoveToRecycleBin)
+                                {
+                                    <button type="button"
+                                            class="resminamalar-catalog__recycle-btn"
+                                            title="@Msg("ApplicationReportPackage.MoveToRecycleBin.Tooltip")"
+                                            aria-label="@Msg("ApplicationReportPackage.MoveToRecycleBin.Tooltip")"
+                                            disabled="@(_packageBusy || _previewBusy || _recycleBusy || _cloneBusy)"
+                                            @onclick="() => BeginMoveToRecycleBinConfirm(entry)">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                            <path d="M4 7h16" />
+                                            <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                                            <path d="M6 7l1.2 13.2A1 1 0 0 0 8.2 21h7.6a1 1 0 0 0 1-.8L18 7" />
+                                            <path d="M10 11v6M14 11v6" />
+                                        </svg>
+                                    </button>
+                                }
+                            }
+                        </div>
+                    </div>
+                    @if (IsRecycleConfirmFor(entry))
+                    {
+                        @RecycleConfirmOnCard
+                    }
+                    @if (!CanCloneEntry(entry))
+                    {
+                        <div class="app-item-doc-copies__status" role="status">
+                            @if (!string.IsNullOrWhiteSpace(entry.ReadinessMessageKey))
+                            {
+                                <p class="app-item-doc-copies__hint app-item-doc-copies__hint--warning">@Msg(entry.ReadinessMessageKey)</p>
+                            }
+                            @if (entry.ReadinessHints.Count > 0)
+                            {
+                                <ul class="app-report-package__hints">
+                                    @foreach (var hint in entry.ReadinessHints)
+                                    {
+                                        <li class="app-report-package__hint">@FormatHint(hint)</li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    }
+                    @EditStatusFor(entry)
+                </section>
+            }
+        </div>;
+
+    private Task ShowClonablePaneAsync()
+    {
+        if (IsClonablePane || _paneBusy)
+            return Task.CompletedTask;
+
+        return SwitchCatalogPaneAsync(
+            () =>
+            {
+                _showRecycleBinPane = false;
+                _showSharedPane = false;
+                _showClonablePane = true;
+                _packageSelectMode = false;
+                _packageConfirmPending = false;
+                _recycleConfirmKind = RecycleConfirmKind.None;
+                _recycleConfirmEntry = null;
+            },
+            FormatMsg("ApplicationReportPackage.ClonableTab", VisibleClonableEntries.Count));
+    }
+
+    private string ClonableCardClass(ApplicationWordReportPackageCatalogEntry entry)
+    {
+        var css = "resminamalar-catalog__card app-report-package__entry";
+        if (entry.Readiness == ApplicationWordReportPackageReadinessLevel.Warning)
+            css += " app-report-package__entry--warning";
+        return css + JustSavedClass(entry);
+    }
+
+    private static bool CanCloneEntry(ApplicationWordReportPackageCatalogEntry entry) =>
+        entry.Readiness == ApplicationWordReportPackageReadinessLevel.Ready;
+
+    private string ClonableBlockedTitle(ApplicationWordReportPackageCatalogEntry entry) =>
+        string.IsNullOrWhiteSpace(entry.ReadinessMessageKey)
+            ? Msg("ApplicationReportPackage.Readiness.NotValidated")
+            : Msg(entry.ReadinessMessageKey);
+
+    private void BeginClone(ApplicationWordReportPackageCatalogEntry entry)
+    {
+        if (!CanCloneEntry(entry))
+            return;
+
+        _cloneSource = entry;
+        _cloneName = ApplicationReportPackageCatalogSortHelper.WithFreshCloneName(entry.DisplayName);
+        _cloneData = FormatDataScope(entry.DataScope);
+        _cloneError = null;
+        _cloneContract = "—";
+        _cloneDepartment = Msg("ApplicationReportPackage.CloneAllDepartments");
+        _cloneService = "—";
+        _cloneViaMinistry = true;
+        if (ApplicationProfileInstanceId == Guid.Empty)
+            return;
+
+        using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+        var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(ApplicationProfileInstanceId);
+        _cloneViaMinistry = application?.ApplicationProfile?.ProgressRoute
+            == ApplicationProfileInstanceProgressRouteKind.ViaMinistries;
+        var contract = LookupLabel(application?.ProjectContract);
+        var department = LookupLabel(application?.Department);
+        var service = LookupLabel(application?.MigrationService);
+        if (!string.IsNullOrWhiteSpace(contract))
+            _cloneContract = contract;
+        if (!string.IsNullOrWhiteSpace(department))
+            _cloneDepartment = department;
+        if (!string.IsNullOrWhiteSpace(service))
+            _cloneService = service;
+    }
+
+    private void CancelClone()
+    {
+        if (_cloneBusy)
+            return;
+        _cloneSource = null;
+        _cloneError = null;
+    }
+
+    private async Task ConfirmCloneAsync()
+    {
+        var source = _cloneSource;
+        if (source?.ApplicationProfileTemplateId is not Guid sourceId || sourceId == Guid.Empty || _cloneBusy)
+            return;
+        if (string.IsNullOrWhiteSpace(_cloneName))
+        {
+            _cloneError = Msg("ApplicationReportPackage.CloneNameRequired");
+            return;
+        }
+
+        _cloneBusy = true;
+        _cloneError = null;
+        await InvokeAsync(StateHasChanged);
+        await Task.Delay(16);
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(ApplicationProfileInstanceId)
+                ?? throw new UserFriendlyException(Msg("ApplicationReportPackage.CloneFailed"));
+            ApplicationProfileClonableTemplate.CloneOntoCase(
+                objectSpace,
+                application,
+                sourceId,
+                _cloneName);
+            objectSpace.CommitChanges();
+            _cloneSource = null;
+            _showClonablePane = false;
+            _showSharedPane = false;
+            _showRecycleBinPane = false;
+            if (RefreshRequested.HasDelegate)
+                await RefreshRequested.InvokeAsync();
+        }
+        catch (Exception ex)
+        {
+            _cloneError = ex is UserFriendlyException
+                ? ex.Message
+                : Msg("ApplicationReportPackage.CloneFailed");
+            ErrorReporter.ReportReportPackageError(
+                "Resminamalar clone onto this profile failed.",
+                ApplicationRuntimeLogCategories.ReportPackageComponent,
+                ex);
+        }
+        finally
+        {
+            _cloneBusy = false;
+        }
+    }
+
+    private static string FormatDataScope(ApplicationProfileTemplateDataScope scope) => scope switch
+    {
+        ApplicationProfileTemplateDataScope.ApplicationHeader => "Case header — one document per case",
+        ApplicationProfileTemplateDataScope.Both => "Both",
+        _ => "People — one row or document per person",
+    };
+
+    private static string LookupLabel(LookupBase? lookup)
+    {
+        if (lookup == null)
+            return string.Empty;
+        return string.IsNullOrWhiteSpace(lookup.NameTm) ? lookup.ToString() ?? string.Empty : lookup.NameTm;
+    }
+
     private Task ShowCatalogPaneAsync() => ShowThisProfilePaneAsync();
 
     private Task ShowThisProfilePaneAsync()
     {
-        _showRecycleBinPane = false;
-        _showSharedPane = false;
-        _recycleConfirmKind = RecycleConfirmKind.None;
-        _recycleConfirmEntry = null;
-        return Task.CompletedTask;
+        if (IsThisProfilePane || _paneBusy)
+            return Task.CompletedTask;
+
+        return SwitchCatalogPaneAsync(
+            () =>
+            {
+                _showRecycleBinPane = false;
+                _showSharedPane = false;
+                _showClonablePane = false;
+                _recycleConfirmKind = RecycleConfirmKind.None;
+                _recycleConfirmEntry = null;
+            },
+            FormatMsg("ApplicationReportPackage.ThisProfileTab", ThisProfileCardCount));
     }
 
     private Task ShowSharedPaneAsync()
     {
-        _showRecycleBinPane = false;
-        _showSharedPane = true;
-        _packageSelectMode = false;
-        _packageConfirmPending = false;
-        _recycleConfirmKind = RecycleConfirmKind.None;
-        _recycleConfirmEntry = null;
-        return Task.CompletedTask;
+        if (IsSharedPane || _paneBusy)
+            return Task.CompletedTask;
+
+        return SwitchCatalogPaneAsync(
+            () =>
+            {
+                _showRecycleBinPane = false;
+                _showSharedPane = true;
+                _showClonablePane = false;
+                _packageSelectMode = false;
+                _packageConfirmPending = false;
+                _recycleConfirmKind = RecycleConfirmKind.None;
+                _recycleConfirmEntry = null;
+            },
+            FormatMsg("ApplicationReportPackage.SharedTab", SharedEntries.Count));
+    }
+
+    private async Task SwitchCatalogPaneAsync(Action apply, string paneLabel)
+    {
+        apply();
+        _paneBusy = true;
+        _paneBusyLabel = VisaUiMessages.Format(
+            "ApplicationProfileInstance.Workspace.OpeningTab",
+            paneLabel);
+        await InvokeAsync(StateHasChanged);
+        await Task.Delay(16);
+        _paneBusy = false;
     }
 
     private Task ShowRecycleBinPaneAsync()
     {
         _showRecycleBinPane = true;
+        _showClonablePane = false;
         _packageSelectMode = false;
         _packageConfirmPending = false;
         _recycleConfirmKind = RecycleConfirmKind.None;
@@ -1947,7 +2391,10 @@
         bool stayOnRecycleBin,
         bool purge = false)
     {
-        if (entry?.ApplicationProfileTemplateId is not Guid templateId || templateId == Guid.Empty)
+        var templateId = entry?.ApplicationProfileTemplateId ?? Guid.Empty;
+        var hasNestedId = templateId != Guid.Empty;
+        var recycleSharedMaster = !purge && entry != null && IsSharedLibraryMaster(entry);
+        if (!hasNestedId && !recycleSharedMaster)
         {
             _recycleConfirmKind = RecycleConfirmKind.None;
             _recycleConfirmEntry = null;
@@ -1968,7 +2415,30 @@
         try
         {
             using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileTemplate>();
-            var template = ApplicationProfileNestedTemplateCatalogHelper.LoadProfileTemplate(objectSpace, templateId);
+            ApplicationProfileTemplate? template = null;
+            if (hasNestedId)
+                template = ApplicationProfileNestedTemplateCatalogHelper.LoadProfileTemplate(objectSpace, templateId);
+            else if (recycleSharedMaster)
+            {
+                var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(ApplicationProfileInstanceId);
+                var profile = application?.ApplicationProfile;
+                if (profile != null)
+                {
+                    template = ApplicationProfileSharedTemplateIncludeHelper.RecycleLibraryMaster(
+                        objectSpace,
+                        profile,
+                        entry!.DisplayName,
+                        entry.Kind == ApplicationWordReportPackageEntryKind.UserExcel
+                            ? ApplicationProfileTemplateKind.Excel
+                            : ApplicationProfileTemplateKind.Word,
+                        entry.SortOrder,
+                        entry.CatalogScope,
+                        entry.DataScope,
+                        entry.CategoryKey,
+                        SecuritySystem.CurrentUserName);
+                }
+            }
+
             if (template == null)
             {
                 _recycleConfirmKind = RecycleConfirmKind.None;
@@ -1980,7 +2450,7 @@
 
             if (purge)
                 ApplicationProfileTemplateRecycleBin.Purge(objectSpace, template);
-            else
+            else if (hasNestedId)
             {
                 mutate(template);
                 objectSpace.SetModified(template);
@@ -2069,8 +2539,8 @@
     private bool HasCardDetails(ApplicationWordReportPackageCatalogEntry entry) =>
         (!UseInlinePreview && !string.IsNullOrWhiteSpace(entry.OutputFileName))
         || HasInvalidPlaceholderHints(entry)
-        || (ShowDetails
-            && (!string.IsNullOrWhiteSpace(entry.ReadinessMessageKey) || entry.ReadinessHints.Count > 0));
+        || !string.IsNullOrWhiteSpace(entry.ReadinessMessageKey)
+        || entry.ReadinessHints.Count > 0;
 
     private static bool HasInvalidPlaceholderHints(ApplicationWordReportPackageCatalogEntry entry) =>
         entry.ReadinessHints.Any(hint =>
@@ -2079,21 +2549,20 @@
                 ApplicationWordReportPackageReadinessEvaluator.InvalidPlaceholderHintKey,
                 StringComparison.Ordinal));
 
-    private IReadOnlyList<ApplicationWordReportPackageReadinessHint> VisibleReadinessHints(
+    private static IReadOnlyList<ApplicationWordReportPackageReadinessHint> VisibleReadinessHints(
         ApplicationWordReportPackageCatalogEntry entry) =>
-        ShowDetails
-            ? entry.ReadinessHints
-            : entry.ReadinessHints
-                .Where(hint => string.Equals(
-                    hint.MessageKey,
-                    ApplicationWordReportPackageReadinessEvaluator.InvalidPlaceholderHintKey,
-                    StringComparison.Ordinal))
-                .ToList();
+        entry.ReadinessHints;
 
     private bool CanRenameTemplate(ApplicationWordReportPackageCatalogEntry entry) =>
-        entry.ApplicationProfileTemplateId is Guid templateId
-        && templateId != Guid.Empty
-        && entry.RecycledAtUtc == null;
+        entry.RecycledAtUtc == null
+        && ((entry.ApplicationProfileTemplateId is Guid templateId && templateId != Guid.Empty)
+            || IsSharedLibraryMaster(entry));
+
+    private static bool IsSharedLibraryMaster(ApplicationWordReportPackageCatalogEntry entry) =>
+        entry.UserReportTemplateId is Guid userId
+        && userId != Guid.Empty
+        && (entry.ApplicationProfileTemplateId is not Guid nestedId || nestedId == Guid.Empty)
+        && ApplicationProfileWizardTemplateScopeHelper.IsShared(entry.CatalogScope);
 
     private bool IsRenaming(ApplicationWordReportPackageCatalogEntry entry) =>
         _renameEntryKey != null
@@ -2128,7 +2597,10 @@
 
     private async Task SaveRenameAsync(ApplicationWordReportPackageCatalogEntry entry)
     {
-        if (_renameBusy || entry.ApplicationProfileTemplateId is not Guid templateId || templateId == Guid.Empty)
+        var templateId = entry.ApplicationProfileTemplateId ?? Guid.Empty;
+        var hasNestedId = templateId != Guid.Empty;
+        var sharedMasterId = IsSharedLibraryMaster(entry) ? entry.UserReportTemplateId : null;
+        if (_renameBusy || (!hasNestedId && sharedMasterId is not Guid))
             return;
 
         _renameBusy = true;
@@ -2137,17 +2609,26 @@
         {
             await InvokeAsync(StateHasChanged);
             using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileTemplate>();
-            var template = ApplicationProfileNestedTemplateCatalogHelper.LoadProfileTemplate(objectSpace, templateId);
-            if (template == null)
+            string savedName;
+            if (hasNestedId)
             {
-                _packageStatusMessage = Msg("ApplicationReportPackage.Rename.Failed");
-                _packageStatusIsError = true;
-                return;
-            }
+                var template = ApplicationProfileNestedTemplateCatalogHelper.LoadProfileTemplate(objectSpace, templateId);
+                if (template == null)
+                {
+                    _packageStatusMessage = Msg("ApplicationReportPackage.Rename.Failed");
+                    _packageStatusIsError = true;
+                    return;
+                }
 
-            ApplicationProfileTemplateRename.Rename(objectSpace, template, _renameDraft);
+                ApplicationProfileTemplateRename.Rename(objectSpace, template, _renameDraft);
+                savedName = template.TemplateName?.Trim() ?? _renameDraft.Trim();
+            }
+            else
+            {
+                ApplicationProfileTemplateRename.RenameSharedMaster(objectSpace, sharedMasterId!.Value, _renameDraft);
+                savedName = _renameDraft.Trim();
+            }
             objectSpace.CommitChanges();
-            var savedName = template.TemplateName?.Trim() ?? _renameDraft.Trim();
             CancelRename();
             if (RefreshRequested.HasDelegate)
                 await RefreshRequested.InvokeAsync();
@@ -2491,6 +2972,9 @@
         {
             css += " resminamalar-catalog__card--just-saved";
         }
+
+        if (ApplicationReportPackageCatalogSortHelper.IsFreshCloneName(entry.DisplayName))
+            css += " resminamalar-catalog__card--fresh-clone";
 
         return css;
     }

@@ -1673,6 +1673,114 @@
     "tk-TM": "Umumy ({0})",
     "ru-RU": "Общие ({0})"
   },
+  "ApplicationReportPackage.ClonableTab": {
+    "en": "Clonable ({0})",
+    "tr-TR": "Kopyalanabilir ({0})",
+    "tk-TM": "Göçürilýän ({0})",
+    "ru-RU": "Копируемые ({0})"
+  },
+  "ApplicationReportPackage.ClonableHint": {
+    "en": "Available on this application type only. Clone onto this case.",
+    "tr-TR": "Yalnız bu başvuru türünde görünür. Bu davaya kopyalayın.",
+    "tk-TM": "Diňe şu ýüztutma görnüşinde görünýär. Şu ýüztutma göçüriň.",
+    "ru-RU": "Видно только для этого типа заявления. Скопируйте в это дело."
+  },
+  "ApplicationReportPackage.ClonableEmpty": {
+    "en": "No clonable templates for this application type.",
+    "tr-TR": "Bu başvuru türü için kopyalanabilir şablon yok.",
+    "tk-TM": "Bu ýüztutma görnüşi üçin göçürilýän şablon ýok.",
+    "ru-RU": "Для этого типа заявления нет копируемых шаблонов."
+  },
+  "ApplicationReportPackage.Clone": {
+    "en": "Clone",
+    "tr-TR": "Kopyala",
+    "tk-TM": "Göçür",
+    "ru-RU": "Копировать"
+  },
+  "ApplicationReportPackage.CloneTitle": {
+    "en": "Clone template",
+    "tr-TR": "Şablonu kopyala",
+    "tk-TM": "Şablony göçür",
+    "ru-RU": "Копировать шаблон"
+  },
+  "ApplicationReportPackage.CloneName": {
+    "en": "Template name",
+    "tr-TR": "Şablon adı",
+    "tk-TM": "Şablonyň ady",
+    "ru-RU": "Имя шаблона"
+  },
+  "ApplicationReportPackage.CloneNameRequired": {
+    "en": "Enter a template name.",
+    "tr-TR": "Şablon adı girin.",
+    "tk-TM": "Şablonyň adyny ýazyň.",
+    "ru-RU": "Введите имя шаблона."
+  },
+  "ApplicationReportPackage.CloneToProfile": {
+    "en": "Clone to this profile",
+    "tr-TR": "Bu profile kopyala",
+    "tk-TM": "Şu profilde göçür",
+    "ru-RU": "Копировать в этот профиль"
+  },
+  "ApplicationReportPackage.CloneSaveTo": {
+    "en": "This profile only",
+    "tr-TR": "Yalnız bu profil",
+    "tk-TM": "Diňe şu profil",
+    "ru-RU": "Только этот профиль"
+  },
+  "ApplicationReportPackage.CloneFromCase": {
+    "en": "From this case",
+    "tr-TR": "Bu davadan",
+    "tk-TM": "Şu ýüztutmadan",
+    "ru-RU": "Из этого дела"
+  },
+  "ApplicationReportPackage.CloneFromSource": {
+    "en": "From the cloned template",
+    "tr-TR": "Kopyalanan şablondan",
+    "tk-TM": "Göçürilýän şablondan",
+    "ru-RU": "Из копируемого шаблона"
+  },
+  "ApplicationReportPackage.CloneAllDepartments": {
+    "en": "All departments",
+    "tr-TR": "Tüm bölümler",
+    "tk-TM": "Ähli bölümler",
+    "ru-RU": "Все отделы"
+  },
+  "ApplicationReportPackage.CloneFailed": {
+    "en": "Could not clone the template.",
+    "tr-TR": "Şablon kopyalanamadı.",
+    "tk-TM": "Şablony göçürip bolmady.",
+    "ru-RU": "Не удалось скопировать шаблон."
+  },
+  "ApplicationReportPackage.SaveTo": {
+    "en": "Save to",
+    "tr-TR": "Kaydet",
+    "tk-TM": "Ýatda sakla",
+    "ru-RU": "Сохранить в"
+  },
+  "ApplicationReportPackage.ProjectContract": {
+    "en": "Project contract",
+    "tr-TR": "Proje sözleşmesi",
+    "tk-TM": "Taslama şertnamasy",
+    "ru-RU": "Контракт проекта"
+  },
+  "ApplicationReportPackage.Department": {
+    "en": "Department",
+    "tr-TR": "Bölüm",
+    "tk-TM": "Bölüm",
+    "ru-RU": "Отдел"
+  },
+  "ApplicationReportPackage.MigrationService": {
+    "en": "Migration service",
+    "tr-TR": "Göç hizmeti",
+    "tk-TM": "Migrasiýa gullugy",
+    "ru-RU": "Миграционная служба"
+  },
+  "ApplicationReportPackage.Data": {
+    "en": "Data",
+    "tr-TR": "Veri",
+    "tk-TM": "Maglumat",
+    "ru-RU": "Данные"
+  },
   "ApplicationReportPackage.SharedChip": {
     "en": "SHARED",
     "tr-TR": "ORTAK",

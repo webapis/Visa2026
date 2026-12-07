@@ -358,6 +358,7 @@ public sealed class ApplicationProfileOverviewQueryService : IApplicationProfile
     {
         ApplicationProfileTemplateCatalogScope.Category => "Shared",
         ApplicationProfileTemplateCatalogScope.Global => "Shared",
+        ApplicationProfileTemplateCatalogScope.Clonable => "Clonable",
         _ => "Profile-specific",
     };
 

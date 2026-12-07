@@ -167,6 +167,12 @@ public class ApplicationProfileTemplateSaveHelperTests
         Assert.False(ApplicationProfileTemplateSaveHelper.ShouldWriteLinkedMasterFile(
             ApplicationProfileTemplateCatalogScope.ProfileSpecific,
             nameIsUsedAsSharedInclude: true));
+        Assert.True(ApplicationProfileTemplateSaveHelper.ShouldWriteLinkedMasterFile(
+            ApplicationProfileTemplateCatalogScope.Clonable,
+            nameIsUsedAsSharedInclude: false));
+        Assert.False(ApplicationProfileTemplateSaveHelper.ShouldWriteLinkedMasterFile(
+            ApplicationProfileTemplateCatalogScope.Clonable,
+            nameIsUsedAsSharedInclude: true));
     }
 
     [Fact]

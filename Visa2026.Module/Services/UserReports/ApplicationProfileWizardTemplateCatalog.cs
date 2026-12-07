@@ -58,8 +58,8 @@ public static class ApplicationProfileWizardTemplateCatalog
     {
         ArgumentNullException.ThrowIfNull(objectSpace);
 
+        var fileMeta = LoadFileMeta(objectSpace);
         var templates = objectSpace.GetObjectsQuery<UserReportTemplate>()
-            .Include(t => t.TemplateFile)
             .Include(t => t.ApplicableTypeLinks)
                 .ThenInclude(l => l.ApplicationType)
             .Include(t => t.ApplicableGroupLinks)
@@ -68,7 +68,6 @@ public static class ApplicationProfileWizardTemplateCatalog
                         .ThenInclude(m => m.ApplicationType)
             .Where(t => t.IsActive)
             .AsEnumerable()
-            .Where(t => t.GetEffectiveOutputFormat() is TemplateOutputFormat.Word or TemplateOutputFormat.Excel)
             .ToList();
 
         var privateBackingNames = LoadProfilePrivateBackingNames(objectSpace);
@@ -77,7 +76,8 @@ public static class ApplicationProfileWizardTemplateCatalog
 
         foreach (var template in templates)
         {
-            var row = ToRow(template);
+            fileMeta.TryGetValue(template.ID, out var file);
+            var row = ToRow(template, file.FileName, file.Size);
             if (IsProfileSpecificUploadOnly(row.Name))
                 continue;
             if (privateBackingNames.Contains(row.Name))
@@ -130,7 +130,8 @@ public static class ApplicationProfileWizardTemplateCatalog
             if (string.IsNullOrWhiteSpace(row.Name))
                 continue;
             var name = row.Name.Trim();
-            if (row.Scope == ApplicationProfileTemplateCatalogScope.ProfileSpecific)
+            if (row.Scope is ApplicationProfileTemplateCatalogScope.ProfileSpecific
+                or ApplicationProfileTemplateCatalogScope.Clonable)
                 specific.Add(name);
             else
                 shared.Add(name);
@@ -160,6 +161,7 @@ public static class ApplicationProfileWizardTemplateCatalog
         var lowered = name.Trim().ToLowerInvariant();
         return objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
             .Any(t => t.ID != exceptNestedId
+                && t.RecycledAtUtc == null
                 && t.CatalogScope != ApplicationProfileTemplateCatalogScope.ProfileSpecific
                 && t.TemplateKind != ApplicationProfileTemplateKind.PdfForm
                 && t.TemplateName != null
@@ -241,7 +243,24 @@ public static class ApplicationProfileWizardTemplateCatalog
             _ => UserReportBoType.ApplicationItem,
         };
 
-    private static CatalogRow ToRow(UserReportTemplate template)
+    /// <summary>
+    /// File name and size only. Selecting <see cref="FileData.Content"/> pulls every Word/Excel blob.
+    /// </summary>
+    private static Dictionary<Guid, (string? FileName, int Size)> LoadFileMeta(IObjectSpace objectSpace)
+    {
+        var rows = objectSpace.GetObjectsQuery<UserReportTemplate>()
+            .Where(t => t.IsActive && t.TemplateFile != null)
+            .Select(t => new
+            {
+                t.ID,
+                FileName = t.TemplateFile!.FileName,
+                Size = t.TemplateFile.Size,
+            })
+            .ToList();
+        return rows.ToDictionary(row => row.ID, row => (row.FileName, row.Size));
+    }
+
+    private static CatalogRow ToRow(UserReportTemplate template, string? fileName, int fileSize)
     {
         var typeLinks = template.ApplicableTypeLinks?
             .Where(l => l.ApplicationTypeId != Guid.Empty || l.ApplicationType != null)
@@ -255,11 +274,10 @@ public static class ApplicationProfileWizardTemplateCatalog
             ? Array.Empty<string>()
             : DeriveCategoryKeys(typeLinks, groupLinks);
 
-        var size = template.TemplateFile?.Size
-            ?? template.TemplateFile?.Content?.Length
-            ?? 0L;
-        var fileName = template.TemplateFile?.FileName;
-        var kind = template.GetEffectiveOutputFormat() == TemplateOutputFormat.Excel
+        var kind = template.TemplateOutputFormat == TemplateOutputFormat.Excel
+            || (!string.IsNullOrEmpty(fileName)
+                && (fileName.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase)
+                    || fileName.EndsWith(".xlsm", StringComparison.OrdinalIgnoreCase)))
             ? ApplicationProfileTemplateKind.Excel
             : ApplicationProfileTemplateKind.Word;
 
@@ -275,7 +293,7 @@ public static class ApplicationProfileWizardTemplateCatalog
             DataScope = DataScopeFromRootBo(template.RootBoType),
             CategoryKeys = categoryKeys,
             FileLabel = string.IsNullOrWhiteSpace(fileName) ? null : fileName,
-            FileSizeBytes = size,
+            FileSizeBytes = fileSize,
         };
     }
 

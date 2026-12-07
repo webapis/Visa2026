@@ -81,9 +81,11 @@ public class ApplicationProfileWizardTemplateCatalogTests
             ("FORMA 16", ApplicationProfileTemplateCatalogScope.Global),
             ("FORMA 16", ApplicationProfileTemplateCatalogScope.ProfileSpecific),
             ("SANAW-HASABA ALMAK", ApplicationProfileTemplateCatalogScope.Category),
+            ("ÇAKYLYK SANAWY", ApplicationProfileTemplateCatalogScope.Clonable),
         ]);
 
         Assert.Contains("YUZTUTMA-HASAPDAN ÇYKARMAK_2", names);
+        Assert.Contains("ÇAKYLYK SANAWY", names);
         Assert.DoesNotContain("FORMA 16", names);
         Assert.DoesNotContain("SANAW-HASABA ALMAK", names);
     }

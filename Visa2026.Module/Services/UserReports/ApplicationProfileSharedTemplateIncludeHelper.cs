@@ -81,6 +81,42 @@ public static class ApplicationProfileSharedTemplateIncludeHelper
         return template;
     }
 
+    /// <summary>
+    /// Shared-tab Delete. A library master with no nested row on this profile is attached, then recycled,
+    /// so it leaves the Shared list and can be restored from Recycle Bin.
+    /// </summary>
+    public static ApplicationProfileTemplate RecycleLibraryMaster(
+        IObjectSpace objectSpace,
+        ApplicationProfile profile,
+        string? name,
+        ApplicationProfileTemplateKind kind,
+        int sortOrder,
+        ApplicationProfileTemplateCatalogScope scope,
+        ApplicationProfileTemplateDataScope dataScope,
+        string? categoryKey,
+        string? userName)
+    {
+        var live = FindLiveInclude(objectSpace, profile, name);
+        if (live != null && !ShowsSharedChip(live.CatalogScope))
+            live = null;
+        if (live == null)
+        {
+            live = Include(
+                objectSpace,
+                profile,
+                name,
+                kind,
+                sortOrder,
+                scope,
+                dataScope,
+                categoryKey);
+        }
+
+        if (live.RecycledAtUtc == null)
+            ApplicationProfileTemplateRecycleBin.Recycle(live, userName);
+        return live;
+    }
+
     public static void Exclude(
         IObjectSpace objectSpace,
         ApplicationProfile profile,

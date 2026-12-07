@@ -356,6 +356,16 @@ button.cw-person:focus-visible {
 .cw-case-right .resminamalar-catalog__card-head:has(.resminamalar-catalog__preview-hit) .resminamalar-catalog__actions {
   padding: 6px 0;
 }
+.cw-case-right .resminamalar-catalog__identity {
+  gap: 8px;
+  padding: 6px 8px;
+}
+.cw-case-right .resminamalar-catalog__card-head:has(.resminamalar-catalog__identity) {
+  padding: 0 8px 0 0;
+}
+.cw-case-right .resminamalar-catalog__card-head:has(.resminamalar-catalog__identity) .resminamalar-catalog__actions {
+  padding: 6px 0;
+}
 .cw-case-right .resminamalar-catalog__nav-icon {
   width: 34px;
   height: 34px;
@@ -389,6 +399,10 @@ button.cw-person:focus-visible {
   height: 100% !important;
   max-height: none !important;
   min-height: 0 !important;
+}
+.cw-case-right__body .ct-resmi-main > .app-report-package.app-item-doc-copies {
+  height: auto !important;
+  max-height: 100%;
 }
 .cw-case-right__body .ct-resmi-page .app-item-doc-copies__body,
 .cw-case-right__body .dc-page .app-item-doc-copies__body {
@@ -2210,11 +2224,31 @@ select.cw-summary-field__input option {
   border: 1px solid var(--os-line);
   box-shadow: var(--os-shadow);
 }
+.cw-case-right__body > .cw-tab-loading,
+.cw-tab-loading--flow {
+  position: relative;
+  inset: auto;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 240px;
+}
 .cw-tab-loading__label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: 0.82rem;
   font-weight: 650;
   color: var(--os-ink);
   margin-bottom: 10px;
+}
+.cw-tab-loading__spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--os-line);
+  border-top-color: var(--os-accent);
+  border-radius: 50%;
+  animation: cw-advance-spin 0.7s linear infinite;
+  flex: 0 0 auto;
 }
 .cw-tab-loading__track {
   height: 8px;
@@ -4378,6 +4412,23 @@ select.cw-summary-field__input option {
   margin: 0 0 12px;
   color: #b91c1c;
   font-size: 0.84rem;
+}
+.cw-prompts__group {
+  margin: 0 0 18px;
+}
+.cw-prompts__group h2 {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--os-muted);
+}
+.cw-prompts__empty {
+  margin: 0;
+  color: var(--os-muted);
+  font-size: 0.84rem;
+  line-height: 1.4;
 }
 .cw-prompts__list {
   display: grid;

@@ -1767,6 +1767,24 @@
     "tk-TM": "Görkezmäni göçürip alyň. Şol faýly we sary belgili Word ýa-da Excel faýlyňyzy goşuň, soň aşakdaky sözlemi söhbede goýuň. Habarsyz söhbet faýllary hasaba almaýar. Gaýdyp gelen faýly Add existing template bilen ýükläň we Data bahasyny kartadaky ýaly saýlaň.",
     "ru-RU": "Скачайте подсказку. Приложите этот файл и жёлтый Word или Excel, затем вставьте в чат фразу ниже. Чат без сообщения игнорирует файлы. Загрузите полученный файл через Add existing template и выберите Data как на карточке."
   },
+  "ApplicationProfileInstance.TemplatePrompts.Shared": {
+    "en-US": "Shared templates",
+    "tr-TR": "Paylaşılan şablonlar",
+    "tk-TM": "Paýlaşylýan şablonlar",
+    "ru-RU": "Общие шаблоны"
+  },
+  "ApplicationProfileInstance.TemplatePrompts.NoneForProfile": {
+    "en-US": "This application type has no prompts yet.",
+    "tr-TR": "Bu başvuru türü için henüz yönerge yok.",
+    "tk-TM": "Bu ýüztutma görnüşi üçin entek görkezme ýok.",
+    "ru-RU": "Для этого вида заявления пока нет подсказок."
+  },
+  "ApplicationProfileInstance.TemplatePrompts.NoneShared": {
+    "en-US": "No shared template prompts yet.",
+    "tr-TR": "Paylaşılan şablon yönergesi henüz yok.",
+    "tk-TM": "Paýlaşylýan şablon görkezmesi entek ýok.",
+    "ru-RU": "Подсказок для общих шаблонов пока нет."
+  },
   "ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation": {
     "en-US": "Employee invitation letter. These prompts list only number, date, urgency, visa period, visa category, person count, company, signatory, and representative. A stay such as 30 (otuz) gün is the visa period.",
     "tr-TR": "Çalışan davet mektubu. Bu yönergeler yalnızca numara, tarih, aciliyet, vize süresi, vize kategorisi, kişi sayısı, şirket, imza yetkilisi ve temsilciyi listeler. 30 (otuz) gün gibi bir süre vize süresidir.",

@@ -21,6 +21,16 @@ public class ApplicationProfileNestedTemplateCatalogHelperTests
     }
 
     [Fact]
+    public void IsVisibleForInstance_Clonable_StaysOffTheCaseCatalog()
+    {
+        var template = ProfileTemplate();
+        template.CatalogScope = ApplicationProfileTemplateCatalogScope.Clonable;
+        var app = ViaMinistryApp(new ProjectContract { ID = Guid.NewGuid() });
+
+        Assert.False(ApplicationProfileNestedTemplateCatalogHelper.IsVisibleForInstance(template, app));
+    }
+
+    [Fact]
     public void IsVisibleForInstance_ViaMinistry_MatchesProjectContract()
     {
         var contract = new ProjectContract { ID = Guid.NewGuid() };

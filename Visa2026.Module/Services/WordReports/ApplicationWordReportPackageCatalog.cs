@@ -82,6 +82,10 @@ public sealed class ApplicationWordReportPackageCatalog
     public IReadOnlyList<ApplicationWordReportPackageCatalogEntry> SharedEntries { get; init; } =
         Array.Empty<ApplicationWordReportPackageCatalogEntry>();
 
+    /// <summary>Clonable library for this application profile. Same list on every case of the profile.</summary>
+    public IReadOnlyList<ApplicationWordReportPackageCatalogEntry> ClonableEntries { get; init; } =
+        Array.Empty<ApplicationWordReportPackageCatalogEntry>();
+
     /// <summary>
     /// Instance is bound to an Application Profile. Use This profile / Shared tabs
     /// even when This profile is empty; do not dump the seeded library as a flat list.
@@ -133,6 +137,7 @@ public sealed class ApplicationWordReportPackageCatalogService
                 Entries = entries,
                 RecycleBinEntries = recycleBin,
                 SharedEntries = BuildSharedLibraryEntries(objectSpace, entries, recycleBin),
+                ClonableEntries = BuildClonableEntries(objectSpace, application),
                 HasProfileNestedCatalog = true,
             };
         }
@@ -149,12 +154,23 @@ public sealed class ApplicationWordReportPackageCatalogService
             {
                 var loadedTemplate = objectSpace.GetObjectsQuery<UserReportTemplate>()
                     .Include(t => t.Placeholders)
-                    .Include(t => t.TemplateFile)
                     .FirstOrDefault(t => t.ID == template.ID)
                     ?? template;
+                var fileSizes = ApplicationProfileNestedTemplateCatalogHelper.ReadStoredFileSizes(
+                    objectSpace,
+                    ApplicationProfileNestedTemplateCatalogHelper.TryFileDataId(
+                        objectSpace,
+                        loadedTemplate,
+                        nameof(UserReportTemplate.TemplateFile)) is Guid fileId
+                        ? new[] { fileId }
+                        : Array.Empty<Guid>());
+                var hasFile = fileSizes.Values.Any(size => size > 0);
 
-                var (level, messageKey) = ApplicationWordReportPackageReadinessEvaluator.EvaluateUserTemplate(
-                    objectSpace, application, loadedTemplate, selectedItems);
+                var (level, messageKey) = hasFile
+                    ? ApplicationWordReportPackageReadinessEvaluator.EvaluateUserTemplate(
+                        objectSpace, application, loadedTemplate, selectedItems, requireLoadedTemplateFile: false)
+                    : (ApplicationWordReportPackageReadinessLevel.Warning,
+                        "ApplicationReportPackage.Readiness.NoTemplateFile");
                 var dryRunHints = ApplicationWordReportPackageDryRunEvaluator.CollectUserTemplateHints(
                     objectSpace, application, loadedTemplate, selectedItems);
                 (level, messageKey) = ApplicationWordReportPackageReadinessEvaluator.ApplyDryRunHints(
@@ -164,10 +180,10 @@ public sealed class ApplicationWordReportPackageCatalogService
                 {
                     EntryKey = BuildUserEntryKey(template),
                     DisplayName = template.TemplateName ?? string.Empty,
-                    OutputFileName = template.GetEffectiveOutputFormat() == TemplateOutputFormat.Excel
+                    OutputFileName = template.TemplateOutputFormat == TemplateOutputFormat.Excel
                         ? ZipEntryFileNameSanitizer.BuildReportEntryName(template.TemplateName, ".xlsx")
                         : ZipEntryFileNameSanitizer.BuildReportEntryName(template.TemplateName, ".docx"),
-                    Kind = template.GetEffectiveOutputFormat() == TemplateOutputFormat.Excel
+                    Kind = template.TemplateOutputFormat == TemplateOutputFormat.Excel
                         ? ApplicationWordReportPackageEntryKind.UserExcel
                         : ApplicationWordReportPackageEntryKind.UserWord,
                     Readiness = level,
@@ -201,6 +217,9 @@ public sealed class ApplicationWordReportPackageCatalogService
         var userByName = ApplicationProfileNestedTemplateCatalogHelper.LoadActiveUserTemplatesByName(
             objectSpace,
             profileTemplates.Select(template => template.TemplateName));
+        var fileSizes = ApplicationProfileNestedTemplateCatalogHelper.ReadStoredFileSizes(
+            objectSpace,
+            CollectCatalogFileIds(objectSpace, profileTemplates, userByName));
 
         foreach (var profileTemplate in profileTemplates)
         {
@@ -212,9 +231,12 @@ public sealed class ApplicationWordReportPackageCatalogService
             var (level, messageKey) = EvaluateProfileTemplateReadiness(
                 objectSpace,
                 application,
-                profileTemplate,
                 userTemplate,
-                selectedItems);
+                selectedItems,
+                FileSize(fileSizes, objectSpace, profileTemplate, nameof(ApplicationProfileTemplate.TemplateFile)),
+                userTemplate == null
+                    ? 0
+                    : FileSize(fileSizes, objectSpace, userTemplate, nameof(UserReportTemplate.TemplateFile)));
 
             var dryRunHints = userTemplate != null
                 ? ApplicationWordReportPackageDryRunEvaluator.CollectUserTemplateHints(
@@ -255,6 +277,67 @@ public sealed class ApplicationWordReportPackageCatalogService
                     profileTemplate.CatalogScope),
             };
         }
+    }
+
+    private IReadOnlyList<ApplicationWordReportPackageCatalogEntry> BuildClonableEntries(
+        IObjectSpace objectSpace,
+        ApplicationProfileInstance application)
+    {
+        var templates = ApplicationProfileNestedTemplateCatalogHelper.GetClonableTemplates(application, objectSpace);
+        if (templates.Count == 0)
+            return Array.Empty<ApplicationWordReportPackageCatalogEntry>();
+
+        var userByName = ApplicationProfileNestedTemplateCatalogHelper.LoadActiveUserTemplatesByName(
+            objectSpace,
+            templates.Select(template => template.TemplateName));
+        var fileSizes = ApplicationProfileNestedTemplateCatalogHelper.ReadStoredFileSizes(
+            objectSpace,
+            CollectCatalogFileIds(objectSpace, templates, userByName));
+        var list = new List<ApplicationWordReportPackageCatalogEntry>(templates.Count);
+        foreach (var profileTemplate in templates)
+        {
+            userByName.TryGetValue(profileTemplate.TemplateName ?? string.Empty, out var nameMatches);
+            var userTemplate = ApplicationProfileNestedTemplateCatalogHelper.PickMergeTemplate(
+                nameMatches,
+                profileTemplate.TemplateKind);
+            var (level, messageKey) = EvaluateClonableReadiness(
+                userTemplate,
+                FileSize(fileSizes, objectSpace, profileTemplate, nameof(ApplicationProfileTemplate.TemplateFile)),
+                userTemplate == null
+                    ? 0
+                    : FileSize(fileSizes, objectSpace, userTemplate, nameof(UserReportTemplate.TemplateFile)));
+            list.Add(new ApplicationWordReportPackageCatalogEntry
+            {
+                EntryKey = ApplicationProfileNestedTemplateCatalogHelper.BuildEntryKey(profileTemplate),
+                DisplayName = profileTemplate.TemplateName ?? string.Empty,
+                OutputFileName = ApplicationProfileNestedTemplateCatalogHelper.ResolveOutputFileName(
+                    profileTemplate,
+                    userTemplate),
+                Kind = ApplicationProfileNestedTemplateCatalogHelper.ResolveEntryKind(
+                    profileTemplate,
+                    userTemplate),
+                Readiness = level,
+                ReadinessMessageKey = messageKey,
+                ReadinessHints = level == ApplicationWordReportPackageReadinessLevel.Warning
+                    ? ApplicationWordReportPackageReadinessEvaluator.WithInvalidPlaceholderHints(
+                        userTemplate,
+                        Array.Empty<ApplicationWordReportPackageReadinessHint>())
+                    : Array.Empty<ApplicationWordReportPackageReadinessHint>(),
+                UserReportTemplateId = userTemplate?.ID,
+                ApplicationProfileTemplateId = profileTemplate.ID,
+                CanMoveToRecycleBin = ApplicationProfileTemplateRecycleBin.CanMoveToRecycleBin(
+                    profileTemplate),
+                CreatedOnUtc = profileTemplate.CreatedOnUtc,
+                CreatedByUserName = profileTemplate.CreatedByUserName,
+                ModifiedOnUtc = profileTemplate.ModifiedOnUtc,
+                ModifiedByUserName = profileTemplate.ModifiedByUserName,
+                CatalogScope = profileTemplate.CatalogScope,
+                DataScope = profileTemplate.DataScope,
+                SortOrder = profileTemplate.SortOrder,
+            });
+        }
+
+        return list;
     }
 
     private IReadOnlyList<ApplicationWordReportPackageCatalogEntry> BuildSharedLibraryEntries(
@@ -301,6 +384,7 @@ public sealed class ApplicationWordReportPackageCatalogService
                 Kind = kind,
                 Readiness = ApplicationWordReportPackageReadinessLevel.Ready,
                 UserReportTemplateId = row.UserReportTemplateId,
+                CanMoveToRecycleBin = true,
                 CatalogScope = row.Scope,
                 DataScope = row.DataScope,
                 SortOrder = row.SortOrder,
@@ -352,13 +436,57 @@ public sealed class ApplicationWordReportPackageCatalogService
         }
     }
 
+    private static IEnumerable<Guid> CollectCatalogFileIds(
+        IObjectSpace objectSpace,
+        IEnumerable<ApplicationProfileTemplate> profileTemplates,
+        IReadOnlyDictionary<string, IReadOnlyList<UserReportTemplate>> userByName)
+    {
+        foreach (var profileTemplate in profileTemplates)
+        {
+            if (ApplicationProfileNestedTemplateCatalogHelper.TryFileDataId(
+                    objectSpace,
+                    profileTemplate,
+                    nameof(ApplicationProfileTemplate.TemplateFile)) is Guid profileFileId)
+            {
+                yield return profileFileId;
+            }
+        }
+
+        foreach (var matches in userByName.Values)
+        {
+            foreach (var userTemplate in matches)
+            {
+                if (ApplicationProfileNestedTemplateCatalogHelper.TryFileDataId(
+                        objectSpace,
+                        userTemplate,
+                        nameof(UserReportTemplate.TemplateFile)) is Guid userFileId)
+                {
+                    yield return userFileId;
+                }
+            }
+        }
+    }
+
+    private static int FileSize(
+        IReadOnlyDictionary<Guid, int> sizes,
+        IObjectSpace objectSpace,
+        object owner,
+        string navigationName)
+    {
+        if (ApplicationProfileNestedTemplateCatalogHelper.TryFileDataId(objectSpace, owner, navigationName)
+            is not Guid fileId)
+        {
+            return 0;
+        }
+
+        return sizes.TryGetValue(fileId, out var size) ? size : 0;
+    }
+
+    /// <summary>
+    /// Validation stored when the template was added to Clonable. Not a case dry-run.
+    /// </summary>
     private static (ApplicationWordReportPackageReadinessLevel Level, string? MessageKey)
-        EvaluateProfileTemplateReadiness(
-            IObjectSpace objectSpace,
-            ApplicationProfileInstance application,
-            ApplicationProfileTemplate profileTemplate,
-            UserReportTemplate? userTemplate,
-            IList<ApplicationRosterMergeLine> selectedItems)
+        EvaluateClonableReadiness(UserReportTemplate? userTemplate, int profileFileSize, int userFileSize)
     {
         if (userTemplate == null)
         {
@@ -366,9 +494,44 @@ public sealed class ApplicationWordReportPackageCatalogService
                 "ApplicationReportPackage.Readiness.ProfileTemplateUnlinked");
         }
 
-        var fileLoaded = profileTemplate.TemplateFile != null || userTemplate.TemplateFile != null;
-        if (fileLoaded
-            && !ApplicationProfileNestedTemplateCatalogHelper.HasMergeableFile(profileTemplate, userTemplate))
+        if (profileFileSize <= 0 && userFileSize <= 0)
+        {
+            return (ApplicationWordReportPackageReadinessLevel.Warning,
+                "ApplicationReportPackage.Readiness.NoTemplateFile");
+        }
+
+        var placeholders = userTemplate.Placeholders;
+        if (placeholders == null || placeholders.Count == 0)
+        {
+            return (ApplicationWordReportPackageReadinessLevel.Warning,
+                "ApplicationReportPackage.Readiness.NotValidated");
+        }
+
+        if (placeholders.Any(placeholder => placeholder != null && !placeholder.IsValid))
+        {
+            return (ApplicationWordReportPackageReadinessLevel.Warning,
+                "ApplicationReportPackage.Readiness.InvalidPlaceholders");
+        }
+
+        return (ApplicationWordReportPackageReadinessLevel.Ready, null);
+    }
+
+    private static (ApplicationWordReportPackageReadinessLevel Level, string? MessageKey)
+        EvaluateProfileTemplateReadiness(
+            IObjectSpace objectSpace,
+            ApplicationProfileInstance application,
+            UserReportTemplate? userTemplate,
+            IList<ApplicationRosterMergeLine> selectedItems,
+            int profileFileSize,
+            int userFileSize)
+    {
+        if (userTemplate == null)
+        {
+            return (ApplicationWordReportPackageReadinessLevel.Warning,
+                "ApplicationReportPackage.Readiness.ProfileTemplateUnlinked");
+        }
+
+        if (profileFileSize <= 0 && userFileSize <= 0)
         {
             return (ApplicationWordReportPackageReadinessLevel.Warning,
                 "ApplicationReportPackage.Readiness.NoTemplateFile");
@@ -379,7 +542,7 @@ public sealed class ApplicationWordReportPackageCatalogService
             application,
             userTemplate,
             selectedItems,
-            requireLoadedTemplateFile: fileLoaded);
+            requireLoadedTemplateFile: false);
     }
 
     internal static string BuildUserEntryKey(UserReportTemplate template) =>

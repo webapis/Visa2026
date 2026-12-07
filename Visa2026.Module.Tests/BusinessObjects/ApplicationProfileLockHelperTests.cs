@@ -100,6 +100,25 @@ public class ApplicationProfileLockHelperTests
     }
 
     [Fact]
+    public void IsAllowedTemplateCatalogPlacementMutation_AllowsScopeAndUnrecycleWithFile()
+    {
+        Assert.True(ApplicationProfileLockHelper.IsAllowedTemplateCatalogPlacementMutation(
+        [
+            nameof(ApplicationProfileTemplate.CatalogScope),
+            nameof(ApplicationProfileTemplate.RecycledAtUtc),
+            nameof(ApplicationProfileTemplate.TemplateFile),
+            nameof(ApplicationProfileTemplate.ApplicableProjectContractId),
+        ]));
+        Assert.False(ApplicationProfileLockHelper.IsAllowedTemplateCatalogPlacementMutation(
+            [nameof(ApplicationProfileTemplate.TemplateFile)]));
+        Assert.False(ApplicationProfileLockHelper.IsAllowedTemplateCatalogPlacementMutation(
+        [
+            nameof(ApplicationProfileTemplate.CatalogScope),
+            nameof(ApplicationProfileTemplate.TemplateName),
+        ]));
+    }
+
+    [Fact]
     public void IsAllowedTemplateRenameMutation_AllowsNameAndAuditOnly()
     {
         Assert.True(ApplicationProfileLockHelper.IsAllowedTemplateRenameMutation(

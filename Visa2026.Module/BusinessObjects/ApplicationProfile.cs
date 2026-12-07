@@ -692,7 +692,13 @@ public enum ApplicationProfileTemplateCatalogScope
 {
     ProfileSpecific = 0,
     Category = 1,
-    Global = 2
+    Global = 2,
+
+    /// <summary>
+    /// Library for this application profile only. Every case of the profile can clone it.
+    /// A clone is a new This profile row bound to that case.
+    /// </summary>
+    Clonable = 3
 }
 
 /// <summary>Declared merge data source for a nested template (intent for officers / Extract).</summary>
@@ -834,6 +840,7 @@ public static class ApplicationProfileLockHelper
     /// Per-profile <see cref="ApplicationProfile.DefaultApprovalLegProfile"/> is not a locked scalar
     /// (see <see cref="HasConfigurationScalarsChanged"/>). Legacy nested version rows may still
     /// change while locked because instances keep a snapshot. New nested templates may be added;
+    /// Add existing template may place a row in This profile, Clonable, or Shared and restore it from the Recycle Bin;
     /// Resminamalar Recycle Bin (recycle / restore / purge) may change existing template rows;
     /// Resminamalar Shared-tab exclude may delete a live Category/Global include;
     /// Review placeholders / Create from yellow marks may replace the Word/Excel file and review snapshot;
@@ -854,8 +861,81 @@ public static class ApplicationProfileLockHelper
                 when objectSpace != null && IsResminamalarRecycleBinMutation(objectSpace, template) => true,
             ApplicationProfileTemplate template
                 when objectSpace != null && IsResminamalarSharedIncludeMutation(objectSpace, template) => true,
+            ApplicationProfileTemplate template
+                when objectSpace != null && IsTemplateCatalogPlacementMutation(objectSpace, template) => true,
             _ => false,
         };
+
+    /// <summary>
+    /// Add existing template: place the row in the chosen catalog (This profile, Clonable, Shared)
+    /// and bring it back from the Recycle Bin. Does not allow renaming.
+    /// </summary>
+    public static bool IsTemplateCatalogPlacementMutation(
+        IObjectSpace objectSpace,
+        ApplicationProfileTemplate template)
+    {
+        if (objectSpace == null || template == null)
+            return false;
+
+        if (objectSpace.IsNewObject(template) || objectSpace.IsObjectToDelete(template))
+            return false;
+
+        if (objectSpace is not EFCoreObjectSpace { DbContext: { } dbContext })
+            return false;
+
+        var entry = dbContext.Entry(template);
+        if (entry.State != EntityState.Modified)
+            return false;
+
+        var modified = entry.Properties
+            .Where(p => p.IsModified)
+            .Select(p => p.Metadata.Name)
+            .ToList();
+
+        return IsAllowedTemplateCatalogPlacementMutation(modified);
+    }
+
+    internal static bool IsAllowedTemplateCatalogPlacementMutation(IEnumerable<string> modifiedMemberNames)
+    {
+        var allowed = new HashSet<string>(StringComparer.Ordinal)
+        {
+            nameof(ApplicationProfileTemplate.CatalogScope),
+            nameof(ApplicationProfileTemplate.DataScope),
+            nameof(ApplicationProfileTemplate.TemplateKind),
+            nameof(ApplicationProfileTemplate.RecycledAtUtc),
+            nameof(ApplicationProfileTemplate.RecycledByUserName),
+            nameof(ApplicationProfileTemplate.ApplicableProjectContractId),
+            nameof(ApplicationProfileTemplate.ApplicableDepartmentId),
+            nameof(ApplicationProfileTemplate.ApplicableMigrationServiceId),
+            nameof(ApplicationProfileTemplate.TemplateFile),
+            nameof(ApplicationProfileTemplate.SourceFile),
+            nameof(ApplicationProfileTemplate.ReviewPlanJson),
+            nameof(ApplicationProfileTemplate.ModifiedOnUtc),
+            nameof(ApplicationProfileTemplate.ModifiedByUserName),
+            nameof(ApplicationProfileTemplate.CreatedOnUtc),
+            nameof(ApplicationProfileTemplate.CreatedByUserName),
+            "TemplateFileID",
+            "TemplateFileId",
+            "SourceFileID",
+            "SourceFileId",
+            "ApplicableProjectContractID",
+            "ApplicableDepartmentID",
+            "ApplicableMigrationServiceID",
+            "OptimisticLockField",
+            "GCRecord",
+        };
+
+        var modified = modifiedMemberNames
+            .Where(n => !string.IsNullOrEmpty(n))
+            .ToList();
+        if (modified.Count == 0)
+            return false;
+        if (modified.Any(n => !allowed.Contains(n)))
+            return false;
+
+        return modified.Contains(nameof(ApplicationProfileTemplate.CatalogScope))
+            || modified.Contains(nameof(ApplicationProfileTemplate.RecycledAtUtc));
+    }
 
     /// <summary>
     /// Review placeholders / Create from yellow marks: replace the mapped file, yellow source,

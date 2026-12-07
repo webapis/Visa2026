@@ -12,9 +12,12 @@
 
 @if (ShowInitialCatalogDialog)
 {
-    <div class="cw-tab-loading" role="status" aria-live="polite" aria-busy="true">
+    <div class="cw-tab-loading cw-tab-loading--flow" role="status" aria-live="polite" aria-busy="true">
         <div class="cw-tab-loading__panel">
-            <div class="cw-tab-loading__label">@OpeningCatalogStatus</div>
+            <div class="cw-tab-loading__label">
+                <span class="cw-tab-loading__spinner" aria-hidden="true"></span>
+                <span>@OpeningCatalogStatus</span>
+            </div>
             <div class="cw-tab-loading__track"
                  role="progressbar"
                  aria-valuemin="0"
@@ -52,6 +55,7 @@ else
                                                  CatalogEntries="_catalogEntries"
                                                  RecycleBinEntries="_recycleBinEntries"
                                                  SharedEntries="_sharedEntries"
+                                                 ClonableEntries="_clonableEntries"
                                                  ShowRecycleBin="_showRecycleBin"
                                                  UiCultureName="_uiCultureName"
                                                  UseInlinePreview="true"
@@ -85,6 +89,8 @@ else
     private IReadOnlyList<ApplicationWordReportPackageCatalogEntry> _recycleBinEntries =
         Array.Empty<ApplicationWordReportPackageCatalogEntry>();
     private IReadOnlyList<ApplicationWordReportPackageCatalogEntry> _sharedEntries =
+        Array.Empty<ApplicationWordReportPackageCatalogEntry>();
+    private IReadOnlyList<ApplicationWordReportPackageCatalogEntry> _clonableEntries =
         Array.Empty<ApplicationWordReportPackageCatalogEntry>();
     private bool _showRecycleBin;
     private string _uiCultureName = string.Empty;
@@ -131,6 +137,7 @@ else
             _catalogEntries = Array.Empty<ApplicationWordReportPackageCatalogEntry>();
             _recycleBinEntries = Array.Empty<ApplicationWordReportPackageCatalogEntry>();
             _sharedEntries = Array.Empty<ApplicationWordReportPackageCatalogEntry>();
+            _clonableEntries = Array.Empty<ApplicationWordReportPackageCatalogEntry>();
             _showRecycleBin = false;
             _loadedCatalogKey = default;
             _catalogLoading = false;
@@ -153,8 +160,7 @@ else
         if (catalogKey != _loadedCatalogKey)
         {
             _catalogLoadQueued = true;
-            if (!_hasRenderedCatalog)
-                _catalogLoading = true;
+            _catalogLoading = true;
         }
     }
 
@@ -198,6 +204,7 @@ else
             _catalogEntries = Array.Empty<ApplicationWordReportPackageCatalogEntry>();
             _recycleBinEntries = Array.Empty<ApplicationWordReportPackageCatalogEntry>();
             _sharedEntries = Array.Empty<ApplicationWordReportPackageCatalogEntry>();
+            _clonableEntries = Array.Empty<ApplicationWordReportPackageCatalogEntry>();
             _showRecycleBin = false;
             _applicationNumber = string.Empty;
             _loadedCatalogKey = default;
@@ -247,6 +254,7 @@ else
         _catalogEntries = catalog.Entries;
         _recycleBinEntries = catalog.RecycleBinEntries;
         _sharedEntries = catalog.SharedEntries;
+        _clonableEntries = catalog.ClonableEntries;
         _showRecycleBin = catalog.HasProfileNestedCatalog;
         _applicationNumber = applicationNumber;
         _loadedCatalogKey = key;
@@ -275,8 +283,7 @@ else
         CatalogCache.Clear();
         _loadedCatalogKey = default;
         _catalogLoadQueued = true;
-        if (!_hasRenderedCatalog)
-            _catalogLoading = true;
+        _catalogLoading = true;
         return InvokeAsync(StateHasChanged);
     }
 
