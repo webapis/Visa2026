@@ -3302,6 +3302,20 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Bu ýüztutmadaky adamlar eýýäm bu iş rugsadynda.",
             ["ru-RU"] = "Все люди этого дела уже в этом разрешении на работу.",
         },
+        ["ApplicationProfileInstance.Issued.PeopleWaitingInvitation"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "People waiting to be added",
+            ["tr-TR"] = "Eklenmeyi bekleyen kişiler",
+            ["tk-TM"] = "Goşulmagyna garaşýan adamlar",
+            ["ru-RU"] = "Люди, ожидающие добавления",
+        },
+        ["ApplicationProfileInstance.Issued.PeopleWaitingInvitationEmpty"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Everyone on this case is already on this invitation.",
+            ["tr-TR"] = "Bu davadaki herkes zaten bu davette.",
+            ["tk-TM"] = "Bu ýüztutmadaky adamlar eýýäm bu çakylykda.",
+            ["ru-RU"] = "Все люди этого дела уже в этом приглашении.",
+        },
         ["ApplicationProfileInstance.Issued.Person"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Person",

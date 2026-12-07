@@ -38,7 +38,7 @@
     }
 
     <div class="resminamalar-slot-panel__body">
-        <div class="resminamalar-slot-panel__catalog issue-issued-header-slot @(SplitPeoplePane ? "issue-issued-header-slot--wp-split" : null) @(WorkPermitStack ? "issue-issued-header-slot--wp-stack" : null)">
+        <div class="resminamalar-slot-panel__catalog issue-issued-header-slot @(SplitPeoplePane ? "issue-issued-header-slot--wp-split" : null) @(WorkPermitStack || InvitationStack ? "issue-issued-header-slot--wp-stack" : null)">
             @if (_loadError != null)
             {
                 <p class="issue-issued-header-slot__error">@_loadError</p>
@@ -111,6 +111,67 @@
                                     class="issue-issued-header-slot__btn wp-permit-band__delete"
                                     disabled="@_busy"
                                     @onclick="RequestDeleteWorkPermitAsync">
+                                @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")
+                            </button>
+                        </span>
+                    </section>
+                }
+                else if (InvitationStack)
+                {
+                    <section class="wp-permit-band" aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.Invitation")">
+                        <span class="wp-permit-band__label">@ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.Invitation")</span>
+                        <span class="wp-permit-band__field">
+                            <span class="wp-permit-band__key">@NumberLabel</span>
+                            <span>@(string.IsNullOrWhiteSpace(_draft.HeaderNumber) ? "—" : _draft.HeaderNumber)</span>
+                        </span>
+                        <span class="wp-permit-band__field">
+                            <span class="wp-permit-band__key">@PrimaryDateLabel</span>
+                            <span>@WpDate(_primaryDate)</span>
+                        </span>
+                        <span class="wp-permit-band__field">
+                            <span class="wp-permit-band__key">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.ExpirationDate")</span>
+                            <span>@WpDate(_expirationDate)</span>
+                        </span>
+                        <span class="wp-permit-band__field wp-permit-band__copies">
+                            <span class="wp-permit-band__key">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.File")</span>
+                            @if (_draft.Documents.Count == 0)
+                            {
+                                <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.NoCopy")</span>
+                            }
+                            else
+                            {
+                                <ul class="wp-permit-copy-list">
+                                    @foreach (var doc in _draft.Documents)
+                                    {
+                                        <li @key="doc.DocumentId">
+                                            <button type="button"
+                                                    class="wp-permit-copy-list__item"
+                                                    title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.PreviewCopy")"
+                                                    @onclick="() => PreviewInvitationCopyAsync(doc.DocumentId)">
+                                                @doc.FileName
+                                            </button>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </span>
+                        <span class="wp-permit-band__actions">
+                            <button type="button"
+                                    class="issue-issued-header-slot__btn"
+                                    disabled="@(_busy || _draft.Documents.Count == 0)"
+                                    title="@(_draft.Documents.Count == 0 ? ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.NoCopy") : ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.PreviewCopy"))"
+                                    @onclick="PreviewInvitationCopiesAsync">
+                                @ApplicationProfileLocalization.Msg("ApplicationItemDocumentCopies.Action.Preview")
+                            </button>
+                            <button type="button"
+                                    class="issue-issued-header-slot__btn wp-permit-band__edit"
+                                    @onclick="EditInvitationHeader">
+                                @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")
+                            </button>
+                            <button type="button"
+                                    class="issue-issued-header-slot__btn wp-permit-band__delete"
+                                    disabled="@_busy"
+                                    @onclick="RequestDeleteInvitationAsync">
                                 @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")
                             </button>
                         </span>
@@ -241,6 +302,15 @@
                     <section class="issue-issued-header-slot__section wp-split-items">
                         <div class="issue-issued-header-slot__section-head">
                             <h3 class="issue-issued-header-slot__section-title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleInvitation")</h3>
+                            @if (EmbedInCaseTab && ShowWaitingPeopleRequested.HasDelegate)
+                            {
+                                <button type="button"
+                                        class="issue-issued-header-slot__link-btn"
+                                        @onclick="ShowWaitingPeopleRequested">
+                                    @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWaitingInvitation")
+                                    <span class="issue-issued-header-slot__muted">@InvitationPeopleToAdd.Count()</span>
+                                </button>
+                            }
                             <span class="issue-issued-header-slot__muted">@InvitationItemsAdded.Count()</span>
                         </div>
                         @if (_invItemDeleteVisible)
@@ -264,50 +334,59 @@
                         }
                         else
                         {
-                            <ul class="wp-split-item-list">
-                                @foreach (var person in InvitationItemsAdded)
-                                {
-                                    <li class="wp-split-item wp-split-item--invitation" @key="@($"{_boundOccupantKey}:inv-item:{person.PersonId:N}")">
-                                        <button type="button"
-                                                class="cw-issued-list__icon"
-                                                title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
-                                                @onclick="() => OpenInvitationPerson(person)">
-                                            <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                                                <path d="M11.4 2.2a1.4 1.4 0 0 1 2 2L6.2 11.4 3.2 12.4l1-3 7.2-7.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-                                                <path d="M10.2 3.4l2.4 2.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-                                            </svg>
-                                        </button>
-                                        @if (!person.IncludeLocked)
-                                        {
-                                            <button type="button"
-                                                    class="cw-issued-list__icon cw-issued-list__icon--delete"
-                                                    title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
-                                                    @onclick="() => AskRemoveInvitationItem(person)">
-                                                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                                                    <path d="M3.2 4.4h9.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-                                                    <path d="M6.2 4.4V3.1h3.6v1.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-                                                    <path d="M4.4 4.4l.6 8.2h6l.6-8.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-                                                </svg>
-                                            </button>
-                                        }
-                                        else
-                                        {
-                                            <span></span>
-                                        }
-                                        <div class="wp-split-item__who">
-                                            <strong>@person.PersonName</strong>
-                                            <span>@(string.IsNullOrWhiteSpace(person.PassportNumber) ? "—" : person.PassportNumber)</span>
-                                        </div>
-                                    </li>
-                                }
-                            </ul>
+                            <table class="wp-split-items-table">
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Person")</th>
+                                        <th>@ApplicationProfileLocalization.Msg("ApplicationProfile.Person.Passport")</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var person in InvitationItemsAdded)
+                                    {
+                                        <tr @key="@($"{_boundOccupantKey}:inv-item:{person.PersonId:N}")"
+                                            @onclick="() => OpenInvitationPerson(person)">
+                                            <td class="wp-split-actions" @onclick:stopPropagation="true">
+                                                <button type="button"
+                                                        class="cw-issued-list__icon"
+                                                        title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
+                                                        @onclick="() => OpenInvitationPerson(person)">
+                                                    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                        <path d="M11.4 2.2a1.4 1.4 0 0 1 2 2L6.2 11.4 3.2 12.4l1-3 7.2-7.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                                                        <path d="M10.2 3.4l2.4 2.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                                                    </svg>
+                                                </button>
+                                                @if (!person.IncludeLocked)
+                                                {
+                                                    <button type="button"
+                                                            class="cw-issued-list__icon cw-issued-list__icon--delete"
+                                                            title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
+                                                            @onclick="() => AskRemoveInvitationItem(person)">
+                                                        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                            <path d="M3.2 4.4h9.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                                                            <path d="M6.2 4.4V3.1h3.6v1.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                                                            <path d="M4.4 4.4l.6 8.2h6l.6-8.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                                                        </svg>
+                                                    </button>
+                                                }
+                                            </td>
+                                            <td>@person.PersonName</td>
+                                            <td>@(string.IsNullOrWhiteSpace(person.PassportNumber) ? "—" : person.PassportNumber)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
                         }
-                        <button type="button"
-                                class="wp-split-add"
-                                disabled="@(!InvitationPeopleToAdd.Any() || _busy)"
-                                @onclick="StartAddInvitationPerson">
-                            @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.AddPerson")
-                        </button>
+                        @if (!EmbedInCaseTab || !ShowWaitingPeopleRequested.HasDelegate)
+                        {
+                            <button type="button"
+                                    class="wp-split-add"
+                                    disabled="@(!InvitationPeopleToAdd.Any() || _busy)"
+                                    @onclick="StartAddInvitationPerson">
+                                @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.AddPerson")
+                            </button>
+                        }
                     </section>
                 }
                 else if (_draft.Kind == IssueIssuedHeaderKind.Invitation)
@@ -844,7 +923,7 @@
                 </section>
                 }
 
-                @if (!WorkPermitStack)
+                @if (!WorkPermitStack && !InvitationStack)
                 {
                 <section class="issue-issued-header-slot__section @(SplitPeoplePane ? "wp-split-copy" : null)">
                     <div class="issue-issued-header-slot__section-head">
@@ -995,6 +1074,134 @@
                         @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Cancel")
                     </button>
                     <button type="button" class="issue-issued-header-slot__btn issue-issued-header-slot__btn--primary" disabled="@_busy" @onclick="SaveWorkPermitHeaderDialogAsync">
+                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Save")
+                    </button>
+                </footer>
+            </div>
+        </div>
+    }
+    @if (_invitationHeaderDialogOpen && _draft != null)
+    {
+        <div class="issue-issued-wp-dialog-back" @onclick="CancelInvitationHeaderDialog">
+            <div class="issue-issued-wp-dialog issue-issued-wp-dialog--header"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="issue-issued-inv-header-dialog-title"
+                 @onclick:stopPropagation="true">
+                <header class="issue-issued-wp-dialog__head">
+                    <h2 id="issue-issued-inv-header-dialog-title" class="issue-issued-wp-dialog__title">@ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.Invitation")</h2>
+                    <button type="button"
+                            class="issue-issued-wp-dialog__close"
+                            title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Cancel")"
+                            @onclick="CancelInvitationHeaderDialog">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                </header>
+                <div class="issue-issued-header-slot__grid">
+                    <label class="issue-issued-header-slot__field">
+                        <span>@NumberLabel</span>
+                        <input class="issue-issued-header-slot__input" @bind="_invDlgNumber" disabled="@_busy" />
+                    </label>
+                    <label class="issue-issued-header-slot__field">
+                        <span>@PrimaryDateLabel</span>
+                        <OfficerDateEdit Date="_invDlgDate" DateChanged="OnInvitationDialogDateChanged" />
+                    </label>
+                    <label class="issue-issued-header-slot__field">
+                        <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.ExpirationDate")</span>
+                        <OfficerDateEdit Date="_invDlgExpiration" DateChanged="OnInvitationDialogExpirationChanged" />
+                    </label>
+                    <label class="issue-issued-header-slot__field">
+                        <span>@ApplicationProfileLocalization.Field("VisaCategory")</span>
+                        <select class="issue-issued-header-slot__input" @bind="_invDlgCategoryId" disabled="@_busy">
+                            <option value="">—</option>
+                            @foreach (var opt in _draft.VisaCategories)
+                            {
+                                <option value="@opt.Id.ToString("N")">@opt.Caption</option>
+                            }
+                        </select>
+                    </label>
+                    <label class="issue-issued-header-slot__field">
+                        <span>@ApplicationProfileLocalization.Field("VisaPeriod")</span>
+                        <select class="issue-issued-header-slot__input" @bind="_invDlgPeriodId" disabled="@_busy">
+                            <option value="">—</option>
+                            @foreach (var opt in _draft.VisaPeriods)
+                            {
+                                <option value="@opt.Id.ToString("N")">@opt.Caption</option>
+                            }
+                        </select>
+                    </label>
+                    <div class="issue-issued-header-slot__field issue-issued-header-slot__field--wide">
+                        <span>@ApplicationProfileLocalization.Field("BorderZone")</span>
+                        <LocationMultiSelectField Value="@_invDlgBorder"
+                                                   Suggestions="@LoadIssuedSavedLocations(ApplicationProfileSavedLocationField.BorderZone)"
+                                                   NoneValue="@CommaSeparatedSelectionHelper.NoneValue"
+                                                   FieldName="border zone location"
+                                                   Placeholder="Start typing a location"
+                                                   EmptyHint="Search saved locations. Use the + button to add a new one."
+                                                   AddSaved="text => OnIssuedLocationAddAsync(ApplicationProfileSavedLocationField.BorderZone, text)"
+                                                   RenameSaved="pair => OnIssuedLocationRenameAsync(ApplicationProfileSavedLocationField.BorderZone, pair)"
+                                                   ValueChanged="OnInvitationDialogBorderChanged" />
+                    </div>
+                    <label class="issue-issued-header-slot__field issue-issued-header-slot__field--wide issue-issued-header-slot__check-field">
+                        <input type="checkbox" @bind="_invDlgWindow" disabled="@_busy" />
+                        <span>Visa start and end date defined</span>
+                    </label>
+                    @if (_invDlgWindow)
+                    {
+                        <label class="issue-issued-header-slot__field">
+                            <span>Visa start date</span>
+                            <OfficerDateEdit Date="_invDlgVisaStart" DateChanged="OnInvitationDialogVisaStartChanged" />
+                        </label>
+                        <label class="issue-issued-header-slot__field">
+                            <span>Visa end date</span>
+                            <OfficerDateEdit Date="_invDlgVisaEnd" DateChanged="OnInvitationDialogVisaEndChanged" />
+                        </label>
+                    }
+                </div>
+                <section class="issue-issued-header-slot__section">
+                    <div class="issue-issued-header-slot__section-head">
+                        <h3 class="issue-issued-header-slot__section-title">@CopySectionTitle</h3>
+                        <span class="issue-issued-header-slot__muted">@CopyFileCountLabel</span>
+                    </div>
+                    @if (_draft.Documents.Count == 0)
+                    {
+                        <p class="issue-issued-header-slot__muted">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.NoCopy")</p>
+                    }
+                    else
+                    {
+                        <ul class="wp-header-dialog-files">
+                            @foreach (var doc in _draft.Documents)
+                            {
+                                <li @key="doc.DocumentId">
+                                    <span>@doc.FileName</span>
+                                    <button type="button"
+                                            class="issue-issued-header-slot__link-btn"
+                                            disabled="@_busy"
+                                            @onclick="() => RemoveCopyAsync(doc.DocumentId)">
+                                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Remove")
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    <label class="issue-issued-header-slot__upload">
+                        <InputFile OnChange="OnCopyFileSelectedAsync"
+                                   accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp"
+                                   disabled="@_busy" />
+                        <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.UploadCopy")</span>
+                    </label>
+                </section>
+                @if (!string.IsNullOrWhiteSpace(_actionError))
+                {
+                    <p class="issue-issued-header-slot__error" role="alert">@_actionError</p>
+                }
+                <footer class="issue-issued-wp-dialog__actions">
+                    <button type="button" class="issue-issued-header-slot__btn" disabled="@_busy" @onclick="CancelInvitationHeaderDialog">
+                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Cancel")
+                    </button>
+                    <button type="button" class="issue-issued-header-slot__btn issue-issued-header-slot__btn--primary" disabled="@_busy" @onclick="SaveInvitationHeaderDialogAsync">
                         @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Save")
                     </button>
                 </footer>
@@ -1241,6 +1448,7 @@
     [Inject] private IApplicationWorkspacePersonUiActions? WorkspaceActions { get; set; }
     [Inject] private IssuedComposeRibbonBridge IssuedCompose { get; set; } = null!;
     [Inject] private WorkPermitEditBridge WorkPermitEdit { get; set; } = null!;
+    [Inject] private InvitationEditBridge InvitationEdit { get; set; } = null!;
 
     private readonly Dictionary<string, IReadOnlyList<CaseAddressAutocomplete.SavedEntry>> _issuedLocCache = new(StringComparer.Ordinal);
 
@@ -1407,7 +1615,20 @@
     /// <summary>Case tab: the permit is a band above its items. Add and edit use a dialog.</summary>
     private bool WorkPermitStack => EmbedInCaseTab && WorkPermitPeopleOnly;
 
+    /// <summary>Case tab: the invitation is a band above its items. Add and edit use a dialog.</summary>
+    private bool InvitationStack => EmbedInCaseTab && InvitationPeopleOnly;
+
     private bool _workPermitHeaderDialogOpen;
+    private bool _invitationHeaderDialogOpen;
+    private string _invDlgNumber = string.Empty;
+    private DateTime _invDlgDate = DateTime.Today;
+    private DateTime? _invDlgExpiration = DateTime.Today;
+    private string _invDlgCategoryId = string.Empty;
+    private string _invDlgPeriodId = string.Empty;
+    private string _invDlgBorder = string.Empty;
+    private bool _invDlgWindow;
+    private DateTime? _invDlgVisaStart;
+    private DateTime? _invDlgVisaEnd;
     private string _wpHeaderDialogNumber = string.Empty;
     private DateTime _wpHeaderDialogDate = DateTime.Today;
 
@@ -1446,6 +1667,115 @@
         DeleteHeaderRequested.HasDelegate
             ? DeleteHeaderRequested.InvokeAsync()
             : Task.CompletedTask;
+
+    private Task PreviewInvitationCopiesAsync()
+    {
+        if (EffectiveExistingHeaderId is not Guid headerId || headerId == Guid.Empty || _draft?.Documents.Count is not > 0)
+            return Task.CompletedTask;
+
+        return SlotService.OpenHeaderDocumentCopiesAsync(new HeaderDocumentCopiesSlotRequest
+        {
+            Family = HeaderDocumentCopiesFamily.Invitation,
+            ParentId = headerId,
+            OpenPreviewOnly = true,
+            PreviewAllCopies = true,
+        });
+    }
+
+    private Task PreviewInvitationCopyAsync(Guid documentId)
+    {
+        if (documentId == Guid.Empty
+            || EffectiveExistingHeaderId is not Guid headerId
+            || headerId == Guid.Empty)
+            return Task.CompletedTask;
+
+        return SlotService.OpenHeaderDocumentCopiesAsync(new HeaderDocumentCopiesSlotRequest
+        {
+            Family = HeaderDocumentCopiesFamily.Invitation,
+            ParentId = headerId,
+            FocusRecordKey = $"InvitationDocument:{documentId:N}",
+            FocusDisplayName = _draft?.Documents.FirstOrDefault(d => d.DocumentId == documentId)?.FileName,
+            OpenPreviewOnly = true,
+        });
+    }
+
+    private Task RequestDeleteInvitationAsync() =>
+        DeleteHeaderRequested.HasDelegate
+            ? DeleteHeaderRequested.InvokeAsync()
+            : Task.CompletedTask;
+
+    private void EditInvitationHeader()
+    {
+        _invDlgNumber = _draft?.HeaderNumber ?? string.Empty;
+        _invDlgDate = _primaryDate.Date;
+        _invDlgExpiration = _expirationDate?.Date;
+        _invDlgCategoryId = _visaCategoryIdText ?? string.Empty;
+        _invDlgPeriodId = _visaPeriodIdText ?? string.Empty;
+        _invDlgBorder = _draft?.BorderZoneLocation ?? string.Empty;
+        _invDlgWindow = _visaWindowDefined;
+        _invDlgVisaStart = _visaStartDate;
+        _invDlgVisaEnd = _visaEndDate;
+        _actionError = null;
+        _invitationHeaderDialogOpen = true;
+    }
+
+    private void CancelInvitationHeaderDialog()
+    {
+        _actionError = null;
+        _invitationHeaderDialogOpen = false;
+        if (_draft != null)
+            LoadDraft();
+    }
+
+    private Task OnInvitationDialogDateChanged(DateTime? value)
+    {
+        _invDlgDate = value?.Date ?? DateTime.Today;
+        _invDlgExpiration = Invitation.ExpirationFromIssued(_invDlgDate);
+        return Task.CompletedTask;
+    }
+
+    private Task OnInvitationDialogExpirationChanged(DateTime? value)
+    {
+        _invDlgExpiration = value?.Date;
+        return Task.CompletedTask;
+    }
+
+    private Task OnInvitationDialogBorderChanged(string? value)
+    {
+        _invDlgBorder = value ?? string.Empty;
+        return Task.CompletedTask;
+    }
+
+    private Task OnInvitationDialogVisaStartChanged(DateTime? value)
+    {
+        _invDlgVisaStart = value?.Date;
+        return Task.CompletedTask;
+    }
+
+    private Task OnInvitationDialogVisaEndChanged(DateTime? value)
+    {
+        _invDlgVisaEnd = value?.Date;
+        return Task.CompletedTask;
+    }
+
+    private async Task SaveInvitationHeaderDialogAsync()
+    {
+        if (_draft == null || _busy)
+            return;
+
+        _draft.HeaderNumber = _invDlgNumber?.Trim() ?? string.Empty;
+        _primaryDate = _invDlgDate.Date;
+        _expirationDate = _invDlgExpiration?.Date;
+        _visaCategoryIdText = _invDlgCategoryId ?? string.Empty;
+        _visaPeriodIdText = _invDlgPeriodId ?? string.Empty;
+        _draft.BorderZoneLocation = _invDlgBorder ?? string.Empty;
+        _visaWindowDefined = _invDlgWindow;
+        _visaStartDate = _invDlgWindow ? _invDlgVisaStart?.Date : null;
+        _visaEndDate = _invDlgWindow ? _invDlgVisaEnd?.Date : null;
+        await SaveInvitationHeaderFieldsAsync();
+        if (string.IsNullOrWhiteSpace(_actionError))
+            _invitationHeaderDialogOpen = false;
+    }
 
     private void EditWorkPermitHeader()
     {
@@ -1604,6 +1934,7 @@
             _pendingCopyBytes = null;
             _openWorkPermitPersonId = null;
             _workPermitPersonDialog = null;
+            _invitationHeaderDialogOpen = false;
             return;
         }
 
@@ -1618,6 +1949,7 @@
         _boundOccupantKey = occupantKey;
         _loadedExistingHeaderId = requestHeaderId;
         _workPermitHeaderDialogOpen = false;
+        _invitationHeaderDialogOpen = false;
         _result = null;
         _actionError = null;
         _saveMessage = null;
@@ -1632,14 +1964,32 @@
     private bool _disposed;
     private Guid? _pendingAddPersonId;
 
-    protected override void OnInitialized() =>
+    protected override void OnInitialized()
+    {
         WorkPermitEdit.AddPersonRequested += OnAddPersonRequested;
+        InvitationEdit.AddPersonRequested += OnAddInvitationPersonRequested;
+    }
 
     public void Dispose()
     {
         _disposed = true;
         WorkPermitEdit.AddPersonRequested -= OnAddPersonRequested;
+        InvitationEdit.AddPersonRequested -= OnAddInvitationPersonRequested;
         IssuedCompose.Clear(_composeOwner);
+    }
+
+    private void OnAddInvitationPersonRequested(Guid personId)
+    {
+        if (_disposed || !InvitationPeopleOnly || _draft == null)
+            return;
+
+        var person = _draft.People.FirstOrDefault(p => p.PersonId == personId);
+        if (person == null || person.Include)
+            return;
+
+        _invPickingPerson = false;
+        OpenInvitationPerson(person);
+        _ = InvokeAsync(StateHasChanged);
     }
 
     private void OnAddPersonRequested(Guid personId)
@@ -2382,6 +2732,7 @@
             }
 
             LoadDraft();
+            InvitationEdit.NotifyChanged();
             if (WorkspaceActions != null)
                 await WorkspaceActions.NotifyWorkspaceChangedAsync();
         }
@@ -2433,6 +2784,7 @@
 
             CancelInvitationPersonDialog();
             LoadDraft();
+            InvitationEdit.NotifyChanged();
             if (WorkspaceActions != null)
                 await WorkspaceActions.NotifyWorkspaceChangedAsync();
         }

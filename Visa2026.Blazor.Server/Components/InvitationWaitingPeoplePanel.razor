@@ -1,0 +1,161 @@
+@namespace Visa2026.Blazor.Server.Components
+@using DevExpress.ExpressApp
+@using Visa2026.Blazor.Server.Services
+@using Visa2026.Module.BusinessObjects
+@using Visa2026.Module.Localization
+@using Visa2026.Module.Services.PreviewSlot
+@implements IDisposable
+
+<div class="resminamalar-slot-panel issue-issued-header-slot-panel">
+    <div class="resminamalar-slot-panel__header visa-preview-drawer__header">
+        <div class="visa-preview-drawer__title-block">
+            <span class="visa-preview-drawer__title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWaitingInvitation")</span>
+            @if (_people != null)
+            {
+                <span class="visa-preview-drawer__subtitle">@_people.Count</span>
+            }
+            @if (!string.IsNullOrWhiteSpace(_applicationCaption))
+            {
+                <span class="visa-preview-drawer__subtitle">@_applicationCaption</span>
+            }
+        </div>
+        <div class="visa-preview-drawer__header-actions">
+            <button class="visa-preview-drawer__btn visa-preview-drawer__btn--close"
+                    type="button"
+                    title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Close")"
+                    @onclick="RequestCloseFromChrome">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div class="resminamalar-slot-panel__body">
+        <div class="resminamalar-slot-panel__catalog issue-issued-header-slot">
+            @if (_loadError != null)
+            {
+                <p class="issue-issued-header-slot__error">@_loadError</p>
+            }
+            else if (_people == null)
+            {
+                <p class="issue-issued-header-slot__muted">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Loading")</p>
+            }
+            else if (_people.Count == 0)
+            {
+                <p class="issue-issued-header-slot__muted">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWaitingInvitationEmpty")</p>
+            }
+            else
+            {
+                <section class="issue-issued-header-slot__section">
+                    <div class="issue-issued-header-slot__section-head">
+                        <h3 class="issue-issued-header-slot__section-title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWaitingInvitation")</h3>
+                        <span class="issue-issued-header-slot__muted">@_people.Count</span>
+                    </div>
+                    <table class="issue-issued-header-slot__table">
+                        <thead>
+                            <tr>
+                                <th>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Person")</th>
+                                <th>@ApplicationProfileLocalization.Msg("ApplicationProfile.Person.Passport")</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var person in _people)
+                            {
+                                <tr @key="person.PersonId" class="@(person.IsReady ? null : "issue-issued-header-slot__row--warn")">
+                                    <td>@person.PersonName</td>
+                                    <td>@(string.IsNullOrWhiteSpace(person.PassportNumber) ? "—" : person.PassportNumber)</td>
+                                    <td>
+                                        <button type="button"
+                                                class="issue-issued-header-slot__link-btn"
+                                                @onclick="() => Add(person)">
+                                            @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.AddPerson")
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </section>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public IssueIssuedHeaderSlotRequest? Request { get; set; }
+    [Parameter] public EventCallback CloseRequested { get; set; }
+
+    [Inject] private INonSecuredObjectSpaceFactory ObjectSpaceFactory { get; set; } = null!;
+    [Inject] private InvitationEditBridge InvitationEdit { get; set; } = null!;
+
+    private List<IssueIssuedHeaderPersonLineDraft>? _people;
+    private string? _applicationCaption;
+    private string? _loadError;
+    private string? _boundKey;
+
+    protected override void OnInitialized() => InvitationEdit.Changed += OnChanged;
+
+    protected override void OnParametersSet() => Reload();
+
+    private void OnChanged() => _ = InvokeAsync(ReloadAndRender);
+
+    private void ReloadAndRender()
+    {
+        _boundKey = null;
+        Reload();
+        StateHasChanged();
+    }
+
+    private void Reload()
+    {
+        if (Request?.ExistingHeaderId is not Guid headerId
+            || headerId == Guid.Empty
+            || Request.ApplicationProfileInstanceId == Guid.Empty)
+        {
+            _people = new List<IssueIssuedHeaderPersonLineDraft>();
+            _loadError = "Application is not available.";
+            return;
+        }
+
+        var key = Request.ApplicationProfileInstanceId.ToString("N") + ":" + headerId.ToString("N");
+        if (string.Equals(_boundKey, key, StringComparison.Ordinal) && _people != null)
+            return;
+
+        _boundKey = key;
+        _loadError = null;
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var draft = IssueIssuedHeaderComposeService.LoadExistingDraft(
+                objectSpace,
+                Request.ApplicationProfileInstanceId,
+                IssueIssuedHeaderKind.Invitation,
+                headerId);
+            if (draft == null)
+            {
+                _people = new List<IssueIssuedHeaderPersonLineDraft>();
+                _applicationCaption = null;
+                _loadError = "Issued record was not found, or this profile cannot produce it.";
+                return;
+            }
+
+            _applicationCaption = draft.ApplicationCaption;
+            _people = draft.People
+                .Where(person => !person.Include)
+                .OrderBy(person => person.PersonName, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            _people = new List<IssueIssuedHeaderPersonLineDraft>();
+            _loadError = ex.Message;
+        }
+    }
+
+    private void Add(IssueIssuedHeaderPersonLineDraft person) => InvitationEdit.RequestAdd(person.PersonId);
+
+    private Task RequestCloseFromChrome() => CloseRequested.InvokeAsync();
+
+    public void Dispose() => InvitationEdit.Changed -= OnChanged;
+}

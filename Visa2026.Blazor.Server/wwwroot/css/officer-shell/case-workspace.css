@@ -4628,6 +4628,11 @@ body:has(.officer-case-workspace) .dxbl-modal:has(.officer-work-permit-header-po
   gap: 4px;
   min-width: 0;
 }
+.officer-work-permit-header-popup .wp-header-dialog__check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
 .officer-work-permit-header-popup .wp-header-dialog__field > span {
   font-size: 0.78rem;
 }

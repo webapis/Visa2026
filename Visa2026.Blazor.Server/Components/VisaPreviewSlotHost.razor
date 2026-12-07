@@ -104,6 +104,12 @@ else if (_state.Mode == VisaPreviewSlotMode.IssueIssuedHeader && _state.IssueIss
                                       Request="_state.IssueIssuedHeader"
                                       CloseRequested="CloseFromPanelAsync" />
     }
+    else if (InvitationEditBridge.IsSavedInvitation(_state.IssueIssuedHeader))
+    {
+        <InvitationWaitingPeoplePanel @key="@($"{_state.OccupantKey}|{_state.Version}")"
+                                      Request="_state.IssueIssuedHeader"
+                                      CloseRequested="CloseFromPanelAsync" />
+    }
     else
     {
         <IssueIssuedHeaderSlotPanel @key="@($"{_state.OccupantKey}|{_state.Version}")"
@@ -222,6 +228,13 @@ else if (_state.Mode == VisaPreviewSlotMode.ApprovalLegCatalog)
                     builder.OpenComponent<WorkPermitWaitingPeoplePanel>(70);
                     builder.AddAttribute(71, "Request", occupant.IssueIssuedHeader);
                     builder.AddAttribute(72, "CloseRequested", EventCallback.Factory.Create(this, CloseFromPanelAsync));
+                    builder.CloseComponent();
+                }
+                else if (InvitationEditBridge.IsSavedInvitation(occupant.IssueIssuedHeader))
+                {
+                    builder.OpenComponent<InvitationWaitingPeoplePanel>(73);
+                    builder.AddAttribute(74, "Request", occupant.IssueIssuedHeader);
+                    builder.AddAttribute(75, "CloseRequested", EventCallback.Factory.Create(this, CloseFromPanelAsync));
                     builder.CloseComponent();
                 }
                 else

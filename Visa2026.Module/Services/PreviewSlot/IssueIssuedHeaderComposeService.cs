@@ -1267,7 +1267,10 @@ public static partial class IssueIssuedHeaderComposeService
         DateTime? expirationDate,
         Guid? visaCategoryId,
         Guid? visaPeriodId,
-        string? borderZoneLocation)
+        string? borderZoneLocation,
+        bool visaWindowDefined = false,
+        DateTime? visaStart = null,
+        DateTime? visaEnd = null)
     {
         if (objectSpace == null)
         {
@@ -1306,15 +1309,27 @@ public static partial class IssueIssuedHeaderComposeService
             };
         }
 
+        var already = objectSpace.GetObjectsQuery<Invitation>()
+            .Any(invitation => invitation.ApplicationProfileInstance != null
+                && invitation.ApplicationProfileInstance.ID == instance.ID);
+        if (already)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "This case already has an invitation.",
+            };
+        }
+
         var headerError = ValidateInvitationHeader(
             headerNumber,
             issuedDate,
             expirationDate,
             visaCategoryId,
             visaPeriodId,
-            visaWindowDefined: false,
-            visaStart: null,
-            visaEnd: null);
+            visaWindowDefined,
+            visaStart,
+            visaEnd);
         if (headerError != null)
         {
             return new IssueIssuedHeaderCreateResult
@@ -1336,6 +1351,9 @@ public static partial class IssueIssuedHeaderComposeService
             BorderZoneLocation = string.IsNullOrWhiteSpace(borderZoneLocation) || BorderZoneSelectionHelper.IsNoneValue(borderZoneLocation)
                 ? BorderZoneSelectionHelper.NoneValue
                 : borderZoneLocation.Trim(),
+            IsVisaStartAndEndDateDefined = visaWindowDefined,
+            VisaStartDate = visaWindowDefined ? visaStart?.Date : null,
+            VisaEndDate = visaWindowDefined ? visaEnd?.Date : null,
         };
 
         try
