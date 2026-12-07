@@ -272,6 +272,8 @@
                 ? request.FocusEntryKey.Trim()
                 : request.FocusDisplayName.Trim(),
             ApplicationItemIds = request.ApplicationItemIds,
+            ExcelListPreview = request.ExcelListPreview,
+            PreviewZoomPercent = request.PreviewZoomPercent > 0 ? request.PreviewZoomPercent : 100,
         };
     }
 }

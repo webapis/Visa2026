@@ -202,7 +202,8 @@
         Guid applicationId,
         string entryKey,
         string displayName,
-        IReadOnlyList<Guid>? applicationItemIds = null)
+        IReadOnlyList<Guid>? applicationItemIds = null,
+        int previewZoomPercent = 100)
     {
         _officeDownloadContent = null;
         _officeDownloadFileName = string.Empty;
@@ -257,7 +258,9 @@
 
             _pdfDownloadContent = pdfContent;
             _pdfDownloadFileName = bundle.PdfFileName;
-            _pdfBlobUrl = await JS.InvokeAsync<string>("visaDocumentCopyPreview.createPdfBlobUrl", pdfContent);
+            var zoom = previewZoomPercent > 0 ? previewZoomPercent : 100;
+            _pdfBlobUrl = await JS.InvokeAsync<string>(
+                "visaDocumentCopyPreview.createPdfBlobUrl", pdfContent, false, zoom);
         }
         catch (Exception ex)
         {

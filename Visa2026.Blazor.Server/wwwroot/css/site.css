@@ -3139,6 +3139,166 @@ body:has(#force-xaf-db-update-banner) #visa-app-shell {
     overflow: hidden;
 }
 
+/* Excel list preview floats over the screen. The case keeps its own width. */
+#visa-app-shell.visa-app-shell--preview-open.visa-app-shell--excel-overlay {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+#visa-app-shell.visa-app-shell--excel-overlay.visa-app-shell--preview-open #visa-preview-slot,
+#visa-preview-slot.visa-preview-slot--open.visa-preview-slot--excel-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 100vh;
+    max-height: 100vh;
+    z-index: 100018;
+    grid-column: 1;
+    border-left: 0;
+    box-shadow: 0 18px 48px color-mix(in srgb, #000 35%, transparent);
+}
+
+#visa-app-shell.visa-app-shell--excel-overlay .visa-preview-slot__resize-handle {
+    display: none !important;
+}
+
+/* Minimized report preview: pinned to the bottom-right, like a mini player.
+   position:fixed must beat the case-workspace rule that sets position:relative. */
+#visa-app-shell.visa-app-shell--excel-overlay.visa-app-shell--preview-open #visa-preview-slot.visa-preview-slot--excel-mini,
+#visa-preview-slot.visa-preview-slot--open.visa-preview-slot--excel-overlay.visa-preview-slot--excel-mini {
+    position: fixed;
+    top: auto;
+    left: auto;
+    right: 16px;
+    bottom: 16px;
+    width: 520px;
+    height: 380px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    overflow: hidden;
+    box-shadow: 0 16px 48px color-mix(in srgb, #000 42%, transparent);
+    transition: width 0.22s ease, height 0.22s ease, border-radius 0.22s ease;
+}
+
+#visa-preview-slot.visa-preview-slot--excel-mini-resizing {
+    transition: none !important;
+}
+
+.report-preview-chrome__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.report-preview-chrome__btn:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.report-preview-chrome__btn--expand {
+    display: none;
+}
+
+#visa-preview-slot.visa-preview-slot--excel-mini .report-preview-chrome__btn--min {
+    display: none;
+}
+
+#visa-preview-slot.visa-preview-slot--excel-mini .report-preview-chrome__btn--expand {
+    display: inline-flex;
+}
+
+#visa-preview-slot.visa-preview-slot--excel-mini .report-package-inline-preview {
+    padding: 0.35rem 0.5rem 0.45rem;
+}
+
+#visa-preview-slot.visa-preview-slot--excel-mini .app-item-doc-copies-preview__title {
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+.report-package-inline-preview__viewer-shell {
+    position: relative;
+}
+
+.report-preview-mini-hit {
+    display: none;
+}
+
+#visa-preview-slot.visa-preview-slot--excel-mini .report-preview-mini-hit {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    cursor: pointer;
+    background: transparent;
+}
+
+.report-preview-mini-resize {
+    display: none;
+    position: absolute;
+    z-index: 6;
+    touch-action: none;
+}
+
+/* #visa-preview-slot > * forces position:relative, width:100%, and flex grow,
+   which collapses these handles to an empty strip. */
+#visa-preview-slot.visa-preview-slot--excel-mini > .report-preview-mini-resize {
+    display: block;
+    position: absolute !important;
+    flex: none !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    z-index: 40 !important;
+    pointer-events: auto;
+}
+
+#visa-preview-slot.visa-preview-slot--excel-mini > .report-preview-mini-resize--corner {
+    top: 0;
+    left: 0;
+    width: 28px !important;
+    height: 28px !important;
+    cursor: nwse-resize;
+}
+
+.report-preview-mini-resize--corner::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 8px;
+    height: 8px;
+    border-top: 2px solid color-mix(in srgb, currentColor 55%, transparent);
+    border-left: 2px solid color-mix(in srgb, currentColor 55%, transparent);
+}
+
+#visa-preview-slot.visa-preview-slot--excel-mini > .report-preview-mini-resize--top {
+    top: 0;
+    left: 28px;
+    width: calc(100% - 28px - 9rem) !important;
+    height: 14px !important;
+    cursor: ns-resize;
+}
+
+#visa-preview-slot.visa-preview-slot--excel-mini > .report-preview-mini-resize--left {
+    top: 28px;
+    left: 0;
+    width: 14px !important;
+    height: calc(100% - 28px) !important;
+    cursor: ew-resize;
+}
+
 /* Hide left navigation while the preview slot is open. Case detail and
    Application list views keep the sidebar open. */
 #visa-app-shell.visa-app-shell--nav-collapsed-for-slot app .sidebar {

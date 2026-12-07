@@ -490,10 +490,14 @@
         (function () {
             window.visaDocumentCopyPreview = window.visaDocumentCopyPreview || {};
 
-            window.visaDocumentCopyPreview.createPdfBlobUrl = function (byteArray, fitPage) {
+            window.visaDocumentCopyPreview.createPdfBlobUrl = function (byteArray, fitPage, zoomPercent) {
                 var bytes = byteArray instanceof Uint8Array ? byteArray : new Uint8Array(byteArray);
                 var blob = new Blob([bytes], { type: "application/pdf" });
                 var baseUrl = URL.createObjectURL(blob);
+                var zoom = Number(zoomPercent);
+                if (zoom > 0) {
+                    return baseUrl + "#zoom=" + Math.round(zoom);
+                }
                 return baseUrl + (fitPage ? "#view=Fit" : "#view=FitH");
             };
 
@@ -1203,8 +1207,10 @@
                 var previewHeader = preview.querySelector(".report-package-inline-preview__header");
                 var reserved = (previewHeader ? previewHeader.getBoundingClientRect().height : 0) + 12;
                 var isExclusive = panel.closest(".resminamalar-slot-panel--preview") != null;
+                var miniSlot = document.getElementById('visa-preview-slot');
+                var isMini = miniSlot && miniSlot.classList.contains('visa-preview-slot--excel-mini');
                 var viewerHeight = Math.max(
-                    280,
+                    isMini ? 80 : 280,
                     Math.floor(isExclusive ? panelHeight - reserved : (panelHeight * 0.5) - reserved));
 
                 shell.style.width = "100%";
@@ -1235,6 +1241,7 @@
                 if (slot) slot.classList.toggle('visa-preview-slot--open', !!open);
                 if (shell) shell.classList.toggle('visa-app-shell--preview-open', !!open);
                 if (!open) {
+                    window.visaPreviewDrawer.releaseExcelListSlotWidth();
                     window.visaPreviewDrawer.setNavCollapsedForSlot(false);
                     window.visaPreviewDrawer.clearSlotWidth();
                 } else {
@@ -1251,6 +1258,7 @@
             window.visaPreviewDrawer._slotWidthStorageKey = 'visa.previewSlot.widthPx.v4';
             window.visaPreviewDrawer._slotLayoutVersion = 4;
             window.visaPreviewDrawer._slotDefaultVw = 0.5;
+            window.visaPreviewDrawer._excelListSlot = false;
             window.visaPreviewDrawer._slotWidthMin = 320;
             window.visaPreviewDrawer._slotLiveWidthPx = 0;
 
@@ -1261,6 +1269,207 @@
                     vwPx = Math.round(shell.clientWidth * window.visaPreviewDrawer._slotDefaultVw);
                 }
                 return window.visaPreviewDrawer.clampSlotWidth(vwPx);
+            };
+
+            window.visaPreviewDrawer._reportMiniWidth = 520;
+            window.visaPreviewDrawer._reportMiniHeight = 380;
+            window.visaPreviewDrawer._reportMiniMinWidth = 320;
+            window.visaPreviewDrawer._reportMiniMinHeight = 220;
+
+            window.visaPreviewDrawer.clearReportMiniChrome = function () {
+                var slot = document.getElementById('visa-preview-slot');
+                if (!slot) {
+                    return;
+                }
+                slot.classList.remove('visa-preview-slot--excel-mini');
+                slot.classList.remove('visa-preview-slot--excel-mini-resizing');
+                ['position', 'top', 'left', 'right', 'bottom', 'width', 'height', 'max-width', 'max-height', 'margin'].forEach(function (prop) {
+                    slot.style.removeProperty(prop);
+                });
+            };
+
+            window.visaPreviewDrawer.applyReportMiniSize = function (width, height) {
+                var slot = document.getElementById('visa-preview-slot');
+                if (!slot) {
+                    return;
+                }
+                var maxW = Math.max(window.visaPreviewDrawer._reportMiniMinWidth, window.innerWidth - 32);
+                var maxH = Math.max(window.visaPreviewDrawer._reportMiniMinHeight, window.innerHeight - 32);
+                var w = Math.max(window.visaPreviewDrawer._reportMiniMinWidth, Math.min(maxW, Math.round(width)));
+                var h = Math.max(window.visaPreviewDrawer._reportMiniMinHeight, Math.min(maxH, Math.round(height)));
+                window.visaPreviewDrawer._reportMiniWidth = w;
+                window.visaPreviewDrawer._reportMiniHeight = h;
+                slot.style.setProperty('position', 'fixed', 'important');
+                slot.style.setProperty('top', 'auto', 'important');
+                slot.style.setProperty('left', 'auto', 'important');
+                slot.style.setProperty('right', '16px', 'important');
+                slot.style.setProperty('bottom', '16px', 'important');
+                slot.style.setProperty('width', w + 'px', 'important');
+                slot.style.setProperty('height', h + 'px', 'important');
+                slot.style.setProperty('max-width', 'none', 'important');
+                slot.style.setProperty('max-height', 'none', 'important');
+                slot.style.setProperty('margin', '0', 'important');
+            };
+
+            window.visaPreviewDrawer.scheduleReportMiniLayout = function () {
+                window.requestAnimationFrame(function () {
+                    try {
+                        window.visaPreviewDrawer.syncInlinePreviewHeight();
+                    } catch (e) { }
+                });
+            };
+
+            window.visaPreviewDrawer.ensureReportMiniInteractions = function () {
+                var slot = document.getElementById('visa-preview-slot');
+                if (!slot) {
+                    return;
+                }
+                if (!window.visaPreviewDrawer._reportMiniClickBound) {
+                    window.visaPreviewDrawer._reportMiniClickBound = true;
+                    document.addEventListener('click', function (event) {
+                        var openSlot = document.getElementById('visa-preview-slot');
+                        if (!openSlot || !openSlot.classList.contains('visa-preview-slot--excel-mini')) {
+                            return;
+                        }
+                        if (window.visaPreviewDrawer._suppressMiniClick) {
+                            window.visaPreviewDrawer._suppressMiniClick = false;
+                            return;
+                        }
+                        if (!openSlot.contains(event.target)) {
+                            return;
+                        }
+                        if (event.target.closest('button, a, .dxbl-btn, .report-preview-mini-resize')) {
+                            return;
+                        }
+                        window.visaPreviewDrawer.expandReportPreview();
+                    });
+                    window.addEventListener('resize', function () {
+                        var openSlot = document.getElementById('visa-preview-slot');
+                        if (!openSlot || !openSlot.classList.contains('visa-preview-slot--excel-mini')) {
+                            return;
+                        }
+                        window.visaPreviewDrawer.applyReportMiniSize(
+                            window.visaPreviewDrawer._reportMiniWidth,
+                            window.visaPreviewDrawer._reportMiniHeight);
+                        window.visaPreviewDrawer.scheduleReportMiniLayout();
+                    });
+                }
+                if (slot.querySelector('.report-preview-mini-resize')) {
+                    return;
+                }
+                var specs = [
+                    { edge: 'both', className: 'report-preview-mini-resize report-preview-mini-resize--corner' },
+                    { edge: 'top', className: 'report-preview-mini-resize report-preview-mini-resize--top' },
+                    { edge: 'left', className: 'report-preview-mini-resize report-preview-mini-resize--left' }
+                ];
+                specs.forEach(function (spec) {
+                    var handle = document.createElement('div');
+                    handle.className = spec.className;
+                    handle.setAttribute('data-resize', spec.edge);
+                    handle.addEventListener('pointerdown', function (event) {
+                        if (event.button !== 0) {
+                            return;
+                        }
+                        event.preventDefault();
+                        event.stopPropagation();
+                        var active = document.getElementById('visa-preview-slot');
+                        if (!active || !active.classList.contains('visa-preview-slot--excel-mini')) {
+                            return;
+                        }
+                        if (handle.setPointerCapture) {
+                            try { handle.setPointerCapture(event.pointerId); } catch (e) { }
+                        }
+                        var startX = event.clientX;
+                        var startY = event.clientY;
+                        var startW = active.getBoundingClientRect().width || window.visaPreviewDrawer._reportMiniWidth;
+                        var startH = active.getBoundingClientRect().height || window.visaPreviewDrawer._reportMiniHeight;
+                        var moved = false;
+                        active.classList.add('visa-preview-slot--excel-mini-resizing');
+                        var onMove = function (moveEvent) {
+                            if (Math.abs(moveEvent.clientX - startX) > 3 || Math.abs(moveEvent.clientY - startY) > 3) {
+                                moved = true;
+                            }
+                            var nextW = startW;
+                            var nextH = startH;
+                            if (spec.edge === 'left' || spec.edge === 'both') {
+                                nextW = startW + (startX - moveEvent.clientX);
+                            }
+                            if (spec.edge === 'top' || spec.edge === 'both') {
+                                nextH = startH + (startY - moveEvent.clientY);
+                            }
+                            window.visaPreviewDrawer.applyReportMiniSize(nextW, nextH);
+                            window.visaPreviewDrawer.scheduleReportMiniLayout();
+                        };
+                        var onUp = function () {
+                            document.removeEventListener('pointermove', onMove);
+                            document.removeEventListener('pointerup', onUp);
+                            document.removeEventListener('pointercancel', onUp);
+                            active.classList.remove('visa-preview-slot--excel-mini-resizing');
+                            if (moved) {
+                                window.visaPreviewDrawer._suppressMiniClick = true;
+                            }
+                            window.visaPreviewDrawer.scheduleReportMiniLayout();
+                        };
+                        document.addEventListener('pointermove', onMove);
+                        document.addEventListener('pointerup', onUp);
+                        document.addEventListener('pointercancel', onUp);
+                    });
+                    handle.addEventListener('click', function (event) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    });
+                    slot.appendChild(handle);
+                });
+            };
+
+            window.visaPreviewDrawer.minimizeReportPreview = function () {
+                window.visaPreviewDrawer.applyExcelListSlotWidth();
+                var slot = document.getElementById('visa-preview-slot');
+                if (!slot) {
+                    return;
+                }
+                slot.classList.add('visa-preview-slot--excel-mini');
+                window.visaPreviewDrawer.applyReportMiniSize(
+                    window.visaPreviewDrawer._reportMiniWidth,
+                    window.visaPreviewDrawer._reportMiniHeight);
+                window.visaPreviewDrawer.ensureReportMiniInteractions();
+                window.visaPreviewDrawer.scheduleReportMiniLayout();
+            };
+
+            window.visaPreviewDrawer.expandReportPreview = function () {
+                window.visaPreviewDrawer.applyExcelListSlotWidth();
+                window.visaPreviewDrawer.scheduleReportMiniLayout();
+            };
+
+            window.visaPreviewDrawer.applyExcelListSlotWidth = function () {
+                window.visaPreviewDrawer.clearReportMiniChrome();
+                window.visaPreviewDrawer._excelListSlot = true;
+                var slot = document.getElementById('visa-preview-slot');
+                var shell = document.getElementById('visa-app-shell');
+                if (slot) slot.classList.add('visa-preview-slot--excel-overlay');
+                if (shell) {
+                    shell.classList.add('visa-app-shell--excel-overlay');
+                    shell.style.removeProperty('--visa-preview-slot-width');
+                }
+                window.visaPreviewDrawer.setNavCollapsedForSlot(false);
+            };
+
+            window.visaPreviewDrawer.releaseExcelListSlotWidth = function () {
+                window.visaPreviewDrawer.clearReportMiniChrome();
+                if (!window.visaPreviewDrawer._excelListSlot) {
+                    var slotIdle = document.getElementById('visa-preview-slot');
+                    var shellIdle = document.getElementById('visa-app-shell');
+                    if (slotIdle) slotIdle.classList.remove('visa-preview-slot--excel-overlay');
+                    if (shellIdle) shellIdle.classList.remove('visa-app-shell--excel-overlay');
+                    return;
+                }
+                window.visaPreviewDrawer._excelListSlot = false;
+                var slot = document.getElementById('visa-preview-slot');
+                var shell = document.getElementById('visa-app-shell');
+                if (slot) slot.classList.remove('visa-preview-slot--excel-overlay');
+                if (shell) shell.classList.remove('visa-app-shell--excel-overlay');
+                if (window.visaPreviewDrawer.isSlotOpen())
+                    window.visaPreviewDrawer.setNavCollapsedForSlot(true);
             };
 
             window.visaPreviewDrawer.getSlotWidthLimits = function () {
@@ -1337,6 +1546,16 @@
                 var slot = document.getElementById('visa-preview-slot');
                 var shell = document.getElementById('visa-app-shell');
                 if (!slot || !shell || !slot.classList.contains('visa-preview-slot--open')) {
+                    return;
+                }
+                if (window.visaPreviewDrawer._excelListSlot) {
+                    if (slot.classList.contains('visa-preview-slot--excel-mini')) {
+                        window.visaPreviewDrawer.applyReportMiniSize(
+                            window.visaPreviewDrawer._reportMiniWidth,
+                            window.visaPreviewDrawer._reportMiniHeight);
+                        return;
+                    }
+                    window.visaPreviewDrawer.applyExcelListSlotWidth();
                     return;
                 }
                 var saved = null;

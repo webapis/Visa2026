@@ -36,13 +36,20 @@ public static class ExcelPreviewPageLayout
     {
         ArgumentNullException.ThrowIfNull(worksheet);
 
-        var used = worksheet.GetUsedRange();
+        // Formatting past the last value (a styled column, a tall empty row) is not part of
+        // the sanaw. Fitting that area onto the page shrinks the table into the middle.
+        var range = worksheet.GetDataRange();
+        if (range == null || range.RowCount <= 0 || range.ColumnCount <= 0)
+            range = worksheet.GetUsedRange();
+
         var columns = 0;
         var width = 0d;
-        if (used != null)
+        if (range != null)
         {
-            columns = used.RightColumnIndex - used.LeftColumnIndex + 1;
-            for (var column = used.LeftColumnIndex; column <= used.RightColumnIndex; column++)
+            worksheet.SetPrintRange(range);
+            PrepareRangeForPrint(worksheet, range);
+            columns = range.ColumnCount;
+            for (var column = range.LeftColumnIndex; column <= range.RightColumnIndex; column++)
                 width += worksheet.Columns[column].Width;
         }
 
@@ -60,6 +67,33 @@ public static class ExcelPreviewPageLayout
         printOptions.FitToPage = true;
         printOptions.FitToWidth = 1;
         printOptions.FitToHeight = 0;
+        printOptions.CenterHorizontally = false;
+        printOptions.CenterVertically = false;
+    }
+
+    /// <summary>
+    /// Column width follows the text, then a cap keeps one long cell from shrinking the page.
+    /// Row height then grows to the wrapped text, the same way a report sheet fills the page.
+    /// </summary>
+    private static void PrepareRangeForPrint(Worksheet worksheet, CellRange range)
+    {
+        var formatting = range.BeginUpdateFormatting();
+        formatting.Alignment.WrapText = true;
+        formatting.Alignment.ShrinkToFit = false;
+        formatting.Font.Name = "Times New Roman";
+        range.EndUpdateFormatting(formatting);
+
+        worksheet.Columns.AutoFit(range.LeftColumnIndex, range.RightColumnIndex);
+        for (var column = range.LeftColumnIndex; column <= range.RightColumnIndex; column++)
+        {
+            var characters = worksheet.Columns[column].WidthInCharacters;
+            if (characters > 32)
+                worksheet.Columns[column].WidthInCharacters = 32;
+            else if (characters > 0 && characters < 8)
+                worksheet.Columns[column].WidthInCharacters = 8;
+        }
+
+        worksheet.Rows.AutoFit(range.TopRowIndex, range.BottomRowIndex);
     }
 
     public static byte[] StampFromContent(byte[] content)

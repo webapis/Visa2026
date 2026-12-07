@@ -42,6 +42,12 @@ public sealed class ResminamalarSlotRequest
     /// Used when the catalog already lives in the officer case workspace tab.
     /// </summary>
     public bool OpenPreviewOnly { get; init; }
+
+    /// <summary>Excel list preview floats above the case and does not resize it.</summary>
+    public bool ExcelListPreview { get; init; }
+
+    /// <summary>Initial PDF zoom. Letters use 100. Lists use 167.</summary>
+    public int PreviewZoomPercent { get; init; } = 100;
 }
 
 public sealed class PlaceholderManualSlotRequest
@@ -342,6 +348,12 @@ public sealed class ReportPackagePreviewRequest
     public required string DisplayName { get; init; }
 
     public IReadOnlyList<Guid>? ApplicationItemIds { get; init; }
+
+    /// <summary>Excel list preview opens the slot at 70% of the screen.</summary>
+    public bool ExcelListPreview { get; init; }
+
+    /// <summary>Initial PDF zoom. Letters use 100. Lists use 167.</summary>
+    public int PreviewZoomPercent { get; init; } = 100;
 }
 
 public sealed class DocumentCopiesInlinePreviewRequest

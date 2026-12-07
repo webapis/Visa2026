@@ -47,6 +47,19 @@ public class ExcelPreviewPageLayoutTests
     }
 
     [Fact]
+    public void TryConvertToPdf_prints_the_data_on_A4_when_formatting_extends_past_it()
+    {
+        var pdf = new ApplicationWordReportOfficePreviewPdfConverter()
+            .TryConvertToPdf(SmallTableWithFarFormatting(), "sanaw.xlsx");
+
+        Assert.NotNull(pdf);
+        using var document = PdfReader.Open(new MemoryStream(pdf!), PdfDocumentOpenMode.Import);
+        var page = document.Pages[0];
+        var longSide = Math.Max(page.Width.Point, page.Height.Point);
+        Assert.InRange(longSide, 800, 860);
+    }
+
+    [Fact]
     public void TryConvertToPdf_wide_sanaw_page_is_landscape()
     {
         var pdf = new ApplicationWordReportOfficePreviewPdfConverter()
@@ -73,6 +86,25 @@ public class ExcelPreviewPageLayoutTests
             sheet.Cell(2, i + 1).Value = "x";
             sheet.Column(i + 1).Width = 14;
         }
+
+        using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        return stream.ToArray();
+    }
+
+    private static byte[] SmallTableWithFarFormatting()
+    {
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.AddWorksheet("Sanaw");
+        sheet.Cell(1, 1).Value = "No";
+        sheet.Cell(1, 2).Value = "Familiyasy";
+        sheet.Cell(1, 3).Value = "Ady";
+        sheet.Cell(2, 1).Value = "1";
+        sheet.Cell(2, 2).Value = "Berdiyew";
+        sheet.Cell(2, 3).Value = "Aman";
+        sheet.Column(30).Width = 40;
+        sheet.Row(80).Height = 80;
+        sheet.PageSetup.FitToPages(1, 1);
 
         using var stream = new MemoryStream();
         workbook.SaveAs(stream);

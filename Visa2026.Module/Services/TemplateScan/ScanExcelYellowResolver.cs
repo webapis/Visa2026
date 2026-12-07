@@ -811,7 +811,7 @@ internal static class ScanExcelColumnProfiles
         new(["turkmenistandaky salgysy", "turkmenistandaky", "yasayan salgysy", "yasayys salgysy", "ikamet adresi", "residence address"], ["ADRS"], false),
         new(["is saparynda boljak salgysy", "is saparynda boljak", "is saparyna baryan yer", "baryan yer", "business trip address", "business trip destination"], ["BTAD"], false),
         new(["dasary yurtdaky salgysy", "dasary yurt"], ["PFAC", "PFAD"], true),
-        new(["barjak serhet yakasy", "serhet yaka", "border zone"], ["ABZLN"], false),
+        new(["barjak serhet yakasy", "serhet yaka", "border zone"], ["PBZLN"], false),
         new(["gosulmaly hereket cakleri", "gosulmaly hereket", "work permit location"], ["AWPLC"], false),
         new(["rugsat edilen mohleti", "rugsat edilen", "work permit valid"], ["WPED"], false),
         new(["as-№", "as-no", "as belgisi", "asnumber"], ["CWAB"], false),

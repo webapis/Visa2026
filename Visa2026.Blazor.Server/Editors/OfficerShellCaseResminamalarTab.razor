@@ -306,6 +306,8 @@ else
             FocusEntryKey = request.EntryKey,
             FocusDisplayName = request.DisplayName,
             OpenPreviewOnly = true,
+            ExcelListPreview = request.ExcelListPreview,
+            PreviewZoomPercent = request.PreviewZoomPercent > 0 ? request.PreviewZoomPercent : 100,
         }, OfficerShellViewIds.DetailView);
     }
 }

@@ -243,7 +243,8 @@ public class ScanExcelYellowResolverTests
         var fields = ScanExcelYellowResolver.Resolve(bytes, yellows, set);
         var borderZone = fields.FirstOrDefault(f => f.LabelText == "Garabogaz");
         Assert.NotNull(borderZone);
-        Assert.Contains("ABZLN", borderZone!.ProposedToken!, StringComparison.Ordinal);
+        Assert.Contains("PBZLN", borderZone!.ProposedToken!, StringComparison.Ordinal);
+        Assert.DoesNotContain("ABZLN", borderZone.ProposedToken, StringComparison.Ordinal);
         Assert.Equal(ScanFieldConfidence.High, borderZone.Confidence);
     }
 

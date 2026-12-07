@@ -86,7 +86,31 @@ public static class ApplicationProfileInstancePersonPdfPackageLineHydrator
             .ThenByDescending(t => t.ID)
             .FirstOrDefault();
 
+        if (trackedApplication.ID != Guid.Empty && trackedPerson is { ID: var personId } && personId != Guid.Empty)
+        {
+            ApplyRequestedBorderZone(
+                item,
+                CasePersonRequestedLocation.GetLocations(
+                    objectSpace,
+                    trackedApplication.ID,
+                    personId,
+                    ApplicationProfileInstancePersonRequestedLocationKind.BorderZone));
+        }
+
         return item;
+    }
+
+    /// <summary>
+    /// People-grid Requested border zone is the case↔person requested location,
+    /// not <see cref="ApplicationProfileInstance.BorderZoneLocation"/>.
+    /// </summary>
+    public static void ApplyRequestedBorderZone(ApplicationRosterMergeLine item, string? requestedLocations)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        var trimmed = requestedLocations?.Trim();
+        if (string.IsNullOrWhiteSpace(trimmed) || trimmed == "—")
+            return;
+        item.BorderZoneLocation = trimmed;
     }
 
     private static void AssignAddresses(

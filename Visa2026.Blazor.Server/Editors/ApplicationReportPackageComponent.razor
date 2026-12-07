@@ -3122,6 +3122,9 @@
         }
     }
 
+    private static int PreviewZoomFor(ApplicationWordReportPackageCatalogEntry entry) =>
+        entry.Kind == ApplicationWordReportPackageEntryKind.UserExcel ? 167 : 100;
+
     private async Task PreviewEntryAsync(ApplicationWordReportPackageCatalogEntry entry)
     {
         if (ApplicationProfileInstanceId == Guid.Empty || _previewBusy || _packageBusy)
@@ -3136,12 +3139,22 @@
 
         if (UseInlinePreview && OnInlinePreviewRequested.HasDelegate)
         {
+            try
+            {
+                await JS.InvokeVoidAsync("visaPreviewDrawer.applyExcelListSlotWidth");
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+
             await OnInlinePreviewRequested.InvokeAsync(new ReportPackagePreviewRequest
             {
                 ApplicationProfileInstanceId = ApplicationProfileInstanceId,
                 EntryKey = entry.EntryKey,
                 DisplayName = entry.DisplayName,
                 ApplicationItemIds = previewIds,
+                ExcelListPreview = true,
+                PreviewZoomPercent = PreviewZoomFor(entry),
             });
             return;
         }
@@ -3155,7 +3168,12 @@
         {
             if (_previewDialog != null)
             {
-                await _previewDialog.OpenAsync(ApplicationProfileInstanceId, entry.EntryKey, entry.DisplayName, previewIds);
+                await _previewDialog.OpenAsync(
+                    ApplicationProfileInstanceId,
+                    entry.EntryKey,
+                    entry.DisplayName,
+                    previewIds,
+                    PreviewZoomFor(entry));
             }
         }
         finally

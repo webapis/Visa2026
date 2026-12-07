@@ -219,11 +219,8 @@ public sealed class ApplicationWordReportOfficePreviewPdfConverter
 
         // Officer sanaw files often keep a stale Print_Area (empty col A after insert, or a
         // blank extra sheet). Each print area becomes its own PDF page — first page looks empty.
+        // ApplyToWorksheet then prints only the cells that have values, fitted to the page width.
         worksheet.ClearPrintRange();
-        var usedRange = worksheet.GetUsedRange();
-        if (usedRange != null)
-            worksheet.SetPrintRange(usedRange);
-
         ExcelPreviewPageLayout.ApplyToWorksheet(worksheet);
         return workbook;
     }

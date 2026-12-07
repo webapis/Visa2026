@@ -403,8 +403,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             sb.AppendLine("- Choose the code from the header and the yellow sample together. Match the header to the **Turkmen** column first, then English, and keep that code only when the yellow sample fits the **Example**.");
             sb.AppendLine("- If the header and the sample point at different codes, do not guess. Show both in the confirmation table and ask the officer.");
             sb.AppendLine("- Remove every yellow fill from the finished workbook.");
-            sb.AppendLine("- Keep the original layout and formatting. Do not move cells, and do not change column widths, row heights, fonts, alignment, borders, or page setup.");
-            sb.AppendLine("- Change only the yellow cells: write the placeholder in that cell and remove the yellow fill. Leave every other cell as it is.");
+            sb.AppendLine("- Keep the original layout. Do not move cells, and do not change column widths, alignment, borders, or page setup.");
+            sb.AppendLine("- Set the font to Times New Roman on every cell. Keep each cell's size, bold, and alignment.");
+            sb.AppendLine("- Set every row height to autofit its content, so wrapped text is fully visible.");
+            sb.AppendLine("- In a yellow cell, write the placeholder and remove the yellow fill. Leave the words in every other cell as they are.");
         }
         else
         {
@@ -500,6 +502,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine();
         sb.AppendLine("- The yellow text is the **same on every person row**. It is case data (visa period, visa category, application number, signatory). On the data row still write the **On the person row** token, `{{.CODE}}`. `{{ds.CODE}}` belongs only in a cell above the list or in the footer.");
         sb.AppendLine("- The yellow text **changes from person to person** (name, passport, that person's visa number or visa dates). Use the person code.");
+        sb.AppendLine("- Border zone, Address 1, and Address 2 come from the linked person, not from the case, even when every row shows the same words.");
         sb.AppendLine();
 
         if (Has(table, "AVPRD") && Has(table, "AVCAT"))
@@ -531,9 +534,17 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
 
         if (Has(table, "ADRS"))
         {
-            sb.AppendLine("**Türkmenistandaky salgysy**");
+            sb.AppendLine("**Türkmenistandaky salgysy — linked record**");
             sb.AppendLine();
-            sb.AppendLine("That column is the linked person's Address 1. When Address 2 is set, Visa2026 prints it after Address 1 in the same placeholder. Write `{{.ADRS}}` only. Do not write `{{.BTAD}}`, `{{.ADR1}}`, or `{{.ADR2}}` in that cell.");
+            sb.AppendLine("Address 1 and Address 2 come from the linked person, not from the case Address 1 or Address 2. Address 2 is optional. On the data row write `{{.ADRS}}` only. That prints the linked record's Address 1, then Address 2 when the linked record has one. Do not write `{{.BTAD}}`, `{{.ADR1}}`, or `{{.ADR2}}` in that cell.");
+            sb.AppendLine();
+        }
+
+        if (Has(table, "PBZLN"))
+        {
+            sb.AppendLine("**Barjak serhet ýakasy — linked record**");
+            sb.AppendLine();
+            sb.AppendLine("That column is the border zone on the linked person, not the case border zone. It can differ from person to person. On the data row write `{{.PBZLN}}`. Do not write `{{.ABZLN}}` or `{{ds.ABZLN}}`. Those print the case border zone, the same place on every row.");
             sb.AppendLine();
         }
 

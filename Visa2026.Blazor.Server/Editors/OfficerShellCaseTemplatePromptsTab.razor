@@ -9,10 +9,6 @@
 
 <div class="cw-prompts">
     <p class="cw-prompts__intro">@Msg("ApplicationProfileInstance.TemplatePrompts.Intro")</p>
-    @if (_employeeInvitationLetter)
-    {
-        <p class="cw-prompts__scope">@Msg("ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation")</p>
-    }
     <label class="cw-prompts__chat">
         <span>@Msg("ApplicationProfileInstance.TemplatePrompts.ChatLabel")</span>
         <textarea readonly rows="5">@ChatMessage</textarea>
@@ -23,37 +19,96 @@
         <p class="cw-prompts__error" role="alert">@_error</p>
     }
 
-    <div class="cw-prompts__list">
-        @foreach (var shape in Shapes)
+    <section class="cw-prompts__group">
+        @if (!string.IsNullOrWhiteSpace(_profileName))
         {
-            var current = shape;
-            <section class="cw-prompts__card">
-                <h3>@Msg(TitleKey(current))</h3>
-                <p>@Msg(BodyKey(current))</p>
-                <p class="cw-prompts__data">
-                    <span>@Msg("ApplicationProfileInstance.TemplatePrompts.Data")</span>
-                    <code>@TemplateAuthorPromptBuilder.UploadDataLabel(current)</code>
-                </p>
-                <div class="cw-prompts__actions">
-                    <button type="button"
-                            class="cw-prompts__download"
-                            disabled="@_busy"
-                            @onclick="() => DownloadAsync(current)">
-                        @Msg("ApplicationProfileInstance.TemplatePrompts.Download")
-                    </button>
-                    <button type="button"
-                            class="cw-prompts__doc"
-                            aria-label="@Msg("ApplicationProfileInstance.TemplatePrompts.Placeholders")"
-                            title="@Msg("ApplicationProfileInstance.TemplatePrompts.Placeholders")"
-                            @onclick="() => OpenPlaceholdersAsync(current)">
-                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-                            <path fill="currentColor" d="M4 1.5h5.2L13 5.3V14a.5.5 0 0 1-.5.5h-8A.5.5 0 0 1 4 14zm1 1V13.5h7V6H9V2.5zm5 .7V5h1.8z" />
-                        </svg>
-                    </button>
-                </div>
-            </section>
+            <h2>@_profileName</h2>
         }
-    </div>
+        @if (_employeeInvitationLetter)
+        {
+            <p class="cw-prompts__scope">@Msg("ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation")</p>
+        }
+        @if (_profileShapes.Count == 0)
+        {
+            <p class="cw-prompts__empty">@Msg("ApplicationProfileInstance.TemplatePrompts.NoneForProfile")</p>
+        }
+        else
+        {
+            <div class="cw-prompts__list">
+                @foreach (var shape in _profileShapes)
+                {
+                    var current = shape;
+                    <section class="cw-prompts__card">
+                        <h3>@Msg(TitleKey(current))</h3>
+                        <p>@Msg(BodyKey(current))</p>
+                        <p class="cw-prompts__data">
+                            <span>@Msg("ApplicationProfileInstance.TemplatePrompts.Data")</span>
+                            <code>@TemplateAuthorPromptBuilder.UploadDataLabel(current)</code>
+                        </p>
+                        <div class="cw-prompts__actions">
+                            <button type="button"
+                                    class="cw-prompts__download"
+                                    disabled="@_busy"
+                                    @onclick="() => DownloadAsync(current)">
+                                @Msg("ApplicationProfileInstance.TemplatePrompts.Download")
+                            </button>
+                            <button type="button"
+                                    class="cw-prompts__doc"
+                                    aria-label="@Msg("ApplicationProfileInstance.TemplatePrompts.Placeholders")"
+                                    title="@Msg("ApplicationProfileInstance.TemplatePrompts.Placeholders")"
+                                    @onclick="() => OpenPlaceholdersAsync(current)">
+                                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                                    <path fill="currentColor" d="M4 1.5h5.2L13 5.3V14a.5.5 0 0 1-.5.5h-8A.5.5 0 0 1 4 14zm1 1V13.5h7V6H9V2.5zm5 .7V5h1.8z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </section>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="cw-prompts__group">
+        <h2>@Msg("ApplicationProfileInstance.TemplatePrompts.Shared")</h2>
+        @if (TemplateAuthorPromptCatalog.Shared.Count == 0)
+        {
+            <p class="cw-prompts__empty">@Msg("ApplicationProfileInstance.TemplatePrompts.NoneShared")</p>
+        }
+        else
+        {
+            <div class="cw-prompts__list">
+                @foreach (var shape in TemplateAuthorPromptCatalog.Shared)
+                {
+                    var current = shape;
+                    <section class="cw-prompts__card">
+                        <h3>@Msg(TitleKey(current))</h3>
+                        <p>@Msg(BodyKey(current))</p>
+                        <p class="cw-prompts__data">
+                            <span>@Msg("ApplicationProfileInstance.TemplatePrompts.Data")</span>
+                            <code>@TemplateAuthorPromptBuilder.UploadDataLabel(current)</code>
+                        </p>
+                        <div class="cw-prompts__actions">
+                            <button type="button"
+                                    class="cw-prompts__download"
+                                    disabled="@_busy"
+                                    @onclick="() => DownloadAsync(current)">
+                                @Msg("ApplicationProfileInstance.TemplatePrompts.Download")
+                            </button>
+                            <button type="button"
+                                    class="cw-prompts__doc"
+                                    aria-label="@Msg("ApplicationProfileInstance.TemplatePrompts.Placeholders")"
+                                    title="@Msg("ApplicationProfileInstance.TemplatePrompts.Placeholders")"
+                                    @onclick="() => OpenPlaceholdersAsync(current)">
+                                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                                    <path fill="currentColor" d="M4 1.5h5.2L13 5.3V14a.5.5 0 0 1-.5.5h-8A.5.5 0 0 1 4 14zm1 1V13.5h7V6H9V2.5zm5 .7V5h1.8z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </section>
+                }
+            </div>
+        }
+    </section>
 </div>
 
 @if (_list is { } list)
@@ -121,14 +176,6 @@
     private const string ChatMessage =
         "Follow the attached markdown file exactly. It is your only instruction. The other file is the yellow-marked document to edit. Do not ask what I want. Do not summarize the files. Your first reply is the confirmation table from the prompt. Do not return the edited file until I accept every row.";
 
-    private static readonly TemplateAuthorPromptShape[] Shapes =
-    [
-        TemplateAuthorPromptShape.CaseHeader,
-        TemplateAuthorPromptShape.OneDocumentPerPerson,
-        TemplateAuthorPromptShape.ExcelList,
-        TemplateAuthorPromptShape.HeaderWithPeopleList,
-    ];
-
     [Parameter] public Guid ApplicationProfileInstanceId { get; set; }
 
     [Inject] private ITemplateAuthorPromptBuilder Prompts { get; set; } = null!;
@@ -137,6 +184,8 @@
 
     private bool _busy;
     private bool _employeeInvitationLetter;
+    private string? _profileName;
+    private IReadOnlyList<TemplateAuthorPromptShape> _profileShapes = [];
     private Guid _notedFor;
     private string? _error;
     private PlaceholderView? _list;
@@ -148,22 +197,25 @@
 
         _notedFor = ApplicationProfileInstanceId;
         _employeeInvitationLetter = false;
+        _profileName = null;
+        _profileShapes = [];
         if (ApplicationProfileInstanceId == Guid.Empty)
             return;
 
         try
         {
             using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
-            var code = objectSpace.GetObjectByKey<ApplicationProfileInstance>(ApplicationProfileInstanceId)
-                ?.ApplicationProfile?.Code;
-            _employeeInvitationLetter = string.Equals(
-                code,
-                EmployeeInvitationLetterPrompt.ProfileCode,
-                StringComparison.OrdinalIgnoreCase);
+            var profile = objectSpace.GetObjectByKey<ApplicationProfileInstance>(ApplicationProfileInstanceId)
+                ?.ApplicationProfile;
+            _profileName = string.IsNullOrWhiteSpace(profile?.Name) ? null : profile.Name.Trim();
+            _employeeInvitationLetter = profile != null && EmployeeInvitationLetterPrompt.Applies(profile);
+            _profileShapes = TemplateAuthorPromptCatalog.ForProfile(profile);
         }
         catch (Exception)
         {
             _employeeInvitationLetter = false;
+            _profileName = null;
+            _profileShapes = [];
         }
     }
 

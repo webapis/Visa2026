@@ -50,8 +50,10 @@ public class TemplateAuthorPromptBuilderTests
     {
         var file = _builder.Build(FullProfile("Case"), TemplateAuthorPromptShape.ExcelList);
 
-        Assert.Contains("Keep the original layout and formatting", file.Markdown);
+        Assert.Contains("Keep the original layout.", file.Markdown);
         Assert.Contains("Do not move cells", file.Markdown);
+        Assert.Contains("Set the font to Times New Roman on every cell.", file.Markdown);
+        Assert.Contains("Set every row height to autofit its content", file.Markdown);
         Assert.Contains("{{#ds.rows}}", file.Markdown);
         Assert.Contains("{{/ds.rows}}", file.Markdown);
         Assert.Contains("{{.PLN}}", file.Markdown);
@@ -63,8 +65,12 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("Do not return the file until every row is accepted.", file.Markdown);
         Assert.Contains("Also read that cell's **column header**.", file.Markdown);
         Assert.Contains("Türkmenistandaky salgysy", file.Markdown);
-        Assert.Contains("Write `{{.ADRS}}` only.", file.Markdown);
+        Assert.Contains("write `{{.ADRS}}` only.", file.Markdown);
+        Assert.Contains("Address 2 is optional.", file.Markdown);
+        Assert.Contains("not from the case Address 1 or Address 2", file.Markdown);
         Assert.Contains("Do not write `{{.BTAD}}`", file.Markdown);
+        Assert.Contains("{{.PBZLN}}", file.Markdown);
+        Assert.Contains("Do not write `{{.ABZLN}}`", file.Markdown);
         Assert.Contains("| # | Column header | Sample | Will write | Prints |", file.Markdown);
     }
 
@@ -114,6 +120,21 @@ public class TemplateAuthorPromptBuilderTests
     }
 
     [Fact]
+    public void Only_the_open_profile_and_shared_prompts_are_offered()
+    {
+        var invitation = FullProfile("Çakylyk Almak");
+        invitation.Code = EmployeeInvitationLetterPrompt.ProfileCode;
+        Assert.Equal(
+            [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.ExcelList],
+            TemplateAuthorPromptCatalog.ForProfile(invitation));
+
+        var extension = FullProfile("Wiza we Iş Rugsatnamasyny Uzaltmak");
+        extension.Code = "extend_visa_wp";
+        Assert.Empty(TemplateAuthorPromptCatalog.ForProfile(extension));
+        Assert.Empty(TemplateAuthorPromptCatalog.Shared);
+    }
+
+    [Fact]
     public void Employee_invitation_letter_keeps_visa_period_and_drops_other_case_fields()
     {
         var profile = FullProfile("Çakylyk Almak");
@@ -146,6 +167,10 @@ public class TemplateAuthorPromptBuilderTests
         var excel = _builder.Build(profile, TemplateAuthorPromptShape.ExcelList);
         Assert.Contains("`30 (otuz) gün`", excel.Markdown);
         Assert.Contains("{{.AVPRD}}", excel.Markdown);
+        Assert.Contains("linked record", excel.Markdown);
+        Assert.Contains("{{.PBZLN}}", excel.Markdown);
+        Assert.Contains("Do not write `{{.ABZLN}}`", excel.Markdown);
+        Assert.Contains("Address 2 is optional.", excel.Markdown);
         Assert.Contains("| PLN | {{.PLN}} |", excel.Markdown);
         Assert.Contains("| PPN |", excel.Markdown);
         Assert.Contains("{{#ds.rows}}", excel.Markdown);

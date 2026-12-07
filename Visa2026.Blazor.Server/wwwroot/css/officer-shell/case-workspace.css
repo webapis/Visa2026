@@ -4729,16 +4729,43 @@ body:has(.dxbl-popup.xafPopup .officer-case-workspace) #visa-preview-slot.visa-p
   max-height: 100vh;
   width: var(--visa-preview-slot-width, max(320px, 50vw));
 }
+body:has(.dxbl-popup.xafPopup .officer-case-workspace) #visa-preview-slot.visa-preview-slot--open.visa-preview-slot--excel-overlay {
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 100vh;
+  max-height: 100vh;
+  z-index: 100018;
+}
+body:has(.dxbl-popup.xafPopup .officer-case-workspace) #visa-preview-slot.visa-preview-slot--open.visa-preview-slot--excel-overlay.visa-preview-slot--excel-mini {
+  position: fixed;
+  top: auto;
+  left: auto;
+  right: 16px;
+  bottom: 16px;
+  width: 520px;
+  height: 380px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  z-index: 100018;
+}
 /* Person dialog on an open work-permit slot must paint over the case popup. */
 body:has(.dxbl-popup.xafPopup .officer-case-workspace) #visa-preview-slot.visa-preview-slot--open:has(.issue-issued-wp-dialog-back) {
   z-index: 100020;
   overflow: visible;
 }
-body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.officer-case-workspace) {
+body:has(#visa-preview-slot.visa-preview-slot--open):not(:has(#visa-preview-slot.visa-preview-slot--excel-overlay)) .dxbl-popup.xafPopup:has(.officer-case-workspace) {
   width: calc(100vw - var(--visa-preview-slot-width, max(320px, 50vw))) !important;
   max-width: calc(100vw - var(--visa-preview-slot-width, max(320px, 50vw))) !important;
   margin-right: auto;
   margin-left: 0;
+}
+body:has(#visa-preview-slot.visa-preview-slot--excel-overlay) .dxbl-popup.xafPopup:has(.officer-case-workspace) {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .cw-wp-people {

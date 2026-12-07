@@ -19,6 +19,25 @@
     <div class="report-package-inline-preview__header app-item-doc-copies-preview__header">
         <h3 class="app-item-doc-copies-preview__title">@HeaderText</h3>
         <div class="app-item-doc-copies-preview__header-actions">
+            <button type="button"
+                    class="report-preview-chrome__btn report-preview-chrome__btn--min"
+                    title="@ActionMinimize"
+                    aria-label="@ActionMinimize"
+                    @onclick="MinimizePreviewAsync">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                    <rect x="1.5" y="2.5" width="13" height="11" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                    <rect x="8" y="8.2" width="5.4" height="4" rx="0.5" fill="currentColor"/>
+                </svg>
+            </button>
+            <button type="button"
+                    class="report-preview-chrome__btn report-preview-chrome__btn--expand"
+                    title="@ActionExpand"
+                    aria-label="@ActionExpand"
+                    @onclick="ExpandPreviewAsync">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M6 2.5H2.5V6M10 2.5h3.5V6M6 13.5H2.5V10M10 13.5h3.5V10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
             @if (!_loading && HasOfficeDownload)
             {
                 <DxButton Text="@ActionDownloadOffice"
@@ -71,6 +90,7 @@
         else if (!string.IsNullOrWhiteSpace(_pdfBlobUrl))
         {
             <div class="app-item-doc-copies-preview__viewer-shell report-package-inline-preview__viewer-shell">
+                <div class="report-preview-mini-hit" aria-hidden="true"></div>
                 <iframe class="app-item-doc-copies-preview__iframe"
                         src="@_pdfBlobUrl"
                         title="@_fileName"
@@ -137,6 +157,8 @@
     private string PdfConversionError => Msg("ApplicationReportPackage.Preview.PdfConversionError");
     private string ActionClosePreview => Msg("ApplicationItemDocumentCopies.Action.Close");
     private string ActionDownloadPdf => Msg("ApplicationItemDocumentCopies.Action.Download");
+    private string ActionMinimize => Msg("ApplicationDocumentPreview.Window.Minimize");
+    private string ActionExpand => Msg("ApplicationDocumentPreview.Window.Maximize");
 
     public async Task OpenAsync(ReportPackagePreviewRequest request)
     {
@@ -153,6 +175,13 @@
         _previewLoadingLabel = FormatMsg("ApplicationReportPackage.Preview.Downloading", request.DisplayName);
         _error = string.Empty;
         _loading = true;
+        try
+        {
+            await JS.InvokeVoidAsync("visaPreviewDrawer.applyExcelListSlotWidth");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
 
         await RevokePdfBlobUrlAsync();
         await InvokeAsync(StateHasChanged);
@@ -195,7 +224,9 @@
 
             _pdfDownloadContent = pdfContent;
             _pdfDownloadFileName = bundle.PdfFileName;
-            _pdfBlobUrl = await JS.InvokeAsync<string>("visaDocumentCopyPreview.createPdfBlobUrl", pdfContent);
+            var zoom = request.PreviewZoomPercent > 0 ? request.PreviewZoomPercent : 100;
+            _pdfBlobUrl = await JS.InvokeAsync<string>(
+                "visaDocumentCopyPreview.createPdfBlobUrl", pdfContent, false, zoom);
         }
         catch (Exception ex)
         {
@@ -226,6 +257,28 @@
     }
 
     private async Task ClosePreviewAsync() => await CloseAsync();
+
+    private async Task MinimizePreviewAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("visaPreviewDrawer.minimizeReportPreview");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    private async Task ExpandPreviewAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("visaPreviewDrawer.expandReportPreview");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
 
     private async Task DownloadPreviewPdfAsync()
     {
@@ -296,6 +349,13 @@
         _officeDownloadFileName = string.Empty;
         _officeContentType = "application/octet-stream";
         _officeOriginals = Array.Empty<ApplicationWordReportGeneratedFile>();
+        try
+        {
+            await JS.InvokeVoidAsync("visaPreviewDrawer.releaseExcelListSlotWidth");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
         await RevokePdfBlobUrlAsync();
     }
 
