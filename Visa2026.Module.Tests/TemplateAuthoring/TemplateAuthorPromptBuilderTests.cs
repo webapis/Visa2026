@@ -52,8 +52,14 @@ public class TemplateAuthorPromptBuilderTests
 
         Assert.Contains("Keep the original layout.", file.Markdown);
         Assert.Contains("Do not move cells", file.Markdown);
-        Assert.Contains("Set the font to Times New Roman on every cell.", file.Markdown);
-        Assert.Contains("Set every row height to autofit its content", file.Markdown);
+        Assert.Contains("Set the font to Times New Roman at 10 point on every cell.", file.Markdown);
+        Assert.Contains("Turn wrap text off on every cell.", file.Markdown);
+        Assert.Contains("Auto-fit every column width and every row height", file.Markdown);
+        Assert.Contains("Stretch the table to use as much of the page width as possible", file.Markdown);
+        Assert.Contains("Do not stretch a column to fill the page", file.Markdown);
+        Assert.Contains("does not adjust column widths or row heights by hand", file.Markdown);
+        Assert.Contains("Match Example A, the correct preview", file.Markdown);
+        Assert.Contains("image-0494b77b-3d4c-45ee-a0cd-9f84b9ac11b5.png", file.Markdown);
         Assert.Contains("{{#ds.rows}}", file.Markdown);
         Assert.Contains("{{/ds.rows}}", file.Markdown);
         Assert.Contains("{{.PLN}}", file.Markdown);

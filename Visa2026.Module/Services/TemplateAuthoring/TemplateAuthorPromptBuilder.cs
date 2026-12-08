@@ -403,9 +403,12 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             sb.AppendLine("- Choose the code from the header and the yellow sample together. Match the header to the **Turkmen** column first, then English, and keep that code only when the yellow sample fits the **Example**.");
             sb.AppendLine("- If the header and the sample point at different codes, do not guess. Show both in the confirmation table and ask the officer.");
             sb.AppendLine("- Remove every yellow fill from the finished workbook.");
-            sb.AppendLine("- Keep the original layout. Do not move cells, and do not change column widths, alignment, borders, or page setup.");
-            sb.AppendLine("- Set the font to Times New Roman on every cell. Keep each cell's size, bold, and alignment.");
-            sb.AppendLine("- Set every row height to autofit its content, so wrapped text is fully visible.");
+            sb.AppendLine("- Keep the original layout. Do not move cells, and do not change alignment, borders, or page setup.");
+            sb.AppendLine("- Set the font to Times New Roman at 10 point on every cell. Keep each cell's bold and alignment.");
+            sb.AppendLine("- Turn wrap text off on every cell. Never break a long word across lines. Widen or narrow the column so the word stays on one line.");
+            sb.AppendLine("- Auto-fit every column width and every row height when the workbook is generated. A downloaded workbook must already fit, so the officer does not adjust column widths or row heights by hand.");
+            sb.AppendLine("- Stretch the table to use as much of the page width as possible. Do not leave a narrow table with empty page beside it. Size each column to its own content. Do not stretch a column to fill the page.");
+            sb.AppendLine("- Match Example A, the correct preview: each word stays whole and the columns and rows already fit. Do not match the bad example image-0494b77b-3d4c-45ee-a0cd-9f84b9ac11b5.png, where content is broken and wrapped inside the cell.");
             sb.AppendLine("- In a yellow cell, write the placeholder and remove the yellow fill. Leave the words in every other cell as they are.");
         }
         else
