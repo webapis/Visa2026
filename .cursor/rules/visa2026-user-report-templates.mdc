@@ -12,4 +12,4 @@ alwaysApply: false
 - **Blocking:** confirm **Word merge layout** (`AppScalar` | `ItemRows` | `ItemRoster` | `ItemScalar`) with the user — document in map + families doc.
 - **Filename hints (new seeds):** `*_App.docx`, `*_ItemRows.docx`, … — must match map and Extract tokens.
 - **Do not** edit `.docx` / `.xlsx` layout in the repo; only embed, register, and C# placeholder/BO work.
-- **Excel display:** Times New Roman, 10 pt, no mid-word wrap, auto-fit columns and rows. Default on every Excel prompt. See `visa2026-excel-template-format`.
+- **Excel display:** Times New Roman, 13 pt on the table and the rows above it, 18 pt on the signatory and other footer lines below the table, left and right page margins 0.64 cm (0.25 inch), wrap on, each value in a cell on its own line, no mid-word split, auto-fit columns and rows including the header row and the rows above and below the table. Default on every Excel prompt. See `visa2026-excel-template-format`.

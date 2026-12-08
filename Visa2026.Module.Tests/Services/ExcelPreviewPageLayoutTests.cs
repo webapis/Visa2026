@@ -60,6 +60,20 @@ public class ExcelPreviewPageLayoutTests
     }
 
     [Fact]
+    public void Prepare_keeps_merged_title_and_signatory_row_heights()
+    {
+        var prepared = ApplicationWordReportOfficePreviewPdfConverter.PrepareWorkbookForPreview(
+            SanawWithMergedTitleAndSignatory());
+
+        Assert.NotNull(prepared);
+        using var workbook = new XLWorkbook(new MemoryStream(prepared!));
+        var sheet = workbook.Worksheet(1);
+        Assert.True(sheet.Row(1).Height > 30, "The merged letter heading must keep the Excel row height.");
+        Assert.True(sheet.Row(9).Height > 30, "The merged signatory must keep the Excel row height.");
+        Assert.True(sheet.Column(12).Width > 35, "Preview must not narrow a column the Excel file already sized.");
+    }
+
+    [Fact]
     public void TryConvertToPdf_wide_sanaw_page_is_landscape()
     {
         var pdf = new ApplicationWordReportOfficePreviewPdfConverter()
@@ -105,6 +119,31 @@ public class ExcelPreviewPageLayoutTests
         sheet.Column(30).Width = 40;
         sheet.Row(80).Height = 80;
         sheet.PageSetup.FitToPages(1, 1);
+
+        using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        return stream.ToArray();
+    }
+
+    private static byte[] SanawWithMergedTitleAndSignatory()
+    {
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.AddWorksheet("Sanaw");
+        sheet.Cell("H1").Value = "\"Türkmengaz\" döwlet konserniniň\n2026-nji ýylyň belgili hatynyň goşundysy";
+        sheet.Range("H1:N1").Merge();
+        sheet.Row(1).Height = 45;
+        sheet.Cell("A3").Value = "Daşary ýurt raýatynyň sanawy";
+        sheet.Range("A3:N3").Merge();
+        sheet.Cell("A5").Value = "Familiýasy";
+        sheet.Cell("L5").Value = "Türkmenistandaky salgysy";
+        sheet.Cell("A6").Value = "Östündağ";
+        sheet.Cell("L6").Value = "Ahal welaýaty";
+        sheet.Cell("A9").Value = "\"Türkmengaz\" döwlet konserniniň\nbaşlygynyň orunbasary";
+        sheet.Range("A9:E9").Merge();
+        sheet.Row(9).Height = 40;
+        sheet.Cell("K9").Value = "M.Arçaýew";
+        sheet.Column(12).Width = 40;
+        sheet.PageSetup.PageOrientation = XLPageOrientation.Landscape;
 
         using var stream = new MemoryStream();
         workbook.SaveAs(stream);

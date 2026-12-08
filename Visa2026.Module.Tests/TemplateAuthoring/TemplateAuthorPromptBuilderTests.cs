@@ -52,12 +52,22 @@ public class TemplateAuthorPromptBuilderTests
 
         Assert.Contains("Keep the original layout.", file.Markdown);
         Assert.Contains("Do not move cells", file.Markdown);
-        Assert.Contains("Set the font to Times New Roman at 10 point on every cell.", file.Markdown);
-        Assert.Contains("Turn wrap text off on every cell.", file.Markdown);
+        Assert.Contains("Set the left and right page margins to 0.64 cm (0.25 inch).", file.Markdown);
+        Assert.Contains("Leave the top and bottom margins as they are.", file.Markdown);
+        Assert.Contains("Set the font to Times New Roman at 13 point on every cell in the table and on the rows above the table.", file.Markdown);
+        Assert.Contains("Set the font to Times New Roman at 18 point on every cell below the table", file.Markdown);
+        Assert.Contains("Turn wrap text on for every cell.", file.Markdown);
+        Assert.Contains("{{.PDBT}}", file.Markdown);
+        Assert.Contains("{{.PPN}}", file.Markdown);
+        Assert.Contains("{{.EGLV}}.", file.Markdown);
         Assert.Contains("Auto-fit every column width and every row height", file.Markdown);
+        Assert.Contains("including the column-header row", file.Markdown);
+        Assert.Contains("every row above the table", file.Markdown);
+        Assert.Contains("every row below the table", file.Markdown);
+        Assert.Contains("Each of those rows grows or shrinks to its text", file.Markdown);
         Assert.Contains("Stretch the table to use as much of the page width as possible", file.Markdown);
         Assert.Contains("Do not stretch a column to fill the page", file.Markdown);
-        Assert.Contains("does not adjust column widths or row heights by hand", file.Markdown);
+        Assert.Contains("the rows above the table, the rows below the table, or data row heights by hand", file.Markdown);
         Assert.Contains("Match Example A, the correct preview", file.Markdown);
         Assert.Contains("image-0494b77b-3d4c-45ee-a0cd-9f84b9ac11b5.png", file.Markdown);
         Assert.Contains("{{#ds.rows}}", file.Markdown);
@@ -172,6 +182,9 @@ public class TemplateAuthorPromptBuilderTests
 
         var excel = _builder.Build(profile, TemplateAuthorPromptShape.ExcelList);
         Assert.Contains("`30 (otuz) gün`", excel.Markdown);
+        Assert.Contains("Çakylyk.", excel.Markdown);
+        Assert.Contains("{{.AVPRD}},", excel.Markdown);
+        Assert.Contains("{{.EGLV}}.", excel.Markdown);
         Assert.Contains("{{.AVPRD}}", excel.Markdown);
         Assert.Contains("linked record", excel.Markdown);
         Assert.Contains("{{.PBZLN}}", excel.Markdown);

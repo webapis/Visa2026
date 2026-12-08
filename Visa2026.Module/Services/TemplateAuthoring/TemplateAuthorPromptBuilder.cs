@@ -403,10 +403,12 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             sb.AppendLine("- Choose the code from the header and the yellow sample together. Match the header to the **Turkmen** column first, then English, and keep that code only when the yellow sample fits the **Example**.");
             sb.AppendLine("- If the header and the sample point at different codes, do not guess. Show both in the confirmation table and ask the officer.");
             sb.AppendLine("- Remove every yellow fill from the finished workbook.");
-            sb.AppendLine("- Keep the original layout. Do not move cells, and do not change alignment, borders, or page setup.");
-            sb.AppendLine("- Set the font to Times New Roman at 10 point on every cell. Keep each cell's bold and alignment.");
-            sb.AppendLine("- Turn wrap text off on every cell. Never break a long word across lines. Widen or narrow the column so the word stays on one line.");
-            sb.AppendLine("- Auto-fit every column width and every row height when the workbook is generated. A downloaded workbook must already fit, so the officer does not adjust column widths or row heights by hand.");
+            sb.AppendLine("- Keep the original layout. Do not move cells, and do not change alignment or borders.");
+            sb.AppendLine("- Set the left and right page margins to 0.64 cm (0.25 inch). Leave the top and bottom margins as they are.");
+            sb.AppendLine("- Set the font to Times New Roman at 13 point on every cell in the table and on the rows above the table. Keep each cell's bold and alignment.");
+            sb.AppendLine("- Set the font to Times New Roman at 18 point on every cell below the table (the signatory and the other footer lines).");
+            sb.AppendLine("- Turn wrap text on for every cell. A long value wraps inside its column at a word boundary. Do not split a word in the middle.");
+            sb.AppendLine("- Auto-fit every column width and every row height when the workbook is generated, including the column-header row, every data row, every row above the table (the letter heading and the list title), and every row below the table (the signatory and the other footer lines). Each of those rows grows or shrinks to its text. A downloaded workbook must already fit, so the officer does not adjust column widths, the header row height, the rows above the table, the rows below the table, or data row heights by hand.");
             sb.AppendLine("- Stretch the table to use as much of the page width as possible. Do not leave a narrow table with empty page beside it. Size each column to its own content. Do not stretch a column to fill the page.");
             sb.AppendLine("- Match Example A, the correct preview: each word stays whole and the columns and rows already fit. Do not match the bad example image-0494b77b-3d4c-45ee-a0cd-9f84b9ac11b5.png, where content is broken and wrapped inside the cell.");
             sb.AppendLine("- In a yellow cell, write the placeholder and remove the yellow fill. Leave the words in every other cell as they are.");
@@ -507,6 +509,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine("- The yellow text **changes from person to person** (name, passport, that person's visa number or visa dates). Use the person code.");
         sb.AppendLine("- Border zone, Address 1, and Address 2 come from the linked person, not from the case, even when every row shows the same words.");
         sb.AppendLine();
+        AppendExcelLinesInsideCell(sb, table);
 
         if (Has(table, "AVPRD") && Has(table, "AVCAT"))
         {
@@ -518,7 +521,15 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             {
                 sb.AppendLine("**Möhleti — the case request**");
                 sb.AppendLine();
-                sb.AppendLine("A stay such as `30 (otuz) gün` is the visa period this case asks for. It is the same on every person row. On the data row write `{{.AVPRD}}`. That placeholder already includes gün. When the same cell also has a category such as `iki gezeklik`, add `{{.AVCAT}}`.");
+                sb.AppendLine("A stay such as `30 (otuz) gün` is the visa period this case asks for. It is the same on every person row. `{{.AVPRD}}` already includes gün. In that cell write three lines, each starting on its own line:");
+                sb.AppendLine();
+                sb.AppendLine("```");
+                sb.AppendLine("Çakylyk.");
+                sb.AppendLine("{{.AVPRD}},");
+                sb.AppendLine("{{.AVCAT}}");
+                sb.AppendLine("```");
+                sb.AppendLine();
+                sb.AppendLine("`Çakylyk.` is printed words, not a placeholder. Keep the period after Çakylyk. Keep the comma after the period. `{{.AVCAT}}` is the category, such as `iki gezeklik`, on its own line.");
                 sb.AppendLine();
             }
             else
@@ -558,6 +569,53 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             sb.Append("The yellow text is that person's own visa: a visa number, dates, and a type such as WP, FM, BS, EX, or OF. Write ");
             sb.Append(JoinPresent(table, "VNUM", "VTYP", "VSTD", "VEDT"));
             sb.AppendLine(" in the order they appear in the cell.");
+            sb.AppendLine();
+        }
+    }
+
+    private static void AppendExcelLinesInsideCell(StringBuilder sb, TemplateAuthorPromptPlaceholderTable table)
+    {
+        var birth = Has(table, "PDBT") && Has(table, "PCBT") && Has(table, "PBPL");
+        var passport = Has(table, "PPN") && Has(table, "PPED");
+        var education = Has(table, "EGLV") && Has(table, "EGIN");
+        if (!birth && !passport && !education)
+            return;
+
+        sb.AppendLine("## Several values in one cell");
+        sb.AppendLine();
+        sb.AppendLine("A line break inside the cell is not a new spreadsheet row. Each value below starts on its own line. Wrap stays on, so a long institution name or address wraps inside the column, and the row height grows to show every line.");
+        sb.AppendLine();
+        if (birth)
+        {
+            sb.AppendLine("**Doglan senesi we ýeri** — date of birth, birth country, and birth place, each on its own line:");
+            sb.AppendLine();
+            sb.AppendLine("```");
+            sb.AppendLine("{{.PDBT}}");
+            sb.AppendLine("{{.PCBT}}");
+            sb.AppendLine("{{.PBPL}}");
+            sb.AppendLine("```");
+            sb.AppendLine();
+        }
+
+        if (passport)
+        {
+            sb.AppendLine("**Pasport belgisi we möhleti** — passport number, then the expiry date, each on its own line:");
+            sb.AppendLine();
+            sb.AppendLine("```");
+            sb.AppendLine("{{.PPN}}");
+            sb.AppendLine("{{.PPED}}");
+            sb.AppendLine("```");
+            sb.AppendLine();
+        }
+
+        if (education)
+        {
+            sb.AppendLine("**Bilimi we okan ýeri** — the education level on its own line, with a period after it, then the institution. The institution may wrap:");
+            sb.AppendLine();
+            sb.AppendLine("```");
+            sb.AppendLine("{{.EGLV}}.");
+            sb.AppendLine("{{.EGIN}}");
+            sb.AppendLine("```");
             sb.AppendLine();
         }
     }

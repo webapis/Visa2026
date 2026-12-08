@@ -47,7 +47,9 @@ public static class ExcelPreviewPageLayout
         if (range != null)
         {
             worksheet.SetPrintRange(range);
-            PrepareRangeForPrint(worksheet, range);
+            // Keep the workbook's column widths, row heights, font, and wrap. The officer's
+            // Excel file is the layout. Resizing here makes merged title and signatory rows
+            // shorter than the file, because AutoFit ignores a merged cell.
             columns = range.ColumnCount;
             for (var column = range.LeftColumnIndex; column <= range.RightColumnIndex; column++)
                 width += worksheet.Columns[column].Width;
@@ -69,31 +71,6 @@ public static class ExcelPreviewPageLayout
         printOptions.FitToHeight = 0;
         printOptions.CenterHorizontally = false;
         printOptions.CenterVertically = false;
-    }
-
-    /// <summary>
-    /// Column width follows the text, then a cap keeps one long cell from shrinking the page.
-    /// Row height then grows to the wrapped text, the same way a report sheet fills the page.
-    /// </summary>
-    private static void PrepareRangeForPrint(Worksheet worksheet, CellRange range)
-    {
-        var formatting = range.BeginUpdateFormatting();
-        formatting.Alignment.WrapText = true;
-        formatting.Alignment.ShrinkToFit = false;
-        formatting.Font.Name = "Times New Roman";
-        range.EndUpdateFormatting(formatting);
-
-        worksheet.Columns.AutoFit(range.LeftColumnIndex, range.RightColumnIndex);
-        for (var column = range.LeftColumnIndex; column <= range.RightColumnIndex; column++)
-        {
-            var characters = worksheet.Columns[column].WidthInCharacters;
-            if (characters > 32)
-                worksheet.Columns[column].WidthInCharacters = 32;
-            else if (characters > 0 && characters < 8)
-                worksheet.Columns[column].WidthInCharacters = 8;
-        }
-
-        worksheet.Rows.AutoFit(range.TopRowIndex, range.BottomRowIndex);
     }
 
     public static byte[] StampFromContent(byte[] content)

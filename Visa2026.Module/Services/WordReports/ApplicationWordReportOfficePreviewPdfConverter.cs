@@ -219,10 +219,23 @@ public sealed class ApplicationWordReportOfficePreviewPdfConverter
 
         // Officer sanaw files often keep a stale Print_Area (empty col A after insert, or a
         // blank extra sheet). Each print area becomes its own PDF page — first page looks empty.
-        // ApplyToWorksheet then prints only the cells that have values, fitted to the page width.
+        // ApplyToWorksheet prints the used cells on the page and leaves column widths and row
+        // heights as they are in the workbook, so preview matches the Excel file.
         worksheet.ClearPrintRange();
         ExcelPreviewPageLayout.ApplyToWorksheet(worksheet);
         return workbook;
+    }
+
+    /// <summary>Workbook bytes after the same print setup preview uses, for layout checks.</summary>
+    internal static byte[]? PrepareWorkbookForPreview(byte[] content)
+    {
+        using var workbook = OpenPreparedExcel(content);
+        if (workbook == null)
+            return null;
+
+        using var output = new MemoryStream();
+        workbook.SaveDocument(output, DevExpress.Spreadsheet.DocumentFormat.Xlsx);
+        return ToByteArray(output);
     }
 
     private static byte[]? ToByteArray(MemoryStream stream)

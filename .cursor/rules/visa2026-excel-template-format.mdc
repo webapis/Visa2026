@@ -1,5 +1,5 @@
 ---
-description: Default Excel prompt format — Times New Roman 10 pt, fitted columns and rows
+description: Default Excel prompt format — Times New Roman 13 pt, footer 18 pt, 0.64 cm side margins
 globs: "**/*.xlsx,**/Excel*.cs,**/Templates/Excel/**,**/TemplateAuthoring/**,**/ReportDashboard/**Excel*.cs"
 alwaysApply: true
 ---
@@ -9,11 +9,14 @@ alwaysApply: true
 Every Excel template in Visa2026 displays data the same way.
 
 - **Font:** Times New Roman on every cell that shows titles, headers, placeholders, or merged data.
-- **Size:** 10 pt on those cells. Use this size for displayed data in every Excel template. Do not leave another size on those cells.
-- **Columns and rows:** Auto-fit every column width and every row height when the workbook is generated. Widen or narrow the column to fit the content. A downloaded workbook must already fit, so the officer does not adjust column widths or row heights by hand. Never break a long word across lines inside a cell. Wrap text is off.
+- **Size:** 13 pt on the table and on the rows above it (the letter heading and the list title). 18 pt on every cell below the table (the signatory and the other footer lines). Use these sizes in every Excel template. Do not leave another size on those cells.
+- **Side margins:** Left and right page margins are 0.64 cm (0.25 inch), Excel's Narrow preset. That is the smallest margin that still prints; a zero margin clips the outer columns. Leave the top and bottom margins as they are.
+- **Columns and rows:** Auto-fit every column width and every row height when the workbook is generated, including the column-header row, every data row, every row above the table (the letter heading and the list title), and every row below the table (the signatory and the other footer lines). Each of those rows grows or shrinks to its text. A downloaded workbook must already fit, so the officer does not adjust column widths, the header row height, the rows above the table, the rows below the table, or data row heights by hand.
+- **Wrap:** Wrap text is on. A long value wraps inside its column at a word boundary. Do not split a word in the middle.
+- **Several values:** When one cell holds several values, each value starts on its own line inside that cell. That line break is not a new spreadsheet row. The row height grows to show every line.
 - **Table width:** On an Excel list, the table stretches to use as much of the page width as possible. Do not leave a narrow table with empty page beside it.
 - **Column width:** Each column is auto-fitted to its own content. Do not stretch a column to fill the page.
 - **Standard:** Match Example A, the correct preview, where each word stays whole and the columns and rows already fit. Do not match the bad example `image-0494b77b-3d4c-45ee-a0cd-9f84b9ac11b5.png`, where content is broken and wrapped inside the cell.
 - Bold and alignment may still differ.
 
-These rules are the default for every Excel user prompt, for every application type. `TemplateAuthorPromptBuilder` writes them into each Excel prompt. Do not wait for a separate request. Apply them when an Excel template is created, restored, or modified, and when placeholder wiring or workbook generation is finished. Do not leave Calibri, wrapped text, a line that says to keep each cell's existing size, a narrow table with empty page beside it, or a download that still needs manual column widths or row heights.
+These rules are the default for every Excel user prompt, for every application type. `TemplateAuthorPromptBuilder` writes them into each Excel prompt. Do not wait for a separate request. Apply them when an Excel template is created, restored, or modified, and when placeholder wiring or workbook generation is finished. Do not leave Calibri, a word split in the middle of the cell, several values jammed onto one line, a line that says to keep each cell's existing size, wide left or right page margins, a narrow table with empty page beside it, or a download that still needs manual column widths or row heights.
