@@ -4182,6 +4182,18 @@
     "tk-TM": "Bu ýüztutmadaky adamlar eýýäm bu çakylykda.",
     "ru-RU": "Все люди этого дела уже в этом приглашении."
   },
+  "ApplicationProfileInstance.Issued.PeopleWaitingRejection": {
+    "en-US": "People waiting to be added",
+    "tr-TR": "Eklenmeyi bekleyen kişiler",
+    "tk-TM": "Goşulmagyna garaşýan adamlar",
+    "ru-RU": "Люди, ожидающие добавления"
+  },
+  "ApplicationProfileInstance.Issued.PeopleWaitingRejectionEmpty": {
+    "en-US": "Everyone on this case is already on this rejection.",
+    "tr-TR": "Bu davadaki herkes zaten bu redde.",
+    "tk-TM": "Bu ýüztutmadaky adamlar eýýäm bu retde.",
+    "ru-RU": "Все люди этого дела уже в этом отказе."
+  },
   "ApplicationProfileInstance.Issued.PeopleRejection": {
     "en-US": "People on this rejection",
     "tr-TR": "Bu reddeki kişiler",
@@ -4355,6 +4367,12 @@
     "tr-TR": "Ekle",
     "tk-TM": "Goş",
     "ru-RU": "Добавить"
+  },
+  "ApplicationProfileInstance.Issued.SelectAll": {
+    "en-US": "Select all",
+    "tr-TR": "Tümünü seç",
+    "tk-TM": "Hemmesini saýla",
+    "ru-RU": "Выбрать всех"
   },
   "ApplicationProfileInstance.Issued.AddAllReady": {
     "en-US": "Add all ready",

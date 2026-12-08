@@ -1640,6 +1640,18 @@ public static partial class IssueIssuedHeaderComposeService
             };
         }
 
+        var already = objectSpace.GetObjectsQuery<Rejection>()
+            .Any(rejection => rejection.ApplicationProfileInstance != null
+                && rejection.ApplicationProfileInstance.ID == instance.ID);
+        if (already)
+        {
+            return new IssueIssuedHeaderCreateResult
+            {
+                Succeeded = false,
+                ErrorMessage = "This case already has a rejection.",
+            };
+        }
+
         var draft = new IssueIssuedHeaderComposeDraft
         {
             Kind = IssueIssuedHeaderKind.Rejection,

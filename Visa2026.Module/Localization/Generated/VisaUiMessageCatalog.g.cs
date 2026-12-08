@@ -2987,6 +2987,13 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Goş",
             ["ru-RU"] = "Добавить",
         },
+        ["ApplicationProfileInstance.Issued.SelectAll"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Select all",
+            ["tr-TR"] = "Tümünü seç",
+            ["tk-TM"] = "Hemmesini saýla",
+            ["ru-RU"] = "Выбрать всех",
+        },
         ["ApplicationProfileInstance.Issued.AddQuotaFull"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "All people already have {0}",
@@ -3315,6 +3322,20 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Bu davadaki herkes zaten bu davette.",
             ["tk-TM"] = "Bu ýüztutmadaky adamlar eýýäm bu çakylykda.",
             ["ru-RU"] = "Все люди этого дела уже в этом приглашении.",
+        },
+        ["ApplicationProfileInstance.Issued.PeopleWaitingRejection"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "People waiting to be added",
+            ["tr-TR"] = "Eklenmeyi bekleyen kişiler",
+            ["tk-TM"] = "Goşulmagyna garaşýan adamlar",
+            ["ru-RU"] = "Люди, ожидающие добавления",
+        },
+        ["ApplicationProfileInstance.Issued.PeopleWaitingRejectionEmpty"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Everyone on this case is already on this rejection.",
+            ["tr-TR"] = "Bu davadaki herkes zaten bu redde.",
+            ["tk-TM"] = "Bu ýüztutmadaky adamlar eýýäm bu retde.",
+            ["ru-RU"] = "Все люди этого дела уже в этом отказе.",
         },
         ["ApplicationProfileInstance.Issued.Person"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

@@ -5,7 +5,7 @@ namespace Visa2026.Blazor.Server.Services;
 
 /// <summary>
 /// Saved invitation: the case shows the invitation and its items.
-/// The preview lists people still waiting. Add on that list opens the item form.
+/// The preview lists people still waiting. That list adds the checked people directly.
 /// </summary>
 public sealed class InvitationEditBridge
 {

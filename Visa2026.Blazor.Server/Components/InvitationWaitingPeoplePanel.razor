@@ -3,6 +3,7 @@
 @using Visa2026.Blazor.Server.Services
 @using Visa2026.Module.BusinessObjects
 @using Visa2026.Module.Localization
+@using Visa2026.Module.Services.ApplicationWorkspace
 @using Visa2026.Module.Services.PreviewSlot
 @implements IDisposable
 
@@ -47,31 +48,57 @@
             else
             {
                 <section class="issue-issued-header-slot__section">
-                    <div class="issue-issued-header-slot__section-head">
-                        <h3 class="issue-issued-header-slot__section-title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWaitingInvitation")</h3>
-                        <span class="issue-issued-header-slot__muted">@_people.Count</span>
+                    @if (!string.IsNullOrWhiteSpace(_actionError))
+                    {
+                        <p class="issue-issued-header-slot__error" role="alert">@_actionError</p>
+                    }
+                    <div class="issue-issued-header-slot__section-head issue-issued-waiting-bar">
+                        <div class="issue-issued-waiting-head">
+                            <h3 class="issue-issued-header-slot__section-title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWaitingInvitation")</h3>
+                            <span class="issue-issued-header-slot__muted">@_people.Count</span>
+                        </div>
+                        <button type="button"
+                                class="issue-issued-header-slot__btn issue-issued-header-slot__btn--primary issue-issued-waiting-add @(_saving ? "is-saving" : null)"
+                                aria-busy="@(_saving ? "true" : "false")"
+                                disabled="@(!CanAdd)"
+                                @onclick="AddSelectedAsync">
+                            @if (_saving)
+                            {
+                                <span class="issue-issued-header-slot__btn-spin" role="status" aria-hidden="true"></span>
+                            }
+                            @(_saving
+                                ? ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Saving")
+                                : ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.AddPerson"))
+                        </button>
                     </div>
                     <table class="issue-issued-header-slot__table">
                         <thead>
                             <tr>
+                                <th class="issue-issued-header-slot__check-col">
+                                    <input type="checkbox"
+                                           checked="@AllReadySelected"
+                                           disabled="@(_saving || ReadyCount == 0)"
+                                           title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.SelectAll")"
+                                           aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.SelectAll")"
+                                           @onchange="ToggleAll" />
+                                </th>
                                 <th>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Person")</th>
                                 <th>@ApplicationProfileLocalization.Msg("ApplicationProfile.Person.Passport")</th>
-                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach (var person in _people)
                             {
                                 <tr @key="person.PersonId" class="@(person.IsReady ? null : "issue-issued-header-slot__row--warn")">
+                                    <td class="issue-issued-header-slot__check-col">
+                                        <input type="checkbox"
+                                               checked="@_selected.Contains(person.PersonId)"
+                                               disabled="@(_saving || !person.IsReady)"
+                                               aria-label="@person.PersonName"
+                                               @onchange="e => TogglePerson(person, e)" />
+                                    </td>
                                     <td>@person.PersonName</td>
                                     <td>@(string.IsNullOrWhiteSpace(person.PassportNumber) ? "—" : person.PassportNumber)</td>
-                                    <td>
-                                        <button type="button"
-                                                class="issue-issued-header-slot__link-btn"
-                                                @onclick="() => Add(person)">
-                                            @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.AddPerson")
-                                        </button>
-                                    </td>
                                 </tr>
                             }
                         </tbody>
@@ -88,11 +115,24 @@
 
     [Inject] private INonSecuredObjectSpaceFactory ObjectSpaceFactory { get; set; } = null!;
     [Inject] private InvitationEditBridge InvitationEdit { get; set; } = null!;
+    [Inject] private IApplicationWorkspacePersonUiActions? WorkspaceActions { get; set; }
 
     private List<IssueIssuedHeaderPersonLineDraft>? _people;
+    private readonly HashSet<Guid> _selected = new();
     private string? _applicationCaption;
     private string? _loadError;
+    private string? _actionError;
     private string? _boundKey;
+    private bool _saving;
+
+    private int ReadyCount => _people?.Count(person => person.IsReady) ?? 0;
+
+    private int SelectedReadyCount =>
+        _people?.Count(person => person.IsReady && _selected.Contains(person.PersonId)) ?? 0;
+
+    private bool AllReadySelected => ReadyCount > 0 && SelectedReadyCount == ReadyCount;
+
+    private bool CanAdd => !_saving && SelectedReadyCount > 0;
 
     protected override void OnInitialized() => InvitationEdit.Changed += OnChanged;
 
@@ -145,15 +185,105 @@
                 .Where(person => !person.Include)
                 .OrderBy(person => person.PersonName, StringComparer.CurrentCultureIgnoreCase)
                 .ToList();
+            PruneSelection();
         }
         catch (Exception ex)
         {
             _people = new List<IssueIssuedHeaderPersonLineDraft>();
+            _selected.Clear();
             _loadError = ex.Message;
         }
     }
 
-    private void Add(IssueIssuedHeaderPersonLineDraft person) => InvitationEdit.RequestAdd(person.PersonId);
+    private void PruneSelection()
+    {
+        if (_people == null)
+        {
+            _selected.Clear();
+            return;
+        }
+
+        var waiting = _people.Select(person => person.PersonId).ToHashSet();
+        _selected.RemoveWhere(id => !waiting.Contains(id));
+        foreach (var person in _people.Where(person => !person.IsReady))
+            _selected.Remove(person.PersonId);
+    }
+
+    private void TogglePerson(IssueIssuedHeaderPersonLineDraft person, ChangeEventArgs e)
+    {
+        if (_saving || !person.IsReady)
+            return;
+
+        if (e.Value is bool on && on)
+            _selected.Add(person.PersonId);
+        else
+            _selected.Remove(person.PersonId);
+    }
+
+    private void ToggleAll(ChangeEventArgs e)
+    {
+        if (_saving || _people == null)
+            return;
+
+        if (e.Value is bool on && on)
+        {
+            foreach (var person in _people.Where(person => person.IsReady))
+                _selected.Add(person.PersonId);
+            return;
+        }
+
+        foreach (var person in _people)
+            _selected.Remove(person.PersonId);
+    }
+
+    private async Task AddSelectedAsync()
+    {
+        if (!CanAdd
+            || Request?.ExistingHeaderId is not Guid headerId
+            || headerId == Guid.Empty
+            || _people == null)
+            return;
+
+        var selected = _people
+            .Where(person => person.IsReady && _selected.Contains(person.PersonId))
+            .Select(person => person.PersonId)
+            .ToList();
+        if (selected.Count == 0)
+            return;
+
+        _saving = true;
+        _actionError = null;
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+            foreach (var personId in selected)
+            {
+                using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+                var result = IssueIssuedHeaderComposeService.AddInvitationPerson(objectSpace, headerId, personId);
+                if (!result.Succeeded)
+                {
+                    _actionError = result.ErrorMessage;
+                    break;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _actionError = ex.Message;
+        }
+        finally
+        {
+            _saving = false;
+        }
+
+        _boundKey = null;
+        Reload();
+        InvitationEdit.NotifyChanged();
+        if (_actionError == null && _people is { Count: 0 } && CloseRequested.HasDelegate)
+            await CloseRequested.InvokeAsync();
+        if (WorkspaceActions != null)
+            await WorkspaceActions.NotifyWorkspaceChangedAsync();
+    }
 
     private Task RequestCloseFromChrome() => CloseRequested.InvokeAsync();
 
