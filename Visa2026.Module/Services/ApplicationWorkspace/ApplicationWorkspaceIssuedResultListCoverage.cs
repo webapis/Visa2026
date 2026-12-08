@@ -234,12 +234,13 @@ public static class ApplicationWorkspaceIssuedResultListCoverage
         if (objectSpace == null || ids.Count == 0)
             return result;
 
+        var started = ApplicationProfileInstanceProgressStateCodes.ProcessStarted;
         var issued = ApplicationProfileInstanceProgressStateCodes.ProcessIssued;
         var changeFamily = ApplicationProfileActionFamily.Change;
         var links = objectSpace.GetObjectsQuery<ApplicationProfileInstance>()
             .Where(a => a.ApplicationProfile != null
                 && a.ApplicationProfile.ActionFamily == changeFamily
-                && a.LatestPrimaryStateCode == issued
+                && (a.LatestPrimaryStateCode == started || a.LatestPrimaryStateCode == issued)
                 && a.InvitationItems.Any(i =>
                     i.Invitation != null
                     && i.Invitation.ApplicationProfileInstance != null
@@ -458,13 +459,26 @@ public static class ApplicationWorkspaceIssuedResultListCoverage
         IReadOnlyCollection<Guid> itemIds,
         ApplicationProfileActionFamily family)
     {
+        var started = ApplicationProfileInstanceProgressStateCodes.ProcessStarted;
         var issued = ApplicationProfileInstanceProgressStateCodes.ProcessIssued;
-        return objectSpace.GetObjectsQuery<InvitationItem>()
-            .Where(i => itemIds.Contains(i.ID)
-                && i.ApplicationProfileInstances.Any(a =>
-                    a.ApplicationProfile != null
-                    && a.ApplicationProfile.ActionFamily == family
-                    && a.LatestPrimaryStateCode == issued))
+        var query = objectSpace.GetObjectsQuery<InvitationItem>()
+            .Where(i => itemIds.Contains(i.ID));
+        if (family == ApplicationProfileActionFamily.Change)
+        {
+            query = query.Where(i => i.ApplicationProfileInstances.Any(a =>
+                a.ApplicationProfile != null
+                && a.ApplicationProfile.ActionFamily == family
+                && (a.LatestPrimaryStateCode == started || a.LatestPrimaryStateCode == issued)));
+        }
+        else
+        {
+            query = query.Where(i => i.ApplicationProfileInstances.Any(a =>
+                a.ApplicationProfile != null
+                && a.ApplicationProfile.ActionFamily == family
+                && a.LatestPrimaryStateCode == issued));
+        }
+
+        return query
             .Select(i => i.ID)
             .ToHashSet();
     }

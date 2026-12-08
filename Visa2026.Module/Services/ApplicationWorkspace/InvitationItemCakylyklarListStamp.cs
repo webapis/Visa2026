@@ -76,14 +76,17 @@ public static class InvitationItemCakylyklarListStamp
             }
         }
 
+        var started = ApplicationProfileInstanceProgressStateCodes.ProcessStarted;
         var issued = ApplicationProfileInstanceProgressStateCodes.ProcessIssued;
         var familyRows = objectSpace.GetObjectsQuery<InvitationItem>()
             .Where(i => ids.Contains(i.ID))
             .SelectMany(i => i.ApplicationProfileInstances
                 .Where(a => a.ApplicationProfile != null
-                    && a.LatestPrimaryStateCode == issued
-                    && (a.ApplicationProfile.ActionFamily == ApplicationProfileActionFamily.Cancellation
-                        || a.ApplicationProfile.ActionFamily == ApplicationProfileActionFamily.Change))
+                    && ((a.ApplicationProfile.ActionFamily == ApplicationProfileActionFamily.Cancellation
+                            && a.LatestPrimaryStateCode == issued)
+                        || (a.ApplicationProfile.ActionFamily == ApplicationProfileActionFamily.Change
+                            && (a.LatestPrimaryStateCode == started
+                                || a.LatestPrimaryStateCode == issued))))
                 .Select(a => new
                 {
                     ItemId = i.ID,

@@ -54,7 +54,7 @@ Domain-specific states are layered on top of the base states where applicable.
 | **Expiring Soon** | `ExpiringSoon` | Today is within the warning threshold window before `ExpirationDate`; `IsCancelled = false` |
 | **Expired** | `Expired` | Today ≥ `ExpirationDate`; `IsCancelled = false` |
 | **Cancelled** | `Cancelled` | `IsCancelled = true` |
-| **Changed** | `Changed` | `IsChanged = true` — visa details amended after issuance |
+| **Changed** | `Changed` | Linked on a Change application at CO belgisi alyndy (`PROCESS_STARTED`) or `PROCESS_ISSUED` |
 | **Extended** | `Extended` | `IsExtended = true` — validity period prolonged |
 | **Archived** | `Archived` | `IsActive = false` — superseded by a newer visa |
 
@@ -82,7 +82,7 @@ Domain-specific states are layered on top of the base states where applicable.
 | **Expiring Soon** | `ExpiringSoon` | Today is within the `SystemSettings` warning threshold before `ExpirationDate`; `IsCancelled = false`; `IsExtended = false`; no extension in progress — 90-day window was missed |
 | **Expired** | `Expired` | Today ≥ `ExpirationDate`; `IsCancelled = false`; `IsExtended = false` |
 | **Cancelled** | `Cancelled` | `IsCancelled = true` |
-| **Changed** | `Changed` | `IsChanged = true` |
+| **Changed** | `Changed` | Linked on a Change application at CO belgisi alyndy (`PROCESS_STARTED`) or `PROCESS_ISSUED` |
 | **Extended** | `Extended` | `IsExtended = true` — extension approved via `App_Visa_and_WP_Ext` |
 | **Archived** | `Archived` | `IsActive = false` |
 
@@ -151,7 +151,7 @@ A visa-only extension (`App_Visa_Ext`, etc.) does **not** extend the work permit
 | **Expiring Soon** | `ExpiringSoon` | Today is within the warning threshold window before `ExpirationDate`; `IsCancelled = false` |
 | **Expired** | `Expired` | Today ≥ `ExpirationDate`; `IsCancelled = false` |
 | **Cancelled** | `Cancelled` | `IsCancelled = true` |
-| **Changed** | `Changed` | `IsChanged = true` |
+| **Changed** | `Changed` | Linked on a Change application at CO belgisi alyndy (`PROCESS_STARTED`) or `PROCESS_ISSUED` |
 | **Archived** | `Archived` | `IsActive = false` |
 
 **Passport eligibility constraint (per InvitationItem person):** A person cannot be added to an invitation application (`App_Inv`, `App_Inv_FM`, `App_Inv_And_WP`, `App_Inv_According_to_WP`) if their `CurrentPassport.ExpirationDate ≤ Today + 1 month`. An invitation is valid for 6 months — including a person whose passport expires within 1 month would mean the invitation outlives the passport, which is not permitted. The person's passport must be renewed first (§1) before they can be included.

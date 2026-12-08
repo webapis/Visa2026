@@ -515,13 +515,27 @@ public static partial class ApplicationProfileInstanceStatePreview
         if (itemIds.Count == 0)
             return [];
 
+        var started = ApplicationProfileInstanceProgressStateCodes.ProcessStarted;
         var issued = ApplicationProfileInstanceProgressStateCodes.ProcessIssued;
-        return objectSpace.GetObjectsQuery<InvitationItem>()
-            .Where(item => itemIds.Contains(item.ID)
-                && item.ApplicationProfileInstances.Any(instance =>
-                    instance.ApplicationProfile != null
-                    && instance.ApplicationProfile.ActionFamily == family
-                    && instance.LatestPrimaryStateCode == issued))
+        var query = objectSpace.GetObjectsQuery<InvitationItem>()
+            .Where(item => itemIds.Contains(item.ID));
+        if (family == ApplicationProfileActionFamily.Change)
+        {
+            query = query.Where(item => item.ApplicationProfileInstances.Any(instance =>
+                instance.ApplicationProfile != null
+                && instance.ApplicationProfile.ActionFamily == family
+                && (instance.LatestPrimaryStateCode == started
+                    || instance.LatestPrimaryStateCode == issued)));
+        }
+        else
+        {
+            query = query.Where(item => item.ApplicationProfileInstances.Any(instance =>
+                instance.ApplicationProfile != null
+                && instance.ApplicationProfile.ActionFamily == family
+                && instance.LatestPrimaryStateCode == issued));
+        }
+
+        return query
             .Select(item => item.ID)
             .ToHashSet();
     }

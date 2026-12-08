@@ -8,8 +8,11 @@ namespace Visa2026.Module.Services;
 
 /// <summary>
 /// Cancelled / changed / used for issued documents. Not stored flags:
-/// cancelled or changed when the document is linked on a completed
-/// (<c>PROCESS_ISSUED</c>) Application Profile instance of that family;
+/// cancelled when the document is linked on a completed
+/// (<c>PROCESS_ISSUED</c>) Cancellation instance;
+/// changed when it is linked on a Change instance that has reached
+/// CO belgisi alyndy (<c>PROCESS_STARTED</c>) or <c>PROCESS_ISSUED</c>
+/// (change profiles hide Issued and stay on the CO step);
 /// invitation used when a visa points at the invitation line.
 /// </summary>
 public static class IssuedDocumentLifecycle
@@ -83,9 +86,11 @@ public static class IssuedDocumentLifecycle
     }
 
     /// <summary>
-    /// Invitation item IDs linked to a completed Cancellation or Change instance
-    /// (<c>PROCESS_ISSUED</c>). Used when <see cref="InvitationItem.ApplicationProfileInstances"/>
-    /// is not loaded (e.g. Person ListView Active invitations).
+    /// Invitation item IDs linked to a completed Cancellation instance
+    /// (<c>PROCESS_ISSUED</c>) or a Change instance that has reached CO
+    /// (<c>PROCESS_STARTED</c> or <c>PROCESS_ISSUED</c>). Used when
+    /// <see cref="InvitationItem.ApplicationProfileInstances"/> is not loaded
+    /// (e.g. Person ListView Active invitations).
     /// </summary>
     public static HashSet<Guid> LoadClosedInvitationItemIds(IObjectSpace? objectSpace) =>
         LoadClosedInvitationItemIds(objectSpace, invitationItemIds: null);
@@ -101,13 +106,16 @@ public static class IssuedDocumentLifecycle
 
         var cancelFamily = ApplicationProfileActionFamily.Cancellation;
         var changeFamily = ApplicationProfileActionFamily.Change;
+        var started = ApplicationProfileInstanceProgressStateCodes.ProcessStarted;
         var issued = ApplicationProfileInstanceProgressStateCodes.ProcessIssued;
         var query = objectSpace.GetObjectsQuery<InvitationItem>()
             .Where(i => i.ApplicationProfileInstances.Any(a =>
                 a.ApplicationProfile != null
-                && (a.ApplicationProfile.ActionFamily == cancelFamily
-                    || a.ApplicationProfile.ActionFamily == changeFamily)
-                && a.LatestPrimaryStateCode == issued));
+                && ((a.ApplicationProfile.ActionFamily == cancelFamily
+                        && a.LatestPrimaryStateCode == issued)
+                    || (a.ApplicationProfile.ActionFamily == changeFamily
+                        && (a.LatestPrimaryStateCode == started
+                            || a.LatestPrimaryStateCode == issued)))));
         if (invitationItemIds != null)
             query = query.Where(i => invitationItemIds.Contains(i.ID));
 
@@ -126,7 +134,8 @@ public static class IssuedDocumentLifecycle
             ApplicationProfileActionFamily.Cancellation);
 
     /// <summary>
-    /// Invitation item IDs linked to a completed Change instance (<c>PROCESS_ISSUED</c>).
+    /// Invitation item IDs linked to a Change instance at CO belgisi alyndy
+    /// (<c>PROCESS_STARTED</c>) or <c>PROCESS_ISSUED</c>.
     /// Does not exclude cancelled — callers should prefer cancelled when both apply.
     /// </summary>
     public static HashSet<Guid> LoadChangedInvitationItemIds(
@@ -147,12 +156,24 @@ public static class IssuedDocumentLifecycle
         if (invitationItemIds != null && invitationItemIds.Count == 0)
             return [];
 
+        var started = ApplicationProfileInstanceProgressStateCodes.ProcessStarted;
         var issued = ApplicationProfileInstanceProgressStateCodes.ProcessIssued;
-        var query = objectSpace.GetObjectsQuery<InvitationItem>()
-            .Where(i => i.ApplicationProfileInstances.Any(a =>
+        var query = objectSpace.GetObjectsQuery<InvitationItem>();
+        if (family == ApplicationProfileActionFamily.Change)
+        {
+            query = query.Where(i => i.ApplicationProfileInstances.Any(a =>
+                a.ApplicationProfile != null
+                && a.ApplicationProfile.ActionFamily == family
+                && (a.LatestPrimaryStateCode == started || a.LatestPrimaryStateCode == issued)));
+        }
+        else
+        {
+            query = query.Where(i => i.ApplicationProfileInstances.Any(a =>
                 a.ApplicationProfile != null
                 && a.ApplicationProfile.ActionFamily == family
                 && a.LatestPrimaryStateCode == issued));
+        }
+
         if (invitationItemIds != null)
             query = query.Where(i => invitationItemIds.Contains(i.ID));
 
@@ -174,13 +195,16 @@ public static class IssuedDocumentLifecycle
 
         var cancelFamily = ApplicationProfileActionFamily.Cancellation;
         var changeFamily = ApplicationProfileActionFamily.Change;
+        var started = ApplicationProfileInstanceProgressStateCodes.ProcessStarted;
         var issued = ApplicationProfileInstanceProgressStateCodes.ProcessIssued;
         var query = objectSpace.GetObjectsQuery<Visa>()
             .Where(v => v.ApplicationProfileInstances.Any(a =>
                 a.ApplicationProfile != null
-                && (a.ApplicationProfile.ActionFamily == cancelFamily
-                    || a.ApplicationProfile.ActionFamily == changeFamily)
-                && a.LatestPrimaryStateCode == issued));
+                && ((a.ApplicationProfile.ActionFamily == cancelFamily
+                        && a.LatestPrimaryStateCode == issued)
+                    || (a.ApplicationProfile.ActionFamily == changeFamily
+                        && (a.LatestPrimaryStateCode == started
+                            || a.LatestPrimaryStateCode == issued)))));
         if (visaIds != null)
             query = query.Where(v => visaIds.Contains(v.ID));
 
@@ -200,7 +224,8 @@ public static class IssuedDocumentLifecycle
             ApplicationProfileActionFamily.Cancellation);
 
     /// <summary>
-    /// Work-permit item IDs linked to a completed Change instance (<c>PROCESS_ISSUED</c>).
+    /// Work-permit item IDs linked to a Change instance at CO belgisi alyndy
+    /// (<c>PROCESS_STARTED</c>) or <c>PROCESS_ISSUED</c>.
     /// </summary>
     public static HashSet<Guid> LoadChangedWorkPermitItemIds(
         IObjectSpace? objectSpace,
@@ -220,12 +245,24 @@ public static class IssuedDocumentLifecycle
         if (workPermitItemIds != null && workPermitItemIds.Count == 0)
             return [];
 
+        var started = ApplicationProfileInstanceProgressStateCodes.ProcessStarted;
         var issued = ApplicationProfileInstanceProgressStateCodes.ProcessIssued;
-        var query = objectSpace.GetObjectsQuery<WorkPermitItem>()
-            .Where(w => w.ApplicationProfileInstances.Any(a =>
+        var query = objectSpace.GetObjectsQuery<WorkPermitItem>();
+        if (family == ApplicationProfileActionFamily.Change)
+        {
+            query = query.Where(w => w.ApplicationProfileInstances.Any(a =>
+                a.ApplicationProfile != null
+                && a.ApplicationProfile.ActionFamily == family
+                && (a.LatestPrimaryStateCode == started || a.LatestPrimaryStateCode == issued)));
+        }
+        else
+        {
+            query = query.Where(w => w.ApplicationProfileInstances.Any(a =>
                 a.ApplicationProfile != null
                 && a.ApplicationProfile.ActionFamily == family
                 && a.LatestPrimaryStateCode == issued));
+        }
+
         if (workPermitItemIds != null)
             query = query.Where(w => workPermitItemIds.Contains(w.ID));
 
@@ -246,13 +283,16 @@ public static class IssuedDocumentLifecycle
 
         var cancelFamily = ApplicationProfileActionFamily.Cancellation;
         var changeFamily = ApplicationProfileActionFamily.Change;
+        var started = ApplicationProfileInstanceProgressStateCodes.ProcessStarted;
         var issued = ApplicationProfileInstanceProgressStateCodes.ProcessIssued;
         var query = objectSpace.GetObjectsQuery<WorkPermitItem>()
             .Where(w => w.ApplicationProfileInstances.Any(a =>
                 a.ApplicationProfile != null
-                && (a.ApplicationProfile.ActionFamily == cancelFamily
-                    || a.ApplicationProfile.ActionFamily == changeFamily)
-                && a.LatestPrimaryStateCode == issued));
+                && ((a.ApplicationProfile.ActionFamily == cancelFamily
+                        && a.LatestPrimaryStateCode == issued)
+                    || (a.ApplicationProfile.ActionFamily == changeFamily
+                        && (a.LatestPrimaryStateCode == started
+                            || a.LatestPrimaryStateCode == issued)))));
         if (workPermitItemIds != null)
             query = query.Where(w => workPermitItemIds.Contains(w.ID));
 
@@ -300,11 +340,33 @@ public static class IssuedDocumentLifecycle
         {
             if (instance?.ApplicationProfile?.ActionFamily != family)
                 continue;
-            if (IsProcessIssued(instance))
+            if (family == ApplicationProfileActionFamily.Change)
+            {
+                if (IsChangeInEffect(instance))
+                    return true;
+            }
+            else if (IsProcessIssued(instance))
+            {
                 return true;
+            }
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Change profiles hide Issued and stay on CO belgisi alyndy
+    /// (<c>PROCESS_STARTED</c>). A linked document is changed at that step,
+    /// and also when an older row is stored as <c>PROCESS_ISSUED</c>.
+    /// </summary>
+    public static bool IsChangeInEffect(ApplicationProfileInstance? instance) =>
+        instance != null && IsChangeInEffect(PrimaryStateCode(instance));
+
+    public static bool IsChangeInEffect(string? stateCode)
+    {
+        var code = stateCode?.Trim();
+        return string.Equals(code, ApplicationProfileInstanceProgressStateCodes.ProcessStarted, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(code, ApplicationProfileInstanceProgressStateCodes.ProcessIssued, StringComparison.OrdinalIgnoreCase);
     }
 
     public static bool IsProcessIssued(ApplicationProfileInstance? instance)
@@ -312,13 +374,18 @@ public static class IssuedDocumentLifecycle
         if (instance == null)
             return false;
 
+        return string.Equals(
+            PrimaryStateCode(instance)?.Trim(),
+            ApplicationProfileInstanceProgressStateCodes.ProcessIssued,
+            StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string? PrimaryStateCode(ApplicationProfileInstance instance)
+    {
         var code = instance.LatestPrimaryStateCode;
         if (string.IsNullOrWhiteSpace(code))
             code = instance.LatestProgress?.State?.Code;
-        return string.Equals(
-            code?.Trim(),
-            ApplicationProfileInstanceProgressStateCodes.ProcessIssued,
-            StringComparison.OrdinalIgnoreCase);
+        return code;
     }
 
     /// <summary>
@@ -338,11 +405,12 @@ public static class IssuedDocumentLifecycle
     public static IQueryable<Visa> WhereVisaNotChanged(IQueryable<Visa> query)
     {
         var family = ApplicationProfileActionFamily.Change;
+        var started = ApplicationProfileInstanceProgressStateCodes.ProcessStarted;
         var issued = ApplicationProfileInstanceProgressStateCodes.ProcessIssued;
         return query.Where(v => !v.ApplicationProfileInstances.Any(a =>
             a.ApplicationProfile != null
             && a.ApplicationProfile.ActionFamily == family
-            && a.LatestPrimaryStateCode == issued));
+            && (a.LatestPrimaryStateCode == started || a.LatestPrimaryStateCode == issued)));
     }
 
     public static IQueryable<InvitationItem> WhereInvitationItemNotCancelled(IQueryable<InvitationItem> query)
@@ -358,11 +426,12 @@ public static class IssuedDocumentLifecycle
     public static IQueryable<InvitationItem> WhereInvitationItemNotChanged(IQueryable<InvitationItem> query)
     {
         var family = ApplicationProfileActionFamily.Change;
+        var started = ApplicationProfileInstanceProgressStateCodes.ProcessStarted;
         var issued = ApplicationProfileInstanceProgressStateCodes.ProcessIssued;
         return query.Where(i => !i.ApplicationProfileInstances.Any(a =>
             a.ApplicationProfile != null
             && a.ApplicationProfile.ActionFamily == family
-            && a.LatestPrimaryStateCode == issued));
+            && (a.LatestPrimaryStateCode == started || a.LatestPrimaryStateCode == issued)));
     }
 
     public static IQueryable<InvitationItem> WhereInvitationItemNotUsed(IQueryable<InvitationItem> query) =>
@@ -384,10 +453,11 @@ public static class IssuedDocumentLifecycle
     public static IQueryable<WorkPermitItem> WhereWorkPermitItemNotChanged(IQueryable<WorkPermitItem> query)
     {
         var family = ApplicationProfileActionFamily.Change;
+        var started = ApplicationProfileInstanceProgressStateCodes.ProcessStarted;
         var issued = ApplicationProfileInstanceProgressStateCodes.ProcessIssued;
         return query.Where(w => !w.ApplicationProfileInstances.Any(a =>
             a.ApplicationProfile != null
             && a.ApplicationProfile.ActionFamily == family
-            && a.LatestPrimaryStateCode == issued));
+            && (a.LatestPrimaryStateCode == started || a.LatestPrimaryStateCode == issued)));
     }
 }

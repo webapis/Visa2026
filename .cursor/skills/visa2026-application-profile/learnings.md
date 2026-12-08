@@ -5139,3 +5139,11 @@ Read **before** Application Profile work; **append** after verified fixes and sl
 - **Rule:** `CaseSavedLocation.TryAdd` / `TryRename` reject any existing `Field+TextKey` (same as address). No Lookup promote on Add.
 - **UI:** Add dialog short-circuits to select when exact saved; location + refuses already-selected draft; dialog ValidateDialogText still blocks.
 - **EnsureExists / Remember:** upsert one row — never insert a second for the same key.
+
+### 2026-12-08 — Linked invitation on a change case shows Changed at CO
+
+- **Symptom**: CO341653 (Efe Yenibayrak, application 11/-2194) stayed Güýjünde after it was linked on change application 11/-2325 / CO242191, which had already issued replacement CO341694.
+- **Cause**: Change profiles hide Issued and stay on CO belgisi alyndy (`PROCESS_STARTED`). `IssuedDocumentLifecycle` only treated `PROCESS_ISSUED` as a completed change.
+- **Fix**: A Change-family link counts at `PROCESS_STARTED` or `PROCESS_ISSUED`. Cancellation still requires `PROCESS_ISSUED`. Office prep (`IS_BEING_PREPARED`) does not mark the document changed.
+- **Verify**: `IssuedDocumentLifecycleTests` 9 passed (isolated `invchg08`). Production rows were read only.
+- **Prevent**: Do not require `PROCESS_ISSUED` for `change_invitation`, `visa_category_change`, or `pasport_change`. Keep the same predicate in state preview, list stamps, and `Where*NotChanged`.

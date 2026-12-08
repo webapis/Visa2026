@@ -124,13 +124,27 @@ public static class InvitationPreviewStates
         IReadOnlyCollection<Guid> itemIds,
         ApplicationProfileActionFamily family)
     {
+        var started = ApplicationProfileInstanceProgressStateCodes.ProcessStarted;
         var issued = ApplicationProfileInstanceProgressStateCodes.ProcessIssued;
-        return objectSpace.GetObjectsQuery<InvitationItem>()
-            .Where(item => itemIds.Contains(item.ID)
-                && item.ApplicationProfileInstances.Any(application =>
-                    application.ApplicationProfile != null
-                    && application.ApplicationProfile.ActionFamily == family
-                    && application.LatestPrimaryStateCode == issued))
+        var query = objectSpace.GetObjectsQuery<InvitationItem>()
+            .Where(item => itemIds.Contains(item.ID));
+        if (family == ApplicationProfileActionFamily.Change)
+        {
+            query = query.Where(item => item.ApplicationProfileInstances.Any(application =>
+                application.ApplicationProfile != null
+                && application.ApplicationProfile.ActionFamily == family
+                && (application.LatestPrimaryStateCode == started
+                    || application.LatestPrimaryStateCode == issued)));
+        }
+        else
+        {
+            query = query.Where(item => item.ApplicationProfileInstances.Any(application =>
+                application.ApplicationProfile != null
+                && application.ApplicationProfile.ActionFamily == family
+                && application.LatestPrimaryStateCode == issued));
+        }
+
+        return query
             .Select(item => item.ID)
             .ToHashSet();
     }

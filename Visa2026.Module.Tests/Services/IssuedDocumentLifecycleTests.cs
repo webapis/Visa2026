@@ -62,6 +62,25 @@ public class IssuedDocumentLifecycleTests
     }
 
     [Fact]
+    public void InvitationItem_IsChanged_WhenChangeInstanceHasCoNumber()
+    {
+        var item = new InvitationItem { ApplicationProfileInstances = new ObservableCollection<ApplicationProfileInstance>() };
+        var changeProfile = new ApplicationProfile { ActionFamily = ApplicationProfileActionFamily.Change };
+        var change = new ApplicationProfileInstance
+        {
+            ApplicationProfile = changeProfile,
+            LatestPrimaryStateCode = ApplicationProfileInstanceProgressStateCodes.IsBeingPrepared,
+        };
+        item.ApplicationProfileInstances.Add(change);
+
+        Assert.False(IssuedDocumentLifecycle.IsChanged(item));
+
+        change.LatestPrimaryStateCode = ApplicationProfileInstanceProgressStateCodes.ProcessStarted;
+        Assert.True(IssuedDocumentLifecycle.IsChanged(item));
+        Assert.False(IssuedDocumentLifecycle.IsCancelled(item));
+    }
+
+    [Fact]
     public void InvitationItem_IsUsed_WhenIssuedVisaLinked()
     {
         var item = new InvitationItem();
