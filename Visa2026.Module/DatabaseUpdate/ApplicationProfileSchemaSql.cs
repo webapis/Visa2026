@@ -625,6 +625,9 @@ public static class ApplicationProfileSchemaSql
     internal const string EnsureTemplateRecycledByUserNamePostgres =
         """ALTER TABLE "ApplicationProfileTemplates" ADD COLUMN IF NOT EXISTS "RecycledByUserName" character varying(255) NULL;""";
 
+    internal const string EnsureTemplateValidationInheritedPostgres =
+        """ALTER TABLE "ApplicationProfileTemplates" ADD COLUMN IF NOT EXISTS "ValidationInherited" boolean NOT NULL DEFAULT false;""";
+
     internal const string EnsureTemplateCreatedOnUtcPostgres =
         """ALTER TABLE "ApplicationProfileTemplates" ADD COLUMN IF NOT EXISTS "CreatedOnUtc" timestamp with time zone NULL;""";
 
@@ -1039,6 +1042,7 @@ public static class ApplicationProfileSchemaSql
         EnsureTemplateApplicableMigrationServicePostgres,
         EnsureTemplateRecycledAtUtcPostgres,
         EnsureTemplateRecycledByUserNamePostgres,
+        EnsureTemplateValidationInheritedPostgres,
         EnsureTemplateCreatedOnUtcPostgres,
         EnsureTemplateCreatedByUserNamePostgres,
         EnsureTemplateModifiedOnUtcPostgres,
@@ -1115,6 +1119,10 @@ public static class ApplicationProfileSchemaSql
 
         IF COL_LENGTH(N'dbo.ApplicationProfileTemplates', N'RecycledByUserName') IS NULL
             ALTER TABLE dbo.ApplicationProfileTemplates ADD RecycledByUserName nvarchar(255) NULL;
+
+        IF COL_LENGTH(N'dbo.ApplicationProfileTemplates', N'ValidationInherited') IS NULL
+            ALTER TABLE dbo.ApplicationProfileTemplates ADD ValidationInherited bit NOT NULL
+                CONSTRAINT DF_ApplicationProfileTemplates_ValidationInherited DEFAULT (0);
 
         IF COL_LENGTH(N'dbo.ApplicationProfileTemplates', N'CreatedOnUtc') IS NULL
             ALTER TABLE dbo.ApplicationProfileTemplates ADD CreatedOnUtc datetime2 NULL;

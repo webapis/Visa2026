@@ -85,6 +85,8 @@ public class ApplicationProfileApprovalLegVersionSchemaSqlTests
             ApplicationProfileSchemaSql.EnsureTemplateCatalogColumnsPostgresStatements);
         Assert.Contains("RecycledAtUtc", ApplicationProfileSchemaSql.EnsureTemplateRecycledAtUtcPostgres, StringComparison.Ordinal);
         Assert.Contains("RecycledByUserName", ApplicationProfileSchemaSql.EnsureTemplateRecycledByUserNamePostgres, StringComparison.Ordinal);
+        Assert.Contains("ValidationInherited", ApplicationProfileSchemaSql.EnsureTemplateValidationInheritedPostgres, StringComparison.Ordinal);
+        Assert.Contains(ApplicationProfileSchemaSql.EnsureTemplateValidationInheritedPostgres, ApplicationProfileSchemaSql.EnsureTemplateCatalogColumnsPostgresStatements);
         Assert.Contains("RecycledAtUtc", ApplicationProfileSchemaSql.EnsureTemplateCatalogColumnsSqlServer, StringComparison.Ordinal);
         Assert.Contains("RecycledByUserName", ApplicationProfileSchemaSql.EnsureTemplateCatalogColumnsSqlServer, StringComparison.Ordinal);
     }
