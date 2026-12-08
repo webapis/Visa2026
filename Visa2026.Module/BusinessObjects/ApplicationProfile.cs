@@ -643,6 +643,13 @@ public class ApplicationProfileTemplate : BaseObject
     [MaxLength(255)]
     public virtual string? RecycledByUserName { get; set; }
 
+    /// <summary>
+    /// This-profile copy of a clonable template. Placeholder validation already ran when the
+    /// source was added to Clonable, and is not run again on the copy.
+    /// </summary>
+    [Browsable(false)]
+    public virtual bool ValidationInherited { get; set; }
+
     [Browsable(false)]
     public virtual DateTime? CreatedOnUtc { get; set; }
 
@@ -1032,6 +1039,7 @@ public static class ApplicationProfileLockHelper
         var allowed = new HashSet<string>(StringComparer.Ordinal)
         {
             nameof(ApplicationProfileTemplate.TemplateName),
+            nameof(ApplicationProfileTemplate.ValidationInherited),
             nameof(ApplicationProfileTemplate.ModifiedOnUtc),
             nameof(ApplicationProfileTemplate.ModifiedByUserName),
             nameof(ApplicationProfileTemplate.CreatedOnUtc),

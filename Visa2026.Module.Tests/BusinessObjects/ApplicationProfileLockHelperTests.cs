@@ -123,6 +123,11 @@ public class ApplicationProfileLockHelperTests
     {
         Assert.True(ApplicationProfileLockHelper.IsAllowedTemplateRenameMutation(
             [nameof(ApplicationProfileTemplate.TemplateName), nameof(ApplicationProfileTemplate.ModifiedOnUtc)]));
+        Assert.True(ApplicationProfileLockHelper.IsAllowedTemplateRenameMutation(
+        [
+            nameof(ApplicationProfileTemplate.TemplateName),
+            nameof(ApplicationProfileTemplate.ValidationInherited),
+        ]));
         Assert.False(ApplicationProfileLockHelper.IsAllowedTemplateRenameMutation(
             [nameof(ApplicationProfileTemplate.TemplateName), nameof(ApplicationProfileTemplate.CatalogScope)]));
         Assert.False(ApplicationProfileLockHelper.IsAllowedTemplateRenameMutation(

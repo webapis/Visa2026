@@ -62,6 +62,7 @@ public static class ApplicationProfileClonableTemplate
             UniqueNameExceptTemplateId = source.ID,
         };
         var saved = ApplicationProfileTemplateSaveHelper.Save(request);
+        saved.ValidationInherited = true;
         var savedUser = request.LinkedUserTemplate
             ?? throw new UserFriendlyException("The cloned template could not be prepared.");
         CopyMergeSetup(objectSpace, sourceUser, savedUser, inherited);

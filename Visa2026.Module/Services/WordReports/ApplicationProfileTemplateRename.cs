@@ -66,6 +66,12 @@ public static class ApplicationProfileTemplateRename
                 .Any(rowName => string.Equals(rowName?.Trim(), current, StringComparison.OrdinalIgnoreCase));
 
         template.TemplateName = name;
+        if (template.ValidationInherited
+            || ApplicationReportPackageCatalogSortHelper.IsFreshCloneName(current))
+        {
+            template.ValidationInherited = true;
+        }
+
         RenameMatchingFile(template.TemplateFile, current, name);
 
         if (linked != null && !othersUseCurrentName)

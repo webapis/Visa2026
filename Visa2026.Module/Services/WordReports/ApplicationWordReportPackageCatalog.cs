@@ -228,23 +228,37 @@ public sealed class ApplicationWordReportPackageCatalogService
                 nameMatches,
                 profileTemplate.TemplateKind);
 
-            var (level, messageKey) = EvaluateProfileTemplateReadiness(
-                objectSpace,
-                application,
-                userTemplate,
-                selectedItems,
-                FileSize(fileSizes, objectSpace, profileTemplate, nameof(ApplicationProfileTemplate.TemplateFile)),
-                userTemplate == null
-                    ? 0
-                    : FileSize(fileSizes, objectSpace, userTemplate, nameof(UserReportTemplate.TemplateFile)));
-
-            var dryRunHints = userTemplate != null
-                ? ApplicationWordReportPackageDryRunEvaluator.CollectUserTemplateHints(
-                    objectSpace, application, userTemplate, selectedItems)
-                : Array.Empty<ApplicationWordReportPackageReadinessHint>();
-
-            (level, messageKey) = ApplicationWordReportPackageReadinessEvaluator.ApplyDryRunHints(
-                level, messageKey, dryRunHints);
+            var profileFileSize = FileSize(
+                fileSizes, objectSpace, profileTemplate, nameof(ApplicationProfileTemplate.TemplateFile));
+            var userFileSize = userTemplate == null
+                ? 0
+                : FileSize(fileSizes, objectSpace, userTemplate, nameof(UserReportTemplate.TemplateFile));
+            var inheritedValidation = InheritsClonableValidation(profileTemplate);
+            ApplicationWordReportPackageReadinessLevel level;
+            string? messageKey;
+            IReadOnlyList<ApplicationWordReportPackageReadinessHint> dryRunHints;
+            if (inheritedValidation)
+            {
+                (level, messageKey) = EvaluateInheritedCloneReadiness(
+                    userTemplate, profileFileSize, userFileSize);
+                dryRunHints = Array.Empty<ApplicationWordReportPackageReadinessHint>();
+            }
+            else
+            {
+                (level, messageKey) = EvaluateProfileTemplateReadiness(
+                    objectSpace,
+                    application,
+                    userTemplate,
+                    selectedItems,
+                    profileFileSize,
+                    userFileSize);
+                dryRunHints = userTemplate != null
+                    ? ApplicationWordReportPackageDryRunEvaluator.CollectUserTemplateHints(
+                        objectSpace, application, userTemplate, selectedItems)
+                    : Array.Empty<ApplicationWordReportPackageReadinessHint>();
+                (level, messageKey) = ApplicationWordReportPackageReadinessEvaluator.ApplyDryRunHints(
+                    level, messageKey, dryRunHints);
+            }
 
             yield return new ApplicationWordReportPackageCatalogEntry
             {
@@ -258,9 +272,11 @@ public sealed class ApplicationWordReportPackageCatalogService
                     userTemplate),
                 Readiness = level,
                 ReadinessMessageKey = messageKey,
-                ReadinessHints = ApplicationWordReportPackageReadinessEvaluator.WithInvalidPlaceholderHints(
-                    userTemplate,
-                    dryRunHints),
+                ReadinessHints = inheritedValidation
+                    ? dryRunHints
+                    : ApplicationWordReportPackageReadinessEvaluator.WithInvalidPlaceholderHints(
+                        userTemplate,
+                        dryRunHints),
                 UserReportTemplateId = userTemplate?.ID,
                 ApplicationProfileTemplateId = profileTemplate.ID,
                 CanMoveToRecycleBin = ApplicationProfileTemplateRecycleBin.CanMoveToRecycleBin(
@@ -480,6 +496,32 @@ public sealed class ApplicationWordReportPackageCatalogService
         }
 
         return sizes.TryGetValue(fileId, out var size) ? size : 0;
+    }
+
+    private static bool InheritsClonableValidation(ApplicationProfileTemplate profileTemplate) =>
+        profileTemplate.ValidationInherited
+        || ApplicationReportPackageCatalogSortHelper.IsFreshCloneName(profileTemplate.TemplateName);
+
+    /// <summary>
+    /// A clone already passed placeholder validation on the clonable source.
+    /// Missing file still warns. Case dry-run and placeholder checks do not.
+    /// </summary>
+    private static (ApplicationWordReportPackageReadinessLevel Level, string? MessageKey)
+        EvaluateInheritedCloneReadiness(UserReportTemplate? userTemplate, int profileFileSize, int userFileSize)
+    {
+        if (userTemplate == null)
+        {
+            return (ApplicationWordReportPackageReadinessLevel.Warning,
+                "ApplicationReportPackage.Readiness.ProfileTemplateUnlinked");
+        }
+
+        if (profileFileSize <= 0 && userFileSize <= 0)
+        {
+            return (ApplicationWordReportPackageReadinessLevel.Warning,
+                "ApplicationReportPackage.Readiness.NoTemplateFile");
+        }
+
+        return (ApplicationWordReportPackageReadinessLevel.Ready, null);
     }
 
     /// <summary>
