@@ -31,6 +31,8 @@ public class ExcelReportGenerator : IExcelReportGenerator
         if (content == null || content.Length == 0)
             throw new InvalidOperationException("User report template file has no content.");
 
+        content = ExcelWorksheetColumnOverlapRepair.Repair(content);
+
         using var templateStream = new MemoryStream(content, 0, content.Length, writable: false, publiclyVisible: true);
         using var workbook = new XLWorkbook(templateStream);
         var worksheet = workbook.Worksheets.First();
