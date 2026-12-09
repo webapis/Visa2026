@@ -3719,7 +3719,7 @@
                             <h3 class="app-section__title">@ApplicationProfileLocalization.IssuedPanelTitle(tile.PanelTitle)</h3>
                             <span class="app-section__count">@tile.Rows.Count</span>
                         </div>
-                    <ul class="cw-issued-list @(tile.ColumnKeys.Count > 0 ? "cw-issued-list--table" : null) @IssuedLeadListClass(tile.Key)"
+                    <ul class="cw-issued-list @(tile.ColumnKeys.Count > 0 ? "cw-issued-list--table" : null) @IssuedLeadListClass(tile.Key) @(IsIssuedVisaKey(tile.Key) ? "cw-issued-list-fill" : null)"
                         style="@(tile.ColumnKeys.Count > 0 ? $"--issued-cols:{tile.ColumnKeys.Count}" : null)">
                         @if (tile.ColumnKeys.Count > 0)
                         {

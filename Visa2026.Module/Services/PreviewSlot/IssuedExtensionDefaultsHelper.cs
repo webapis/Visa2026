@@ -232,10 +232,10 @@ public static class IssuedExtensionDefaultsHelper
     }
 
     /// <summary>
-    /// New work permit on a visa-and-work-permit extension.
-    /// Start = linked work-permit end + 1 day (not moved forward to today).
-    /// End = that start + the case <see cref="VisaPeriod"/>. Months use calendar
-    /// <see cref="DateTime.AddMonths(int)"/> so the day count follows the months crossed.
+    /// New work permit on a visa-and-work-permit extension. No invitation.
+    /// Start = linked work-permit item end + 1 day (not moved forward to today).
+    /// End = that start plus the case <see cref="VisaPeriod"/>, and the start day counts.
+    /// Yunus Emre Yıldız: linked item ends 31.01.2027, 6 months, start 01.02.2027, end 31.07.2027.
     /// </summary>
     public static bool TryComputeVisaAndWorkPermitExtensionWorkPermitDates(
         DateTime? linkedEnd,
@@ -256,7 +256,7 @@ public static class IssuedExtensionDefaultsHelper
 
         var linkedDate = linked.Date;
         start = linkedDate.AddDays(1);
-        if (!TryAddVisaPeriod(start, period, out var fromStart) || fromStart.Date <= start.Date)
+        if (!TryAddInclusiveVisaPeriod(start, period, out var fromStart))
         {
             note = $"Start day after linked work permit end {linkedDate:dd MMM yyyy}; case visa period missing — enter End.";
             return true;
@@ -265,6 +265,20 @@ public static class IssuedExtensionDefaultsHelper
         end = fromStart.Date;
         note = $"Start day after linked work permit end {linkedDate:dd MMM yyyy}; End = that start + case visa period.";
         return true;
+    }
+
+    /// <summary>
+    /// Last day of a visa period that starts on <paramref name="start"/>.
+    /// The start day counts. Six months from 01.02.2027 ends 31.07.2027.
+    /// </summary>
+    public static bool TryAddInclusiveVisaPeriod(DateTime start, VisaPeriod? period, out DateTime end)
+    {
+        end = default;
+        if (!TryAddVisaPeriod(start, period, out var exclusive) || exclusive.Date <= start.Date)
+            return false;
+
+        end = exclusive.Date.AddDays(-1);
+        return end.Date >= start.Date;
     }
 
     public static Visa? TryResolveLinkedVisa(

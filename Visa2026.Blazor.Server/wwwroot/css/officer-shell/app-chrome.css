@@ -224,7 +224,14 @@
   font-weight: 600;
 }
 
-.officer-case-workspace .app-section.wp-permit-band {
+.officer-case-workspace .app-section.wp-permit-band,
+.issue-issued-header-slot-panel .app-section.wp-permit-band {
+  flex: 0 0 auto;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 1rem 1.5rem;
   border-left-color: var(--os-line);
 }
 

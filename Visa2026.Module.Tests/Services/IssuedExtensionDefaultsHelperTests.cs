@@ -162,8 +162,21 @@ public class IssuedExtensionDefaultsHelperTests
             linkedEnd, period, out var start, out var end, out var note));
 
         Assert.Equal(new DateTime(2024, 11, 5), start);
-        Assert.Equal(new DateTime(2025, 5, 5), end);
+        Assert.Equal(new DateTime(2025, 5, 4), end);
         Assert.Contains("case visa period", note, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void TryComputeVisaAndWorkPermitExtensionWorkPermitDates_YunusEmreYildiz_SixMonthsIncludesStartDay()
+    {
+        var period = new VisaPeriod { PdfForm__Code = "AY", PdfForm_Count = 6, LocalizationKey = "Month6" };
+        var linkedEnd = new DateTime(2027, 1, 31);
+
+        Assert.True(IssuedExtensionDefaultsHelper.TryComputeVisaAndWorkPermitExtensionWorkPermitDates(
+            linkedEnd, period, out var start, out var end, out _));
+
+        Assert.Equal(new DateTime(2027, 2, 1), start);
+        Assert.Equal(new DateTime(2027, 7, 31), end);
     }
 
     [Fact]
@@ -176,7 +189,7 @@ public class IssuedExtensionDefaultsHelperTests
             linkedEnd, period, out var start, out var end, out _));
 
         Assert.Equal(new DateTime(2020, 2, 1), start);
-        Assert.Equal(new DateTime(2020, 3, 1), end);
+        Assert.Equal(new DateTime(2020, 2, 29), end);
     }
 
     [Fact]

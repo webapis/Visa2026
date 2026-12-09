@@ -1,3 +1,19 @@
+## 2026-12-09 — Waiting work-permit row opens the item
+
+- **Need**: People waiting to be added to a saved work permit had an Add button. The officer should not have to find that button. Clicking the person row should open the item.
+- **Fix**: The Add button is gone from the waiting list. Clicking the row opens the same work-permit item form. A person already on the permit still opens only from the pen, so a click on that row does not change them.
+- **Officer**: Stop F5, rebuild, hard-refresh. On the work permit, open People waiting to be added. Click Yıldız Yunus Emre. The item form opens. There is no Add button.
+- **Prevent**: Do not put the Add button back on the waiting list. Do not open an already saved work-permit item from a row click.
+- **Verify**: Not clicked on localhost:5001. The open host is still the previous process.
+
+## 2026-12-09 — Visa and work-permit extension end includes the start day
+
+- **Need**: On Wiza we Iş Rugsatnamasyny Uzaltmak, Yunus Emre Yıldız’s new work-permit item started 01.02.2027 (the day after linked item 1112/1 ended on 31.01.2027) and ended 01.08.2027. The issued list for 6 months is 01.02.2027–31.07.2027. No invitation is involved.
+- **Fix**: Start stays the linked work-permit item end plus one day. End is that start plus the case visa period, and the start day counts. Six months from 01.02.2027 ends 31.07.2027. Issued visas and a work-permit-only extension still use their own date rules. An item already saved keeps its stored dates.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open Yunus Emre Yıldız’s new work-permit item. Start is 01.02.2027 and end is 31.07.2027.
+- **Prevent**: Do not add the visa period so the end lands on the same day next period (01.08.2027). Do not take these dates from an invitation. Do not change an already saved item’s dates.
+- **Verify**: `IssuedExtensionDefaultsHelperTests` 21 passed (session visend1). The open localhost:5001 host is still the previous process.
+
 ## 2026-12-09 — Item rows match the issued-visa row
 
 - **Need**: A saved work-permit person had no pen, and clicking the row opened the item. An invitation person who already had a visa showed only the pen, because delete was hidden when the line was used. The officer wants the same row as Issued visa: pen opens the editor, trash deletes, the row itself does nothing.

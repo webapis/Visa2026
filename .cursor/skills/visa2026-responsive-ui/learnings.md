@@ -20,6 +20,36 @@
 
 ## Entries
 
+### 2026-12-09 — Invitation and work-permit headers sit on one row
+
+- **Symptom**: Invitation and work-permit fields stacked down the case tab. The people list started lower, so fewer invitation items and work-permit items were on screen.
+- **Try**: `.app-section` is a column, and the header band also has that class. The band’s own row layout lost.
+- **Test**: Not rechecked in the browser. The open localhost:5001 host is still the previous process.
+- **Root cause**: `flex-direction: column` on `.app-section` overrode `.wp-permit-band`.
+- **Fix**: The invitation and work-permit bands stay one horizontal row. The people list keeps the height under that row.
+- **Prevent**: Do not leave `.wp-permit-band` as a vertical stack.
+- **Cross-skill**: responsive-ui | application-profile
+
+### 2026-12-09 — Issued visa and invitation lists fill the case
+
+- **Symptom**: The work-permit people list fills the case. Issued visa and the invitation people list still stop at the last row.
+- **Try**: Same measurement as the work-permit list: from the list top to the bottom of the window.
+- **Test**: Not rechecked in the browser. The open localhost:5001 host is still the previous process.
+- **Root cause**: Only the work-permit list had `cw-issued-list-fill`.
+- **Fix**: Issued visa and the saved invitation people list use that class. Extra rows scroll inside the list. Column titles stay pinned.
+- **Prevent**: Do not leave the issued-visa or invitation people list at content height.
+- **Cross-skill**: responsive-ui | application-profile
+
+### 2026-12-09 — Work-permit items fill the case
+
+- **Symptom**: On the work permit tab, the people list was only as tall as its rows. Empty space sat under it on the case.
+- **Try**: `.cw-wp-tab` was a fixed 34rem box, and the list inside it stayed content height.
+- **Test**: Not rechecked in the browser. The open localhost:5001 host is still the previous process.
+- **Root cause**: The tab height was capped, and nothing stretched the item list to the bottom of the window.
+- **Fix**: Drop the 34rem cap. `visaCaseWorkspaceNav.fitWorkPermitItems` sets `.cw-wp-items-fill` to the space from the list top to the bottom of the window, keeping the case padding.
+- **Prevent**: Do not put a rem height back on `.cw-wp-tab`. Do not leave the work-permit item list at content height.
+- **Cross-skill**: responsive-ui | application-profile
+
 ### 2026-11-27 — People & links list stopped short of the window
 
 - **Symptom**: On an Application Profile instance, the People & links table (linked records) sat in a short box. Empty space remained under the rows, and the horizontal scrollbar was not at the bottom of the window.

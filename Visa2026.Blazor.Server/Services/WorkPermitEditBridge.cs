@@ -5,7 +5,7 @@ namespace Visa2026.Blazor.Server.Services;
 
 /// <summary>
 /// Saved work permit: the case shows the permit and its items.
-/// The preview lists people still waiting. Add on that list opens the item form.
+/// The preview lists people still waiting. Clicking a row opens the item form.
 /// </summary>
 public sealed class WorkPermitEditBridge
 {

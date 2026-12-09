@@ -25,6 +25,7 @@ window.visaCaseWorkspaceNav = window.visaCaseWorkspaceNav || (function () {
         // Keep the XAF left navigation open while a case is on screen.
         el.classList.remove("visa-app-shell--nav-collapsed-for-case");
         fitPeopleLinks();
+        fitWorkPermitItems();
     }
 
     // People & links table fills the viewport under the case summary.
@@ -51,6 +52,51 @@ window.visaCaseWorkspaceNav = window.visaCaseWorkspaceNav || (function () {
             if (scroller.style.height !== px) {
                 scroller.style.height = px;
                 scroller.style.maxHeight = px;
+            }
+        }
+    }
+
+    // Issued visa, invitation people, and work-permit items fill the case under the form.
+    function fitWorkPermitItems() {
+        var lists = document.querySelectorAll(".officer-case-workspace .cw-issued-list-fill");
+        for (var i = 0; i < lists.length; i++) {
+            var list = lists[i];
+            if (!list.getClientRects().length)
+                continue;
+            var top = list.getBoundingClientRect().top;
+            if (top < 0)
+                top = 0;
+            var bottom = 12;
+            var main = list.closest(".cw-main");
+            if (main) {
+                var mainStyle = window.getComputedStyle(main);
+                bottom += parseFloat(mainStyle.paddingBottom) || 0;
+                bottom += parseFloat(mainStyle.borderBottomWidth) || 0;
+            }
+            var section = list.closest(".wp-split-items");
+            if (section) {
+                var sectionStyle = window.getComputedStyle(section);
+                bottom += parseFloat(sectionStyle.paddingBottom) || 0;
+                bottom += parseFloat(sectionStyle.borderBottomWidth) || 0;
+            }
+            var catalog = list.closest(".issue-issued-header-slot");
+            if (catalog) {
+                var catalogStyle = window.getComputedStyle(catalog);
+                bottom += parseFloat(catalogStyle.paddingBottom) || 0;
+            }
+            var card = list.closest(".cw-card");
+            if (card) {
+                var cardStyle = window.getComputedStyle(card);
+                bottom += parseFloat(cardStyle.paddingBottom) || 0;
+                bottom += parseFloat(cardStyle.borderBottomWidth) || 0;
+            }
+            var height = Math.floor(window.innerHeight - top - bottom);
+            if (height < 160)
+                height = 160;
+            var px = height + "px";
+            if (list.style.height !== px) {
+                list.style.height = px;
+                list.style.maxHeight = px;
             }
         }
     }

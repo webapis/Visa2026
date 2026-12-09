@@ -56,25 +56,17 @@
                             <tr>
                                 <th>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Person")</th>
                                 <th>@ApplicationProfileLocalization.Msg("ApplicationProfile.Person.Passport")</th>
-                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach (var person in _people)
                             {
-                                <tr @key="person.PersonId" class="@(person.IsReady ? null : "issue-issued-header-slot__row--warn")">
+                                <tr @key="person.PersonId"
+                                    class="@(person.IsReady ? null : "issue-issued-header-slot__row--warn")"
+                                    title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.OpenItem")"
+                                    @onclick="() => Add(person)">
                                     <td>@person.PersonName</td>
                                     <td>@(string.IsNullOrWhiteSpace(person.PassportNumber) ? "—" : person.PassportNumber)</td>
-                                    <td>
-                                        <button type="button"
-                                                class="app-toolbar__action"
-                                                @onclick="() => Add(person)">
-                                            <svg class="app-toolbar__icon app-toolbar__icon--new" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                                                <path d="M8 3.2v9.6M3.2 8h9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                                            </svg>
-                                            <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.AddPerson")</span>
-                                        </button>
-                                    </td>
                                 </tr>
                             }
                         </tbody>

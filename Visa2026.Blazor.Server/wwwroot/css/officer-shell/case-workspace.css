@@ -4828,10 +4828,12 @@ body:has(#visa-preview-slot.visa-preview-slot--excel-overlay) .dxbl-popup.xafPop
   color: var(--os-muted, inherit);
 }
 
-/* Work permit split sits in the Work permit tab, under the application form. */
+/* Work permit split sits in the Work permit tab, under the application form.
+   Issued visa, invitation people, and work-permit items fill the space left in the case.
+   Height is set by visaCaseWorkspaceNav.fitWorkPermitItems. */
 .cw-wp-tab {
-  min-height: 28rem;
-  height: 34rem;
+  min-height: 0;
+  height: auto;
   display: flex;
   flex-direction: column;
   border-top: 1px solid var(--os-line, rgba(255, 255, 255, 0.12));
@@ -4843,6 +4845,19 @@ body:has(#visa-preview-slot.visa-preview-slot--excel-overlay) .dxbl-popup.xafPop
   height: 100%;
   display: flex;
   flex-direction: column;
+}
+
+.officer-case-workspace .cw-issued-list-fill {
+  overflow: auto;
+  min-height: 10rem;
+  margin-bottom: 0;
+}
+
+.officer-case-workspace .cw-issued-list-fill .cw-issued-list__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--os-panel);
 }
 
 .cw-wp-tab .issue-issued-header-slot-panel .resminamalar-slot-panel__body {
