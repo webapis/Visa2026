@@ -608,13 +608,17 @@
 
 .issue-issued-waiting-open__count {
   min-width: 1.4rem;
-  padding: 0.08rem 0.4rem;
+  padding: 0.08rem 0.45rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--issue-accent, #7c3aed) 20%, transparent);
-  color: var(--issue-accent, #7c3aed);
+  background: var(--issue-ink);
+  color: var(--issue-panel);
   font-size: 0.75rem;
   font-weight: 700;
   text-align: center;
+}
+
+.wp-split-waiting {
+  margin: 0.35rem 0 0.65rem;
 }
 
 .issue-issued-header-slot__error {
@@ -1194,4 +1198,9 @@
 .wp-split-items-table .wp-split-actions {
   width: 1%;
   white-space: nowrap;
+}
+
+.dxbl-theme-fluent-mode-dark .wp-split-items-table .cw-issued-list__icon--delete {
+  color: #fecaca;
+  border-color: color-mix(in srgb, #fecaca 45%, var(--issue-line));
 }

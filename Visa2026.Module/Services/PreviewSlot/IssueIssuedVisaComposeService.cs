@@ -156,7 +156,7 @@ public static class IssueIssuedVisaComposeService
 
         var visaTypes = LoadLookups<VisaType>(objectSpace);
         var visaCategories = LoadLookups<VisaCategory>(objectSpace);
-        var visaPeriods = LoadLookups<VisaPeriod>(objectSpace);
+        var visaPeriods = LoadVisaPeriodLookups(objectSpace);
         var visaIssuedPlaces = LoadLookups<VisaIssuedPlace>(objectSpace);
         var defaultPlaceId = DefaultIssuedPlaceId(objectSpace, instance)
             ?? visaIssuedPlaces.FirstOrDefault()?.Id;
@@ -203,10 +203,13 @@ public static class IssueIssuedVisaComposeService
                 DateTime? expiration;
                 if (already && existingVisa?.ExpirationDate is DateTime existingExp && existingExp != default)
                     expiration = existingExp.Date;
-                else if (invitation.ExpirationDate is DateTime invExp && invExp != default && invExp.Date > startDate.Date)
-                    expiration = invExp.Date;
+                else if (IssuedExtensionDefaultsHelper.TryComputeInvitationVisaEnd(
+                             invitation.IssuedDate,
+                             invitation.VisaPeriod ?? instance.VisaPeriod,
+                             out var computedEnd))
+                    expiration = computedEnd;
                 else
-                    expiration = startDate.AddMonths(6);
+                    expiration = null;
 
                 people.Add(new IssueIssuedVisaPersonCardDraft
                 {
@@ -308,7 +311,7 @@ public static class IssueIssuedVisaComposeService
         var applicationId = instance.ID;
         var visaTypes = LoadLookups<VisaType>(objectSpace);
         var visaCategories = LoadLookups<VisaCategory>(objectSpace);
-        var visaPeriods = LoadLookups<VisaPeriod>(objectSpace);
+        var visaPeriods = LoadVisaPeriodLookups(objectSpace);
         var visaIssuedPlaces = LoadLookups<VisaIssuedPlace>(objectSpace);
         var defaultPlaceId = DefaultIssuedPlaceId(objectSpace, instance)
             ?? visaIssuedPlaces.FirstOrDefault()?.Id;
@@ -549,7 +552,7 @@ public static class IssueIssuedVisaComposeService
         }
         catch (Exception ex)
         {
-            return new IssueIssuedVisaCreateResult { Succeeded = false, ErrorMessage = ex.Message };
+            return new IssueIssuedVisaCreateResult { Succeeded = false, ErrorMessage = EntitySaveExceptionFormatter.ToOfficerMessage(ex) };
         }
     }
 
@@ -965,7 +968,7 @@ public static class IssueIssuedVisaComposeService
         }
         catch (Exception ex)
         {
-            return new IssueIssuedVisaCreateResult { Succeeded = false, ErrorMessage = ex.Message };
+            return new IssueIssuedVisaCreateResult { Succeeded = false, ErrorMessage = EntitySaveExceptionFormatter.ToOfficerMessage(ex) };
         }
     }
 
@@ -1104,6 +1107,33 @@ public static class IssueIssuedVisaComposeService
             .ToList();
     }
 
+    private static List<IssueIssuedVisaLookupOption> LoadVisaPeriodLookups(IObjectSpace objectSpace)
+    {
+        var rows = objectSpace.GetObjectsQuery<VisaPeriod>()
+            .OrderBy(x => x.NameTm)
+            .Select(x => new
+            {
+                x.ID,
+                x.NameTm,
+                x.Code,
+                x.PdfForm_Count,
+                x.PdfForm__Code,
+                x.LocalizationKey,
+            })
+            .ToList();
+
+        return rows.Select(x => new IssueIssuedVisaLookupOption
+        {
+            Id = x.ID,
+            Caption = x.NameTm ?? x.Code ?? x.ID.ToString("N"),
+            PeriodCount = x.PdfForm_Count,
+            PeriodUnit = IssuedExtensionDefaultsHelper.ResolveVisaPeriodUnit(
+                x.PdfForm_Count,
+                x.PdfForm__Code,
+                x.LocalizationKey),
+        }).ToList();
+    }
+
     public static List<IssueIssuedVisaLookupOption> ListVisaIssuedPlaces(IObjectSpace objectSpace) =>
         LoadLookups<VisaIssuedPlace>(objectSpace);
 
@@ -1204,7 +1234,7 @@ public static class IssueIssuedVisaComposeService
         }
         catch (Exception ex)
         {
-            return new IssueIssuedVisaCreateResult { Succeeded = false, ErrorMessage = ex.Message };
+            return new IssueIssuedVisaCreateResult { Succeeded = false, ErrorMessage = EntitySaveExceptionFormatter.ToOfficerMessage(ex) };
         }
     }
 
@@ -1251,7 +1281,7 @@ public static class IssueIssuedVisaComposeService
         }
         catch (Exception ex)
         {
-            return new IssueIssuedVisaCreateResult { Succeeded = false, ErrorMessage = ex.Message };
+            return new IssueIssuedVisaCreateResult { Succeeded = false, ErrorMessage = EntitySaveExceptionFormatter.ToOfficerMessage(ex) };
         }
     }
 
@@ -1330,7 +1360,7 @@ public static class IssueIssuedVisaComposeService
         }
         catch (Exception ex)
         {
-            return new IssueIssuedVisaCreateResult { Succeeded = false, ErrorMessage = ex.Message };
+            return new IssueIssuedVisaCreateResult { Succeeded = false, ErrorMessage = EntitySaveExceptionFormatter.ToOfficerMessage(ex) };
         }
     }
 

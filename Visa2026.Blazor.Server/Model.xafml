@@ -570,6 +570,7 @@
     <DetailView Id="Invitation_DetailView">
       <Items>
         <PropertyEditor Id="ApplicationProfileInstance" PropertyName="ApplicationProfileInstance" IsNewNode="True" />
+        <PropertyEditor Id="WorkPermitEndDate" PropertyName="WorkPermitEndDate" IsNewNode="True" />
       </Items>
       <Layout>
         <LayoutGroup Id="Main" RelativeSize="100">
@@ -582,8 +583,9 @@
                   <LayoutItem Id="ValidityDuration" ViewItem="ValidityDuration" Index="2" RelativeSize="16.580310880829014" IsNewNode="True" />
                   <LayoutGroup Id="AutoInvitationExpirationRow" ShowCaption="False" Caption="AutoInvitationExpirationRow(8)" Direction="Horizontal" Index="3" RelativeSize="44.04145077720207" IsNewNode="True">
                     <LayoutGroup Id="Auto584a2b91-815b-4e90-a1b1-c3e0fa78231b" ShowCaption="False" Caption="" Index="0" RelativeSize="45.172413793103445" IsNewNode="True">
-                      <LayoutItem Id="ExpirationDate" ViewItem="ExpirationDate" Index="0" RelativeSize="48.23529411764706" IsNewNode="True" />
-                      <LayoutItem Id="ApplicationProfileInstance" ViewItem="ApplicationProfileInstance" Index="1" RelativeSize="51.76470588235294" IsNewNode="True" />
+                      <LayoutItem Id="ExpirationDate" ViewItem="ExpirationDate" Index="0" RelativeSize="34" IsNewNode="True" />
+                      <LayoutItem Id="WorkPermitEndDate" ViewItem="WorkPermitEndDate" Index="1" RelativeSize="33" IsNewNode="True" />
+                      <LayoutItem Id="ApplicationProfileInstance" ViewItem="ApplicationProfileInstance" Index="2" RelativeSize="33" IsNewNode="True" />
                     </LayoutGroup>
                     <LayoutItem Id="DaysRemaining" ViewItem="DaysRemaining" Index="1" RelativeSize="54.827586206896555" IsNewNode="True" />
                   </LayoutGroup>

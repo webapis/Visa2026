@@ -28,6 +28,9 @@ public static class InvitationLegacyShapeSchemaSql
         IF COL_LENGTH(N'dbo.Invitations', N'BorderZoneLocation') IS NULL
             ALTER TABLE dbo.Invitations ADD BorderZoneLocation nvarchar(500) NULL;
 
+        IF COL_LENGTH(N'dbo.Invitations', N'WorkPermitEndDate') IS NULL
+            ALTER TABLE dbo.Invitations ADD WorkPermitEndDate datetime2 NULL;
+
         IF COL_LENGTH(N'dbo.Invitations', N'VisaCategoryID') IS NOT NULL
            AND OBJECT_ID(N'dbo.VisaCategories', N'U') IS NOT NULL
            AND NOT EXISTS (
@@ -106,6 +109,9 @@ public static class InvitationLegacyShapeSchemaSql
     internal const string EnsureBorderZoneLocationPostgres =
         """ALTER TABLE "Invitations" ADD COLUMN IF NOT EXISTS "BorderZoneLocation" character varying(500) NULL;""";
 
+    internal const string EnsureWorkPermitEndDatePostgres =
+        """ALTER TABLE "Invitations" ADD COLUMN IF NOT EXISTS "WorkPermitEndDate" timestamp without time zone NULL;""";
+
     internal const string DropValidityDurationPostgres =
         """ALTER TABLE "Invitations" DROP COLUMN IF EXISTS "ValidityDurationID";""";
 
@@ -117,6 +123,7 @@ public static class InvitationLegacyShapeSchemaSql
         EnsureVisaCategoryIdPostgres,
         EnsureVisaPeriodIdPostgres,
         EnsureBorderZoneLocationPostgres,
+        EnsureWorkPermitEndDatePostgres,
     ];
 
     /// <summary>Host-start heal when ModuleUpdater is skipped (ModuleInfo already current).</summary>

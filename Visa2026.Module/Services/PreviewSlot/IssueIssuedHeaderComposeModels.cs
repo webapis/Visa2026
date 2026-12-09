@@ -137,6 +137,12 @@ public sealed class IssueIssuedHeaderComposeDraft
 
     public DateTime? VisaEndDate { get; set; }
 
+    /// <summary>Shown when this case produces a work permit alongside the invitation.</summary>
+    public bool ShowWorkPermitEndDate { get; set; }
+
+    /// <summary>Invitation work-permit end. Work-permit items copy this, then count start backward by the visa period.</summary>
+    public DateTime? WorkPermitEndDate { get; set; }
+
     /// <summary>When set, Save updates this header instead of creating.</summary>
     public Guid? ExistingHeaderId { get; set; }
 

@@ -37,6 +37,10 @@ namespace Visa2026.Module.BusinessObjects
         Criteria = "!IsVisaStartAndEndDateDefined",
         TargetItems = "VisaStartDate;VisaEndDate",
         Context = "DetailView")]
+    [Appearance("Invitation_WorkPermitEndHidden", Visibility = ViewItemVisibility.Hide,
+        Criteria = "ApplicationProfileInstance is null Or ApplicationProfileInstance.ApplicationProfile is null Or !ApplicationProfileInstance.ApplicationProfile.ProduceWorkPermit",
+        TargetItems = "WorkPermitEndDate",
+        Context = "DetailView")]
     [SupportsOptionalDetailFields]
     public class Invitation : BaseObject, IExpirationLogic, IPersonLinkParent, IOptionalDetailFields
     {
@@ -114,6 +118,17 @@ namespace Visa2026.Module.BusinessObjects
         [ModelDefault("EditMask", "dd.MM.yyyy")]
         [XafDisplayName("Expiration Date")]
         public virtual DateTime? ExpirationDate { get; set; }
+
+        /// <summary>
+        /// Work-permit end date carried on the invitation when the case produces a work permit as well.
+        /// Each work-permit item on that case uses this date as its end, and its start is this date minus the visa period.
+        /// </summary>
+        [ImmediatePostData]
+        [ModelDefault("DisplayFormat", "{0:dd.MM.yyyy}")]
+        [ModelDefault("EditMask", "dd.MM.yyyy")]
+        [VisibleInListView(false)]
+        [XafDisplayName("Work permit end date")]
+        public virtual DateTime? WorkPermitEndDate { get; set; }
 
         /// <summary>
         /// Same comma-separated <see cref="BorderZoneName"/> catalog as <see cref="Visa.BorderZoneLocation"/>.

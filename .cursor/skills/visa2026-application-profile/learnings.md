@@ -1,3 +1,51 @@
+## 2026-12-09 — Work-permit row opens the item dialog
+
+- **Need**: “People waiting to be added 0” sat on the right in a faint accent color. The row also had a separate button to open the work-permit item.
+- **Fix**: The waiting control sits on the left under the people title, with a high-contrast count. The extra open button is gone. Clicking the person row opens the item dialog. Delete stays on the row.
+- **Officer**: Stop F5, rebuild, hard-refresh. On the work permit, the waiting count is on the left. Click Ahmet Anıl Alisbah’s row to open the item.
+- **Prevent**: Do not put the waiting control back in the right side of the section title. Do not add another button that only opens the same dialog.
+- **Verify**: Isolated Blazor build (session visend1). The open localhost:5001 host is still the previous process.
+
+## 2026-12-09 — Work-permit waiting preview closes when nobody is left
+
+- **Need**: After the last person was added to work permit 1620, the preview stayed open on “Everyone on this case is already on this work permit.”
+- **Fix**: `WorkPermitWaitingPeoplePanel` closes itself when the waiting list loads empty. A load error stays on screen.
+- **Officer**: Stop F5, rebuild, hard-refresh. Add the last employee to the work permit. The waiting preview closes.
+- **Prevent**: Do not leave the empty waiting list open. Do not close the preview when an employee is still waiting, even if that person is not ready.
+- **Verify**: Isolated Blazor build 0 errors (session visend1). The open localhost:5001 host is still the previous process.
+
+## 2026-12-09 — Work-permit item dates come from the invitation end
+
+- **Need**: On Çakylyk we iş Rugsatnamasyny Almak, a new work-permit item took start and end from visa A1228152 (start 11.05.2027, end 10.11.2027). The invitation is what says when the work permit ends.
+- **Fix**: `Invitation.WorkPermitEndDate` is stored and shown only when the case produces a work permit alongside the invitation. Each new work-permit item copies that end date. Start is that end minus the visa period, and the end day is included. Alisbah Ahmet Anıl on the work-permit list: end 10.05.2027, 6 months, start 11.11.2026. Extension cases still use the linked-document rule. The date boxes stay editable.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open invitation CO340458, set Work permit end date to 10.05.2027, save. Open Ahmet Anıl Alisbah’s work-permit item. Start is 11.11.2026 and end is 10.05.2027.
+- **Prevent**: Do not prefill this profile’s work-permit dates from the person’s current visa. Do not treat a month as 30 days.
+- **Verify**: Isolated tests 24 passed, Blazor build 0 errors (session visend1). Local `Invitations.WorkPermitEndDate` column added. The open localhost:5001 host is still the previous process.
+
+## 2026-12-09 — Issued preview closes when nobody is left
+
+- **Need**: After the last visa was saved, the preview stayed open on “Cannot create visa — no unused issued invitation line.” The same should happen for an issued invitation and an issued work permit: when nobody is left to issue, the preview closes.
+- **Fix**: The new-visa preview closes when it is not editing an existing visa and no person is still waiting. The new-invitation preview closes when every person on the case is already on an issued invitation. The new-work-permit preview closes when every employee already has a line on this case’s permit. Editing an existing visa, invitation, or work permit stays open. If someone was left off the letter or the permit, the preview stays so they can still be added.
+- **Officer**: Stop F5, rebuild, hard-refresh. Issue the last visa, invitation, or work permit. The preview closes. Open an existing issued record: it stays open.
+- **Prevent**: Do not close an edit of a record that is already issued. Do not close a new work permit while an employee is still missing from it.
+- **Verify**: Isolated Blazor build 0 errors (session visend1). The open localhost:5001 host is still the previous process, so the close was not clicked there.
+
+## 2026-12-09 — Re-issue after a deleted visa hit a unique index
+
+- **Need**: Saving Ahmet Anıl Alisbah’s visa showed “An error occurred while saving the entity changes.” Visa A1228152 was already soft-deleted (GCRecord 1) but still pointed at invitation item `2d67b435-…`. The live unique index `IX_Visas_IssuingInvitationItemID` had no GCRecord filter, so Postgres rejected the new row.
+- **Fix**: Cleared the invitation link on 11 soft-deleted visas in local `visa2026`, and recreated the unique index so it applies only to live rows (`COALESCE(GCRecord, 0) = 0`). Save failures in the issued-visa dialog now show the database message.
+- **Officer**: Click Save again on the open visa dialog. A rebuild is not required for this save.
+- **Prevent**: Do not leave `IX_Visas_IssuingInvitationItemID` unique across soft-deleted rows.
+- **Verify**: Index definition includes the GCRecord filter. Module compile of the `override OnDeleting` attempt failed (CS0115); the method stays `virtual`.
+
+## 2026-12-09 — Invitation visa end is counted from the invitation issue date
+
+- **Need**: Visa A1228152 for Ahmet Anıl Alisbah is valid through 10.05.2027. Counting 6 calendar months from the visa start 18.11.2026 filled 17.05.2027.
+- **Fix**: The end date is counted from the invitation issued date. A month is 30 days and the issued day is day 1. Invitation CO340458 was issued 12.11.2026 with period 6 months: 12.11.2026 + 179 days = 10.05.2027. Changing the visa start does not move that end. Changing the visa period does. The end box stays editable. Extension visas are unchanged.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open application 10/-1933, add the visa, set start 18.11.2026. End is 10.05.2027.
+- **Prevent**: Do not add calendar months to the visa start. Do not use the invitation letter expiry (issued + 91 days) as the visa end.
+- **Verify**: Sticker MRZ expiry is 270510. Isolated tests updated for 12.11.2026 → 10.05.2027.
+
 ## 2026-12-05 — New-visa preview drops the source banner
 
 - **Need**: The new-visa preview opened with a purple note: one visa per person who already has an issued invitation, and linked invitation items are not a visa source. Officers do not need that note.

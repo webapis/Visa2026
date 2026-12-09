@@ -183,7 +183,7 @@
                             <span>@ApplicationProfileLocalization.Field("VisaPeriod") *</span>
                             <select class="issue-issued-header-slot__input"
                                     value="@GuidText(editPerson.VisaPeriodId)"
-                                    @onchange="e => editPerson.VisaPeriodId = ParseGuid(e.Value)">
+                                    @onchange="e => OnVisaDialogPeriodChanged(editPerson, e.Value)">
                                 <option value="">—</option>
                                 @foreach (var opt in _draft.VisaPeriods)
                                 {
@@ -507,6 +507,7 @@
         if (string.Equals(_boundOccupantKey, occupantKey, StringComparison.Ordinal) && _draft != null)
             return;
 
+        _autoCloseRequested = false;
         _boundOccupantKey = occupantKey;
         _actionError = null;
         _saveMessage = null;
@@ -723,9 +724,15 @@
             {
                 CancelVisaDialog();
                 LoadDraft();
-                _saveMessage = "Saved.";
                 if (WorkspaceActions != null)
                     await WorkspaceActions.NotifyWorkspaceChangedAsync();
+                if (ShouldAutoCloseVisaPreview())
+                {
+                    await CloseVisaPreviewIfNothingLeftAsync();
+                    return;
+                }
+
+                _saveMessage = "Saved.";
                 return;
             }
 
@@ -813,11 +820,29 @@
     }
 
     private string? _publishedRibbon;
+    private bool _autoCloseRequested;
+
+    private bool ShouldAutoCloseVisaPreview() =>
+        _draft is { IsEditMode: false, HasUnusedLine: false };
+
+    private async Task CloseVisaPreviewIfNothingLeftAsync()
+    {
+        if (_disposed || _autoCloseRequested || !ShouldAutoCloseVisaPreview())
+            return;
+        _autoCloseRequested = true;
+        await ClosePanelAsync();
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (_disposed)
             return;
+
+        if (ShouldAutoCloseVisaPreview())
+        {
+            await CloseVisaPreviewIfNothingLeftAsync();
+            return;
+        }
 
         var token = RibbonToken();
         if (!string.Equals(token, _publishedRibbon, StringComparison.Ordinal))
@@ -1032,22 +1057,54 @@
         }
     }
 
-    private static Task OnVisaDialogIssueDateChanged(IssueIssuedVisaPersonCardDraft card, DateTime? value)
+    private Task OnVisaDialogPeriodChanged(IssueIssuedVisaPersonCardDraft card, object? value)
+    {
+        card.VisaPeriodId = ParseGuid(value);
+        ApplyInvitationVisaEnd(card);
+        return Task.CompletedTask;
+    }
+
+    private Task OnVisaDialogIssueDateChanged(IssueIssuedVisaPersonCardDraft card, DateTime? value)
     {
         var previousIssueDate = card.IssueDate;
+        var previousStart = card.StartDate.Date;
         card.IssueDate = value ?? DateTime.Today;
         if (card.StartDate == default || card.StartDate.Date == previousIssueDate.Date)
             card.StartDate = card.IssueDate.Date;
         else if (card.StartDate.Date < card.IssueDate.Date)
             card.StartDate = card.IssueDate.Date;
+        if (card.StartDate.Date != previousStart)
+            ApplyInvitationVisaEnd(card);
         return Task.CompletedTask;
     }
 
-    private static Task OnVisaDialogStartDateChanged(IssueIssuedVisaPersonCardDraft card, DateTime? value)
+    private Task OnVisaDialogStartDateChanged(IssueIssuedVisaPersonCardDraft card, DateTime? value)
     {
         var start = value ?? card.IssueDate;
-        card.StartDate = start.Date < card.IssueDate.Date ? card.IssueDate.Date : start.Date;
+        var next = start.Date < card.IssueDate.Date ? card.IssueDate.Date : start.Date;
+        var changed = card.StartDate.Date != next.Date;
+        card.StartDate = next;
+        if (changed)
+            ApplyInvitationVisaEnd(card);
         return Task.CompletedTask;
+    }
+
+    private void ApplyInvitationVisaEnd(IssueIssuedVisaPersonCardDraft card)
+    {
+        if (_draft?.UsesInvitationSource != true)
+            return;
+
+        var period = _draft.VisaPeriods.FirstOrDefault(option =>
+            card.VisaPeriodId is Guid id && option.Id == id);
+        if (period == null)
+            return;
+
+        if (IssuedExtensionDefaultsHelper.TryComputeInvitationVisaEnd(
+                card.InvitationIssuedDate,
+                period.PeriodCount,
+                period.PeriodUnit,
+                out var end))
+            card.ExpirationDate = end;
     }
 
     private void StageVisaDialogRemove(Guid documentId)

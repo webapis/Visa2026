@@ -6,8 +6,11 @@ using Visa2026.Module.BusinessObjects;
 namespace Visa2026.Module.Services.PreviewSlot;
 
 /// <summary>
-/// Prefill helpers for issued Visa / WorkPermit on non-invitation cases:
-/// linked document end date + case <see cref="VisaPeriod"/> duration.
+/// Prefill helpers for issued Visa / WorkPermit dates.
+/// Extension cases use the linked document plus the case <see cref="VisaPeriod"/>.
+/// An invitation-sourced visa uses <see cref="TryComputeInvitationVisaEnd"/>:
+/// the invitation issued date plus the invitation period. A month is 30 days,
+/// and the issued day counts as day 1.
 /// </summary>
 public static class IssuedExtensionDefaultsHelper
 {
@@ -39,6 +42,130 @@ public static class IssuedExtensionDefaultsHelper
             _ => default,
         };
         return end != default;
+    }
+
+    /// <summary>
+    /// Last day an invitation-sourced visa is valid, counted from the invitation issued date.
+    /// A month is 30 days and the issued day is day 1.
+    /// Invitation CO340458 issued 12.11.2026, period 6 months, visa A1228152 valid through 10.05.2027.
+    /// </summary>
+    public static bool TryComputeInvitationVisaEnd(DateTime invitationIssued, VisaPeriod? period, out DateTime end)
+    {
+        end = default;
+        if (period == null || invitationIssued == default)
+            return false;
+
+        return TryComputeInvitationVisaEnd(invitationIssued, period.PdfForm_Count, ResolveUnit(period), out end);
+    }
+
+    /// <summary>
+    /// Same rule as <see cref="TryComputeInvitationVisaEnd(DateTime, VisaPeriod?, out DateTime)"/>
+    /// when the dialog already has the resolved unit (<c>AY</c>, <c>GUN</c>, or <c>YYL</c>).
+    /// </summary>
+    public static bool TryComputeInvitationVisaEnd(DateTime invitationIssued, int count, string? unit, out DateTime end)
+    {
+        end = default;
+        if (count <= 0 || invitationIssued == default || string.IsNullOrWhiteSpace(unit))
+            return false;
+
+        var issued = invitationIssued.Date;
+        var computed = unit.Trim().ToUpperInvariant() switch
+        {
+            UnitMonths => issued.AddDays(count * 30 - 1),
+            UnitDays => issued.AddDays(count - 1),
+            UnitYears => issued.AddYears(count).AddDays(-1),
+            _ => default,
+        };
+        if (computed == default || computed.Date <= issued)
+            return false;
+
+        end = computed.Date;
+        return true;
+    }
+
+    /// <summary>Resolved period unit <c>AY</c>, <c>GUN</c>, or <c>YYL</c>, or null when the period cannot be added.</summary>
+    public static string? ResolveVisaPeriodUnit(VisaPeriod period) =>
+        ResolveVisaPeriodUnit(period.PdfForm_Count, period.PdfForm__Code, period.LocalizationKey);
+
+    /// <summary>Resolved period unit from catalog fields, without a tracked <see cref="VisaPeriod"/>.</summary>
+    public static string? ResolveVisaPeriodUnit(int count, string? pdfFormCode, string? localizationKey)
+    {
+        var code = pdfFormCode?.Trim().ToUpperInvariant();
+        if (code is UnitMonths or UnitDays or UnitYears)
+            return code;
+
+        var key = localizationKey?.Trim() ?? string.Empty;
+        if (key.StartsWith("Month", StringComparison.OrdinalIgnoreCase))
+            return UnitMonths;
+        if (key.StartsWith("Day", StringComparison.OrdinalIgnoreCase))
+            return UnitDays;
+        if (key.StartsWith("Year", StringComparison.OrdinalIgnoreCase))
+            return UnitYears;
+
+        // Legacy contract merge treated PdfForm_Count as months when unit was blank.
+        if (count > 0 && string.IsNullOrWhiteSpace(code))
+            return UnitMonths;
+
+        return null;
+    }
+
+    /// <summary>
+    /// Work permit on a case that also produces an invitation.
+    /// End is the invitation's work-permit end date.
+    /// Start is that end minus the visa period. The end day is included, so 10.05.2027 and 6 months starts 11.11.2026.
+    /// </summary>
+    public static bool TryComputeWorkPermitDatesFromInvitation(
+        DateTime? workPermitEnd,
+        VisaPeriod? period,
+        out DateTime start,
+        out DateTime end,
+        out string note)
+    {
+        start = default;
+        end = default;
+        note = string.Empty;
+
+        if (workPermitEnd is not DateTime endDate || endDate == default)
+        {
+            note = "Enter the work permit end date on the invitation.";
+            return false;
+        }
+
+        end = endDate.Date;
+        if (!TrySubtractVisaPeriod(end, period, out start))
+        {
+            note = $"Work permit end {end:dd.MM.yyyy} is on the invitation. Visa period is missing — enter Start.";
+            return true;
+        }
+
+        note = $"End is the work permit end date on the invitation ({end:dd.MM.yyyy}). Start is that date minus the visa period.";
+        return true;
+    }
+
+    /// <summary>
+    /// First day of a visa period that ends on <paramref name="end"/>.
+    /// The end day is included. Alisbah Ahmet Anıl: end 10.05.2027, 6 months, start 11.11.2026.
+    /// </summary>
+    public static bool TrySubtractVisaPeriod(DateTime end, VisaPeriod? period, out DateTime start)
+    {
+        start = default;
+        if (period == null || period.PdfForm_Count <= 0 || end == default)
+            return false;
+
+        var count = period.PdfForm_Count;
+        var unit = ResolveUnit(period);
+        if (unit == null)
+            return false;
+
+        var e = end.Date;
+        start = unit switch
+        {
+            UnitMonths => e.AddMonths(-count).AddDays(1),
+            UnitDays => e.AddDays(1 - count),
+            UnitYears => e.AddYears(-count).AddDays(1),
+            _ => default,
+        };
+        return start != default && start.Date <= e;
     }
 
     /// <summary>
@@ -212,24 +339,6 @@ public static class IssuedExtensionDefaultsHelper
         return true;
     }
 
-    private static string? ResolveUnit(VisaPeriod period)
-    {
-        var code = period.PdfForm__Code?.Trim().ToUpperInvariant();
-        if (code is UnitMonths or UnitDays or UnitYears)
-            return code;
-
-        var key = period.LocalizationKey?.Trim() ?? string.Empty;
-        if (key.StartsWith("Month", StringComparison.OrdinalIgnoreCase))
-            return UnitMonths;
-        if (key.StartsWith("Day", StringComparison.OrdinalIgnoreCase))
-            return UnitDays;
-        if (key.StartsWith("Year", StringComparison.OrdinalIgnoreCase))
-            return UnitYears;
-
-        // Legacy contract merge treated PdfForm_Count as months when unit was blank.
-        if (period.PdfForm_Count > 0 && string.IsNullOrWhiteSpace(code))
-            return UnitMonths;
-
-        return null;
-    }
+    private static string? ResolveUnit(VisaPeriod period) =>
+        ResolveVisaPeriodUnit(period.PdfForm_Count, period.PdfForm__Code, period.LocalizationKey);
 }

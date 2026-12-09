@@ -15,6 +15,12 @@ public sealed class IssueIssuedVisaLookupOption
     public Guid Id { get; init; }
 
     public string Caption { get; init; } = string.Empty;
+
+    /// <summary>Visa-period length. Zero on type, category, and place options.</summary>
+    public int PeriodCount { get; init; }
+
+    /// <summary>Visa-period unit AY, GUN, or YYL. Empty on other lookups.</summary>
+    public string? PeriodUnit { get; init; }
 }
 
 public sealed class IssueIssuedVisaPersonCardDraft

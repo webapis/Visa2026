@@ -291,6 +291,14 @@
                                     }
                                 </select>
                             </label>
+                            @if (_draft.ShowWorkPermitEndDate)
+                            {
+                                <label class="issue-issued-header-slot__field @(HeaderCueClass("header:workPermitEnd", true, IssueComposeFieldCue.HasDate(_workPermitEndDate)))">
+                                    <span>Work permit end date</span>
+                                    <OfficerDateEdit @bind-Date="_workPermitEndDate"
+                                                     @bind-Date:after='() => OnInvitationSplitHeaderChanged("header:workPermitEnd")' />
+                                </label>
+                            }
                             <div class="issue-issued-header-slot__field issue-issued-header-slot__field--wide @(HeaderCueClass("header:borderZone", false, IssueComposeFieldCue.HasText(_draft.BorderZoneLocation)))">
                                 <span>@ApplicationProfileLocalization.Field("BorderZone")</span>
                                 <LocationMultiSelectField Value="@_draft.BorderZoneLocation" Suggestions="@LoadIssuedSavedLocations(ApplicationProfileSavedLocationField.BorderZone)" NoneValue="@CommaSeparatedSelectionHelper.NoneValue" FieldName="border zone location" Placeholder="Start typing a location" EmptyHint="Search saved locations. Use the + button to add a new one." AddSaved="text => OnIssuedLocationAddAsync(ApplicationProfileSavedLocationField.BorderZone, text)" RenameSaved="pair => OnIssuedLocationRenameAsync(ApplicationProfileSavedLocationField.BorderZone, pair)" ValueChanged="OnInvitationBorderZoneChanged" />
@@ -548,17 +556,17 @@
                     <section class="issue-issued-header-slot__section wp-split-items">
                         <div class="issue-issued-header-slot__section-head">
                             <h3 class="issue-issued-header-slot__section-title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWorkPermit")</h3>
-                            @if (EmbedInCaseTab && ShowWaitingPeopleRequested.HasDelegate)
-                            {
-                                <button type="button"
-                                        class="issue-issued-header-slot__link-btn"
-                                        @onclick="ShowWaitingPeopleRequested">
-                                    @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWaitingWorkPermit")
-                                    <span class="issue-issued-header-slot__muted">@WorkPermitPeopleToAdd.Count()</span>
-                                </button>
-                            }
                             <span class="issue-issued-header-slot__muted">@WorkPermitItemsAdded.Count()</span>
                         </div>
+                        @if (EmbedInCaseTab && ShowWaitingPeopleRequested.HasDelegate)
+                        {
+                            <button type="button"
+                                    class="issue-issued-waiting-open wp-split-waiting"
+                                    @onclick="ShowWaitingPeopleRequested">
+                                <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWaitingWorkPermit")</span>
+                                <span class="issue-issued-waiting-open__count">@WorkPermitPeopleToAdd.Count()</span>
+                            </button>
+                        }
                         @if (_wpItemDeleteVisible)
                         {
                             <div class="wp-split-confirm" role="dialog" aria-labelledby="wp-split-confirm-title">
@@ -599,15 +607,6 @@
                                         <tr @key="@($"{_boundOccupantKey}:wp-item:{person.PersonId:N}")"
                                             @onclick="() => OpenWorkPermitPerson(person)">
                                             <td class="wp-split-actions" @onclick:stopPropagation="true">
-                                                <button type="button"
-                                                        class="cw-issued-list__icon"
-                                                        title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
-                                                        @onclick="() => OpenWorkPermitPerson(person)">
-                                                    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                                                        <path d="M11.4 2.2a1.4 1.4 0 0 1 2 2L6.2 11.4 3.2 12.4l1-3 7.2-7.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-                                                        <path d="M10.2 3.4l2.4 2.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-                                                    </svg>
-                                                </button>
                                                 <button type="button"
                                                         class="cw-issued-list__icon cw-issued-list__icon--delete"
                                                         title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
@@ -1215,6 +1214,13 @@
                             }
                         </select>
                     </label>
+                    @if (_draft.ShowWorkPermitEndDate)
+                    {
+                        <label class="issue-issued-header-slot__field">
+                            <span>Work permit end date</span>
+                            <OfficerDateEdit Date="_invDlgWorkPermitEnd" DateChanged="OnInvitationDialogWorkPermitEndChanged" />
+                        </label>
+                    }
                     <div class="issue-issued-header-slot__field issue-issued-header-slot__field--wide">
                         <span>@ApplicationProfileLocalization.Field("BorderZone")</span>
                         <LocationMultiSelectField Value="@_invDlgBorder"
@@ -1688,6 +1694,7 @@
     private DateTime? _expirationDate;
     private DateTime? _visaStartDate;
     private DateTime? _visaEndDate;
+    private DateTime? _workPermitEndDate;
     private bool _visaWindowDefined;
     private string _visaCategoryIdText = string.Empty;
     private string _visaPeriodIdText = string.Empty;
@@ -1804,6 +1811,7 @@
     private bool _invDlgWindow;
     private DateTime? _invDlgVisaStart;
     private DateTime? _invDlgVisaEnd;
+    private DateTime? _invDlgWorkPermitEnd;
     private string _wpHeaderDialogNumber = string.Empty;
     private DateTime _wpHeaderDialogDate = DateTime.Today;
 
@@ -1890,6 +1898,7 @@
         _invDlgWindow = _visaWindowDefined;
         _invDlgVisaStart = _visaStartDate;
         _invDlgVisaEnd = _visaEndDate;
+        _invDlgWorkPermitEnd = _workPermitEndDate;
         _actionError = null;
         _invitationHeaderDialogOpen = true;
     }
@@ -1933,6 +1942,12 @@
         return Task.CompletedTask;
     }
 
+    private Task OnInvitationDialogWorkPermitEndChanged(DateTime? value)
+    {
+        _invDlgWorkPermitEnd = value?.Date;
+        return Task.CompletedTask;
+    }
+
     private async Task SaveInvitationHeaderDialogAsync()
     {
         if (_draft == null || _busy)
@@ -1947,6 +1962,7 @@
         _visaWindowDefined = _invDlgWindow;
         _visaStartDate = _invDlgWindow ? _invDlgVisaStart?.Date : null;
         _visaEndDate = _invDlgWindow ? _invDlgVisaEnd?.Date : null;
+        _workPermitEndDate = _invDlgWorkPermitEnd?.Date;
         await SaveInvitationHeaderFieldsAsync();
         if (string.IsNullOrWhiteSpace(_actionError))
             _invitationHeaderDialogOpen = false;
@@ -2122,6 +2138,8 @@
             && _loadedExistingHeaderId == requestHeaderId)
             return;
 
+        _autoCloseRequested = false;
+        _nothingLeftToIssue = false;
         _boundOccupantKey = occupantKey;
         _loadedExistingHeaderId = requestHeaderId;
         _workPermitHeaderDialogOpen = false;
@@ -2230,11 +2248,27 @@
     }
 
     private string? _publishedRibbon;
+    private bool _nothingLeftToIssue;
+    private bool _autoCloseRequested;
+
+    private async Task CloseHeaderPreviewIfNothingLeftAsync()
+    {
+        if (_disposed || _autoCloseRequested || !_nothingLeftToIssue || _draft?.IsEditMode == true)
+            return;
+        _autoCloseRequested = true;
+        await ClosePanelAsync();
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (_disposed)
             return;
+
+        if (_nothingLeftToIssue && _draft is { IsEditMode: false })
+        {
+            await CloseHeaderPreviewIfNothingLeftAsync();
+            return;
+        }
 
         var token = HeaderRibbonToken();
         if (!string.Equals(token, _publishedRibbon, StringComparison.Ordinal))
@@ -2490,6 +2524,7 @@
         _loadError = null;
         _draft = null;
         _result = null;
+        _nothingLeftToIssue = false;
         if (Request == null || Request.ApplicationProfileInstanceId == Guid.Empty)
         {
             _loadError = "Application is not available.";
@@ -2532,6 +2567,12 @@
         CapturePristine();
         RefreshBorderZoneEndDateWarn();
         TryOpenPendingAdd();
+        _nothingLeftToIssue = !_draft.IsEditMode
+            && (_draft.Kind == IssueIssuedHeaderKind.Invitation || _draft.Kind == IssueIssuedHeaderKind.WorkPermit)
+            && IssueIssuedHeaderComposeService.NothingLeftToIssue(
+                objectSpace,
+                Request.ApplicationProfileInstanceId,
+                _draft.Kind);
     }
 
     private void ApplyDraftToBoundFields()
@@ -2544,6 +2585,7 @@
         _visaWindowDefined = _draft.IsVisaStartAndEndDateDefined;
         _visaStartDate = _draft.VisaStartDate?.Date;
         _visaEndDate = _draft.VisaEndDate?.Date;
+        _workPermitEndDate = _draft.WorkPermitEndDate?.Date;
         _visaCategoryIdText = _draft.VisaCategoryId is Guid c && c != Guid.Empty ? c.ToString("N") : string.Empty;
         _visaPeriodIdText = _draft.VisaPeriodId is Guid p && p != Guid.Empty ? p.ToString("N") : string.Empty;
         _validityDurationIdText = _draft.ValidityDurationId is Guid v && v != Guid.Empty ? v.ToString("N") : string.Empty;
@@ -2652,6 +2694,8 @@
         _draft.IsVisaStartAndEndDateDefined = _visaWindowDefined;
         _draft.VisaStartDate = _visaWindowDefined ? _visaStartDate?.Date : null;
         _draft.VisaEndDate = _visaWindowDefined ? _visaEndDate?.Date : null;
+        if (_draft.ShowWorkPermitEndDate)
+            _draft.WorkPermitEndDate = _workPermitEndDate?.Date;
     }
 
     private Task OnInvitationBorderZoneChanged(string? value)
@@ -2701,6 +2745,7 @@
             _visaWindowDefined ? "1" : "0",
             _visaStartDate?.ToString("yyyy-MM-dd") ?? string.Empty,
             _visaEndDate?.ToString("yyyy-MM-dd") ?? string.Empty,
+            _workPermitEndDate?.ToString("yyyy-MM-dd") ?? string.Empty,
             _draft.BorderZoneLocation?.Trim() ?? string.Empty,
             included,
             WorkPermitFingerprint());
@@ -3314,6 +3359,8 @@
             _defaultFields.Add("header:visaStart");
         if (IssueComposeFieldCue.HasDate(_visaEndDate))
             _defaultFields.Add("header:visaEnd");
+        if (IssueComposeFieldCue.HasDate(_workPermitEndDate))
+            _defaultFields.Add("header:workPermitEnd");
         if (IssueComposeFieldCue.HasText(_draft.Reason))
             _defaultFields.Add("header:reason");
 
@@ -3364,6 +3411,7 @@
         // changed a person checkbox (not inferred from checkbox DOM / occupancy).
         _draft.SyncPeopleOnSave = !_draft.IsEditMode || _peopleDirty;
 
+        var closeAfterSave = false;
         try
         {
             using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
@@ -3375,6 +3423,12 @@
             {
                 var wasEdit = _draft.IsEditMode;
                 _sessionHeaderId = _result.HeaderId;
+                closeAfterSave = !wasEdit
+                    && (_draft.Kind == IssueIssuedHeaderKind.Invitation || _draft.Kind == IssueIssuedHeaderKind.WorkPermit)
+                    && IssueIssuedHeaderComposeService.NothingLeftToIssue(
+                        objectSpace,
+                        Request!.ApplicationProfileInstanceId,
+                        _draft.Kind);
 
                 if (!wasEdit
                     && _pendingCopyBytes is { Length: > 0 }
@@ -3393,8 +3447,17 @@
                         _actionError = attach.ErrorMessage;
                 }
 
+                if (!string.IsNullOrWhiteSpace(_actionError))
+                    closeAfterSave = false;
+
                 if (WorkspaceActions != null)
                     await WorkspaceActions.NotifyWorkspaceChangedAsync();
+
+                if (closeAfterSave)
+                {
+                    _nothingLeftToIssue = true;
+                    return;
+                }
 
                 _draft = IssueIssuedHeaderComposeService.LoadExistingDraft(
                     objectSpace,
@@ -3415,12 +3478,19 @@
         }
         catch (Exception ex)
         {
+            closeAfterSave = false;
             _actionError = ex.Message;
             _result = null;
         }
         finally
         {
             _busy = false;
+        }
+
+        if (closeAfterSave)
+        {
+            await CloseHeaderPreviewIfNothingLeftAsync();
+            return;
         }
 
         await InvokeAsync(StateHasChanged);

@@ -694,6 +694,7 @@ public static partial class IssueIssuedHeaderComposeService
         DateTime? expirationDate = kind == IssueIssuedHeaderKind.Invitation
             ? Invitation.ExpirationFromIssued(DateTime.Today)
             : null;
+        DateTime? workPermitEndDate = null;
 
         // Çakylygy üýtgetmek: prefill expiry/category/period/border from the invitation being changed.
         if (kind == IssueIssuedHeaderKind.Invitation && IsChangeInvitationCase(instance))
@@ -704,7 +705,8 @@ public static partial class IssueIssuedHeaderComposeService
                 ref expirationDate,
                 ref defaultCategoryId,
                 ref defaultPeriodId,
-                ref defaultBorderZone);
+                ref defaultBorderZone,
+                ref workPermitEndDate);
         }
 
         var draft = new IssueIssuedHeaderComposeDraft
@@ -734,6 +736,10 @@ public static partial class IssueIssuedHeaderComposeService
             VisaPeriods = visaPeriods,
             ValidityDurations = validityDurations,
             People = people,
+            ShowWorkPermitEndDate = kind == IssueIssuedHeaderKind.Invitation
+                && ApplicationProfileConfigurationResolver.CanIssueInvitation(instance)
+                && ApplicationProfileConfigurationResolver.CanIssueWorkPermit(instance),
+            WorkPermitEndDate = workPermitEndDate,
         };
 
         if (kind == IssueIssuedHeaderKind.BorderZone && excludeInvitationIdFromOccupancy == null)
@@ -747,6 +753,13 @@ public static partial class IssueIssuedHeaderComposeService
 
         return draft;
     }
+
+    /// <summary>
+    /// Case result is an invitation and a work permit (for example Çakylyk we iş Rugsatnamasyny Almak).
+    /// </summary>
+    public static bool ProducesInvitationAndWorkPermit(ApplicationProfileInstance? instance) =>
+        ApplicationProfileConfigurationResolver.CanIssueInvitation(instance)
+        && ApplicationProfileConfigurationResolver.CanIssueWorkPermit(instance);
 
     /// <summary>
     /// True for Çakylygy üýtgetmek (<c>change_invitation</c> / <see cref="ApplicationProfile.ChangeInvitations"/>).
@@ -810,7 +823,8 @@ public static partial class IssueIssuedHeaderComposeService
         ref DateTime? expirationDate,
         ref Guid? visaCategoryId,
         ref Guid? visaPeriodId,
-        ref string borderZoneLocation)
+        ref string borderZoneLocation,
+        ref DateTime? workPermitEndDate)
     {
         if (source == null)
             return;
@@ -827,6 +841,9 @@ public static partial class IssueIssuedHeaderComposeService
         borderZoneLocation = string.IsNullOrWhiteSpace(source.BorderZoneLocation)
             ? BorderZoneSelectionHelper.NoneValue
             : source.BorderZoneLocation.Trim();
+
+        if (source.WorkPermitEndDate is DateTime workPermitEnd && workPermitEnd != default)
+            workPermitEndDate = workPermitEnd.Date;
     }
 
     private static Invitation? PickInvitationHeader(IEnumerable<Invitation?> invitations)
@@ -1080,6 +1097,48 @@ public static partial class IssueIssuedHeaderComposeService
             _ => new HashSet<Guid>(),
         };
     }
+    /// <summary>
+    /// True when a new invitation or work permit cannot be issued because nobody on the case is still waiting.
+    /// Invitation: every roster person is already on an issued invitation.
+    /// Work permit: there are no employees, or every employee already has a line on this case's permit.
+    /// </summary>
+    public static bool NothingLeftToIssue(IObjectSpace objectSpace, Guid applicationId, IssueIssuedHeaderKind kind)
+    {
+        if (objectSpace == null || applicationId == Guid.Empty)
+            return false;
+        if (kind != IssueIssuedHeaderKind.Invitation && kind != IssueIssuedHeaderKind.WorkPermit)
+            return false;
+
+        var instance = objectSpace.GetObjectByKey<ApplicationProfileInstance>(applicationId);
+        if (instance == null)
+            return false;
+
+        var excluded = IssueIssuedSeretmezlikGate.ExcludedPersonIds(objectSpace, instance);
+        var roster = ApplicationRosterHelper.GetRosterPeople(instance)
+            .Where(p => p != null && p.ID != Guid.Empty)
+            .Where(p => !IssueIssuedSeretmezlikGate.IsExcluded(p!.ID, excluded))
+            .ToList();
+
+        if (kind == IssueIssuedHeaderKind.Invitation)
+        {
+            var occupied = LoadInvitationOccupancyMap(objectSpace, applicationId, null);
+            return !roster.Any(p => !occupied.ContainsKey(p!.ID));
+        }
+
+        var employees = roster.Where(p => p!.IsEmployee).ToList();
+        if (employees.Count == 0)
+            return true;
+
+        var onPermit = objectSpace.GetObjectsQuery<WorkPermitItem>()
+            .Where(i => i.Person != null
+                && i.WorkPermit != null
+                && i.WorkPermit.ApplicationProfileInstance != null
+                && i.WorkPermit.ApplicationProfileInstance.ID == applicationId)
+            .Select(i => i.Person!.ID)
+            .ToHashSet();
+        return employees.All(p => onPermit.Contains(p!.ID));
+    }
+
     private static Dictionary<Guid, string> LoadInvitationOccupancyMap(
         IObjectSpace objectSpace,
         Guid applicationProfileInstanceId,
@@ -1206,6 +1265,7 @@ public static partial class IssueIssuedHeaderComposeService
         invitation.IsVisaStartAndEndDateDefined = draft.IsVisaStartAndEndDateDefined;
         invitation.VisaStartDate = draft.IsVisaStartAndEndDateDefined ? draft.VisaStartDate?.Date : null;
         invitation.VisaEndDate = draft.IsVisaStartAndEndDateDefined ? draft.VisaEndDate?.Date : null;
+        invitation.WorkPermitEndDate = draft.WorkPermitEndDate?.Date;
 
         if (invitation.InvitationItems == null) invitation.InvitationItems = new System.Collections.ObjectModel.ObservableCollection<InvitationItem>();
         var lines = new List<IssueIssuedHeaderCreatedLine>();
@@ -2193,6 +2253,7 @@ public static partial class IssueIssuedHeaderComposeService
                 draft.IsVisaStartAndEndDateDefined = invitation.IsVisaStartAndEndDateDefined;
                 draft.VisaStartDate = invitation.VisaStartDate?.Date;
                 draft.VisaEndDate = invitation.VisaEndDate?.Date;
+                draft.WorkPermitEndDate = invitation.WorkPermitEndDate?.Date;
 
                 // Force collection load (avoid empty/stale InvitationItems after switching headers).
                 var items = (invitation.InvitationItems ?? Array.Empty<InvitationItem>())
@@ -2545,6 +2606,7 @@ public static partial class IssueIssuedHeaderComposeService
         invitation.IsVisaStartAndEndDateDefined = draft.IsVisaStartAndEndDateDefined;
         invitation.VisaStartDate = draft.IsVisaStartAndEndDateDefined ? draft.VisaStartDate?.Date : null;
         invitation.VisaEndDate = draft.IsVisaStartAndEndDateDefined ? draft.VisaEndDate?.Date : null;
+        invitation.WorkPermitEndDate = draft.WorkPermitEndDate?.Date;
 
         if (invitation.InvitationItems == null)
             invitation.InvitationItems = new System.Collections.ObjectModel.ObservableCollection<InvitationItem>();
@@ -3227,13 +3289,29 @@ public static partial class IssueIssuedHeaderComposeService
         }
 
         var linked = IssuedExtensionDefaultsHelper.TryResolveLinkedWorkPermitItem(objectSpace, instance, person);
-        // Visa + work-permit extension: start the day after the linked item ends, end is that
-        // start plus the case visa period. Other cases keep linked-end + period (and the issue-date clamp).
+        // Invitation + work permit: the invitation holds the work-permit end. Item end is that date.
+        // Item start is that end minus the invitation visa period. Extension cases keep their own rules.
         bool datesComputed;
         DateTime start;
         DateTime? end;
         string note;
-        if (IssuedExtensionDefaultsHelper.IsVisaAndWorkPermitExtension(instance))
+        if (ProducesInvitationAndWorkPermit(instance))
+        {
+            var invitation = objectSpace.GetObjectsQuery<Invitation>()
+                .Where(i => i.ApplicationProfileInstance != null && i.ApplicationProfileInstance.ID == instance.ID)
+                .OrderByDescending(i => i.IssuedDate)
+                .FirstOrDefault();
+            datesComputed = IssuedExtensionDefaultsHelper.TryComputeWorkPermitDatesFromInvitation(
+                invitation?.WorkPermitEndDate,
+                invitation?.VisaPeriod ?? instance.VisaPeriod,
+                out start,
+                out var invitationEnd,
+                out note);
+            end = datesComputed ? invitationEnd : null;
+            if (!datesComputed)
+                start = default;
+        }
+        else if (IssuedExtensionDefaultsHelper.IsVisaAndWorkPermitExtension(instance))
         {
             datesComputed = IssuedExtensionDefaultsHelper.TryComputeVisaAndWorkPermitExtensionWorkPermitDates(
                 linked?.ExpirationDate,
@@ -3255,12 +3333,20 @@ public static partial class IssueIssuedHeaderComposeService
 
         if (datesComputed)
         {
-            line.ItemStartDate = start;
+            if (start != default)
+                line.ItemStartDate = start;
             line.ItemExpirationDate = end;
-            var number = linked?.WorkPermitNumber?.Trim();
-            line.DatePrefillNote = string.IsNullOrWhiteSpace(number)
-                ? note
-                : $"{note} ({number})";
+            if (ProducesInvitationAndWorkPermit(instance))
+            {
+                line.DatePrefillNote = note;
+            }
+            else
+            {
+                var number = linked?.WorkPermitNumber?.Trim();
+                line.DatePrefillNote = string.IsNullOrWhiteSpace(number)
+                    ? note
+                    : $"{note} ({number})";
+            }
         }
         else
         {

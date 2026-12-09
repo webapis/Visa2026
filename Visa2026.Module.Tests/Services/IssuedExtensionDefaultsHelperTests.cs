@@ -32,10 +32,86 @@ public class IssuedExtensionDefaultsHelperTests
     }
 
     [Fact]
+    public void TrySubtractVisaPeriod_AlisbahCopy_SixMonthsEnds10May2027_Starts11Nov2026()
+    {
+        var period = new VisaPeriod { PdfForm__Code = "AY", PdfForm_Count = 6, LocalizationKey = "Month6" };
+        Assert.True(IssuedExtensionDefaultsHelper.TrySubtractVisaPeriod(new DateTime(2027, 5, 10), period, out var start));
+        Assert.Equal(new DateTime(2026, 11, 11), start);
+    }
+
+    [Fact]
+    public void TrySubtractVisaPeriod_SixMonths_IncludesEndDayAcrossMonthBoundary()
+    {
+        var period = new VisaPeriod { PdfForm__Code = "AY", PdfForm_Count = 6, LocalizationKey = "Month6" };
+        Assert.True(IssuedExtensionDefaultsHelper.TrySubtractVisaPeriod(new DateTime(2027, 7, 31), period, out var start));
+        Assert.Equal(new DateTime(2027, 2, 1), start);
+    }
+
+    [Fact]
+    public void TryComputeWorkPermitDatesFromInvitation_MatchesAlisbahCopy()
+    {
+        var period = new VisaPeriod { PdfForm__Code = "AY", PdfForm_Count = 6, LocalizationKey = "Month6" };
+        Assert.True(IssuedExtensionDefaultsHelper.TryComputeWorkPermitDatesFromInvitation(
+            new DateTime(2027, 5, 10),
+            period,
+            out var start,
+            out var end,
+            out var note));
+        Assert.Equal(new DateTime(2026, 11, 11), start);
+        Assert.Equal(new DateTime(2027, 5, 10), end);
+        Assert.Contains("invitation", note, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void TryComputeWorkPermitDatesFromInvitation_MissingEnd_AsksForTheInvitationDate()
+    {
+        var period = new VisaPeriod { PdfForm__Code = "AY", PdfForm_Count = 6, LocalizationKey = "Month6" };
+        Assert.False(IssuedExtensionDefaultsHelper.TryComputeWorkPermitDatesFromInvitation(
+            null,
+            period,
+            out _,
+            out _,
+            out var note));
+        Assert.Contains("invitation", note, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void TryAddVisaPeriod_RejectsPerWorkPermitZeroCount()
     {
         var period = new VisaPeriod { PdfForm_Count = 0, LocalizationKey = "PerWorkPermit" };
         Assert.False(IssuedExtensionDefaultsHelper.TryAddVisaPeriod(new DateTime(2026, 1, 1), period, out _));
+    }
+
+    [Fact]
+    public void TryComputeInvitationVisaEnd_SixMonths_MatchesAlisbahSticker()
+    {
+        // Invitation CO340458 issued 12.11.2026, period 6 months.
+        // Visa A1228152 is valid through 10.05.2027 (MRZ 270510), not 6 calendar months after the 18.11.2026 start.
+        var period = new VisaPeriod { PdfForm__Code = "AY", PdfForm_Count = 6, LocalizationKey = "Month6" };
+        Assert.True(IssuedExtensionDefaultsHelper.TryComputeInvitationVisaEnd(
+            new DateTime(2026, 11, 12), period, out var end));
+        Assert.Equal(new DateTime(2027, 5, 10), end);
+    }
+
+    [Fact]
+    public void TryComputeInvitationVisaEnd_DaysAndYears_StopTheDayBeforeTheAnniversary()
+    {
+        Assert.True(IssuedExtensionDefaultsHelper.TryComputeInvitationVisaEnd(
+            new DateTime(2026, 1, 1), 30, IssuedExtensionDefaultsHelper.UnitDays, out var days));
+        Assert.Equal(new DateTime(2026, 1, 30), days);
+
+        Assert.True(IssuedExtensionDefaultsHelper.TryComputeInvitationVisaEnd(
+            new DateTime(2026, 3, 15), 1, IssuedExtensionDefaultsHelper.UnitYears, out var years));
+        Assert.Equal(new DateTime(2027, 3, 14), years);
+    }
+
+    [Fact]
+    public void TryComputeInvitationVisaEnd_RejectsMissingPeriod()
+    {
+        Assert.False(IssuedExtensionDefaultsHelper.TryComputeInvitationVisaEnd(
+            new DateTime(2026, 11, 18), period: null, out _));
+        Assert.False(IssuedExtensionDefaultsHelper.TryComputeInvitationVisaEnd(
+            new DateTime(2026, 11, 18), 0, IssuedExtensionDefaultsHelper.UnitMonths, out _));
     }
 
     [Fact]

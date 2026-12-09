@@ -93,10 +93,20 @@
     private string? _applicationCaption;
     private string? _loadError;
     private string? _boundKey;
+    private bool _autoCloseRequested;
 
     protected override void OnInitialized() => WorkPermitEdit.Changed += OnChanged;
 
     protected override void OnParametersSet() => Reload();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_autoCloseRequested || _loadError != null || _people is not { Count: 0 })
+            return;
+
+        _autoCloseRequested = true;
+        await CloseRequested.InvokeAsync();
+    }
 
     private void OnChanged() => _ = InvokeAsync(ReloadAndRender);
 

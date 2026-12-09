@@ -58,15 +58,19 @@ public class IssueIssuedHeaderChangeInvitationComposeTests
         Guid? categoryId = Guid.NewGuid();
         Guid? periodId = Guid.NewGuid();
         var border = "Ahal";
+        DateTime? workPermitEnd = null;
+        source.WorkPermitEndDate = new DateTime(2027, 11, 10);
 
         IssueIssuedHeaderComposeService.ApplyChangeInvitationSourceDefaults(
             source,
             ref expiration,
             ref categoryId,
             ref periodId,
-            ref border);
+            ref border,
+            ref workPermitEnd);
 
         Assert.Equal(new DateTime(2027, 1, 14), expiration);
+        Assert.Equal(new DateTime(2027, 11, 10), workPermitEnd);
         Assert.Equal(category.ID, categoryId);
         Assert.Equal(period.ID, periodId);
         Assert.Equal(BorderZoneSelectionHelper.NoneValue, border);
@@ -79,6 +83,7 @@ public class IssueIssuedHeaderChangeInvitationComposeTests
         Guid? categoryId = Guid.NewGuid();
         Guid? periodId = Guid.NewGuid();
         var border = "Ahal";
+        DateTime? workPermitEnd = new DateTime(2027, 11, 10);
         var originalCategory = categoryId;
         var originalPeriod = periodId;
 
@@ -87,9 +92,11 @@ public class IssueIssuedHeaderChangeInvitationComposeTests
             ref expiration,
             ref categoryId,
             ref periodId,
-            ref border);
+            ref border,
+            ref workPermitEnd);
 
         Assert.Equal(new DateTime(2026, 12, 1), expiration);
+        Assert.Equal(new DateTime(2027, 11, 10), workPermitEnd);
         Assert.Equal(originalCategory, categoryId);
         Assert.Equal(originalPeriod, periodId);
         Assert.Equal("Ahal", border);
