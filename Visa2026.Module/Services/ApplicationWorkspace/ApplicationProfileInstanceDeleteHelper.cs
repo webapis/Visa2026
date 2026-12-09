@@ -1,15 +1,16 @@
 using System;
 using System.Linq;
 using DevExpress.ExpressApp;
+using DevExpress.ExpressApp.Security;
+using DevExpress.Persistent.Base;
 using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.Localization;
 
 namespace Visa2026.Module.Services.ApplicationWorkspace;
 
 /// <summary>
-/// Officers may delete an <see cref="ApplicationProfileInstance"/> from its case workspace only when the case
-/// has no issued records. Issued invitations, visas, work permits, border zones and rejections are aggregated
-/// on the instance, so deleting the case would delete them too; officers remove those first under Application result.
+/// Sends an <see cref="ApplicationProfileInstance"/> to the recycle bin.
+/// Issued records, a locked workflow, and progress history stay with the case and come back on restore.
 /// </summary>
 public static class ApplicationProfileInstanceDeleteHelper
 {
@@ -37,15 +38,21 @@ public static class ApplicationProfileInstanceDeleteHelper
             return false;
         }
 
-        var issued = CountIssuedRecords(objectSpace!, instanceId);
-        if (issued > 0)
+        if (SecuritySystem.Instance != null
+            && !SecuritySystem.IsGranted(new PermissionRequest(
+                objectSpace,
+                typeof(ApplicationProfileInstance),
+                SecurityOperations.Delete,
+                instance)))
         {
-            error = VisaUiMessages.Format("ApplicationProfileInstance.Workspace.DeleteCaseHasIssuedRecords", issued);
+            error = VisaUiMessages.Get("ApplicationProfileInstance.Workspace.DeleteCaseNotAllowed");
             return false;
         }
 
-        objectSpace!.Delete(instance);
-        objectSpace.CommitChanges();
+        // Hide the case in place. ObjectSpace.Delete would cascade into issued records
+        // and hit delete permissions, progress rules, and the terminal-case lock.
+        ApplicationProfileInstanceRecycleBin.Prepare(objectSpace!, instance);
+        objectSpace!.CommitChanges();
         return true;
     }
 }

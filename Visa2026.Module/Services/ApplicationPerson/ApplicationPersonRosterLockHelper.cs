@@ -2,6 +2,7 @@ using System.Linq;
 using DevExpress.ExpressApp;
 using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.Localization;
+using Visa2026.Module.Services.ApplicationWorkspace;
 using Visa2026.Module.Services.MigrationImport;
 
 namespace Visa2026.Module.Services.ApplicationPersonRoster;
@@ -57,6 +58,10 @@ public static class ApplicationProfileInstancePersonRosterLockHelper
                 ? objectSpace.GetObjectByKey<ApplicationProfileInstance>(resolvedLink.ApplicationProfileInstanceId)
                 : null);
         if (application == null || !AreResolvedLinksLocked(application))
+            return true;
+
+        if (ApplicationProfileInstanceRecycleBin.IsRecycling(objectSpace, application)
+            || ApplicationProfileInstanceRecycleBin.IsSendingToBin(objectSpace, application.ID))
             return true;
 
         errorMessage = VisaUiMessages.Get("ApplicationProfileInstancePerson.RosterLockedWhenWorkflowTerminal");

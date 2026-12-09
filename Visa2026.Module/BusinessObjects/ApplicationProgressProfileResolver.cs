@@ -5,6 +5,7 @@ using System.Linq;
 using DevExpress.ExpressApp;
 
 using Visa2026.Module.Localization;
+using Visa2026.Module.Services.ApplicationWorkspace;
 
 
 
@@ -337,7 +338,8 @@ public static class ApplicationProfileInstanceProgressProfileResolver
 
         {
 
-            if (objectSpace.IsNewObject(application))
+            if (objectSpace.IsNewObject(application)
+                || ApplicationProfileInstanceRecycleBin.IsRecycling(objectSpace, application))
 
                 continue;
 
@@ -363,7 +365,8 @@ public static class ApplicationProfileInstanceProgressProfileResolver
 
             var parent = TryGetParentApplication(child);
 
-            if (parent == null || objectSpace.IsNewObject(parent))
+            if (parent == null || objectSpace.IsNewObject(parent)
+                || ApplicationProfileInstanceRecycleBin.IsRecycling(objectSpace, parent))
 
                 continue;
 

@@ -163,8 +163,8 @@
                             IsDirty="@(_pendingHeaders.Count > 0)"
                             CanSave="@(_pendingHeaders.Count > 0 && !_summarySaving)"
                             CanCreate="@NewCaseRequested.HasDelegate"
-                            CanDelete="@(!view.Chrome.ResolvedLinksLocked && DeleteCaseRequested.HasDelegate)"
-                            DeleteTitle="@(view.Chrome.ResolvedLinksLocked ? Msg("ApplicationProfileInstance.Workspace.DeleteCaseWhenLocked") : null)"
+                            CanDelete="@DeleteCaseRequested.HasDelegate"
+                            DeleteConfirmMessage="@VisaUiMessages.Format("ApplicationProfileInstance.Workspace.ConfirmDeleteToBin", CaseRecordTitle(view))"
                             IsBusy="@_summarySaving"
                             TrySave="TrySaveSummaryAsync"
                             CloseRequested="BackToListAsync"
@@ -6133,7 +6133,7 @@
 
     private Task DeleteFromRibbonAsync()
     {
-        if (Snapshot?.CaseView?.Chrome.ResolvedLinksLocked == true || !DeleteCaseRequested.HasDelegate)
+        if (!DeleteCaseRequested.HasDelegate)
             return Task.CompletedTask;
         return DeleteCaseRequested.InvokeAsync();
     }

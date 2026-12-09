@@ -23,7 +23,7 @@ namespace Visa2026.Module.BusinessObjects
 
         public static void SyncOnSave(BaseObject sourceObject)
         {
-            if (sourceObject == null) return;
+            if (sourceObject == null || sourceObject.GCRecord != 0) return;
             var objectSpace = ObjectSpaceHelper.Get(sourceObject);
             if (objectSpace == null) return;
 

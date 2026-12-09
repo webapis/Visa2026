@@ -205,6 +205,12 @@ namespace Visa2026.Module.BusinessObjects
 
         public override void OnSaving()
         {
+            if (GCRecord != 0)
+            {
+                base.OnSaving();
+                return;
+            }
+
             TryAssignOrder();
             if (ApplicationProfileInstance != null)
             {

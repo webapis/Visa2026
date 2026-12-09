@@ -138,7 +138,8 @@ namespace Visa2026.Module.BusinessObjects
 
         public override void OnSaving()
         {
-            WorkPermitIssuedRosterItemsHelper.EnsureRosterWorkPermitItems(this);
+            if (GCRecord == 0)
+                WorkPermitIssuedRosterItemsHelper.EnsureRosterWorkPermitItems(this);
             base.OnSaving();
         }
 

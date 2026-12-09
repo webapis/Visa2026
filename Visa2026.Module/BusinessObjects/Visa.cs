@@ -16,6 +16,7 @@ using System.Linq;
 using Visa2026.Module.Editors;
 using Visa2026.Module.Services;
 using Visa2026.Module.Services.ApplicationPersonRoster;
+using Visa2026.Module.Services.ApplicationWorkspace;
 using Visa2026.Module.Services.StateEvaluation;
 using Visa2026.Module.Services.StateEvaluation.Evaluators;
 
@@ -513,6 +514,15 @@ namespace Visa2026.Module.BusinessObjects
         /// </summary>
         public virtual void OnDeleting()
         {
+            var objectSpace = ObjectSpaceHelper.Get(this);
+            if (IssuingApplicationProfileInstance != null
+                && objectSpace != null
+                && (objectSpace.IsObjectToDelete(IssuingApplicationProfileInstance)
+                    || ApplicationProfileInstanceRecycleBin.IsSendingToBin(
+                        objectSpace,
+                        IssuingApplicationProfileInstance.ID)))
+                return;
+
             IssuingInvitationItem = null;
             IssuingApplicationProfileInstance = null;
             CrossObjectSyncHelper.SyncOnDelete(this);

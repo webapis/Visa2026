@@ -493,6 +493,166 @@ dxd-license,
     box-shadow: none !important;
 }
 
+/* Application profile instance recycle bin — top-right of the list, shared across instance lists. */
+.visa-recycle-bin__button {
+    position: fixed;
+    top: 3.15rem;
+    right: 1rem;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--dxds-color-border-neutral-default, #5c5c5c);
+    border-radius: 999px;
+    background: var(--dxds-color-surface-neutral-default, #2b2b2b);
+    color: var(--dxds-color-content-neutral-default, #f5f5f5);
+    font: 600 0.85rem "Segoe UI", sans-serif;
+    cursor: pointer;
+}
+
+.visa-recycle-bin__badge {
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background: #d92d20;
+    color: #fff;
+    font-size: 0.72rem;
+    line-height: 1.15rem;
+    text-align: center;
+}
+
+.visa-recycle-bin__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.35);
+}
+
+.visa-recycle-bin__drawer {
+    position: fixed;
+    top: 3.75rem;
+    right: 0;
+    z-index: 51;
+    width: min(26rem, 100vw);
+    height: calc(100% - 3.75rem);
+    overflow: auto;
+    padding: 0.75rem 1rem 1.5rem;
+    background: var(--dxds-color-surface-neutral-default, #242424);
+    color: var(--dxds-color-content-neutral-default, #f5f5f5);
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.35);
+}
+
+.visa-recycle-bin__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.visa-recycle-bin__bar h2 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.visa-recycle-bin__close {
+    flex: 0 0 auto;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 0.45rem;
+    background: transparent;
+    color: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.visa-recycle-bin__hint,
+.visa-recycle-bin__empty,
+.visa-recycle-bin__profile,
+.visa-recycle-bin__when {
+    margin: 0.35rem 0 0;
+    color: var(--dxds-color-content-neutral-subdued, #c7c7c7);
+}
+
+.visa-recycle-bin__error {
+    margin: 0.75rem 0 0;
+    color: #ffb4ab;
+}
+
+.visa-recycle-bin__card {
+    margin-top: 0.85rem;
+    padding: 0.85rem;
+    border: 1px solid var(--dxds-color-border-neutral-default, #4a4a4a);
+    border-radius: 0.7rem;
+    background: var(--dxds-color-surface-neutral-subdued, #1c1c1c);
+}
+
+.visa-recycle-bin__card h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.visa-recycle-bin__people {
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.visa-recycle-bin__people li {
+    margin-top: 0.15rem;
+    font-weight: 600;
+}
+
+.visa-recycle-bin__more {
+    margin-top: 0.2rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--dxds-color-content-neutral-subdued, #c7c7c7);
+    font: 600 0.8rem "Segoe UI", sans-serif;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.visa-recycle-bin__actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.visa-recycle-bin__restore,
+.visa-recycle-bin__remove {
+    flex: 1;
+    padding: 0.45rem 0.6rem;
+    border: 0;
+    border-radius: 0.45rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.visa-recycle-bin__restore {
+    background: #1f8f4e;
+    color: #fff;
+}
+
+.visa-recycle-bin__remove {
+    background: #3a3a3a;
+    color: #bdbdbd;
+}
+
+.visa-recycle-bin__remove.is-ready {
+    background: #c62828;
+    color: #fff;
+}
+
+.visa-recycle-bin__remove:disabled {
+    cursor: not-allowed;
+    opacity: 0.85;
+}
+
 /* Person detail — split editable vs issued (read-only) nested collection tabs. */
 .visa-person-record-tabs > .dxbl-fl-group-header,
 .visa-person-record-tabs.dxbl-fl-tabbed-group > .dxbl-tabs-header {

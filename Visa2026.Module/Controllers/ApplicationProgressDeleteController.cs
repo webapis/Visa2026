@@ -3,6 +3,7 @@ using DevExpress.ExpressApp;
 using DevExpress.ExpressApp.SystemModule;
 using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.Localization;
+using Visa2026.Module.Services.ApplicationWorkspace;
 
 namespace Visa2026.Module.Controllers;
 
@@ -55,6 +56,12 @@ public sealed class ApplicationProfileInstanceProgressDeleteController : ObjectV
         foreach (var progress in e.Objects.OfType<ApplicationProfileInstanceProgress>())
         {
             if (ApplicationProfileInstanceProgressOrderHelper.IsLastTimelineStep(progress, ObjectSpace))
+                continue;
+
+            var parent = progress.ApplicationProfileInstance;
+            if (parent != null
+                && (ObjectSpace.IsObjectToDelete(parent)
+                    || ApplicationProfileInstanceRecycleBin.IsSendingToBin(ObjectSpace, parent.ID)))
                 continue;
 
             throw new UserFriendlyException(VisaUiMessages.Get("ApplicationProfileInstanceProgress.OnlyLastStepDeletable"));

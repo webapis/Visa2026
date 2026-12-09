@@ -1,0 +1,136 @@
+@namespace Visa2026.Blazor.Server.Components
+@using Visa2026.Blazor.Server.Services
+@using Visa2026.Module.Localization
+@using Visa2026.Module.Services.ApplicationWorkspace
+@implements IDisposable
+@inject ApplicationProfileInstanceRecycleBinSession Session
+
+@if (Session.Active)
+{
+    <div class="visa-recycle-bin">
+        @if (!Session.Open)
+        {
+        <button type="button" class="visa-recycle-bin__button" @onclick="Session.Toggle">
+            <span class="visa-recycle-bin__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+                    <path d="M5 7h14M9 7V5h6v2M8 7l1 13h6l1-13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <span>@Msg("ApplicationProfileInstance.RecycleBin")</span>
+            @if (Session.Count > 0)
+            {
+                <span class="visa-recycle-bin__badge">@Session.Count</span>
+            }
+        </button>
+        }
+        @if (Session.Open)
+        {
+            <div class="visa-recycle-bin__backdrop" @onclick="Session.Close"></div>
+            <aside class="visa-recycle-bin__drawer" role="dialog" aria-label="@Msg("ApplicationProfileInstance.RecycleBin")">
+                <header class="visa-recycle-bin__bar">
+                    <h2>@Msg("ApplicationProfileInstance.RecycleBin")</h2>
+                    <button type="button" class="visa-recycle-bin__close" @onclick="Session.Close" aria-label="@Msg("ApplicationProfileInstance.RecycleBin.Close")">×</button>
+                </header>
+                <p class="visa-recycle-bin__hint">@Msg("ApplicationProfileInstance.RecycleBin.Retention")</p>
+                @if (!string.IsNullOrWhiteSpace(Session.Error))
+                {
+                    <p class="visa-recycle-bin__error" role="alert">@Session.Error</p>
+                }
+                @if (Session.Rows.Count == 0)
+                {
+                    <p class="visa-recycle-bin__empty">@Msg("ApplicationProfileInstance.RecycleBin.Empty")</p>
+                }
+                else
+                {
+                    <div class="visa-recycle-bin__list">
+                        @foreach (var row in Session.Rows)
+                        {
+                            var daysLeft = ApplicationProfileInstanceRecycleBin.DaysUntilPurge(row.DeletedOnUtc, DateTime.UtcNow);
+                            <article class="visa-recycle-bin__card">
+                                <h3>@row.Number</h3>
+                                @if (!string.IsNullOrWhiteSpace(row.ProfileName))
+                                {
+                                    <p class="visa-recycle-bin__profile">@row.ProfileName</p>
+                                }
+                                @if (row.People.Count > 0)
+                                {
+                                    <ul class="visa-recycle-bin__people">
+                                        @foreach (var name in VisiblePeople(row))
+                                        {
+                                            <li>@name</li>
+                                        }
+                                    </ul>
+                                    @if (row.People.Count > 1)
+                                    {
+                                        <button type="button" class="visa-recycle-bin__more" @onclick="() => TogglePeople(row.Id)">
+                                            @(_openPeople.Contains(row.Id)
+                                                ? Msg("ApplicationProfileInstance.RecycleBin.HidePeople")
+                                                : VisaUiMessages.Format("ApplicationProfileInstance.RecycleBin.ShowPeople", row.People.Count - 1))
+                                        </button>
+                                    }
+                                }
+                                <p class="visa-recycle-bin__when">@DeletedLabel(row.DeletedOnUtc)</p>
+                                <div class="visa-recycle-bin__actions">
+                                    <button type="button" class="visa-recycle-bin__restore" @onclick="() => Session.Restore(row.Id)">
+                                        @Msg("ApplicationProfileInstance.RecycleBin.Restore")
+                                    </button>
+                                    @if (daysLeft > 0)
+                                    {
+                                        <button type="button" class="visa-recycle-bin__remove" disabled>
+                                            @VisaUiMessages.Format("ApplicationProfileInstance.RecycleBin.RemoveInDays", daysLeft)
+                                        </button>
+                                    }
+                                    else if (Session.ConfirmPurgeId == row.Id)
+                                    {
+                                        <button type="button" class="visa-recycle-bin__remove is-ready" @onclick="() => Session.Purge(row.Id)">
+                                            @VisaUiMessages.Format("ApplicationProfileInstance.RecycleBin.ConfirmRemove", row.Number)
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="visa-recycle-bin__remove is-ready" @onclick="() => Session.AskPurge(row.Id)">
+                                            @Msg("ApplicationProfileInstance.RecycleBin.Remove")
+                                        </button>
+                                    }
+                                </div>
+                            </article>
+                        }
+                    </div>
+                }
+            </aside>
+        }
+    </div>
+}
+
+@code {
+    private readonly HashSet<Guid> _openPeople = new();
+
+    protected override void OnInitialized() => Session.Changed += OnChanged;
+
+    public void Dispose() => Session.Changed -= OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private static string Msg(string key) => VisaUiMessages.Get(key);
+
+    private IEnumerable<string> VisiblePeople(ApplicationProfileInstanceRecycleBin.Row row) =>
+        _openPeople.Contains(row.Id) ? row.People : row.People.Take(1);
+
+    private void TogglePeople(Guid id)
+    {
+        if (!_openPeople.Add(id))
+            _openPeople.Remove(id);
+    }
+
+    private static string DeletedLabel(DateTime? deletedOnUtc)
+    {
+        if (deletedOnUtc == null)
+            return Msg("ApplicationProfileInstance.RecycleBin.DeletedToday");
+
+        var days = (int)Math.Floor((DateTime.UtcNow - deletedOnUtc.Value).TotalDays);
+        if (days <= 0)
+            return Msg("ApplicationProfileInstance.RecycleBin.DeletedToday");
+
+        return VisaUiMessages.Format("ApplicationProfileInstance.RecycleBin.DeletedDaysAgo", days);
+    }
+}

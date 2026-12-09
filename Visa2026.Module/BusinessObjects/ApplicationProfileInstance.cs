@@ -1861,6 +1861,13 @@ namespace Visa2026.Module.BusinessObjects
         [FieldSize(FieldSizeAttribute.Unlimited)]
         public virtual string? OfficePreparationNotes { get; set; }
 
+        /// <summary>When this case was sent to the recycle bin. Empty while the case is on a list.</summary>
+        [Browsable(false)]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        public virtual DateTime? RecycleBinDeletedOnUtc { get; set; }
+
         public override void OnCreated()
         {
             base.OnCreated();
@@ -1895,6 +1902,9 @@ namespace Visa2026.Module.BusinessObjects
         public override void OnSaving()
         {
             base.OnSaving();
+            if (GCRecord != 0)
+                return;
+
             if (ApplicationProfileConfigurationResolver.ShowBorderZoneLocation(this))
                 BorderZoneSelectionHelper.ApplyDefaultIfEmpty(this);
 

@@ -5,6 +5,7 @@ using DevExpress.ExpressApp;
 using DevExpress.Persistent.Base;
 using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.Services.ApplicationPersonRoster;
+using Visa2026.Module.Services.ApplicationWorkspace;
 using Visa2026.Module.Localization;
 
 namespace Visa2026.Module.Controllers;
@@ -54,6 +55,9 @@ public sealed class ApplicationProfileInstanceProgressCommitValidationController
 
         foreach (var application in ObjectSpace.GetObjectsToSave(false).OfType<BusinessObjects.ApplicationProfileInstance>())
         {
+            if (ApplicationProfileInstanceRecycleBin.IsRecycling(ObjectSpace, application))
+                continue;
+
             if (!ApplicationProfileInstanceProgressProfileResolver.TryValidateApplicationUnchangedAfterProgress(
                     application, ObjectSpace, out var lockError))
             {
@@ -81,6 +85,10 @@ public sealed class ApplicationProfileInstanceProgressCommitValidationController
 
         foreach (var progress in ObjectSpace.GetObjectsToSave(false).OfType<ApplicationProfileInstanceProgress>())
         {
+            if (ObjectSpace.IsObjectToDelete(progress)
+                || ApplicationProfileInstanceRecycleBin.IsRecycling(ObjectSpace, progress.ApplicationProfileInstance))
+                continue;
+
             if (ApplicationProfileInstanceProgressTransitionHelper.TryValidateProgressStep(progress, ObjectSpace, out var errorMessage))
                 continue;
 

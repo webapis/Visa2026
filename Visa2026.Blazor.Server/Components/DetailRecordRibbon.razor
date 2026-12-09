@@ -65,7 +65,7 @@
             @if (_pending == "delete")
             {
                 <h2 id="record-ribbon-title">@T("Delete")</h2>
-                <p>@VisaUiMessages.Format("RecordRibbon.ConfirmDelete", RecordTitle)</p>
+                <p>@(string.IsNullOrWhiteSpace(DeleteConfirmMessage) ? VisaUiMessages.Format("RecordRibbon.ConfirmDelete", RecordTitle) : DeleteConfirmMessage)</p>
                 <div class="record-ribbon__dialog-actions">
                     <button type="button" @onclick="CancelPending">@T("Cancel")</button>
                     <button type="button" class="is-danger" @onclick="ConfirmDelete">@T("Delete")</button>
@@ -105,6 +105,7 @@
     [Parameter] public bool CanDelete { get; set; }
     [Parameter] public bool ShowClose { get; set; } = true;
     [Parameter] public string? DeleteTitle { get; set; }
+    [Parameter] public string? DeleteConfirmMessage { get; set; }
     /// <summary>
     /// When true, clicking the ribbon does not move focus, so a case field can be read before Save.
     /// Issued editors leave this off so the field commits on blur before Save.

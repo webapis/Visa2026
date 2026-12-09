@@ -5899,12 +5899,117 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Bu ýüztutma tapylmady. Eýýäm pozulan bolmagy mümkin.",
             ["ru-RU"] = "Заявка не найдена. Возможно, она уже удалена.",
         },
+        ["ApplicationProfileInstance.Workspace.DeleteCaseNotAllowed"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "You cannot send this case to the recycle bin.",
+            ["tr-TR"] = "Bu başvuruyu geri dönüşüm kutusuna gönderemezsiniz.",
+            ["tk-TM"] = "Bu ýüztutmany gaýtadan ulanylýan sebede iberip bolmaýar.",
+            ["ru-RU"] = "Это дело нельзя отправить в корзину.",
+        },
         ["ApplicationProfileInstance.Workspace.DeleteCaseWhenLocked"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Cannot delete a locked case.",
             ["tr-TR"] = "Kilitli dava silinemez.",
             ["tk-TM"] = "Gulply ýüztutma öçürilip bilinmeýär.",
             ["ru-RU"] = "Заблокированное дело удалить нельзя.",
+        },
+        ["ApplicationProfileInstance.Workspace.ConfirmDeleteToBin"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Send {0} to the recycle bin? You can restore it for 7 days.",
+            ["tr-TR"] = "{0} geri dönüşüm kutusuna gönderilsin mi? 7 gün içinde geri yükleyebilirsiniz.",
+            ["tk-TM"] = "{0} gaýtadan ulanylýan sebede iberilsinmi? 7 günüň dowamynda yzyna alyp bolýar.",
+            ["ru-RU"] = "Отправить {0} в корзину? Её можно восстановить в течение 7 дней.",
+        },
+        ["ApplicationProfileInstance.RecycleBin"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Recycle bin",
+            ["tr-TR"] = "Geri dönüşüm kutusu",
+            ["tk-TM"] = "Gaýtadan ulanylýan sebet",
+            ["ru-RU"] = "Корзина",
+        },
+        ["ApplicationProfileInstance.RecycleBin.Empty"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "The recycle bin is empty.",
+            ["tr-TR"] = "Geri dönüşüm kutusu boş.",
+            ["tk-TM"] = "Sebet boş.",
+            ["ru-RU"] = "Корзина пуста.",
+        },
+        ["ApplicationProfileInstance.RecycleBin.Retention"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Permanent removal opens after 7 days.",
+            ["tr-TR"] = "Kalıcı silme 7 gün sonra açılır.",
+            ["tk-TM"] = "Doly pozmak 7 günden soň açylýar.",
+            ["ru-RU"] = "Окончательное удаление открывается через 7 дней.",
+        },
+        ["ApplicationProfileInstance.RecycleBin.Restore"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Restore",
+            ["tr-TR"] = "Geri yükle",
+            ["tk-TM"] = "Yzyna al",
+            ["ru-RU"] = "Восстановить",
+        },
+        ["ApplicationProfileInstance.RecycleBin.Remove"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Remove",
+            ["tr-TR"] = "Kaldır",
+            ["tk-TM"] = "Poz",
+            ["ru-RU"] = "Удалить",
+        },
+        ["ApplicationProfileInstance.RecycleBin.RemoveInDays"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Remove in {0} days",
+            ["tr-TR"] = "{0} gün sonra kaldır",
+            ["tk-TM"] = "{0} günden soň poz",
+            ["ru-RU"] = "Удалить через {0} дн.",
+        },
+        ["ApplicationProfileInstance.RecycleBin.DeletedDaysAgo"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Deleted {0} days ago",
+            ["tr-TR"] = "{0} gün önce silindi",
+            ["tk-TM"] = "{0} gün öň pozuldy",
+            ["ru-RU"] = "Удалено {0} дн. назад",
+        },
+        ["ApplicationProfileInstance.RecycleBin.DeletedToday"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Deleted today",
+            ["tr-TR"] = "Bugün silindi",
+            ["tk-TM"] = "Şu gün pozuldy",
+            ["ru-RU"] = "Удалено сегодня",
+        },
+        ["ApplicationProfileInstance.RecycleBin.ConfirmRemove"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Remove {0} permanently?",
+            ["tr-TR"] = "{0} kalıcı olarak kaldırılsın mı?",
+            ["tk-TM"] = "{0} doly pozulsynmy?",
+            ["ru-RU"] = "Удалить {0} навсегда?",
+        },
+        ["ApplicationProfileInstance.RecycleBin.Close"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Close",
+            ["tr-TR"] = "Kapat",
+            ["tk-TM"] = "Ýap",
+            ["ru-RU"] = "Закрыть",
+        },
+        ["ApplicationProfileInstance.RecycleBin.ShowPeople"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Show {0} more",
+            ["tr-TR"] = "{0} kişiyi daha göster",
+            ["tk-TM"] = "Ýene {0} adam görkez",
+            ["ru-RU"] = "Ещё {0}",
+        },
+        ["ApplicationProfileInstance.RecycleBin.HidePeople"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Hide",
+            ["tr-TR"] = "Gizle",
+            ["tk-TM"] = "Gizle",
+            ["ru-RU"] = "Скрыть",
+        },
+        ["ApplicationProfileInstance.RecycleBin.ConfirmDelete"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Send the selected case to the recycle bin? You can restore it for 7 days.",
+            ["tr-TR"] = "Seçilen başvuru geri dönüşüm kutusuna gönderilsin mi? 7 gün içinde geri yükleyebilirsiniz.",
+            ["tk-TM"] = "Saýlanan ýüztutma gaýtadan ulanylýan sebede iberilsinmi? 7 günüň dowamynda yzyna alyp bolýar.",
+            ["ru-RU"] = "Отправить выбранную заявку в корзину? Её можно восстановить в течение 7 дней.",
         },
         ["ApplicationProfileInstance.Workspace.Disapproved"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

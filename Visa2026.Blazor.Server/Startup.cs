@@ -155,6 +155,7 @@ namespace Visa2026.Blazor.Server
                         ApplicationProfileInstanceProgressProcessNumberSchemaSql.ApplyIfMissing(connectionString);
                         ApplicationProfileInstanceProgressResultNumberSchemaSql.ApplyIfMissing(connectionString);
                         ApplicationProfileInstanceProgressExceptionalDateSchemaSql.ApplyIfMissing(connectionString);
+                        ApplicationProfileInstanceRecycleBinSchemaSql.ApplyIfMissing(connectionString);
                         ApplicationProfileInstanceProgressSubmissionDocumentSchemaSql.ApplyIfMissing(connectionString);
                         ApplicationProfileInstanceProgressFilesSchemaSql.ApplyIfMissing(connectionString);
                         ApplicationTypeCapabilityFlagsSchemaSql.ApplyIfMissing(connectionString);
@@ -295,6 +296,7 @@ namespace Visa2026.Blazor.Server
             services.AddScoped<IApplicationProfileCatalogQueryService, ApplicationProfileCatalogQueryService>();
             services.AddScoped<IApplicationProfileCatalogReload, ApplicationProfileCatalogReload>();
             services.AddScoped<IApplicationProfileInstanceDeletedNotifier, ApplicationProfileInstanceDeletedNotifier>();
+            services.AddScoped<ApplicationProfileInstanceRecycleBinSession>();
             services.AddScoped<IOfficerShellPendingOpen, OfficerShellPendingOpen>();
             services.AddScoped<IOfficerShellStagedQueryService, OfficerShellStagedQueryService>();
             services.AddScoped<IOfficerShellInProcessQueryService, OfficerShellInProcessQueryService>();
@@ -376,6 +378,7 @@ namespace Visa2026.Blazor.Server
                 ApplicationProfileInstanceProgressProcessNumberSchemaSql.ApplyIfMissing(connectionString);
                 ApplicationProfileInstanceProgressResultNumberSchemaSql.ApplyIfMissing(connectionString);
                 ApplicationProfileInstanceProgressExceptionalDateSchemaSql.ApplyIfMissing(connectionString);
+                ApplicationProfileInstanceRecycleBinSchemaSql.ApplyIfMissing(connectionString);
                 ApplicationProfileInstanceProgressSubmissionDocumentSchemaSql.ApplyIfMissing(connectionString);
                 ApplicationProfileInstanceProgressFilesSchemaSql.ApplyIfMissing(connectionString);
                 ApplicationTypeCapabilityFlagsSchemaSql.ApplyIfMissing(connectionString);
