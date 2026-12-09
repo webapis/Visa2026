@@ -1,3 +1,11 @@
+## 2026-12-09 — Item rows match the issued-visa row
+
+- **Need**: A saved work-permit person had no pen, and clicking the row opened the item. An invitation person who already had a visa showed only the pen, because delete was hidden when the line was used. The officer wants the same row as Issued visa: pen opens the editor, trash deletes, the row itself does nothing.
+- **Fix**: Saved work-permit, invitation, and rejection people use the issued-visa row. The pen opens the item. The trash is always shown, including an invitation line that already has a visa. Clicking the name or the row does not open the editor.
+- **Officer**: Stop F5, rebuild, hard-refresh. On the work permit and the invitation, Ahmet Anıl Alisbah’s row has a pen and a trash icon. The pen opens the item. Clicking the name does not.
+- **Prevent**: Do not open the item from the row click. Do not hide the invitation trash when the line already has a visa. Do not put both icons in one table cell.
+- **Verify**: Isolated Blazor build (session visend1). The open localhost:5001 host is still the previous process.
+
 ## 2026-12-09 — Work-permit row opens the item dialog
 
 - **Need**: “People waiting to be added 0” sat on the right in a faint accent color. The row also had a separate button to open the work-permit item.

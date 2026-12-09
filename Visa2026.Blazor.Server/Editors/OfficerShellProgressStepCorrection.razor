@@ -131,7 +131,7 @@
             @if (CancelRequested.HasDelegate)
             {
                 <button type="button"
-                        class="os-btn os-btn--ghost"
+                        class="app-toolbar__action"
                         disabled="@Busy"
                         @onclick="CancelAsync">
                     @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.CancelEdit")
@@ -140,7 +140,7 @@
             @if (Step.CanCorrectDate || Step.CanEditSubmissionNumber || Step.CanEditResultNumber || Step.CanEditProcessNumber)
             {
                 <button type="button"
-                        class="os-btn os-btn--primary"
+                        class="app-toolbar__action"
                         disabled="@Busy"
                         @onclick="SaveAsync">
                     @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.SaveChanges")

@@ -580,46 +580,6 @@
   text-decoration: underline;
 }
 
-.issue-issued-waiting-open {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 0.55rem;
-  width: fit-content;
-  max-width: 100%;
-  margin: 0;
-  padding: 0.4rem 0.5rem 0.4rem 0.75rem;
-  border: 1px solid var(--issue-line);
-  border-radius: 0.4rem;
-  background: color-mix(in srgb, var(--issue-ink) 6%, var(--issue-panel));
-  color: var(--issue-ink);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: left;
-  cursor: pointer;
-}
-
-.issue-issued-waiting-open:hover {
-  border-color: color-mix(in srgb, var(--issue-accent, #7c3aed) 50%, var(--issue-line));
-  background: var(--issue-hover);
-}
-
-.issue-issued-waiting-open__count {
-  min-width: 1.4rem;
-  padding: 0.08rem 0.45rem;
-  border-radius: 999px;
-  background: var(--issue-ink);
-  color: var(--issue-panel);
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-align: center;
-}
-
-.wp-split-waiting {
-  margin: 0.35rem 0 0.65rem;
-}
 
 .issue-issued-header-slot__error {
   margin: 0;
@@ -1004,18 +964,6 @@
   gap: 0.45rem;
 }
 
-.wp-permit-band__edit {
-  margin-left: 0;
-}
-
-.wp-permit-band__delete {
-  color: #b91c1c;
-}
-
-.dxbl-theme-fluent-mode-dark .wp-permit-band__delete {
-  color: #fca5a5;
-}
-
 .wp-permit-copy-list {
   list-style: none;
   margin: 0;
@@ -1139,27 +1087,6 @@
   color: #fff;
 }
 
-.wp-split-add {
-  margin-top: 12px;
-  width: 100%;
-  min-height: 36px;
-  border: 1px dashed var(--issue-line);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--issue-muted);
-  font-weight: 500;
-}
-
-.wp-split-add:hover:not(:disabled) {
-  color: var(--issue-ink);
-  border-color: color-mix(in srgb, var(--issue-ink) 35%, var(--issue-line));
-}
-
-.wp-split-add:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
 .wp-split-items-table {
   width: max-content;
   min-width: 100%;
@@ -1188,7 +1115,7 @@
 }
 
 .wp-split-items-table tbody tr {
-  cursor: pointer;
+  cursor: default;
 }
 
 .wp-split-items-table tbody tr:hover {

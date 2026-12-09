@@ -1,0 +1,324 @@
+/* Case chrome — shared with the Application form toolbar.
+   Classes:
+     .app-toolbar              row of actions; wraps, does not stretch
+     .app-toolbar__action      flat icon + label; no fill or border at rest
+     .app-toolbar__action--danger   delete colour
+     .app-toolbar__action--icon     icon only; needs title and aria-label
+     .app-toolbar__action:disabled  muted label, default cursor
+     .app-toolbar__icon        16px stroke icon
+     .app-toolbar__icon--new   amber plus (New)
+     .app-toolbar__sep         1px group separator
+     .app-tabs / .app-tab      reserved for the next rollout; the live strips
+                               still use .cw-hybrid__tab and .cw-hybrid__tab--sub
+     .app-tab__badge           count chip shared with sub-tab counts
+     .app-section              one tab section
+     .app-section__header      uppercase title, count on the right
+     .app-section__toolbar     action row under the header
+     .app-section__status      right-aligned Saved / title
+     .app-section__empty       one empty-state line
+   Tokens (on .officer-case-workspace and the issued panel):
+     --app-action-h --app-action-font --app-action-pad-x --app-action-gap
+     --app-icon --app-action-new --app-action-danger --app-hover --app-active
+   Colours come from the officer-shell and Fluent tokens. Do not paint a new purple.
+*/
+
+.officer-case-workspace,
+.issue-issued-header-slot-panel {
+  --app-action-h: 30px;
+  --app-action-font: 0.75rem;
+  --app-action-pad-x: 8px;
+  --app-action-gap: 6px;
+  --app-icon: 16px;
+  --app-action-new: var(--os-tpl-ext);
+  --app-action-danger: var(--DS-color-content-danger-default-rest, var(--dxds-color-content-danger-default-rest, var(--os-bad)));
+  --app-hover: color-mix(in srgb, var(--os-ink) 8%, transparent);
+  --app-active: color-mix(in srgb, var(--os-ink) 14%, transparent);
+}
+
+.app-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+}
+
+.app-toolbar__action {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--app-action-gap);
+  box-sizing: border-box;
+  min-height: var(--app-action-h);
+  height: var(--app-action-h);
+  max-width: 100%;
+  margin: 0;
+  padding: 0 var(--app-action-pad-x);
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--os-ink);
+  font: inherit;
+  font-size: var(--app-action-font);
+  font-weight: 600;
+  line-height: 1;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.app-toolbar__action:hover:not(:disabled) {
+  background: var(--app-hover);
+}
+
+.app-toolbar__action:active:not(:disabled) {
+  background: var(--app-active);
+}
+
+.app-toolbar__action:focus-visible {
+  outline: 2px solid var(--os-accent);
+  outline-offset: 1px;
+}
+
+.app-toolbar__action:disabled {
+  color: var(--os-muted);
+  background: transparent;
+  cursor: default;
+}
+
+.app-toolbar__action--danger {
+  color: var(--app-action-danger);
+}
+
+.app-toolbar__action--icon {
+  width: var(--app-action-h);
+  padding: 0;
+  justify-content: center;
+}
+
+.app-toolbar__icon {
+  width: var(--app-icon);
+  height: var(--app-icon);
+  flex: 0 0 auto;
+  display: block;
+}
+
+.app-toolbar__icon--new {
+  color: var(--app-action-new);
+}
+
+.app-toolbar__sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 6px 2px;
+  background: var(--os-line);
+}
+
+.app-tab__badge,
+.officer-case-workspace .cw-hybrid__tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.15rem;
+  margin-left: 6px;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--os-ink) 14%, var(--os-panel));
+  color: var(--os-ink);
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  opacity: 1;
+  line-height: 1;
+}
+
+.officer-case-workspace .cw-case-level1 .cw-hybrid__tab,
+.officer-case-workspace .cw-hybrid__tab--sub {
+  font-size: var(--app-action-font);
+  font-weight: 600;
+}
+
+.officer-case-workspace .cw-case-level1 .cw-hybrid__tab {
+  padding: 8px 10px 9px;
+}
+
+.officer-case-workspace .cw-case-level1 .cw-hybrid__tab.is-active::after {
+  background: var(--os-accent);
+}
+
+.officer-case-workspace .cw-hybrid__tab--sub {
+  padding: 6px 10px;
+}
+
+.officer-case-workspace .cw-hybrid__tab--sub.is-active {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--os-accent) 16%, var(--os-panel));
+  box-shadow: inset 0 -2px 0 0 var(--os-accent);
+  color: var(--os-ink);
+}
+
+.officer-case-workspace .cw-hybrid__tab:focus-visible,
+.officer-case-workspace .cw-hybrid__tab--sub:focus-visible {
+  outline: 2px solid var(--os-accent);
+  outline-offset: 1px;
+}
+
+.app-section {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.app-section__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.app-section__title {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--os-muted);
+}
+
+.app-section__count {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--os-ink);
+}
+
+.app-section__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: var(--app-action-h);
+}
+
+.app-section__status {
+  margin-left: auto;
+  text-align: right;
+  font-size: var(--app-action-font);
+  font-weight: 600;
+  color: var(--os-muted);
+}
+
+.app-section__empty {
+  margin: 0;
+  padding: 0.65rem 0;
+  color: var(--os-muted);
+  font-size: var(--app-action-font);
+  font-weight: 600;
+}
+
+.officer-case-workspace .app-section.wp-permit-band {
+  border-left-color: var(--os-line);
+}
+
+.officer-case-workspace .app-toolbar.record-ribbon-host {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.officer-case-workspace .app-toolbar.record-ribbon-host .record-ribbon {
+  flex: 0 1 auto;
+}
+
+.officer-case-workspace .app-toolbar .dxbl-ribbon-item,
+.officer-case-workspace .app-toolbar .dxbl-ribbon-item-content {
+  min-height: var(--app-action-h);
+  background: transparent;
+  box-shadow: none;
+}
+
+.officer-case-workspace .app-toolbar .dxbl-ribbon-item img,
+.officer-case-workspace .app-toolbar .dxbl-image {
+  width: var(--app-icon);
+  height: var(--app-icon);
+}
+
+.wp-split-items-table .app-toolbar__action--icon,
+.cw-issued-list__row .app-toolbar__action,
+.os-people-actions .app-toolbar__action {
+  flex: 0 0 auto;
+  align-self: center;
+  border: 0;
+  background: transparent;
+}
+
+.ct-prog-advance,
+.ct-prog-actions__row,
+.ct-prog-edit-actions,
+.ct-prog-acc__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.officer-case-workspace .cw-issued-section {
+  gap: 0.45rem;
+}
+
+.officer-case-workspace .cw-issued-list--visa {
+  --issued-template: 36px 36px minmax(150px, 1.6fr) repeat(calc(var(--issued-cols, 8) - 1), minmax(96px, 1fr)) auto;
+}
+
+.officer-case-workspace .cw-issued-list--visa .cw-issued-list__head {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--os-muted);
+}
+
+.officer-case-workspace .cw-issued-list--visa .app-toolbar__action {
+  color: var(--os-ink);
+  background: transparent;
+  justify-self: start;
+  width: auto;
+  height: var(--app-action-h);
+}
+
+.officer-case-workspace .cw-issued-list--visa .app-toolbar__action--danger {
+  color: var(--app-action-danger);
+}
+
+.cw-issued-list--table.cw-issued-list--item-rows {
+  --issued-template: 36px 36px minmax(150px, 1.6fr) repeat(calc(var(--issued-cols, 2) - 1), minmax(96px, 1fr));
+}
+
+.cw-issued-list--item-rows .cw-issued-list__head {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--os-muted);
+}
+
+.cw-issued-list--item-rows .app-toolbar__action {
+  color: var(--os-ink);
+  background: transparent;
+  justify-self: start;
+  width: auto;
+  height: var(--app-action-h);
+}
+
+.cw-issued-list--item-rows .app-toolbar__action--danger {
+  color: var(--app-action-danger);
+}

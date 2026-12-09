@@ -82,10 +82,13 @@
                                     @if (canOpen)
                                     {
                                         <button type="button"
-                                                class="issue-issued-header-slot__link-btn"
+                                                class="app-toolbar__action"
                                                 @onclick="() => OpenVisaPerson(person)"
                                                 @onclick:stopPropagation="true">
-                                            @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.OpenItem")
+                                            <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                <path d="M11.2 2.4l2.4 2.4L6 12.4 3.2 13.2 4 10.4 11.2 2.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                                            </svg>
+                                            <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.OpenItem")</span>
                                         </button>
                                     }
                                 </div>

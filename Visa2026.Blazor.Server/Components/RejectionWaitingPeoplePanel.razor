@@ -43,22 +43,22 @@
             }
             else if (_people.Count == 0)
             {
-                <p class="issue-issued-header-slot__muted">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWaitingRejectionEmpty")</p>
+                <p class="app-section__empty">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWaitingRejectionEmpty")</p>
             }
             else
             {
-                <section class="issue-issued-header-slot__section">
+                <section class="issue-issued-header-slot__section app-section">
                     @if (!string.IsNullOrWhiteSpace(_actionError))
                     {
                         <p class="issue-issued-header-slot__error" role="alert">@_actionError</p>
                     }
-                    <div class="issue-issued-header-slot__section-head issue-issued-waiting-bar">
-                        <div class="issue-issued-waiting-head">
-                            <h3 class="issue-issued-header-slot__section-title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWaitingRejection")</h3>
-                            <span class="issue-issued-header-slot__muted">@_people.Count</span>
-                        </div>
+                    <div class="app-section__header">
+                        <h3 class="app-section__title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWaitingRejection")</h3>
+                        <span class="app-section__count">@_people.Count</span>
+                    </div>
+                    <div class="app-section__toolbar app-toolbar" role="toolbar">
                         <button type="button"
-                                class="issue-issued-header-slot__btn issue-issued-header-slot__btn--primary issue-issued-waiting-add @(_saving ? "is-saving" : null)"
+                                class="app-toolbar__action @(_saving ? "is-saving" : null)"
                                 aria-busy="@(_saving ? "true" : "false")"
                                 disabled="@(!CanAdd)"
                                 @onclick="AddSelectedAsync">
@@ -66,9 +66,15 @@
                             {
                                 <span class="issue-issued-header-slot__btn-spin" role="status" aria-hidden="true"></span>
                             }
-                            @(_saving
+                            else
+                            {
+                                <svg class="app-toolbar__icon app-toolbar__icon--new" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                    <path d="M8 3.2v9.6M3.2 8h9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                </svg>
+                            }
+                            <span>@(_saving
                                 ? ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Saving")
-                                : ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.AddPerson"))
+                                : ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.AddPerson"))</span>
                         </button>
                     </div>
                     <table class="issue-issued-header-slot__table">

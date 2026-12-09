@@ -854,6 +854,7 @@
                                 CanCreate="@CanStartIssued(catalogKey)"
                                 NewEnabled="@CanAddAnotherIssuedHeader(catalogKey)"
                                 CanDelete="false"
+                                Compact="true"
                                 TrySave="IdleIssuedSaveAsync"
                                 NewRequested="@(() => IdleIssuedNewAsync(catalogKey))"
                                 CloseRequested="IdleIssuedCloseAsync" />
@@ -869,6 +870,7 @@
                             CanCreate="@IssuedCompose.CanCreate"
                             NewEnabled="@CanAddAnotherIssuedHeader(catalogKey)"
                             CanDelete="@(IssuedCompose.CanDelete && !UsesIssuedRowActions(catalogKey))"
+                            Compact="true"
                             IsBusy="@IssuedCompose.IsBusy"
                             TrySave="IssuedCompose.SaveAsync"
                             CloseRequested="IssuedCompose.CloseAsync"
@@ -902,7 +904,7 @@
                 @if (pending.CanDismiss)
                 {
                     <button type="button"
-                            class="cw-issued-list__delete"
+                            class="app-toolbar__action app-toolbar__action--danger"
                             @onclick="() => DismissPendingIssuedAsync(personId)"
                             @onclick:stopPropagation="true">
                         @Msg("ApplicationProfileInstance.Workspace.Delete")
@@ -3708,10 +3710,15 @@
                 }
                 else if (tile.Count == 0 && !IssuedCompose.IsFor(tile.Key))
                 {
-                    <p class="cw-issued-panel__hint">@IssuedEmptyHint(view, tile)</p>
+                    <p class="cw-issued-panel__hint app-section__empty">@IssuedEmptyHint(view, tile)</p>
                 }
                 else
                 {
+                    <section class="app-section cw-issued-section">
+                        <div class="app-section__header">
+                            <h3 class="app-section__title">@ApplicationProfileLocalization.IssuedPanelTitle(tile.PanelTitle)</h3>
+                            <span class="app-section__count">@tile.Rows.Count</span>
+                        </div>
                     <ul class="cw-issued-list @(tile.ColumnKeys.Count > 0 ? "cw-issued-list--table" : null) @IssuedLeadListClass(tile.Key)"
                         style="@(tile.ColumnKeys.Count > 0 ? $"--issued-cols:{tile.ColumnKeys.Count}" : null)">
                         @if (tile.ColumnKeys.Count > 0)
@@ -3758,12 +3765,16 @@
                                     @if (canPreviewIssued)
                                     {
                                         <button type="button"
-                                                class="cw-issued-list__preview"
+                                                class="app-toolbar__action"
                                                 title="@(row.HasCopy ? Msg("ApplicationProfileInstance.Workspace.PreviewCopy") : Msg("ApplicationProfileInstance.Workspace.NoCopy"))"
                                                 disabled="@(!row.HasCopy)"
                                                 @onclick="() => PreviewIssuedHeaderCopyAsync(tile.Key, issuedRowId)"
                                                 @onclick:stopPropagation="true">
-                                            @Msg("ApplicationItemDocumentCopies.Action.Preview")
+                                            <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                <path d="M1.6 8s2.2-3.6 6.4-3.6S14.4 8 14.4 8s-2.2 3.6-6.4 3.6S1.6 8 1.6 8z" fill="none" stroke="currentColor" stroke-width="1.5" />
+                                                <circle cx="8" cy="8" r="1.6" fill="none" stroke="currentColor" stroke-width="1.5" />
+                                            </svg>
+                                            <span>@Msg("ApplicationItemDocumentCopies.Action.Preview")</span>
                                         </button>
                                     }
                                     else
@@ -3795,18 +3806,23 @@
                                     @if (canPreviewIssued)
                                     {
                                         <button type="button"
-                                                class="cw-issued-list__preview"
+                                                class="app-toolbar__action"
                                                 title="@(row.HasCopy ? Msg("ApplicationProfileInstance.Workspace.PreviewCopy") : Msg("ApplicationProfileInstance.Workspace.NoCopy"))"
                                                 disabled="@(!row.HasCopy)"
                                                 @onclick="() => PreviewIssuedHeaderCopyAsync(tile.Key, issuedRowId)"
                                                 @onclick:stopPropagation="true">
-                                            @Msg("ApplicationItemDocumentCopies.Action.Preview")
+                                            <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                <path d="M1.6 8s2.2-3.6 6.4-3.6S14.4 8 14.4 8s-2.2 3.6-6.4 3.6S1.6 8 1.6 8z" fill="none" stroke="currentColor" stroke-width="1.5" />
+                                                <circle cx="8" cy="8" r="1.6" fill="none" stroke="currentColor" stroke-width="1.5" />
+                                            </svg>
+                                            <span>@Msg("ApplicationItemDocumentCopies.Action.Preview")</span>
                                         </button>
                                     }
                                 </li>
                             }
                         }
                     </ul>
+                    </section>
                 }
                 @if (!string.IsNullOrWhiteSpace(_issuedDeleteError))
                 {
@@ -3931,7 +3947,7 @@
                             @IssuedComposeRibbonView(selectedIssued.Key)
                             @if (selectedIssued.Count == 0 && !IssuedCompose.IsFor(selectedIssued.Key))
                             {
-                                <p class="cw-issued-panel__hint">@IssuedEmptyHint(view, selectedIssued)</p>
+                                <p class="cw-issued-panel__hint app-section__empty">@IssuedEmptyHint(view, selectedIssued)</p>
                             }
                             else
                             {
@@ -3987,12 +4003,16 @@
                                                 @if (canPreviewIssued)
                                                 {
                                                     <button type="button"
-                                                            class="cw-issued-list__preview"
+                                                            class="app-toolbar__action"
                                                             title="@(row.HasCopy ? Msg("ApplicationProfileInstance.Workspace.PreviewCopy") : Msg("ApplicationProfileInstance.Workspace.NoCopy"))"
                                                             disabled="@(!row.HasCopy)"
                                                             @onclick="() => PreviewIssuedHeaderCopyAsync(issuedCatalogKey, issuedRowId)"
                                                             @onclick:stopPropagation="true">
-                                                        @Msg("ApplicationItemDocumentCopies.Action.Preview")
+                                                        <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                <path d="M1.6 8s2.2-3.6 6.4-3.6S14.4 8 14.4 8s-2.2 3.6-6.4 3.6S1.6 8 1.6 8z" fill="none" stroke="currentColor" stroke-width="1.5" />
+                                                <circle cx="8" cy="8" r="1.6" fill="none" stroke="currentColor" stroke-width="1.5" />
+                                            </svg>
+                                            <span>@Msg("ApplicationItemDocumentCopies.Action.Preview")</span>
                                                     </button>
                                                 }
                                                 else
@@ -4002,7 +4022,7 @@
                                                 @if (!isIssuedVisa && canDeleteIssued)
                                                 {
                                                     <button type="button"
-                                                            class="cw-issued-list__delete"
+                                                            class="app-toolbar__action app-toolbar__action--danger"
                                                             title="@Msg("ApplicationProfileInstance.Workspace.Delete")"
                                                             @onclick="() => DeleteIssuedHeaderAsync(issuedCatalogKey, issuedRowId, issuedTitle)"
                                                             @onclick:stopPropagation="true">
@@ -4038,18 +4058,22 @@
                                             @if (canPreviewIssued)
                                             {
                                                 <button type="button"
-                                                        class="cw-issued-list__preview"
+                                                        class="app-toolbar__action"
                                                         title="@(row.HasCopy ? Msg("ApplicationProfileInstance.Workspace.PreviewCopy") : Msg("ApplicationProfileInstance.Workspace.NoCopy"))"
                                                         disabled="@(!row.HasCopy)"
                                                         @onclick="() => PreviewIssuedHeaderCopyAsync(issuedCatalogKey, issuedRowId)"
                                                         @onclick:stopPropagation="true">
-                                                    @Msg("ApplicationItemDocumentCopies.Action.Preview")
+                                                    <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                <path d="M1.6 8s2.2-3.6 6.4-3.6S14.4 8 14.4 8s-2.2 3.6-6.4 3.6S1.6 8 1.6 8z" fill="none" stroke="currentColor" stroke-width="1.5" />
+                                                <circle cx="8" cy="8" r="1.6" fill="none" stroke="currentColor" stroke-width="1.5" />
+                                            </svg>
+                                            <span>@Msg("ApplicationItemDocumentCopies.Action.Preview")</span>
                                                 </button>
                                             }
                                             @if (!isIssuedVisa && canDeleteIssued)
                                             {
                                                 <button type="button"
-                                                        class="cw-issued-list__delete"
+                                                        class="app-toolbar__action app-toolbar__action--danger"
                                                         title="@Msg("ApplicationProfileInstance.Workspace.Delete")"
                                                         @onclick="() => DeleteIssuedHeaderAsync(issuedCatalogKey, issuedRowId, issuedTitle)"
                                                         @onclick:stopPropagation="true">
@@ -4188,13 +4212,18 @@
         var selectablePeople = filteredPeople.Where(p => !p.IsExcluded && p.PersonId != Guid.Empty).ToList();
         var allPeopleSelected = AreAllDocumentPeopleSelected(selectablePeople);
         <div class="ct-page">
-            <div class="os-toolbar cw-people-toolbar" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <div class="os-toolbar cw-people-toolbar app-toolbar" role="toolbar">
                 <DxTextBox @bind-Text="_peopleSearchText"
                            BindValueMode="BindValueMode.OnInput"
                            NullText="@Msg("ApplicationProfileInstance.Shell.SearchPlaceholder")"
                            ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto"
                            CssClass="cw-people-search" />
-                <button type="button" class="os-btn os-btn--primary" disabled="@(!CanLinkPerson || ShowPersonLinkPicker || ShowPersonLinkReview || IsRelinking)" @onclick="LinkPersonAsync">Link existing…</button>
+                <button type="button" class="app-toolbar__action" disabled="@(!CanLinkPerson || ShowPersonLinkPicker || ShowPersonLinkReview || IsRelinking)" @onclick="LinkPersonAsync">
+                    <svg class="app-toolbar__icon app-toolbar__icon--new" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                        <path d="M8 3.2v9.6M3.2 8h9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                    <span>Link existing…</span>
+                </button>
             </div>
             @if (ShowPersonLinkPicker)
             {
@@ -4524,11 +4553,11 @@
             }
             @if (view.People.Count == 0)
             {
-                <p class="os-empty">No people linked.</p>
+                <p class="os-empty app-section__empty">No people linked.</p>
             }
             else if (filteredPeople.Count == 0)
             {
-                <p class="os-empty">@Msg("ApplicationProfileInstance.Workspace.NoPeopleMatchSearch")</p>
+                <p class="os-empty app-section__empty">@Msg("ApplicationProfileInstance.Workspace.NoPeopleMatchSearch")</p>
             }
             else
             {
@@ -4662,7 +4691,7 @@
                                     }
                                     <td class="os-people-actions">
                                         <button type="button"
-                                                class="os-btn os-btn--ghost ct-btn-sm"
+                                                class="app-toolbar__action"
                                                 disabled="@(!CanLinkPerson || person.PersonId == Guid.Empty || IsRelinking)"
                                                 @onclick:stopPropagation="true"
                                                 @onclick="() => RelinkPersonById(person.PersonId)">
@@ -4671,14 +4700,14 @@
                                     </td>
                                     <td class="os-people-actions">
                                         <button type="button"
-                                                class="os-btn os-btn--ghost ct-btn-sm"
+                                                class="app-toolbar__action app-toolbar__action--danger"
                                                 disabled="@(!CanUnlinkPerson || person.PersonId == Guid.Empty || IsRelinking || person.IsExcluded)"
                                                 title="@(person.IsExcluded ? VisaUiMessages.Get("ApplicationProfileInstance.People.ExcludedStayOnRoster") : null)"
                                                 @onclick:stopPropagation="true"
                                                 @onclick="() => UnlinkPersonById(person.PersonId)">Unlink</button>
                                     </td>
                                     <td class="os-people-actions">
-                                        <button type="button" class="os-btn ct-btn-sm" @onclick:stopPropagation="true" @onclick="() => OpenPersonByIndex(person.Index)">Open person detail</button>
+                                        <button type="button" class="app-toolbar__action" @onclick:stopPropagation="true" @onclick="() => OpenPersonByIndex(person.Index)">Open person detail</button>
                                     </td>
                                 </tr>
                             }

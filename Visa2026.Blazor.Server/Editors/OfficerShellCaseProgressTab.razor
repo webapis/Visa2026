@@ -125,7 +125,7 @@
                     {
                         <div class="ct-prog-acc__tools">
                             <button type="button"
-                                    class="os-btn os-btn--ghost ct-step-edit-btn"
+                                    class="app-toolbar__action"
                                     disabled="@_busy"
                                     @onclick="() => ToggleStepEdit(step)">
                                 @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.EditStep")
@@ -175,7 +175,7 @@
                     {
                         <p style="margin:6px 0 0">
                             <button type="button"
-                                    class="os-btn os-btn--ghost"
+                                    class="app-toolbar__action"
                                     disabled="@_busy"
                                     @onclick="() => RevertAsync(step)">
                                 ◀ @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.RevertToHere")
@@ -208,8 +208,7 @@
                                 <span>☁ @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.UploadFile")<br /><span>@VisaUiMessages.Format("ApplicationProfileInstance.Workspace.ScanLimit", MaxUploadMb)</span></span>
                             </label>
                             <button type="button"
-                                    class="os-btn os-btn--primary"
-                                    style="margin-top:10px"
+                                    class="app-toolbar__action"
                                     disabled="@_busy"
                                     @onclick="SaveSubmissionAsync">
                                 @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.SaveSubmission")
@@ -345,8 +344,7 @@
                                         </label>
                                     }
                                     <button type="button"
-                                            class="os-btn os-btn--primary @(_advancing ? "is-busy" : null)"
-                                            style="margin-top:10px"
+                                            class="app-toolbar__action @(_advancing ? "is-busy" : null)"
                                             disabled="@(_busy || string.IsNullOrWhiteSpace(_selectedAdvanceStateCode))"
                                             aria-busy="@_advancing"
                                             @onclick="AdvanceAsync">
@@ -363,8 +361,7 @@
                                     @if (step.ShowCancelProgress && !string.IsNullOrWhiteSpace(step.CancelStateCode))
                                     {
                                         <button type="button"
-                                                class="os-btn os-btn--ghost"
-                                                style="margin-top:10px;margin-left:8px"
+                                                class="app-toolbar__action"
                                                 disabled="@_busy"
                                                 @onclick="() => CancelProgressAsync(step)">
                                             @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Cancelled")
@@ -373,8 +370,7 @@
                                     @if (step.CanRevert)
                                     {
                                         <button type="button"
-                                                class="os-btn os-btn--ghost"
-                                                style="margin-top:10px;margin-left:8px"
+                                                class="app-toolbar__action"
                                                 disabled="@_busy"
                                                 @onclick="() => RevertAsync(step)">
                                             ◀ @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.RevertProgress")
@@ -410,7 +406,7 @@
                                     @if (step.CanRevert)
                                     {
                                         <button type="button"
-                                                class="os-btn os-btn--ghost"
+                                                class="app-toolbar__action"
                                                 disabled="@_busy"
                                                 @onclick="() => RevertAsync(step)">
                                             ◀ @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.RevertProgress")
@@ -447,7 +443,7 @@
                 @if (ShowStandingProgressActions)
                 {
                     <button type="button"
-                            class="os-btn os-btn--primary"
+                            class="app-toolbar__action"
                             disabled="@(_busy || !CanAdvanceStanding)"
                             title="@StandingAdvanceTitle"
                             @onclick="AdvanceAsync">

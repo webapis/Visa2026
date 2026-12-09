@@ -4,8 +4,8 @@
 @using Visa2026.Module.Services.PersonIntake
 @inject IImageUrlService ImageUrls
 
-<div class="record-ribbon-host" @onmousedown:preventDefault="HoldFocus">
-    <DxRibbon @key="@($"ribbon-{CanSave}-{IsBusy}-{NewEnabled}-{_spinTarget}")" CssClass="record-ribbon dxbl-ribbon-hidden-tabs" SizeMode="SizeMode.Large">
+<div class="record-ribbon-host @(Compact ? "app-toolbar" : null)" @onmousedown:preventDefault="HoldFocus">
+    <DxRibbon @key="@($"ribbon-{CanSave}-{IsBusy}-{NewEnabled}-{Compact}-{_spinTarget}")" CssClass="@RibbonCssClass" SizeMode="@RibbonSize">
         <DxRibbonTab Text="@T("Group")">
             @if (CanCreate)
             {
@@ -52,7 +52,7 @@
             }
         </DxRibbonTab>
     </DxRibbon>
-    <div class="record-ribbon__status">
+    <div class="record-ribbon__status @(Compact ? "app-section__status" : null)">
         <b>@RecordTitle</b>
         <span class="record-ribbon__pill @(IsDirty ? "is-dirty" : "is-clean")">@(IsDirty ? T("Unsaved") : T("Saved"))</span>
     </div>
@@ -110,6 +110,14 @@
     /// Issued editors leave this off so the field commits on blur before Save.
     /// </summary>
     [Parameter] public bool HoldFocus { get; set; } = true;
+    /// <summary>Work-permit pilot: same actions, compact toolbar height.</summary>
+    [Parameter] public bool Compact { get; set; }
+
+    private SizeMode RibbonSize => Compact ? SizeMode.Small : SizeMode.Large;
+
+    private string RibbonCssClass => Compact
+        ? "record-ribbon app-toolbar__ribbon dxbl-ribbon-hidden-tabs"
+        : "record-ribbon dxbl-ribbon-hidden-tabs";
     [Parameter] public bool IsBusy { get; set; }
     [Parameter] public Func<Task<bool>>? TrySave { get; set; }
     [Parameter] public EventCallback CloseRequested { get; set; }

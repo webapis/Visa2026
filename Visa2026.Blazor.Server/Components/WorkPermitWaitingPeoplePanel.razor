@@ -42,14 +42,14 @@
             }
             else if (_people.Count == 0)
             {
-                <p class="issue-issued-header-slot__muted">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWaitingWorkPermitEmpty")</p>
+                <p class="app-section__empty">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWaitingWorkPermitEmpty")</p>
             }
             else
             {
-                <section class="issue-issued-header-slot__section">
-                    <div class="issue-issued-header-slot__section-head">
-                        <h3 class="issue-issued-header-slot__section-title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWaitingWorkPermit")</h3>
-                        <span class="issue-issued-header-slot__muted">@_people.Count</span>
+                <section class="issue-issued-header-slot__section app-section">
+                    <div class="app-section__header">
+                        <h3 class="app-section__title">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.PeopleWaitingWorkPermit")</h3>
+                        <span class="app-section__count">@_people.Count</span>
                     </div>
                     <table class="issue-issued-header-slot__table">
                         <thead>
@@ -67,9 +67,12 @@
                                     <td>@(string.IsNullOrWhiteSpace(person.PassportNumber) ? "—" : person.PassportNumber)</td>
                                     <td>
                                         <button type="button"
-                                                class="issue-issued-header-slot__link-btn"
+                                                class="app-toolbar__action"
                                                 @onclick="() => Add(person)">
-                                            @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.AddPerson")
+                                            <svg class="app-toolbar__icon app-toolbar__icon--new" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                <path d="M8 3.2v9.6M3.2 8h9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                            </svg>
+                                            <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.AddPerson")</span>
                                         </button>
                                     </td>
                                 </tr>
