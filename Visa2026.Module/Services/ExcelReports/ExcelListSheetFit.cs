@@ -36,6 +36,188 @@ internal static class ExcelListSheetFit
             GrowRow(worksheet, row, lastColumn, engine, mdw);
     }
 
+    /// <summary>
+    /// Keep each column at the width of its longest word, wrap the rest, and increase
+    /// the row height so every wrapped line stays visible. Narrower columns keep print
+    /// closer to 13 pt.
+    /// </summary>
+    internal static void ApplyPrintFit(IXLWorksheet worksheet)
+    {
+        ArgumentNullException.ThrowIfNull(worksheet);
+        var used = worksheet.RangeUsed();
+        if (used == null)
+            return;
+
+        var engine = DefaultGraphicEngine.Instance.Value;
+        var mdw = Math.Max(1, (int)Math.Round(engine.GetMaxDigitWidth(worksheet.Workbook.Style.Font, Dpi)));
+        var lastColumn = used.LastColumn().ColumnNumber();
+        var lastRow = used.LastRow().RowNumber();
+
+        var contentPx = 0d;
+        for (var column = 1; column <= lastColumn; column++)
+        {
+            var currentPx = NoCToPixels(worksheet.Column(column).Width, mdw);
+            contentPx += currentPx;
+            var minPx = MinimumWordPx(worksheet, column, lastRow, engine, mdw, currentPx);
+            worksheet.Column(column).Width = PixelToNoC((int)Math.Max(1, Math.Round(minPx)), mdw);
+            EnsureLongestWordFits(worksheet, column, lastRow, engine, mdw);
+        }
+
+        var smallestPx = ColumnPixels(worksheet, lastColumn, mdw);
+        var portraitTarget = PrintablePixels(landscape: false);
+        var landscape = worksheet.PageSetup.PageOrientation == XLPageOrientation.Landscape
+            || contentPx > portraitTarget
+            || smallestPx > portraitTarget;
+
+        // Columns stay at the longest word. Extra height shows the lines that wrap
+        // inside that narrower width.
+        for (var row = 1; row <= lastRow; row++)
+            FitRowHeight(worksheet, row, lastColumn, engine, mdw);
+
+        var usedAfter = worksheet.RangeUsed() ?? used;
+        worksheet.PageSetup.PrintAreas.Clear();
+        worksheet.PageSetup.PrintAreas.Add(usedAfter.RangeAddress.ToString());
+        worksheet.PageSetup.PageOrientation = landscape
+            ? XLPageOrientation.Landscape
+            : XLPageOrientation.Portrait;
+        worksheet.PageSetup.PaperSize = XLPaperSize.A4Paper;
+        worksheet.PageSetup.FitToPages(1, 0);
+        worksheet.PageSetup.Margins.Left = 0.25;
+        worksheet.PageSetup.Margins.Right = 0.25;
+    }
+
+    private static void EnsureLongestWordFits(
+        IXLWorksheet worksheet,
+        int columnNumber,
+        int lastRow,
+        IXLGraphicEngine engine,
+        int mdw)
+    {
+        for (var step = 0; step < 8; step++)
+        {
+            var columnPx = NoCToPixels(worksheet.Column(columnNumber).Width, mdw);
+            var available = Math.Max(mdw, columnPx - mdw - 4);
+            var fits = true;
+            for (var row = 1; row <= lastRow && fits; row++)
+            {
+                var cell = worksheet.Cell(row, columnNumber);
+                if (!CountsTowardColumnWidth(cell))
+                    continue;
+
+                foreach (var line in SplitLines(cell.GetString()))
+                {
+                    foreach (var word in SplitWords(line))
+                    {
+                        var bare = word.Trim();
+                        if (bare.Length == 0)
+                            continue;
+                        if (engine.GetTextWidth(bare, cell.Style.Font, Dpi) > available)
+                        {
+                            fits = false;
+                            break;
+                        }
+                    }
+
+                    if (!fits)
+                        break;
+                }
+            }
+
+            if (fits)
+                return;
+
+            worksheet.Column(columnNumber).Width = PixelToNoC((int)columnPx + mdw, mdw);
+        }
+    }
+
+    private static void FitRowHeight(
+        IXLWorksheet worksheet,
+        int rowNumber,
+        int lastColumn,
+        IXLGraphicEngine engine,
+        int mdw)
+    {
+        var neededPt = 0d;
+        for (var column = 1; column <= lastColumn; column++)
+        {
+            var cell = worksheet.Cell(rowNumber, column);
+            if (!IsMergeMaster(cell))
+                continue;
+
+            var text = cell.GetString();
+            if (string.IsNullOrEmpty(text))
+                continue;
+
+            cell.Style.Alignment.WrapText = true;
+            var availablePx = AvailableTextPx(worksheet, cell, mdw);
+            var lines = CountWrappedLines(engine, cell.Style.Font, text, availablePx);
+            var linePx = engine.GetTextHeight(cell.Style.Font, Dpi);
+            // Extra height keeps the last wrapped line visible after the column is narrowed.
+            var heightPt = (lines * linePx + lines) * 72.0 / Dpi + 6;
+            if (heightPt > neededPt)
+                neededPt = heightPt;
+        }
+
+        if (neededPt <= 0)
+            return;
+
+        worksheet.Row(rowNumber).Height = neededPt;
+    }
+
+    /// <summary>A4 printable width in pixels, inside the 0.25 inch side margins.</summary>
+    internal static double PrintablePixels(bool landscape)
+    {
+        var mm = landscape ? 297d : 210d;
+        var inches = mm / 25.4d - 0.25d - 0.25d;
+        // Leave a few pixels so fit-to-width stays at 100% after column-width rounding.
+        return inches * Dpi - 8d;
+    }
+
+    internal static double ColumnPixels(IXLWorksheet worksheet, int lastColumn, int mdw)
+    {
+        var total = 0d;
+        for (var column = 1; column <= lastColumn; column++)
+            total += NoCToPixels(worksheet.Column(column).Width, mdw);
+        return total;
+    }
+
+    private static double MinimumWordPx(
+        IXLWorksheet worksheet,
+        int columnNumber,
+        int lastRow,
+        IXLGraphicEngine engine,
+        int mdw,
+        double currentPx)
+    {
+        var longest = 0d;
+        for (var row = 1; row <= lastRow; row++)
+        {
+            var cell = worksheet.Cell(row, columnNumber);
+            if (!CountsTowardColumnWidth(cell))
+                continue;
+
+            var font = cell.Style.Font;
+            foreach (var line in SplitLines(cell.GetString()))
+            {
+                foreach (var word in SplitWords(line))
+                {
+                    var bare = word.Trim();
+                    if (bare.Length == 0)
+                        continue;
+                    longest = Math.Max(longest, engine.GetTextWidth(bare, font, Dpi));
+                }
+            }
+        }
+
+        if (longest <= 0)
+            return Math.Min(currentPx, mdw * 3);
+
+        // Smallest width that keeps the longest word on one line, including the padding
+        // Excel leaves inside the cell.
+        var needed = Math.Ceiling(longest) + mdw + 6;
+        return Math.Max(needed, mdw * 3);
+    }
+
     private static void WidenColumn(
         IXLWorksheet worksheet,
         int columnNumber,

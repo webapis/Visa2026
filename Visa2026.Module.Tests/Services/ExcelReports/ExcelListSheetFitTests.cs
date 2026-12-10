@@ -100,6 +100,81 @@ public class ExcelListSheetFitTests
         var result = generated.Worksheet(1);
         Assert.True(result.Column(4).Width > 12, $"generated birth column {result.Column(4).Width}");
         Assert.True(result.Row(6).Height > 15, $"generated row height {result.Row(6).Height}");
+        Assert.Equal(XLPaperSize.A4Paper, result.PageSetup.PaperSize);
+        Assert.Equal(0.25, result.PageSetup.Margins.Left, 3);
+        Assert.Equal(0.25, result.PageSetup.Margins.Right, 3);
+    }
+
+    [Fact]
+    public void ApplyPrintFit_narrows_a_wide_list_onto_one_page_and_keeps_a_date_on_one_line()
+    {
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.AddWorksheet("Sanaw");
+        sheet.PageSetup.PageOrientation = XLPageOrientation.Landscape;
+        sheet.PageSetup.PaperSize = XLPaperSize.LetterPaper;
+
+        var headers = new[]
+        {
+            "№", "Familiýasy", "Ady", "Doglan senesi we ýeri", "Jynsy", "Raýatlygy",
+            "Pasport belgisi we möhleti", "Bilimi we okan ýeri", "Bilimine görä hünäri",
+            "Wezipesi", "Milleti we gelip çykyşy", "Türkmenistanda salgysy",
+            "Daşary ýurtdaky salgysy", "Berjak serhet ýakasy",
+        };
+        for (var column = 1; column <= headers.Length; column++)
+        {
+            sheet.Cell(5, column).Value = headers[column - 1];
+            sheet.Cell(5, column).Style.Font.FontName = "Times New Roman";
+            sheet.Cell(5, column).Style.Font.FontSize = 13;
+            sheet.Cell(5, column).Style.Font.Bold = true;
+            sheet.Cell(5, column).Style.Alignment.WrapText = true;
+            sheet.Column(column).Width = column == 1 ? 6 : 28;
+        }
+
+        sheet.Cell(6, 1).Value = "1";
+        sheet.Cell(6, 2).Value = "Aydogan";
+        sheet.Cell(6, 3).Value = "Mehmet";
+        sheet.Cell(6, 4).Value = "27.06.1981\nPakistan\nPakistan Yslam Respublikasy";
+        sheet.Cell(6, 5).Value = "Erkek";
+        sheet.Cell(6, 6).Value = "NOR";
+        sheet.Cell(6, 7).Value = "CFF639170\n28.10.2027";
+        sheet.Cell(6, 12).Value = "Mary welaýatynyň, Mary etraby, Şatlyk Gurbansoltan ýaşaýyş 57 öýi, Ýylgyýan Çalşyk Enerji UÝJ";
+        sheet.Cell(6, 13).Value = "NOR, Sofie Roos Veg 14, 2040 Klafta, Norway";
+        for (var column = 1; column <= headers.Length; column++)
+        {
+            sheet.Cell(6, column).Style.Font.FontName = "Times New Roman";
+            sheet.Cell(6, column).Style.Font.FontSize = 13;
+            sheet.Cell(6, column).Style.Alignment.WrapText = true;
+        }
+
+        sheet.Row(6).Height = 18;
+        ExcelListSheetFit.Apply(sheet);
+        var addressWidth = sheet.Column(12).Width;
+        var heightAfterFit = sheet.Row(6).Height;
+        ExcelListSheetFit.ApplyPrintFit(sheet);
+        Assert.True(sheet.Column(12).Width < addressWidth, $"address column {sheet.Column(12).Width} should be narrower than {addressWidth}");
+        Assert.True(sheet.Row(6).Height >= heightAfterFit, $"row height {sheet.Row(6).Height} should grow to the wrapped lines");
+
+        var engine = DefaultGraphicEngine.Instance.Value;
+        var mdw = Math.Max(1, (int)Math.Round(engine.GetMaxDigitWidth(workbook.Style.Font, 96)));
+        var total = ExcelListSheetFit.ColumnPixels(sheet, headers.Length, mdw);
+        var pagePx = ((297d / 25.4d) - 0.25d - 0.25d) * 96d;
+        Assert.True(
+            total <= pagePx + mdw,
+            $"print width {total}px exceeds one A4 landscape page");
+
+        var columnPx = Math.Truncate(((256d * sheet.Column(4).Width + Math.Truncate(128d / mdw)) / 256d) * mdw);
+        var available = columnPx - mdw - 4;
+        var dateWidth = engine.GetTextWidth("27.06.1981", sheet.Cell(6, 4).Style.Font, 96);
+        Assert.True(dateWidth <= available, $"date {dateWidth}px does not fit in {available}px");
+        Assert.True(sheet.Row(6).Height > 18, $"row height {sheet.Row(6).Height}");
+        Assert.Equal(13, sheet.Cell(6, 4).Style.Font.FontSize);
+        Assert.True(sheet.Cell(6, 12).Style.Alignment.WrapText);
+        Assert.Equal(XLPageOrientation.Landscape, sheet.PageSetup.PageOrientation);
+        Assert.Equal(XLPaperSize.A4Paper, sheet.PageSetup.PaperSize);
+        Assert.Equal(1, sheet.PageSetup.PagesWide);
+        Assert.Equal(0, sheet.PageSetup.PagesTall);
+        Assert.Equal(0.25, sheet.PageSetup.Margins.Left, 3);
+        Assert.Equal(0.25, sheet.PageSetup.Margins.Right, 3);
     }
 
     private sealed class UnusedExtractor : IExcelTemplatePlaceholderExtractor

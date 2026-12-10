@@ -69,6 +69,7 @@ public class ExcelReportGenerator : IExcelReportGenerator
             ExpandPrototypeRow(worksheet, templateRowIndex, template, headerData, items);
 
         ExcelListSheetFit.Apply(worksheet);
+        ExcelListSheetFit.ApplyPrintFit(worksheet);
         workbook.SaveAs(outputStream);
         return Task.CompletedTask;
     }
