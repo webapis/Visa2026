@@ -85,6 +85,54 @@ public class ExcelPreviewPageLayoutTests
         Assert.True(page.Width.Point > page.Height.Point);
     }
 
+    [Fact]
+    public void PersistForLibreOffice_wide_sanaw_sets_a4_fit_width_and_print_area()
+    {
+        var letterWide = WideSanawLetterPaper();
+        var persisted = ExcelPreviewPageLayout.PersistForLibreOffice(letterWide);
+
+        using var workbook = new XLWorkbook(new MemoryStream(persisted));
+        var sheet = workbook.Worksheet(1);
+        Assert.Equal(XLPageOrientation.Landscape, sheet.PageSetup.PageOrientation);
+        Assert.Equal(XLPaperSize.A4Paper, sheet.PageSetup.PaperSize);
+        Assert.Equal(1, sheet.PageSetup.PagesWide);
+        Assert.Equal(0, sheet.PageSetup.PagesTall);
+        Assert.False(sheet.PageSetup.CenterHorizontally);
+        Assert.False(sheet.PageSetup.CenterVertically);
+        Assert.Equal(0.25, sheet.PageSetup.Margins.Left, 3);
+        Assert.Equal(0.25, sheet.PageSetup.Margins.Right, 3);
+        Assert.NotEmpty(sheet.PageSetup.PrintAreas);
+        var printArea = sheet.PageSetup.PrintAreas.First().RangeAddress;
+        Assert.Equal(1, printArea.FirstAddress.RowNumber);
+        Assert.Equal(1, printArea.FirstAddress.ColumnNumber);
+        Assert.Equal(2, printArea.LastAddress.RowNumber);
+        Assert.Equal(11, printArea.LastAddress.ColumnNumber);
+    }
+
+    private static byte[] WideSanawLetterPaper()
+    {
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.AddWorksheet("Sanaw");
+        for (var i = 1; i <= 11; i++)
+        {
+            sheet.Cell(1, i).Value = "H" + i;
+            sheet.Cell(2, i).Value = "x";
+            sheet.Column(i).Width = 14;
+        }
+
+        sheet.PageSetup.PageOrientation = XLPageOrientation.Landscape;
+        sheet.PageSetup.PaperSize = XLPaperSize.LetterPaper;
+        sheet.PageSetup.FitToPages(1, 1);
+        sheet.PageSetup.CenterHorizontally = true;
+        sheet.PageSetup.CenterVertically = true;
+        sheet.PageSetup.Margins.Left = 1;
+        sheet.PageSetup.Margins.Right = 1;
+
+        using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        return stream.ToArray();
+    }
+
     private static byte[] WideSanawXlsx()
     {
         using var workbook = new XLWorkbook();

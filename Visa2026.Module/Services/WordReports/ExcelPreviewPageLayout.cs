@@ -113,4 +113,74 @@ public static class ExcelPreviewPageLayout
             return content;
         }
     }
+
+    /// <summary>
+    /// LibreOffice (Docker Preview fallback) reads ClosedXML page setup more reliably than
+    /// DevExpress Spreadsheet save alone. Same idea as Report Dashboard Excel print layout:
+    /// A4, fit width once, unlimited height, used-range print area, narrow side margins.
+    /// Column widths and row heights stay as in the workbook.
+    /// </summary>
+    public static byte[] PersistForLibreOffice(byte[] content)
+    {
+        if (content == null || content.Length == 0)
+            return content ?? Array.Empty<byte>();
+
+        try
+        {
+            using var input = new MemoryStream(content, writable: false);
+            using var workbook = new XLWorkbook(input);
+            var sheet = workbook.Worksheets.FirstOrDefault();
+            if (sheet == null)
+                return content;
+
+            ApplyLibreOfficePrintLayout(sheet);
+
+            using var output = new MemoryStream();
+            workbook.SaveAs(output);
+            return output.ToArray();
+        }
+        catch (Exception)
+        {
+            return content;
+        }
+    }
+
+    internal static void ApplyLibreOfficePrintLayout(IXLWorksheet sheet)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+
+        var used = sheet.RangeUsed();
+        var columns = used?.ColumnCount() ?? 0;
+        var width = 0d;
+        if (used != null)
+        {
+            for (var column = used.FirstColumn().ColumnNumber(); column <= used.LastColumn().ColumnNumber(); column++)
+                width += sheet.Column(column).Width;
+
+            sheet.PageSetup.PrintAreas.Clear();
+            sheet.PageSetup.PrintAreas.Add(used.RangeAddress.ToString());
+        }
+
+        var landscape = ShouldUseLandscape(
+            sheet.PageSetup.PageOrientation == XLPageOrientation.Landscape,
+            columns,
+            width);
+
+        sheet.PageSetup.PageOrientation = landscape
+            ? XLPageOrientation.Landscape
+            : XLPageOrientation.Portrait;
+        sheet.PageSetup.PaperSize = XLPaperSize.A4Paper;
+        // Explicit 1×0 — LibreOffice often treats bare fitToPage as fit width and height.
+        sheet.PageSetup.FitToPages(1, 0);
+        sheet.PageSetup.CenterHorizontally = false;
+        sheet.PageSetup.CenterVertically = false;
+        // Excel Narrow left/right (0.25 in / 0.64 cm); keep top/bottom unless empty.
+        sheet.PageSetup.Margins.Left = 0.25;
+        sheet.PageSetup.Margins.Right = 0.25;
+        if (sheet.PageSetup.Margins.Top <= 0)
+            sheet.PageSetup.Margins.Top = 0.75;
+        if (sheet.PageSetup.Margins.Bottom <= 0)
+            sheet.PageSetup.Margins.Bottom = 0.75;
+        sheet.SheetView.View = XLSheetViewOptions.PageBreakPreview;
+    }
 }

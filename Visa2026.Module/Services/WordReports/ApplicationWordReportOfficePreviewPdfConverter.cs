@@ -119,6 +119,8 @@ public sealed class ApplicationWordReportOfficePreviewPdfConverter
     {
         var prepared = SavePreparedExcel(officeContent) ?? officeContent;
         prepared = ExcelPreviewEvaluationNotice.RemoveInjectedSheet(prepared);
+        // ClosedXML A4 + FitToPages(1,0) + print area — LibreOffice ignores DevExpress-only setup.
+        prepared = ExcelPreviewPageLayout.PersistForLibreOffice(prepared);
         return LibreOfficePreviewPdfConverter.TryConvertToPdf(
             prepared,
             AlignDownloadFileName(fileName, prepared));

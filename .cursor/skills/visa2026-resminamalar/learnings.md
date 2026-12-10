@@ -1,4 +1,13 @@
 
+### 2026-12-10 — Excel Preview tiny table on Docker (LibreOffice print setup)
+
+- **Symptom**: Resminamalar Excel Görmek on `.26` showed a small floating table with large white margins. The downloaded `.xlsx` looked correct in desktop Excel. Report Dashboard Excel Preview on the same host looked fine.
+- **Root cause**: Docker Preview falls back to LibreOffice when Office File API would stamp evaluation. DevExpress `SavePreparedExcel` print options were not always what LibreOffice reads (`fitToPage` without explicit `FitToPages(1,0)`, Letter paper, centering). Dashboard workbooks already get ClosedXML `ReportDashboardExcelPrintLayout` before convert.
+- **Fix**: `ExcelPreviewPageLayout.PersistForLibreOffice` — A4, landscape when wide, `FitToPages(1,0)`, used-range print area, narrow side margins, no center — applied in `TryLibreOfficePreparedExcel` before `soffice`.
+- **Officer**: Redeploy Module/image to `.26`, hard-refresh, Preview the same catalog Excel again. Table should span page width like Dashboard. Download `.xlsx` unchanged. Compare the same template version (v1 vs v5 are different files).
+- **Prevent**: Do not send LibreOffice a workbook that only has DevExpress in-memory print options. Keep column widths from the officer file.
+- **Cross-skill**: —
+
 ### 2026-11-28 — Preview ignored bold saved by Sync
 
 - **Need**: After Sync, Preview of yüztutma-energetika still showed the opening line in regular weight. The Word file had **Türkmenistanyň** bold.
