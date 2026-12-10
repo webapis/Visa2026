@@ -471,4 +471,44 @@ public class ApplicationProfileConfigurationResolverTests
         app.ApplicationType = new ApplicationType { ShowCurrentWorkDuty = true };
         Assert.True(ApplicationProfileConfigurationResolver.ShowCurrentWorkDuty(app));
     }
+
+    [Fact]
+    public void ShowCurrentWorkDuty_CancellationHidesPurposeOfArrival()
+    {
+        var app = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile
+            {
+                Code = "cancel_visa_wp",
+                ActionFamily = ApplicationProfileActionFamily.Cancellation,
+                RequirePersonPosition = true,
+                CancelWorkPermits = true,
+            },
+        };
+        Assert.False(ApplicationProfileConfigurationResolver.ShowCurrentWorkDuty(app));
+        Assert.False(ApplicationProfileConfigurationResolver.IsWorkPermitStyleForWorkDuty(app.ApplicationProfile));
+
+        app.ApplicationProfile.ActionFamily = ApplicationProfileActionFamily.Issuance;
+        app.ApplicationProfile.Code = "get_invitation_wp";
+        app.ApplicationProfile.ProduceWorkPermit = true;
+        Assert.True(ApplicationProfileConfigurationResolver.ShowCurrentWorkDuty(app));
+    }
+
+    [Fact]
+    public void ShowCurrentAddressOfResidence_HiddenWhenCancellationPersonAddressIsOff()
+    {
+        var app = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile
+            {
+                ActionFamily = ApplicationProfileActionFamily.Cancellation,
+                RequireAddress1 = false,
+                RequireAddress2 = false,
+#pragma warning disable CS0618
+                RequirePersonAddressOfResidence = false,
+#pragma warning restore CS0618
+            },
+        };
+        Assert.False(ApplicationProfileConfigurationResolver.ShowCurrentAddressOfResidence(app));
+    }
 }

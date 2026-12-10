@@ -68,6 +68,7 @@ public class ExcelReportGenerator : IExcelReportGenerator
         foreach (var templateRowIndex in prototypeRows.OrderByDescending(static r => r))
             ExpandPrototypeRow(worksheet, templateRowIndex, template, headerData, items);
 
+        ExcelListSheetFit.Apply(worksheet);
         workbook.SaveAs(outputStream);
         return Task.CompletedTask;
     }

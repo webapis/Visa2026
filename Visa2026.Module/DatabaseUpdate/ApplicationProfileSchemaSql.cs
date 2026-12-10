@@ -779,6 +779,14 @@ public static class ApplicationProfileSchemaSql
           AND (COALESCE("RequireAddress1", false) = true OR COALESCE("RequireAddress2", false) = true);
         """;
 
+    /// <summary>Cancellation templates do not show Linked person Address. ActionFamily 1 = Cancellation.</summary>
+    internal const string ClearCancellationPersonAddressPostgres = """
+        UPDATE "ApplicationProfiles"
+        SET "RequirePersonAddressOfResidence" = false
+        WHERE "ActionFamily" = 1
+          AND COALESCE("RequirePersonAddressOfResidence", false) = true;
+        """;
+
     internal const string EnsureInstanceAddress1IdPostgres =
         """ALTER TABLE "ApplicationProfileInstances" ADD COLUMN IF NOT EXISTS "Address1Id" uuid NULL;""";
 
@@ -1082,6 +1090,7 @@ public static class ApplicationProfileSchemaSql
         EnsureRequireAddress2Postgres,
         BackfillRequireAddressFlagsFromLegacyPostgres,
         ClearCancellationRequireAddressPostgres,
+        ClearCancellationPersonAddressPostgres,
         EnsureInstanceAddress1IdPostgres,
         EnsureInstanceAddress2IdPostgres,
         EnsureInstanceAddress1DefaultTextPostgres,
@@ -1426,6 +1435,11 @@ public static class ApplicationProfileSchemaSql
                 RequireAddress2 = 0
             WHERE ActionFamily = 1
               AND (COALESCE(RequireAddress1, 0) = 1 OR COALESCE(RequireAddress2, 0) = 1);
+
+            UPDATE dbo.ApplicationProfiles
+            SET RequirePersonAddressOfResidence = 0
+            WHERE ActionFamily = 1
+              AND COALESCE(RequirePersonAddressOfResidence, 0) = 1;
         END
 
         IF OBJECT_ID(N'dbo.ApplicationProfileInstances', N'U') IS NOT NULL

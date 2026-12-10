@@ -1,3 +1,11 @@
+## 2026-12-09 — Cancellation linked person hides Address and Gelmeginiň maksady
+
+- **Need**: Ýatyrmak linked records still showed Address and Gelmeginiň maksady (Wiza we Iş Rugsatnamany Ýatyrmak). Officers do not fill those on a cancellation.
+- **Fix**: Calik JSON sets `RequirePersonAddressOfResidence` false on every Cancellation row. Host-start SQL clears that flag where `ActionFamily` is Cancellation. Work duty stays off for Cancellation even when Position is required and the profile cancels a work permit. Case summary Purpose stays required. Position stays on the linked person.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open Wiza we Iş Rugsatnamany Ýatyrmak and a linked person. Passport, Position, Visa, and Work permit stay. Address and Gelmeginiň maksady are gone. The case can still ask for Purpose.
+- **Prevent**: Do not set `RequirePersonAddressOfResidence` true on a Cancellation row. Do not show Work duty because `CancelWorkPermits` is true.
+- **Verify**: Catalog, resolver, last-count, and address-slot tests passed (57, session cxladdr2). Not re-opened on the running localhost host.
+
 ## 2026-12-09 — Waiting work-permit row opens the item
 
 - **Need**: People waiting to be added to a saved work permit had an Add button. The officer should not have to find that button. Clicking the person row should open the item.

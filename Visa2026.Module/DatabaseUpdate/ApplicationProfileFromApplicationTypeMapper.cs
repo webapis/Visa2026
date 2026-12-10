@@ -166,9 +166,10 @@ public static class ApplicationProfileFromApplicationTypeMapper
             && ApplicationProfileEducationPolicy.AllowsPersonEducation(profile);
         profile.RequirePersonPosition = true;
         var caklykAlmak = ApplicationProfileInvitationAddressPolicy.IsCaklykAlmakType(type);
-        // Change invitation does not collect stay or person address of residence.
+        // Change invitation and cancellation do not collect a linked-person address.
         profile.RequirePersonAddressOfResidence =
-            !ApplicationProfileInvitationAddressPolicy.IsChangeInvitationType(type);
+            profile.ActionFamily != ApplicationProfileActionFamily.Cancellation
+            && !ApplicationProfileInvitationAddressPolicy.IsChangeInvitationType(type);
         if (ApplicationProfileInvitationAddressPolicy.CollectsInvitationStayType(type))
         {
             // Stay used to be Invitation region/city/place; officers now use Address 1/2.

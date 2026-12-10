@@ -532,7 +532,8 @@ public static class ApplicationProfileConfigurationResolver
 
     /// <summary>
     /// Work duty (Gelmeginiň maksady) tile / auto-link. Requires Position on the profile and a
-    /// work-permit-style profile (produce/cancel WP or WP-related code). Type fallback:
+    /// work-permit-style profile (produce WP, work location, or a non-cancellation WP code).
+    /// Cancellation templates keep Position and hide this row. Type fallback:
     /// <see cref="ApplicationType.ShowCurrentWorkDuty"/>.
     /// </summary>
     public static bool ShowCurrentWorkDuty(ApplicationProfileInstance? application)
@@ -545,26 +546,29 @@ public static class ApplicationProfileConfigurationResolver
 
     /// <summary>
     /// Profiles that should show/link <see cref="WorkDuty"/> when Position is required.
+    /// Cancellation profiles do not, even when they cancel a work permit.
     /// </summary>
     public static bool IsWorkPermitStyleForWorkDuty(ApplicationProfile? profile)
     {
         if (profile == null)
             return false;
 
+        if (profile.ActionFamily == ApplicationProfileActionFamily.Cancellation)
+            return false;
+
+        var code = profile.Code ?? string.Empty;
+        if (code.StartsWith("cancel_", StringComparison.OrdinalIgnoreCase))
+            return false;
+
         if (profile.ProduceWorkPermit || profile.CancelWorkPermits || profile.ProduceWorkLocation)
             return true;
 
-        var code = profile.Code ?? string.Empty;
         return code.Contains("workpermit", StringComparison.OrdinalIgnoreCase)
             || code.Contains("invitation_wp", StringComparison.OrdinalIgnoreCase)
             || code.Contains("according_to_wp", StringComparison.OrdinalIgnoreCase)
             || code.Contains("visa_wp", StringComparison.OrdinalIgnoreCase)
             || code.Equals("extend_visa_wp", StringComparison.OrdinalIgnoreCase)
             || code.Equals("get_invitation_wp", StringComparison.OrdinalIgnoreCase)
-            || code.Equals("cancel_invitation_wp", StringComparison.OrdinalIgnoreCase)
-            || code.Equals("cancel_visa_wp", StringComparison.OrdinalIgnoreCase)
-            || code.Equals("cancel_visa_wp_ext", StringComparison.OrdinalIgnoreCase)
-            || code.Equals("cancel_workpermit", StringComparison.OrdinalIgnoreCase)
             || code.Equals("change_workpermit", StringComparison.OrdinalIgnoreCase);
     }
 

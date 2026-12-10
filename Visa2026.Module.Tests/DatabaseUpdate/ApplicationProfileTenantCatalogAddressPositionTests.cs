@@ -26,8 +26,13 @@ public class ApplicationProfileTenantCatalogAddressPositionTests
             var isCancellation = string.Equals(row.ActionFamily, "Cancellation", StringComparison.OrdinalIgnoreCase);
             if (isChangeInvitation || isCancellation)
                 Assert.False(row.RequireAddress1, row.Code);
+            if (isCancellation)
+                Assert.False(row.RequirePersonAddressOfResidence, row.Code);
 
             ApplicationProfileCalikPersonLastCountSeeds.Apply(row);
+
+            if (isCancellation)
+                Assert.False(row.RequirePersonAddressOfResidence, row.Code);
 
             var collectsStay = ApplicationProfileInvitationAddressPolicy.CollectsInvitationStay(
                 row.ProfileCatalogKey, row.Code);
@@ -62,5 +67,15 @@ public class ApplicationProfileTenantCatalogAddressPositionTests
         Assert.False(changeInvitation.RequireInvitationPlace);
 #pragma warning restore CS0618
         Assert.True(changeInvitation.RequirePersonPosition);
+
+        var cancellation = new ApplicationProfile();
+        ApplicationProfileFromApplicationTypeMapper.Apply(
+            cancellation,
+            new ApplicationType { Name = "App_Cancel_Visa", ShowVisaIsCancelled = true });
+        Assert.Equal(ApplicationProfileActionFamily.Cancellation, cancellation.ActionFamily);
+#pragma warning disable CS0618
+        Assert.False(cancellation.RequirePersonAddressOfResidence);
+#pragma warning restore CS0618
+        Assert.True(cancellation.RequirePersonPosition);
     }
 }
