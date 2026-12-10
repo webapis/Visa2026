@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
+using System.Xml.Linq;
 using ClosedXML.Excel;
 using DevExpress.Drawing.Printing;
 using DevExpress.Spreadsheet;
@@ -112,6 +115,125 @@ public static class ExcelPreviewPageLayout
         {
             return content;
         }
+    }
+
+    /// <summary>
+    /// Linux DevExpress save writes the default height onto rows that Excel left automatic.
+    /// LibreOffice then keeps that short height and clips wrapped text. Put those rows back
+    /// to automatic height, matching the workbook that was generated.
+    /// </summary>
+    public static byte[] RestoreAutomaticRowHeights(byte[] original, byte[] prepared)
+    {
+        if (original == null || original.Length == 0 || prepared == null || prepared.Length == 0)
+            return prepared ?? Array.Empty<byte>();
+
+        try
+        {
+            var automatic = ReadRowsWithoutStoredHeight(original);
+            if (automatic.Count == 0)
+                return prepared;
+
+            using var input = new MemoryStream(prepared, writable: false);
+            using var copy = new MemoryStream();
+            input.CopyTo(copy);
+            copy.Position = 0;
+
+            using (var zip = new ZipArchive(copy, ZipArchiveMode.Update, leaveOpen: true))
+            {
+                var sheetPath = FirstWorksheetPath(zip);
+                var entry = sheetPath == null ? null : zip.GetEntry(sheetPath);
+                if (entry == null)
+                    return prepared;
+
+                XDocument document;
+                using (var stream = entry.Open())
+                    document = XDocument.Load(stream);
+
+                var changed = false;
+                foreach (var row in document.Descendants().Where(node => node.Name.LocalName == "row"))
+                {
+                    var numberText = (string?)row.Attribute("r");
+                    if (!int.TryParse(numberText, out var number) || !automatic.Contains(number))
+                        continue;
+
+                    var height = row.Attribute("ht");
+                    var custom = row.Attribute("customHeight");
+                    if (height == null && custom == null)
+                        continue;
+
+                    height?.Remove();
+                    custom?.Remove();
+                    changed = true;
+                }
+
+                if (!changed)
+                    return prepared;
+
+                var fullName = entry.FullName;
+                entry.Delete();
+                var replacement = zip.CreateEntry(fullName);
+                using var output = replacement.Open();
+                document.Save(output);
+            }
+
+            return copy.ToArray();
+        }
+        catch (Exception)
+        {
+            return prepared;
+        }
+    }
+
+    private static HashSet<int> ReadRowsWithoutStoredHeight(byte[] xlsx)
+    {
+        var rows = new HashSet<int>();
+        using var zip = new ZipArchive(new MemoryStream(xlsx, writable: false), ZipArchiveMode.Read);
+        var sheetPath = FirstWorksheetPath(zip);
+        var entry = sheetPath == null ? null : zip.GetEntry(sheetPath);
+        if (entry == null)
+            return rows;
+
+        using var stream = entry.Open();
+        var document = XDocument.Load(stream);
+        foreach (var row in document.Descendants().Where(node => node.Name.LocalName == "row"))
+        {
+            if (row.Attribute("ht") != null)
+                continue;
+            if (int.TryParse((string?)row.Attribute("r"), out var number))
+                rows.Add(number);
+        }
+
+        return rows;
+    }
+
+    private static string? FirstWorksheetPath(ZipArchive zip)
+    {
+        var workbook = zip.GetEntry("xl/workbook.xml");
+        var rels = zip.GetEntry("xl/_rels/workbook.xml.rels");
+        if (workbook == null || rels == null)
+            return zip.GetEntry("xl/worksheets/sheet1.xml") == null ? null : "xl/worksheets/sheet1.xml";
+
+        XDocument workbookXml;
+        using (var stream = workbook.Open())
+            workbookXml = XDocument.Load(stream);
+
+        var sheet = workbookXml.Descendants().FirstOrDefault(node => node.Name.LocalName == "sheet");
+        var relationId = sheet?.Attributes().FirstOrDefault(attribute => attribute.Name.LocalName == "id")?.Value;
+        if (string.IsNullOrWhiteSpace(relationId))
+            return null;
+
+        XDocument relsXml;
+        using (var stream = rels.Open())
+            relsXml = XDocument.Load(stream);
+
+        var target = relsXml.Descendants()
+            .FirstOrDefault(node => node.Name.LocalName == "Relationship" && (string?)node.Attribute("Id") == relationId)
+            ?.Attribute("Target")?.Value;
+        if (string.IsNullOrWhiteSpace(target))
+            return null;
+
+        target = target.Replace('\\', '/').TrimStart('/');
+        return target.StartsWith("xl/", StringComparison.OrdinalIgnoreCase) ? target : "xl/" + target;
     }
 
     /// <summary>

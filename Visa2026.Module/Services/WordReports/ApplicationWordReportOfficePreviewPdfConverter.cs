@@ -110,6 +110,9 @@ public sealed class ApplicationWordReportOfficePreviewPdfConverter
     {
         var prepared = SavePreparedExcel(officeContent) ?? officeContent;
         prepared = ExcelPreviewEvaluationNotice.RemoveInjectedSheet(prepared);
+        // Linux DevExpress save pins automatic rows to the default height. Restore those
+        // rows so LibreOffice can grow them to the wrapped text.
+        prepared = ExcelPreviewPageLayout.RestoreAutomaticRowHeights(officeContent, prepared);
         // ClosedXML A4 + FitToPages(1,0) + print area — LibreOffice ignores DevExpress-only setup.
         prepared = ExcelPreviewPageLayout.PersistForLibreOffice(prepared);
         return LibreOfficePreviewPdfConverter.TryConvertToPdf(

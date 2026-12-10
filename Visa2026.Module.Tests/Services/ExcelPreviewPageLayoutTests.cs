@@ -86,6 +86,51 @@ public class ExcelPreviewPageLayoutTests
     }
 
     [Fact]
+    public void RestoreAutomaticRowHeights_clears_a_default_height_stamped_on_an_automatic_row()
+    {
+        byte[] original;
+        using (var workbook = new XLWorkbook())
+        {
+            var sheet = workbook.AddWorksheet("Sanaw");
+            sheet.Cell(1, 1).Value = "Heading";
+            sheet.Row(1).Height = 28;
+            sheet.Cell(2, 1).Value = "A wrapped line that needs more than the default row height";
+            using var stream = new MemoryStream();
+            workbook.SaveAs(stream);
+            original = stream.ToArray();
+        }
+
+        byte[] stamped;
+        using (var workbook = new XLWorkbook(new MemoryStream(original)))
+        {
+            workbook.Worksheet(1).Row(2).Height = 15;
+            using var stream = new MemoryStream();
+            workbook.SaveAs(stream);
+            stamped = stream.ToArray();
+        }
+
+        var restored = ExcelPreviewPageLayout.RestoreAutomaticRowHeights(original, stamped);
+        var persisted = ExcelPreviewPageLayout.PersistForLibreOffice(restored);
+
+        using var check = new XLWorkbook(new MemoryStream(persisted));
+        Assert.Equal(28, check.Worksheet(1).Row(1).Height, 1);
+        Assert.False(RowHasStoredHeight(persisted, 2), "An automatic row must stay automatic after preview preparation.");
+        Assert.True(RowHasStoredHeight(persisted, 1), "A row with its own height must keep that height.");
+    }
+
+    private static bool RowHasStoredHeight(byte[] xlsx, int rowNumber)
+    {
+        using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(xlsx), System.IO.Compression.ZipArchiveMode.Read);
+        var entry = zip.GetEntry("xl/worksheets/sheet1.xml");
+        Assert.NotNull(entry);
+        using var reader = new StreamReader(entry!.Open());
+        var xml = reader.ReadToEnd();
+        var match = System.Text.RegularExpressions.Regex.Match(xml, "<(?:\\w+:)?row r=\"" + rowNumber + "\"[^>]*>");
+        Assert.True(match.Success, "Row " + rowNumber + " is missing.");
+        return match.Value.Contains("customHeight", StringComparison.Ordinal) || match.Value.Contains(" ht=", StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void PersistForLibreOffice_wide_sanaw_sets_a4_fit_width_and_print_area()
     {
         var letterWide = WideSanawLetterPaper();
