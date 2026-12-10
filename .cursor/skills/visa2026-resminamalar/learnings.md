@@ -1,4 +1,13 @@
 
+### 2026-12-10 — Excel Preview rows collapse on Linux after LibreOffice 26.8.3
+
+- **Symptom**: After the production image moved from LibreOffice 7.3.7.2 to 26.8.3.1, Dasary ýurt raýatlarynyň sanawy Preview on `10.100.128.26` still crushed the list. The first data row stayed readable and the rows under it overlapped. The downloaded `.xlsx` opened in Excel with the wrapped rows intact. Local F5 Preview of the same list stayed readable.
+- **Root cause**: Ubuntu jammy `libreoffice-calc-nogui` is 7.3 and draws Excel rows differently from LibreOffice 26.8.3 on the local PC. Matching the version is not enough. Before `soffice`, Preview saves the sheet through DevExpress. On Linux that save writes height 15 onto rows that the generated workbook left automatic. LibreOffice then keeps that short height, so wrapped text overlaps. Windows DevExpress leaves those rows automatic, so local Preview can grow them.
+- **Fix**: `docker/Dockerfile.runtime-base` installs Document Foundation LibreOffice 26.8.3 (`LibreOffice_26.8.3_Linux_x86-64_deb.tar.gz`, SHA-256 `e7cd3538e85818ff9dd9bb65386769fde927011242aace5a144989f4000dcabf`) under `/opt/libreoffice26.8`. The image also installs `libx11-xcb1`, `libxcb1`, `libxcb-shm0`, `libxcb-render0`, `libxt6`, `libcairo2`, and `libdbus-glib-1-2`. `visa2026-entrypoint.sh` puts `/opt/libreoffice26.8/program` on `LD_LIBRARY_PATH`. Excel Preview uses LibreOffice whenever `soffice` is installed, including local F5 (`ConvertExcelPreferringLibreOffice`). `ExcelPreviewPageLayout.RestoreAutomaticRowHeights` removes the stamped height from rows that had no stored height in the generated workbook, after the DevExpress save and before `PersistForLibreOffice`. Commit `aad471d5`.
+- **Officer**: After the image with that commit is deployed, hard-refresh and open the same sanaw Preview. Each data row shows its wrapped lines, the table uses the page width, and the signatory stays below the table. Download Excel is unchanged.
+- **Prevent**: Do not install Ubuntu's LibreOffice 7.3 for this preview. A runtime-base change rebuilds `webapia/visa2026-runtime-base:v1`; a normal app publish keeps the previous base. If `soffice --version` fails during the image build, read the missing-library line. The later Times New Roman check runs only because that start failed. Do not leave Linux DevExpress default row heights on rows the workbook left automatic.
+- **Cross-skill**: setup-docker-engine
+
 ### 2026-12-10 — Excel Preview tiny table on Docker (LibreOffice print setup)
 
 - **Symptom**: Resminamalar Excel Görmek on `.26` showed a small floating table with large white margins. The downloaded `.xlsx` looked correct in desktop Excel. Report Dashboard Excel Preview on the same host looked fine.
