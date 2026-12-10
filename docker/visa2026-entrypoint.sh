@@ -23,11 +23,13 @@ fi
 chown -R app:app /home/app/.config || true
 export DevExpress_LicensePath="${DX_LICENSE_FILE}"
 
-# LibreOffice headless (Resminamalar Preview fallback) needs its program dir on LD_LIBRARY_PATH.
-LO_PROGRAM="/usr/lib/libreoffice/program"
-if [ -d "${LO_PROGRAM}" ]; then
-  export LD_LIBRARY_PATH="${LO_PROGRAM}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
-fi
+# LibreOffice headless (Resminamalar Preview) needs its program dir on LD_LIBRARY_PATH.
+# 26.8.3 from Document Foundation lives under /opt. The jammy package used /usr/lib.
+for LO_PROGRAM in /opt/libreoffice26.8/program /usr/lib/libreoffice/program; do
+  if [ -d "${LO_PROGRAM}" ]; then
+    export LD_LIBRARY_PATH="${LO_PROGRAM}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+  fi
+done
 
 # Forward CLI args (e.g. docker compose run app -- --updateDatabase --forceUpdate --silent).
 # Without this, one-off updater runs start the full web host and never exit.

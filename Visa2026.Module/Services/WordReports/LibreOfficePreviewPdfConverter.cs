@@ -6,8 +6,8 @@ using System.Linq;
 namespace Visa2026.Module.Services.WordReports;
 
 /// <summary>
-/// Word/Excel → PDF via LibreOffice headless (MPL-2.0). Used for Resminamalar Preview
-/// when DevExpress Office File API would stamp an evaluation banner. Not XAF.
+/// Word/Excel → PDF via LibreOffice headless (MPL-2.0). Resminamalar Preview uses this
+/// on Docker and on a local PC when soffice is installed. Not XAF.
 /// </summary>
 internal static class LibreOfficePreviewPdfConverter
 {
@@ -86,6 +86,20 @@ internal static class LibreOfficePreviewPdfConverter
         var configured = Environment.GetEnvironmentVariable("VISA2026_SOFFICE");
         if (!string.IsNullOrWhiteSpace(configured) && File.Exists(configured))
             return configured;
+
+        foreach (var root in new[]
+        {
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+        })
+        {
+            if (string.IsNullOrWhiteSpace(root))
+                continue;
+
+            var windowsExe = Path.Combine(root, "LibreOffice", "program", "soffice.exe");
+            if (File.Exists(windowsExe))
+                return windowsExe;
+        }
 
         foreach (var candidate in new[]
         {

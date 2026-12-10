@@ -26,14 +26,14 @@ public sealed class ApplicationWordReportOfficePreviewPdfConverter
         // Nested catalog filename bugs used to label Excel bytes as .docx. ZIP parts win over
         // the extension so Preview still uses Spreadsheet ExportToPdf.
         if (LooksLikeOpenXmlExcel(officeContent))
-            return ConvertExcelMatchingWorkstation(officeContent, fileName);
+            return ConvertExcelPreferringLibreOffice(officeContent, fileName);
         if (LooksLikeOpenXmlWord(officeContent))
             return ConvertPreferringLibreOffice(officeContent, fileName, ConvertWordToPdf);
 
         return Path.GetExtension(fileName).ToLowerInvariant() switch
         {
             ".docx" => ConvertPreferringLibreOffice(officeContent, fileName, ConvertWordToPdf),
-            ".xlsx" or ".xlsm" => ConvertExcelMatchingWorkstation(officeContent, fileName),
+            ".xlsx" or ".xlsm" => ConvertExcelPreferringLibreOffice(officeContent, fileName),
             _ => null
         };
     }
@@ -91,20 +91,11 @@ public sealed class ApplicationWordReportOfficePreviewPdfConverter
     }
 
     /// <summary>
-    /// Same Excel PDF as a workstation when Office File API is licensed: DevExpress clears the print
-    /// area, prints the used range, and fits the page. When that export would paint the red evaluation
-    /// line, LibreOffice converts the prepared sheet instead. The line is vector art, so a text search
-    /// of the PDF does not see it.
+    /// Excel preview uses LibreOffice wherever <c>soffice</c> is installed, including local F5,
+    /// so the PDF matches Docker. DevExpress Spreadsheet is the fallback when LibreOffice is absent.
     /// </summary>
-    private static byte[]? ConvertExcelMatchingWorkstation(byte[] officeContent, string fileName)
+    private static byte[]? ConvertExcelPreferringLibreOffice(byte[] officeContent, string fileName)
     {
-        if (!ExcelPreviewEvaluationNotice.WouldStampExcelPdf())
-        {
-            var fromOfficeFileApi = ConvertExcelToPdf(officeContent);
-            if (IsCleanPreviewPdf(fromOfficeFileApi))
-                return fromOfficeFileApi;
-        }
-
         if (LibreOfficePreviewPdfConverter.IsAvailable())
         {
             var fromLibreOffice = TryLibreOfficePreparedExcel(officeContent, fileName);

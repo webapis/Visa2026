@@ -1,4 +1,6 @@
-# Pre-baked runtime for Visa2026 app images: jammy + GDI+/fonts + LibreOffice.
+# Pre-baked runtime for Visa2026 app images: jammy + GDI+/fonts + LibreOffice 26.8.3.
+# LibreOffice is the Document Foundation Linux build, the same release as a
+# Windows 26.8.3 install. Ubuntu jammy's package is 7.3 and crushes Excel rows.
 # Built rarely (path filter / workflow_dispatch). App Dockerfile FROMs this so
 # routine Hub publishes skip the long apt install.
 #
@@ -36,11 +38,19 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     libx11-6 \
     libxext6 \
     libxrender1 \
+    libxinerama1 \
+    libxrandr2 \
+    libsm6 \
+    libice6 \
+    libdbus-1-3 \
+    libxslt1.1 \
+    libcups2 \
+    libnss3 \
+    libnspr4 \
+    libxml2 \
     cabextract \
     wget \
     fonts-liberation \
-    libreoffice-writer-nogui \
-    libreoffice-calc-nogui \
     && ln -sf /usr/lib/x86_64-linux-gnu/libgdiplus.so /usr/lib/libgdiplus.so \
     && mkdir -p /usr/share/fonts/truetype/msttcorefonts \
     && if find /tmp/bundled-msttcore -maxdepth 1 \( -name '*.ttf' -o -name '*.TTF' -o -name '*.ttc' -o -name '*.TTC' \) 2>/dev/null | grep -q .; then \
@@ -53,8 +63,18 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
          && rm -f /tmp/times32.exe; \
        fi \
     && rm -rf /tmp/bundled-msttcore \
+    && wget -q -O /tmp/lo.tar.gz "https://download.documentfoundation.org/libreoffice/stable/26.8.3/deb/x86_64/LibreOffice_26.8.3_Linux_x86-64_deb.tar.gz" \
+    && echo "e7cd3538e85818ff9dd9bb65386769fde927011242aace5a144989f4000dcabf  /tmp/lo.tar.gz" | sha256sum -c - \
+    && mkdir -p /tmp/lo \
+    && tar -xzf /tmp/lo.tar.gz -C /tmp/lo \
+    && find /tmp/lo -name '*debian-menus*.deb' -delete \
+    && (dpkg -i /tmp/lo/*/DEBS/*.deb || apt-get install -y -f --no-install-recommends) \
+    && ln -sfn /opt/libreoffice26.8/program/soffice /usr/local/bin/soffice \
+    && ln -sfn /opt/libreoffice26.8/program/soffice /usr/bin/soffice \
+    && soffice --version | grep -q 'LibreOffice 26\.8\.3' \
+    && rm -rf /tmp/lo /tmp/lo.tar.gz \
     && fc-cache -f \
     && apt-get purge -y --auto-remove wget cabextract \
     && apt-get clean && rm -rf /var/lib/apt/lists/* \
     && fc-list | grep -qi "times new roman" \
-    || (echo "FATAL: Times New Roman is required. Add licensed fonts under docker/fonts/msttcore/ or fix network so times32.exe download completes." && exit 1)
+    || (echo "FATAL: Times New Roman and LibreOffice 26.8.3 are required. Add licensed fonts under docker/fonts/msttcore/ or fix the LibreOffice download." && exit 1)
