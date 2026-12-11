@@ -17,6 +17,44 @@ internal static class ExcelListSheetFit
 
     private const double Dpi = 96;
 
+    /// <summary>
+    /// Table text and the rows above the table print at 11 pt. Cells already at the
+    /// 18 pt footer size stay 18 pt. Bold and alignment stay as they are.
+    /// </summary>
+    internal static void ApplyListFontSizes(IXLWorksheet worksheet)
+    {
+        ArgumentNullException.ThrowIfNull(worksheet);
+        var used = worksheet.RangeUsed();
+        if (used == null)
+            return;
+
+        foreach (var cell in used.Cells())
+        {
+            cell.Style.Font.FontName = "Times New Roman";
+            if (cell.Style.Font.FontSize >= 17.5)
+            {
+                cell.Style.Font.FontSize = 18;
+                continue;
+            }
+
+            cell.Style.Font.FontSize = 11;
+        }
+    }
+
+    /// <summary>
+    /// Repeat the letter heading, the list title, and the column-header row at the top
+    /// of the second page and every later page.
+    /// </summary>
+    internal static void RepeatHeaderRows(IXLWorksheet worksheet, int firstDataRow)
+    {
+        ArgumentNullException.ThrowIfNull(worksheet);
+        var lastHeaderRow = firstDataRow - 1;
+        if (lastHeaderRow < 1)
+            return;
+
+        worksheet.PageSetup.SetRowsToRepeatAtTop(1, lastHeaderRow);
+    }
+
     public static void Apply(IXLWorksheet worksheet)
     {
         ArgumentNullException.ThrowIfNull(worksheet);
@@ -39,7 +77,7 @@ internal static class ExcelListSheetFit
     /// <summary>
     /// Keep each column at the width of its longest word, wrap the rest, and increase
     /// the row height so every wrapped line stays visible. Narrower columns keep print
-    /// closer to 13 pt.
+    /// closer to the 11 pt print size.
     /// </summary>
     internal static void ApplyPrintFit(IXLWorksheet worksheet)
     {

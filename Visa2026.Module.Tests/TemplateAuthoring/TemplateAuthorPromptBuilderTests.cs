@@ -54,7 +54,8 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("Do not move cells", file.Markdown);
         Assert.Contains("Set the left and right page margins to 0.64 cm (0.25 inch).", file.Markdown);
         Assert.Contains("Leave the top and bottom margins as they are.", file.Markdown);
-        Assert.Contains("Set the font to Times New Roman at 13 point on every cell in the table and on the rows above the table.", file.Markdown);
+        Assert.Contains("Set the font to Times New Roman at 11 point on every cell in the table and on the rows above the table.", file.Markdown);
+        Assert.Contains("Repeat the rows above the table and the column-header row at the top of the second page and every later page.", file.Markdown);
         Assert.Contains("Set the font to Times New Roman at 18 point on every cell below the table", file.Markdown);
         Assert.Contains("Turn wrap text on for every cell.", file.Markdown);
         Assert.Contains("{{.PDBT}}", file.Markdown);

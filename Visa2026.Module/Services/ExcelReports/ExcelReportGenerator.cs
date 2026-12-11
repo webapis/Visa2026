@@ -55,6 +55,7 @@ public class ExcelReportGenerator : IExcelReportGenerator
             .ToList();
 
         prototypeRows = StripOrDeleteCloseRows(worksheet, prototypeRows);
+        var firstDataRow = prototypeRows.Count > 0 ? prototypeRows.Min() : 0;
 
         var prototypeSet = prototypeRows.ToHashSet();
         foreach (var cell in worksheet.CellsUsed())
@@ -68,8 +69,10 @@ public class ExcelReportGenerator : IExcelReportGenerator
         foreach (var templateRowIndex in prototypeRows.OrderByDescending(static r => r))
             ExpandPrototypeRow(worksheet, templateRowIndex, template, headerData, items);
 
+        ExcelListSheetFit.ApplyListFontSizes(worksheet);
         ExcelListSheetFit.Apply(worksheet);
         ExcelListSheetFit.ApplyPrintFit(worksheet);
+        ExcelListSheetFit.RepeatHeaderRows(worksheet, firstDataRow);
         workbook.SaveAs(outputStream);
         return Task.CompletedTask;
     }

@@ -405,8 +405,9 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             sb.AppendLine("- Remove every yellow fill from the finished workbook.");
             sb.AppendLine("- Keep the original layout. Do not move cells, and do not change alignment or borders.");
             sb.AppendLine("- Set the left and right page margins to 0.64 cm (0.25 inch). Leave the top and bottom margins as they are.");
-            sb.AppendLine("- Set the font to Times New Roman at 13 point on every cell in the table and on the rows above the table. Keep each cell's bold and alignment.");
+            sb.AppendLine("- Set the font to Times New Roman at 11 point on every cell in the table and on the rows above the table. Keep each cell's bold and alignment.");
             sb.AppendLine("- Set the font to Times New Roman at 18 point on every cell below the table (the signatory and the other footer lines).");
+            sb.AppendLine("- Repeat the rows above the table and the column-header row at the top of the second page and every later page.");
             sb.AppendLine("- Turn wrap text on for every cell. A long value wraps inside its column at a word boundary. Do not split a word in the middle.");
             sb.AppendLine("- Auto-fit every column width and every row height when the workbook is generated, including the column-header row, every data row, every row above the table (the letter heading and the list title), and every row below the table (the signatory and the other footer lines). Each of those rows grows or shrinks to its text. A downloaded workbook must already fit, so the officer does not adjust column widths, the header row height, the rows above the table, the rows below the table, or data row heights by hand.");
             sb.AppendLine("- Stretch the table to use as much of the page width as possible. Do not leave a narrow table with empty page beside it. Size each column to its own content. Do not stretch a column to fill the page.");

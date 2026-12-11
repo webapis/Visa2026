@@ -98,8 +98,13 @@ public class ExcelListSheetFitTests
         output.Position = 0;
         using var generated = new XLWorkbook(output);
         var result = generated.Worksheet(1);
-        Assert.True(result.Column(4).Width > 12, $"generated birth column {result.Column(4).Width}");
+        Assert.True(result.Column(4).Width > 8, $"generated birth column {result.Column(4).Width}");
         Assert.True(result.Row(6).Height > 15, $"generated row height {result.Row(6).Height}");
+        Assert.Equal(11, result.Cell(5, 4).Style.Font.FontSize);
+        Assert.Equal(11, result.Cell(6, 4).Style.Font.FontSize);
+        Assert.Equal("Times New Roman", result.Cell(6, 4).Style.Font.FontName);
+        Assert.Equal(1, result.PageSetup.FirstRowToRepeatAtTop);
+        Assert.Equal(5, result.PageSetup.LastRowToRepeatAtTop);
         Assert.Equal(XLPaperSize.A4Paper, result.PageSetup.PaperSize);
         Assert.Equal(0.25, result.PageSetup.Margins.Left, 3);
         Assert.Equal(0.25, result.PageSetup.Margins.Right, 3);
