@@ -291,6 +291,9 @@
     "Visa2026.Module.BusinessObjects.Person": {
       "caption": { "tr-TR": "Kişi", "tk-TM": "Adam", "ru-RU": "Лицо" },
       "members": {
+        "Address1Text": { "tr-TR": "Adres 1", "tk-TM": "Salgy 1", "ru-RU": "Адрес 1" },
+        "WorkPermitLocationText": { "tr-TR": "Talep edilen iş izni yeri", "tk-TM": "Soralýan iş rugsady ýeri", "ru-RU": "Запрашиваемое место разрешения на работу" },
+        "BorderZoneLocationText": { "tr-TR": "Talep edilen sınır bölgesi yeri", "tk-TM": "Soralýan serhet sebiti ýeri", "ru-RU": "Запрашиваемая пограничная зона" },
         "FirstName": { "tr-TR": "Ad", "tk-TM": "Ady", "ru-RU": "Имя" },
         "LastName": { "tr-TR": "Soyad", "tk-TM": "Familiýasy", "ru-RU": "Фамилия" },
         "MiddleName": { "tr-TR": "İkinci Ad", "tk-TM": "Atasynyň ady", "ru-RU": "Отчество" },

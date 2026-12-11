@@ -469,6 +469,9 @@ public static partial class PersonLinkReview
                     application,
                     ApplicationProfileSavedLocationField.WorkPermitLocation,
                     CaseLocationAutocomplete.ParseChips(merged, string.Empty));
+                // Keep the person's saved value in step (profiles with SyncPersonSavedDetails). Blank keeps it.
+                ApplicationProfilePersonSavedDetailsSync.ApplyLocation(
+                    application, person, ApplicationProfileInstancePersonRequestedLocationKind.WorkPermit, merged);
             }
             else if (string.Equals(line.ResolveTabKey(), "BorderZoneLocation", StringComparison.Ordinal))
             {
@@ -479,6 +482,8 @@ public static partial class PersonLinkReview
                     application,
                     ApplicationProfileSavedLocationField.BorderZone,
                     CaseLocationAutocomplete.ParseChips(merged));
+                ApplicationProfilePersonSavedDetailsSync.ApplyLocation(
+                    application, person, ApplicationProfileInstancePersonRequestedLocationKind.BorderZone, merged);
             }
             else
             {
@@ -489,6 +494,8 @@ public static partial class PersonLinkReview
                     application,
                     ApplicationProfileSavedLocationField.BorderZone,
                     CaseLocationAutocomplete.ParseChips(merged));
+                ApplicationProfilePersonSavedDetailsSync.ApplyLocation(
+                    application, person, ApplicationProfileInstancePersonRequestedLocationKind.BorderZone, merged);
             }
         }
     }
@@ -533,6 +540,9 @@ public static partial class PersonLinkReview
                 person.ID,
                 ApplicationProfileInstancePersonRequestedLocationKind.WorkPermit)
             : null;
+        // Case value, then the person's saved value (profiles with SyncPersonSavedDetails), then Case summary below.
+        joined ??= ApplicationProfilePersonSavedDetailsSync.ResolveLocation(
+            application, person, ApplicationProfileInstancePersonRequestedLocationKind.WorkPermit);
         // Prefer a fresh scalar read — Case may have been saved in another ObjectSpace.
         var caseLocations = ResolveWorkPermitCaseLocations(objectSpace, application);
         return PrefillRequestedLocationLine(
@@ -580,6 +590,8 @@ public static partial class PersonLinkReview
                 person.ID,
                 ApplicationProfileInstancePersonRequestedLocationKind.BorderZone)
             : null;
+        joined ??= ApplicationProfilePersonSavedDetailsSync.ResolveLocation(
+            application, person, ApplicationProfileInstancePersonRequestedLocationKind.BorderZone);
         var caseLocations = CaseVisaBorderZoneLocationCopy.ResolveCaseLocations(application);
         return PrefillRequestedLocationLine(
             ApplicationProfileInstancePersonLinkKind.Visa,
@@ -626,6 +638,8 @@ public static partial class PersonLinkReview
                 person.ID,
                 ApplicationProfileInstancePersonRequestedLocationKind.BorderZone)
             : null;
+        joined ??= ApplicationProfilePersonSavedDetailsSync.ResolveLocation(
+            application, person, ApplicationProfileInstancePersonRequestedLocationKind.BorderZone);
         var caseLocations = CaseBorderZoneLocationCopy.ResolveCaseLocations(application);
         return PrefillRequestedLocationLine(
             ApplicationProfileInstancePersonLinkKind.BorderZoneItem,

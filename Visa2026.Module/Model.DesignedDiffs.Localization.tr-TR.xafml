@@ -1589,6 +1589,9 @@
     </Class>
     <Class Name="Visa2026.Module.BusinessObjects.Person" Caption="Kişi">
       <OwnMembers>
+        <Member Name="Address1Text" Caption="Adres 1" />
+        <Member Name="BorderZoneLocationText" Caption="Talep edilen sınır bölgesi yeri" />
+        <Member Name="WorkPermitLocationText" Caption="Talep edilen iş izni yeri" />
         <Member Name="AddressesOfResidence" Caption="İkamet Adresleri" />
         <Member Name="Age" Caption="Yaş" />
         <Member Name="ApplicationItems" Caption="Başvuru Kalemleri" />

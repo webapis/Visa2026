@@ -383,6 +383,49 @@ namespace Visa2026.Module.BusinessObjects
         [ModelDefault("CustomCSSClassName", "e2e-person-foreign-address-country")]
         public virtual Country ForeignAddressCountry { get; set; }
 
+        /// <summary>
+        /// Last saved Linked Records Address 1 for this person (one-to-one plain text).
+        /// Autofills Address 1 in the Linked Records dialog and is refreshed when the officer saves it there,
+        /// only for profiles with <see cref="ApplicationProfile.SyncPersonSavedDetails"/>.
+        /// Read-only cache on Person Intake; entered only in the Linked Records dialog.
+        /// Not part of the legacy <see cref="AddressesOfResidence"/> list.
+        /// </summary>
+        [MaxLength(500)]
+        [XafDisplayName("Address 1")]
+        [ToolTip("Saved Address 1 from Linked Records. Autofills the Linked Records dialog on profiles that use it. Read-only here.")]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [VisibleInDetailView(false)]
+        [ModelDefault("CustomCSSClassName", "e2e-person-address1-text")]
+        public virtual string Address1Text { get; set; }
+
+        /// <summary>
+        /// Last saved Linked Records requested work permit location (comma-separated chips).
+        /// Autofills the dialog when the case has none; refreshed when the dialog is saved.
+        /// Read-only cache on Person Intake. See <see cref="Address1Text"/>.
+        /// </summary>
+        [MaxLength(500)]
+        [XafDisplayName("Requested work permit location")]
+        [ToolTip("Saved requested work permit location from Linked Records. Read-only here.")]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [VisibleInDetailView(false)]
+        [ModelDefault("CustomCSSClassName", "e2e-person-work-permit-location-text")]
+        public virtual string WorkPermitLocationText { get; set; }
+
+        /// <summary>
+        /// Last saved Linked Records requested border zone location (comma-separated chips).
+        /// Shared by the Visa and BorderZoneItem rows. Read-only cache on Person Intake.
+        /// </summary>
+        [MaxLength(500)]
+        [XafDisplayName("Requested border zone location")]
+        [ToolTip("Saved requested border zone location from Linked Records. Read-only here.")]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [VisibleInDetailView(false)]
+        [ModelDefault("CustomCSSClassName", "e2e-person-border-zone-location-text")]
+        public virtual string BorderZoneLocationText { get; set; }
+
         [RuleRequiredField(TargetCriteria = PersonPendingTargets.UnlessPendingProjectContract)]
         [ModelDefault("CustomCSSClassName", "e2e-person-project-contract")]
         public virtual ProjectContract ProjectContract { get; set; }

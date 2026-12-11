@@ -1347,6 +1347,18 @@
     "tk-TM": "Migrasiýa gullugyna iberilende girizilýär. Ýüzlemeler arasynda üýtgeşik.",
     "ru-RU": "Вводится при подаче в миграционную службу. Уникален среди экземпляров."
   },
+  "ApplicationProfile.Wizard.PersonSavedDetails": {
+    "en-US": "Reuse the person's saved details",
+    "tr-TR": "Kişinin kayıtlı bilgilerini yeniden kullan",
+    "tk-TM": "Adamyň saklanan maglumatlaryny gaýtadan ulan",
+    "ru-RU": "Использовать сохранённые данные человека"
+  },
+  "ApplicationProfile.Wizard.PersonSavedDetailsHint": {
+    "en-US": "Linked Records fills Address 1 and the requested work permit and border zone locations from the person's saved details (Saved data step). Saving the dialog updates them.",
+    "tr-TR": "Bağlı Kayıtlar, Adres 1'i ve talep edilen iş izni ile sınır bölgesi yerlerini kişinin kayıtlı bilgilerinden doldurur (Kayıtlı veriler adımı). İletişim kutusunu kaydetmek bunları günceller.",
+    "tk-TM": "Baglanyşykly ýazgylar Salgy 1-i hem-de soralýan iş rugsady we serhet sebiti ýerlerini adamyň saklanan maglumatlaryndan (Saklanan maglumatlar ädimi) doldurýar. Dialogy ýazdyrmak olary täzeleýär.",
+    "ru-RU": "Связанные записи подставляют Адрес 1 и запрашиваемые места разрешения на работу и пограничной зоны из сохранённых данных человека (шаг «Сохранённые данные»). Сохранение диалога обновляет их."
+  },
   "ApplicationProfile.Wizard.ProcessIntro": {
     "en-US": "Expected process duration. Instance steps follow Directed to.",
     "tr-TR": "Beklenen süreç süresi. Örnek adımları Yönlendirildiği yere uyar.",

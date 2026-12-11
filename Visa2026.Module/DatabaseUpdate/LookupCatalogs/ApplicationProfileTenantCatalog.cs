@@ -130,6 +130,9 @@ public sealed class ApplicationProfileTenantCatalogRow
 
     public bool RequireAddress2 { get; set; }
 
+    /// <summary>Linked Records Address 1 stays one-to-one with Person Intake Address 1 (default off).</summary>
+    public bool SyncPersonSavedDetails { get; set; }
+
     public bool RequireInvitationAddress { get; set; }
 
     public bool RequireInvitationPlace { get; set; }
@@ -290,6 +293,7 @@ public sealed class ApplicationProfileTenantCatalogRow
             RequireBusinessTripAddress = profile.RequireBusinessTripAddress,
             RequireAddress1 = profile.RequireAddress1,
             RequireAddress2 = profile.RequireAddress2,
+            SyncPersonSavedDetails = profile.SyncPersonSavedDetails,
 #pragma warning disable CS0618
             RequireInvitationAddress = false,
             RequireInvitationPlace = false,
@@ -619,6 +623,7 @@ internal static class ApplicationProfileTenantCatalogSync
         profile.RequireBusinessTripAddress = row.RequireBusinessTripAddress;
         profile.RequireAddress1 = row.RequireAddress1;
         profile.RequireAddress2 = row.RequireAddress2;
+        profile.SyncPersonSavedDetails = row.SyncPersonSavedDetails;
         // Invitation region/city/type/place removed from case summary — use Address 1/2.
 #pragma warning disable CS0618
         profile.RequireInvitationAddress = false;

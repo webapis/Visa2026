@@ -56,6 +56,10 @@ public static partial class PersonLinkReview
             text = CaseAddressAutocomplete.NormalizeDisplay(text);
         }
 
+        // Profiles that sync Address 1: the person's saved address (Person Intake) before legacy rows and the profile default.
+        if (string.IsNullOrWhiteSpace(text))
+            text = ApplicationProfilePersonSavedDetailsSync.ResolveAddress1(application, person);
+
         // Legacy dual-read: linked AddressOfResidence catalog row.
         if (string.IsNullOrWhiteSpace(text) && objectSpace != null)
         {
@@ -183,6 +187,9 @@ public static partial class PersonLinkReview
             CasePersonAddress2Note.UpsertAddress1(objectSpace, application, person, incoming);
             CaseSavedAddress.Remember(
                 objectSpace, application, ApplicationProfileSavedAddressField.Address1, incoming);
+
+            // One-to-one with Person Intake Address 1 (profiles with SyncPersonSavedDetails). Clearing keeps the person's value.
+            ApplicationProfilePersonSavedDetailsSync.ApplyAddress1(application, person, incoming);
         }
     }
 }

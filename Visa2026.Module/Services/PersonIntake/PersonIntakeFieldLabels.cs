@@ -27,6 +27,9 @@ public static class PersonIntakeFieldLabels
         PersonPendingTargets.LastName => false,
         PersonPendingTargets.MiddleName => false,
         PersonPendingTargets.Age => false,
+        PersonPendingTargets.Address1 => false,
+        PersonPendingTargets.WorkPermitLocation => false,
+        PersonPendingTargets.BorderZoneLocation => false,
         _ => true
     };
 
@@ -83,6 +86,9 @@ public static class PersonIntakeFieldLabels
         PersonPendingTargets.MaritalStatus => "Marital status",
         PersonPendingTargets.ForeignAddress => "Foreign address",
         PersonPendingTargets.ForeignAddressCountry => "Foreign address country",
+        PersonPendingTargets.Address1 => "Address 1",
+        PersonPendingTargets.WorkPermitLocation => "Requested work permit location",
+        PersonPendingTargets.BorderZoneLocation => "Requested border zone location",
         PersonPendingTargets.ProjectContract => "Project contract",
         PersonPendingTargets.Subcontractor => "Company (Subcontractor)",
         PersonPendingTargets.SponsoringEmployee => "Sponsoring employee",

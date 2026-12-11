@@ -23,7 +23,9 @@ public enum PersonIntakeStepKind
     /// <summary>Read-only list of this person's medical records. Preview opens the scanned copy.</summary>
     MedicalRecords,
     /// <summary>Read-only list of application profile instances this person is already on.</summary>
-    ApplicationProfileInstances
+    ApplicationProfileInstances,
+    /// <summary>Read-only reusable details saved from application profile instances (for example Address 1).</summary>
+    SavedData
 }
 
 public sealed class PersonIntakeStep
@@ -87,6 +89,8 @@ public static class PersonIntakeStepCatalog
             workFields.Add(PersonPendingTargets.ForeignAddress);
         }
 
+        // Saved Linked Records Address 1 is a read-only cache shown in its own section (see the wizard); not a form field.
+
         workFields.Add(PersonPendingTargets.ProjectContract);
         workFields.Add(PersonPendingTargets.Subcontractor);
         if (employee)
@@ -127,6 +131,13 @@ public static class PersonIntakeStepCatalog
         if (others.OtherOptions.Count > 0)
             steps.Add(others);
         // Read-only lists come after every step the officer can edit.
+        steps.Add(new PersonIntakeStep
+        {
+            Id = SavedDataStepId,
+            Title = PersonIntakeText.Get("Step.SavedData"),
+            Hint = PersonIntakeText.Get("Step.SavedData.Hint"),
+            Kind = PersonIntakeStepKind.SavedData
+        });
         if (employee && HasFamilyMembers(person))
             steps.Add(FamilyMembersStep());
         if (HasVisas(person))
@@ -149,6 +160,7 @@ public static class PersonIntakeStepCatalog
         return steps;
     }
 
+    public const string SavedDataStepId = "saved-data";
     public const string FamilyMembersStepId = "family-members";
     public const string WorkPermitsStepId = "work-permits";
     public const string VisasStepId = "visas";

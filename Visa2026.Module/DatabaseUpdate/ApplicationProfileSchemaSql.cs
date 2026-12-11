@@ -64,6 +64,7 @@ public static class ApplicationProfileSchemaSql
             "RequireInvitationPlace" boolean NOT NULL DEFAULT false,
             "RequireAddress1" boolean NOT NULL DEFAULT false,
             "RequireAddress2" boolean NOT NULL DEFAULT false,
+            "SyncPersonSavedDetails" boolean NOT NULL DEFAULT false,
             "DefaultBusinessTripAddressId" uuid NULL,
             "RequirePurpose" boolean NOT NULL DEFAULT false,
             "DefaultPurpose" character varying(700) NULL,
@@ -757,6 +758,9 @@ public static class ApplicationProfileSchemaSql
     internal const string EnsureRequireAddress2Postgres =
         """ALTER TABLE "ApplicationProfiles" ADD COLUMN IF NOT EXISTS "RequireAddress2" boolean NOT NULL DEFAULT false;""";
 
+    internal const string EnsureSyncPersonSavedDetailsPostgres =
+        """ALTER TABLE "ApplicationProfiles" ADD COLUMN IF NOT EXISTS "SyncPersonSavedDetails" boolean NOT NULL DEFAULT false;""";
+
     /// <summary>One-time map from legacy person-step address flags onto RequireAddress1/2 when both new flags are still false. Cancellation (ActionFamily = 1) never collects case Address 1/2. Visa-and-work-permit extension keeps case Address 1 off; the linked person fills it.</summary>
     internal const string BackfillRequireAddressFlagsFromLegacyPostgres = """
         UPDATE "ApplicationProfiles"
@@ -1097,6 +1101,7 @@ public static class ApplicationProfileSchemaSql
         EnsurePersonAddressOfResidenceMaxCountPostgres,
         EnsureRequireAddress1Postgres,
         EnsureRequireAddress2Postgres,
+        EnsureSyncPersonSavedDetailsPostgres,
         BackfillRequireAddressFlagsFromLegacyPostgres,
         ClearExtendVisaWpCaseAddressPostgres,
         ClearCancellationRequireAddressPostgres,

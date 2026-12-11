@@ -2665,6 +2665,20 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Migrasiýa gullugyna iberilende girizilýär. Ýüzlemeler arasynda üýtgeşik.",
             ["ru-RU"] = "Вводится при подаче в миграционную службу. Уникален среди экземпляров.",
         },
+        ["ApplicationProfile.Wizard.PersonSavedDetails"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Reuse the person's saved details",
+            ["tr-TR"] = "Kişinin kayıtlı bilgilerini yeniden kullan",
+            ["tk-TM"] = "Adamyň saklanan maglumatlaryny gaýtadan ulan",
+            ["ru-RU"] = "Использовать сохранённые данные человека",
+        },
+        ["ApplicationProfile.Wizard.PersonSavedDetailsHint"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Linked Records fills Address 1 and the requested work permit and border zone locations from the person's saved details (Saved data step). Saving the dialog updates them.",
+            ["tr-TR"] = "Bağlı Kayıtlar, Adres 1'i ve talep edilen iş izni ile sınır bölgesi yerlerini kişinin kayıtlı bilgilerinden doldurur (Kayıtlı veriler adımı). İletişim kutusunu kaydetmek bunları günceller.",
+            ["tk-TM"] = "Baglanyşykly ýazgylar Salgy 1-i hem-de soralýan iş rugsady we serhet sebiti ýerlerini adamyň saklanan maglumatlaryndan (Saklanan maglumatlar ädimi) doldurýar. Dialogy ýazdyrmak olary täzeleýär.",
+            ["ru-RU"] = "Связанные записи подставляют Адрес 1 и запрашиваемые места разрешения на работу и пограничной зоны из сохранённых данных человека (шаг «Сохранённые данные»). Сохранение диалога обновляет их.",
+        },
         ["ApplicationProfile.Wizard.ProfileName"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Application Profile name",
@@ -15579,6 +15593,27 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Alınmadı",
             ["tk-TM"] = "Alynmady",
             ["ru-RU"] = "Не получено",
+        },
+        ["PersonIntake.Step.SavedData"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Saved data",
+            ["tr-TR"] = "Kayıtlı veriler",
+            ["tk-TM"] = "Saklanan maglumatlar",
+            ["ru-RU"] = "Сохранённые данные",
+        },
+        ["PersonIntake.Step.SavedData.Hint"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Read-only. Details saved from application profile instances and reused to fill new cases. Change them there.",
+            ["tr-TR"] = "Salt okunur. Başvuru profili örneklerinden kaydedilen ve yeni dosyaları doldurmak için yeniden kullanılan bilgiler. Orada değiştirin.",
+            ["tk-TM"] = "Diňe okamak. Arza profili ýüzlemelerinden saklanýan we täze işleri doldurmak üçin gaýtadan ulanylýan maglumatlar. Olary şol ýerde üýtgediň.",
+            ["ru-RU"] = "Только чтение. Данные, сохранённые из экземпляров профиля заявки и используемые для заполнения новых дел. Изменяйте их там.",
+        },
+        ["PersonIntake.SavedAddress.Empty"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Not saved yet",
+            ["tr-TR"] = "Henüz kaydedilmedi",
+            ["tk-TM"] = "Entek saklanmady",
+            ["ru-RU"] = "Ещё не сохранён",
         },
         ["PersonIntake.NotReceivedYet"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

@@ -183,6 +183,7 @@ namespace Visa2026.Blazor.Server
                         AuthorizedSignatoryPassportExpirationDateSchemaSql.ApplyIfMissing(connectionString);
                         PassportCancellationSchemaSql.ApplyIfMissing(connectionString);
                         PersonPreviousWorkplacesInTurkmenistanSchemaSql.ApplyIfMissing(connectionString);
+                        PersonSavedDetailsSchemaSql.ApplyIfMissing(connectionString);
                         InvitationLegacyShapeSchemaSql.ApplyIfMissing(connectionString);
                         ApplicationProfileInstanceListQueryIndexesSchemaSql.ApplyIfMissing(connectionString);
                         ReportDashboardExcelTemplateSchemaSql.ApplyIfMissing(connectionString);
@@ -406,6 +407,7 @@ namespace Visa2026.Blazor.Server
                 AuthorizedSignatoryPassportExpirationDateSchemaSql.ApplyIfMissing(connectionString);
                 PassportCancellationSchemaSql.ApplyIfMissing(connectionString);
                 PersonPreviousWorkplacesInTurkmenistanSchemaSql.ApplyIfMissing(connectionString);
+                PersonSavedDetailsSchemaSql.ApplyIfMissing(connectionString);
                 InvitationLegacyShapeSchemaSql.ApplyIfMissing(connectionString);
                 PersonExportBatchSchemaSql.ApplyIfMissing(connectionString);
                 EmailDocumentCopiesSchemaSql.ApplyIfMissing(connectionString);

@@ -1589,6 +1589,9 @@
     </Class>
     <Class Name="Visa2026.Module.BusinessObjects.Person" Caption="Лицо">
       <OwnMembers>
+        <Member Name="Address1Text" Caption="Адрес 1" />
+        <Member Name="BorderZoneLocationText" Caption="Запрашиваемая пограничная зона" />
+        <Member Name="WorkPermitLocationText" Caption="Запрашиваемое место разрешения на работу" />
         <Member Name="AddressesOfResidence" Caption="Адреса проживания" />
         <Member Name="Age" Caption="Возраст" />
         <Member Name="ApplicationItems" Caption="Позиции заявки" />

@@ -205,6 +205,12 @@
                     <td>—</td><td>—</td>
                 </tr>
                 <tr>
+                    <td><input type="checkbox" @bind="Profile.SyncPersonSavedDetails" disabled="@Disabled" /></td>
+                    <td>@Msg("ApplicationProfile.Wizard.PersonSavedDetails")</td><td><span class="ap-wizard__tag">@Msg("ApplicationProfile.Wizard.KindTypeSite")</span></td>
+                    <td>—</td>
+                    <td class="ap-wizard__hint">@Msg("ApplicationProfile.Wizard.PersonSavedDetailsHint")</td>
+                </tr>
+                <tr>
                     <td><input type="checkbox" @bind="Profile.RequirePurpose" disabled="@Disabled" @bind:after="OnPurposeUseChanged" /></td>
                     <td>@Field("Purpose")</td><td><span class="ap-wizard__tag">@Msg("ApplicationProfile.Wizard.KindText")</span></td>
                     <td><input type="checkbox" checked="@HasPurposeDefault" disabled="@(Disabled || !Profile.RequirePurpose)" @onchange="TogglePurposeDefault" /></td>

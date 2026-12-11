@@ -241,6 +241,29 @@ else
                     }
                     </div>
                 }
+                else if (active.Kind == PersonIntakeStepKind.SavedData)
+                {
+                    <div class="person-intake-wizard__saved-data">
+                        @foreach (var saved in new[]
+                        {
+                            (Key: PersonPendingTargets.Address1, Value: Person.Address1Text),
+                            (Key: PersonPendingTargets.WorkPermitLocation, Value: Person.WorkPermitLocationText),
+                            (Key: PersonPendingTargets.BorderZoneLocation, Value: Person.BorderZoneLocationText),
+                        })
+                        {
+                            <div class="person-intake-wizard__field-row">
+                                <label>@PersonIntakeFieldLabels.Label(saved.Key)</label>
+                                <input type="text"
+                                       class="person-intake-wizard__input person-intake-wizard__input--cache"
+                                       readonly
+                                       tabindex="-1"
+                                       title="@(saved.Value ?? string.Empty)"
+                                       placeholder="@T("SavedAddress.Empty")"
+                                       value="@(saved.Value ?? string.Empty)" />
+                            </div>
+                        }
+                    </div>
+                }
                 else if (active.Kind == PersonIntakeStepKind.FamilyMembers)
                 {
                     @if (!string.IsNullOrWhiteSpace(_familyOpenBlocked))
@@ -2261,7 +2284,7 @@ else
             }).ToList();
 
     private static string NavTone(PersonIntakeStep step) =>
-        step.Kind is PersonIntakeStepKind.FamilyMembers or PersonIntakeStepKind.WorkPermits or PersonIntakeStepKind.Visas or PersonIntakeStepKind.Invitations or PersonIntakeStepKind.MedicalRecords or PersonIntakeStepKind.ApplicationProfileInstances
+        step.Kind is PersonIntakeStepKind.FamilyMembers or PersonIntakeStepKind.WorkPermits or PersonIntakeStepKind.Visas or PersonIntakeStepKind.Invitations or PersonIntakeStepKind.MedicalRecords or PersonIntakeStepKind.ApplicationProfileInstances or PersonIntakeStepKind.SavedData
             ? "is-readonly"
             : step.Kind == PersonIntakeStepKind.Review
                 ? string.Empty
@@ -2269,7 +2292,7 @@ else
 
     private (string Css, string Badge, string Text) StatusFor(PersonIntakeStep step, List<PersonIntakeFinding> stepFindings)
     {
-        if (step.Kind is PersonIntakeStepKind.FamilyMembers or PersonIntakeStepKind.WorkPermits or PersonIntakeStepKind.Visas or PersonIntakeStepKind.Invitations or PersonIntakeStepKind.MedicalRecords or PersonIntakeStepKind.ApplicationProfileInstances)
+        if (step.Kind is PersonIntakeStepKind.FamilyMembers or PersonIntakeStepKind.WorkPermits or PersonIntakeStepKind.Visas or PersonIntakeStepKind.Invitations or PersonIntakeStepKind.MedicalRecords or PersonIntakeStepKind.ApplicationProfileInstances or PersonIntakeStepKind.SavedData)
             return ("is-readonly", "•", T("Status.ReadOnly"));
 
         if (step.RecordTargetKey is PersonPendingTargets.EmployeeSalary or PersonPendingTargets.WorkDuty)

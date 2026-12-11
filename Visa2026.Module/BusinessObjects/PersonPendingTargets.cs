@@ -15,6 +15,9 @@ public static class PersonPendingTargets
     public const string MaritalStatus = "Person.MaritalStatus";
     public const string ForeignAddress = "Person.ForeignAddress";
     public const string ForeignAddressCountry = "Person.ForeignAddressCountry";
+    public const string Address1 = "Person.Address1Text";
+    public const string WorkPermitLocation = "Person.WorkPermitLocationText";
+    public const string BorderZoneLocation = "Person.BorderZoneLocationText";
     public const string ProjectContract = "Person.ProjectContract";
     public const string Subcontractor = "Person.Subcontractor";
     public const string Photo = "Person.Photo";

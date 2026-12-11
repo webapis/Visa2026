@@ -7728,6 +7728,22 @@ button.state-preview-doc {
     font-size: 1rem;
     font-weight: 600;
 }
+/* Saved data step: read-only reusable details (Address 1, more later) */
+.person-intake-wizard__saved-data {
+    max-width: 40rem;
+}
+.person-intake-wizard__saved-data .person-intake-wizard__field-row {
+    display: grid;
+    grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+}
+.person-intake-wizard__saved-data .person-intake-wizard__input--cache {
+    width: 100%;
+    opacity: 0.8;
+    cursor: default;
+    text-overflow: ellipsis;
+}
 .person-intake-wizard__photo-aside {
     flex: 0 0 auto;
     display: flex;

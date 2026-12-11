@@ -1590,6 +1590,9 @@
     </Class>
     <Class Name="Visa2026.Module.BusinessObjects.Person" Caption="Adam">
       <OwnMembers>
+        <Member Name="Address1Text" Caption="Salgy 1" />
+        <Member Name="BorderZoneLocationText" Caption="Soralýan serhet sebiti ýeri" />
+        <Member Name="WorkPermitLocationText" Caption="Soralýan iş rugsady ýeri" />
         <Member Name="AddressesOfResidence" Caption="Ýaşaýyş salgylary" />
         <Member Name="Age" Caption="Ýaşy" />
         <Member Name="ApplicationItems" Caption="Ýüztutma elementleri" />

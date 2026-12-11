@@ -1,3 +1,53 @@
+## 2026-12-11 — Saved details also cover Requested work permit / border zone location
+
+- **Need**: Same reuse as Address 1 for the two requested locations on the Linked Records dialog.
+- **Fix**: One shared profile switch `SyncPersonSavedDetails` (renamed from `SyncPersonAddress1`; wizard Results step row, tenant JSON key; on for `visa_ext`, `visa_ext_fm`, `visa_ext_according_to_wp`, `extend_visa_wp`). New `Person.WorkPermitLocationText` and `Person.BorderZoneLocationText` (chips, 500 chars; Visa and BorderZoneItem rows share the border zone value), shown read-only on the Saved data step. Autofill order: case row, person value, Case summary (`PrefillRequestedLocationLine` gets the person value as `joined`). Save copies non-empty chips to the person; clearing keeps it. Helper: `ApplicationProfilePersonSavedDetailsSync`; schema `PersonSavedDetailsSchemaSql` (Postgres).
+- **Prevent**: Add future reusable person details to `ApplicationProfilePersonSavedDetailsSync`, the Saved data step rows and the schema SQL together. Address 1 still needs an Address 1 slot; the locations do not.
+- **Verify**: Isolated build and unit tests. Not clicked in the running app.
+## 2026-12-11 — Saved Address 1 lives on a dedicated "Saved data" step
+
+- **Need**: A "Saved address" block under Identity still looked like an Identity field and would confuse officers. Other reusable properties will follow.
+- **Fix**: New read-only step `saved-data` (`PersonIntakeStepKind.SavedData`, `PersonIntake.Step.SavedData*`) after the editable steps, before the other read-only lists. Address 1 is its first row. Add future reusable properties as rows there.
+- **Prevent**: Do not put saved/reused values back on the Identity or Work form.
+- **Verify**: Isolated build and Person Intake tests. Not clicked in the running app.
+## 2026-12-11 — Saved Address 1 is read-only on Person Intake
+
+- **Need**: Address 1 belongs in the application profile instance (Linked Records). An editable field on Person Intake invited a second place to type it.
+- **Fix**: Removed it from the Identity form fields. The wizard shows it as a read-only "Saved address" section under the Identity form (`PersonIntake.SavedAddress.*`, `person-intake-wizard__saved-address`). Only the Linked Records dialog writes `Person.Address1Text`.
+- **Prevent**: Do not add `PersonPendingTargets.Address1` back to `PersonIntakeStepCatalog` field lists.
+- **Verify**: Isolated build and tests. Not clicked in the running app.
+## 2026-12-11 — Linked Records Address 1 is kept on the person (Person Intake)
+
+- **Need**: Officers retyped the same Address 1 on every visa-extension case. It should be stored once on the person and autofill the Linked Records dialog.
+- **Fix**: `Person.Address1Text` (one plain text value, Person Intake work column, optional, never blocks save). New profile flag `ApplicationProfile.SyncPersonSavedDetails` (Results step, Address 1 row; tenant JSON `SyncPersonSavedDetails`; on for `visa_ext`, `visa_ext_fm`, `visa_ext_according_to_wp`, `extend_visa_wp`, off elsewhere). Dialog order: case note, person address, legacy row, profile default. Saving the dialog copies a non-empty Address 1 to the person; clearing it keeps the person's value. Code: `ApplicationProfilePersonSavedDetailsSync`, `PersonLinkReview.AddressSlots.cs`. Schema: `PersonSavedDetailsSchemaSql` / updater (Postgres only) plus `EnsureSyncPersonSavedDetailsPostgres`.
+- **Officer**: Turn the checkbox on or off in the profile wizard. After deploy, run the catalog sync so existing profiles pick up the JSON flag.
+- **Prevent**: The sync needs an Address 1 slot (`EffectiveRequireAddress1`); the flag alone does nothing. `extend_visa_wp` uses the legacy person-address flag for that slot.
+- **Verify**: `ApplicationProfilePersonSavedDetailsSyncTests` pass; isolated Blazor build passes. Not clicked in the running app. 27 other Module tests already fail on today's date/default-flag fixtures (not from this change).
+## 2026-12-11 — Linked-list horizontal bar stays visible at the top of the case
+
+- **Need**: The sideways bar on People & links only appeared after the case was scrolled down. At the top it was below the window.
+- **Fix**: The list height stops at the bottom of the visible case, and the horizontal bar is always drawn (`overflow-x: scroll`). Scrolling the case refits that height.
+- **Officer**: Hard-refresh. At the top of the case, the bar is at the bottom of People & links. It stays there while the case is scrolled to the start.
+- **Prevent**: Do not size that list to the full browser window when the case sits in a shorter window.
+- **Verify**: CSS and case-workspace-nav.js. Not clicked on the running localhost host.
+
+## 2026-12-11 — Horizontal bar belongs on the linked list, not the case
+
+- **Need**: The sideways bar moved the whole application profile instance. It has to move only the linked list.
+- **Fix**: The case, the shell content, and the detail view clip sideways overflow. People & links is a grid locked to the case width, and that list is the scroll box. Work-permit, visa, invitation, and rejection lists stay inside the same clip.
+- **Officer**: Hard-refresh. The case form and the right panel stay still. The bar under People & links moves only that table.
+- **Prevent**: Do not leave a wide linked table free to widen the instance scroll view.
+- **Verify**: CSS only. Not clicked on the running localhost host.
+
+## 2026-12-11 — Linked lists scroll sideways when columns do not fit
+
+- **Need**: People & links columns ran past the case and were clipped. No horizontal bar showed, even after the table was allowed to be as wide as its text.
+- **Cause**: The people tab is a flex item. Its default minimum width is the table, so the list grew with the columns and the case clipped the extra width. A list that grows with its content never scrolls.
+- **Fix**: Each case tab stays within the case column (`min-width: 0`). The people list, and the work-permit / visa / invitation / rejection lists, scroll inside that width. A 12px bar shows when the columns are wider.
+- **Officer**: Hard-refresh the case. The bar is at the bottom of People & links. Drag it to the columns on the right.
+- **Prevent**: Do not leave a wide table as a flex item with the default minimum width. The scroll box has to be the case width, and the table wider than that.
+- **Verify**: CSS only. The follow-up screenshot still showed clipped columns and no bar; that was before this flex-item fix.
+
 ## 2026-12-11 — Open person detail shows Opening while Person intake loads
 
 - **Need**: Person intake takes a while, and the linked-person button gave no sign that the click was working.
