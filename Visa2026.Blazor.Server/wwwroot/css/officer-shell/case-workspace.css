@@ -843,6 +843,15 @@ button.cw-person:focus-visible {
   text-align: center;
   vertical-align: middle;
 }
+.cw-people-links-panel .wp-split-confirm,
+.cw-issued-section .wp-split-confirm,
+.cw-issued-panel .wp-split-confirm {
+  --issue-panel: var(--os-panel);
+  --issue-ink: var(--os-ink);
+  --issue-line: var(--os-line);
+  --issue-hover: color-mix(in srgb, var(--os-ink) 10%, var(--os-panel));
+  color: var(--os-ink);
+}
 .os-people-icon-col {
   width: 2.25rem;
   padding-left: 0;

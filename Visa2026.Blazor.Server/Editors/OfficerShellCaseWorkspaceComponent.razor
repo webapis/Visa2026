@@ -263,10 +263,11 @@
         </div>
     }
 
-    <OfficerDeleteConfirmDialog @bind-Visible="_issuedDeleteConfirmVisible"
+    <OfficerDeleteConfirmDialog Visible="@IssuedHeaderDeleteDialogVisible"
+                                VisibleChanged="OnIssuedHeaderDeleteDialogVisibleChanged"
                                 Message="@_issuedDeleteConfirmMessage"
                                 Confirmed="ConfirmPendingIssuedDeleteAsync"
-                                Cancelled="CancelPendingIssuedDelete" />
+                                Cancelled="CancelIssuedHeaderDialog" />
 
     <DxPopup Visible="@_wpHeaderVisible"
              VisibleChanged="OnWorkPermitHeaderVisibleChanged"
@@ -3051,6 +3052,47 @@
         return DeleteIssuedHeaderAsync(tile.Key, row.Id, row.Title);
     }
 
+    private bool IssuedHeaderDeleteDialogVisible =>
+        _issuedDeleteConfirmVisible && !_pendingIssuedDeleteIsVisa;
+
+    private Task OnIssuedHeaderDeleteDialogVisibleChanged(bool visible)
+    {
+        if (_pendingIssuedDeleteIsVisa)
+            return Task.CompletedTask;
+
+        _issuedDeleteConfirmVisible = visible;
+        return Task.CompletedTask;
+    }
+
+    private void CancelIssuedHeaderDialog()
+    {
+        if (_pendingIssuedDeleteIsVisa)
+            return;
+
+        CancelPendingIssuedDelete();
+    }
+
+    private RenderFragment IssuedDeleteConfirmBar(string catalogKey) => __builder =>
+    {
+        if (!_issuedDeleteConfirmVisible
+            || !_pendingIssuedDeleteIsVisa
+            || !string.Equals(_pendingIssuedDeleteCatalogKey, catalogKey, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        <div class="wp-split-confirm" role="dialog" aria-labelledby="@($"issued-delete-confirm-{catalogKey}")">
+            <h4 id="@($"issued-delete-confirm-{catalogKey}")">@Msg("ApplicationProfileInstance.Workspace.Delete")</h4>
+            <p>@_issuedDeleteConfirmMessage</p>
+            <div class="wp-split-confirm__actions">
+                <button type="button" class="issue-issued-header-slot__btn" @onclick="CancelPendingIssuedDelete">
+                    @Msg("ApplicationProfileInstance.Issued.Cancel")
+                </button>
+                <button type="button" class="issue-issued-header-slot__btn wp-split-confirm__delete" @onclick="ConfirmPendingIssuedDeleteAsync">
+                    @Msg("ApplicationProfileInstance.Workspace.Delete")
+                </button>
+            </div>
+        </div>
+    };
+
     private Task DeleteIssuedHeaderAsync(string catalogKey, Guid headerId, string caption)
     {
         _issuedDeleteError = null;
@@ -3840,6 +3882,7 @@
                             <h3 class="app-section__title">@ApplicationProfileLocalization.IssuedPanelTitle(tile.PanelTitle)</h3>
                             <span class="app-section__count">@tile.Rows.Count</span>
                         </div>
+                    @IssuedDeleteConfirmBar(tile.Key)
                     <ul class="cw-issued-list @(tile.ColumnKeys.Count > 0 ? "cw-issued-list--table" : null) @IssuedLeadListClass(tile.Key) @(IsIssuedVisaKey(tile.Key) ? "cw-issued-list-fill" : null)"
                         style="@(tile.ColumnKeys.Count > 0 ? $"--issued-cols:{tile.ColumnKeys.Count}" : null)">
                         @if (tile.ColumnKeys.Count > 0)
@@ -4072,6 +4115,7 @@
                             }
                             else
                             {
+                                @IssuedDeleteConfirmBar(selectedIssued.Key)
                                 <ul class="cw-issued-list @(selectedIssued.ColumnKeys.Count > 0 ? "cw-issued-list--table" : null) @IssuedLeadListClass(selectedIssued.Key)"
                                     style="@(selectedIssued.ColumnKeys.Count > 0 ? $"--issued-cols:{selectedIssued.ColumnKeys.Count}" : null)">
                                     @if (selectedIssued.ColumnKeys.Count > 0)
@@ -4714,6 +4758,21 @@
                 var peopleLinkColumns = view.People.FirstOrDefault()?.Records
                     ?? Array.Empty<ApplicationWorkspaceCasePersonRecord>();
                 <div class="os-panel cw-people-links-panel">
+                    @if (_unlinkConfirmVisible)
+                    {
+                        <div class="wp-split-confirm" role="dialog" aria-labelledby="people-unlink-confirm-title">
+                            <h4 id="people-unlink-confirm-title">@Msg("ApplicationProfileInstance.Workspace.Delete")</h4>
+                            <p>@_unlinkConfirmMessage</p>
+                            <div class="wp-split-confirm__actions">
+                                <button type="button" class="issue-issued-header-slot__btn" @onclick="CancelUnlinkPerson">
+                                    @Msg("ApplicationProfileInstance.Issued.Cancel")
+                                </button>
+                                <button type="button" class="issue-issued-header-slot__btn wp-split-confirm__delete" @onclick="ConfirmUnlinkPersonAsync">
+                                    @Msg("ApplicationProfileInstance.Workspace.Delete")
+                                </button>
+                            </div>
+                        </div>
+                    }
                     <div class="cw-people-links-scroll"
                          tabindex="0"
                          role="region"
@@ -4812,7 +4871,7 @@
                                                 title="@(person.IsExcluded ? VisaUiMessages.Get("ApplicationProfileInstance.People.ExcludedStayOnRoster") : "Unlink")"
                                                 aria-label="Unlink"
                                                 disabled="@(!CanUnlinkPerson || person.PersonId == Guid.Empty || IsRelinking || person.IsExcluded)"
-                                                @onclick="() => UnlinkPersonById(person.PersonId)">
+                                                @onclick="() => AskUnlinkPerson(person)">
                                             <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
                                                 <path d="M3.2 4.4h9.6M6.2 4.4V3.2h3.6v1.2M4.4 4.4l.6 8.2h6l.6-8.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                                             </svg>
@@ -6744,6 +6803,31 @@
         {
             _relinkingPersonId = Guid.Empty;
         }
+    }
+
+    private Guid _unlinkConfirmPersonId;
+    private string _unlinkConfirmMessage = string.Empty;
+    private bool _unlinkConfirmVisible;
+
+    private void AskUnlinkPerson(ApplicationWorkspaceCasePerson person)
+    {
+        if (person.PersonId == Guid.Empty || !CanUnlinkPerson || person.IsExcluded || IsRelinking)
+            return;
+
+        _unlinkConfirmPersonId = person.PersonId;
+        _unlinkConfirmMessage = VisaUiMessages.Format(
+            "ApplicationProfileInstance.Workspace.ConfirmDelete",
+            person.Name);
+        _unlinkConfirmVisible = true;
+    }
+
+    private void CancelUnlinkPerson() => _unlinkConfirmVisible = false;
+
+    private async Task ConfirmUnlinkPersonAsync()
+    {
+        var personId = _unlinkConfirmPersonId;
+        _unlinkConfirmVisible = false;
+        await UnlinkPersonById(personId);
     }
 
     private async Task UnlinkPersonById(Guid personId)
