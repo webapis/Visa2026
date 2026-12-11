@@ -330,6 +330,45 @@ window.visaCaseWorkspaceNav = window.visaCaseWorkspaceNav || (function () {
             if (typeof el.select === "function")
                 el.select();
         },
+        readInputValue: function (id) {
+            var el = document.getElementById(id);
+            if (!el)
+                return null;
+            if ("value" in el && typeof el.value === "string")
+                return el.value;
+            var input = el.querySelector("input, textarea");
+            return input ? (input.value || "") : null;
+        },
+        // Masked dates do not bubble input. Read the box after the mask updates.
+        watchDateInput: function (host, dotNet) {
+            if (!host || host._visaDateWatch)
+                return;
+            var timer = 0;
+            var notify = function () {
+                if (timer)
+                    window.clearTimeout(timer);
+                timer = window.setTimeout(function () {
+                    timer = 0;
+                    if (!host.isConnected)
+                        return;
+                    var input = host.querySelector("input");
+                    var text = input ? (input.value || "") : "";
+                    dotNet.invokeMethodAsync("NotifyMaskText", text);
+                }, 0);
+            };
+            host.addEventListener("input", notify, true);
+            host.addEventListener("keyup", notify, true);
+            host.addEventListener("change", notify, true);
+            host._visaDateWatch = notify;
+        },
+        releaseDateInput: function (host) {
+            if (!host || !host._visaDateWatch)
+                return;
+            host.removeEventListener("input", host._visaDateWatch, true);
+            host.removeEventListener("keyup", host._visaDateWatch, true);
+            host.removeEventListener("change", host._visaDateWatch, true);
+            delete host._visaDateWatch;
+        },
         scrollJustLinkedPerson: function () {
             var row = document.querySelector(".officer-case-workspace .os-person-row.is-just-linked");
             if (!row)

@@ -532,6 +532,13 @@ public sealed class OfficerShellModel : ComponentModelBase
         set => SetPropertyValue(value);
     }
 
+    /// <summary>Ribbon Save. Returns false when the step edit was rejected.</summary>
+    public Func<ProgressStepDraftPrepare, Task<bool>>? TrySaveStep
+    {
+        get => GetPropertyValue<Func<ProgressStepDraftPrepare, Task<bool>>>();
+        set => SetPropertyValue(value);
+    }
+
     public EventCallback<OfficerShellCaseProgressFileChange> ChangeFileRequested
     {
         get => GetPropertyValue<EventCallback<OfficerShellCaseProgressFileChange>>();

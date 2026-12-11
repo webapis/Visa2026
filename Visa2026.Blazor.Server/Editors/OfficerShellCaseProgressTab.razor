@@ -1,4 +1,5 @@
 @using System.Collections.Generic
+@using System.Globalization
 @using System.Linq
 @using System.IO
 @using Microsoft.AspNetCore.Components
@@ -138,7 +139,9 @@
                     }
                     @if (IsEditing(step))
                     {
-                        <OfficerShellProgressStepCorrection Step="step"
+                        <OfficerShellProgressStepCorrection @ref="_stepEditor"
+                                                            @key="@($"step-correct-{step.Key}")"
+                                                            Step="step"
                                                             ApplicationProfileInstanceId="ApplicationProfileInstanceId"
                                                             OwnerViewId="@PreviewSlotOwnerViewId"
                                                             Busy="_busy"
@@ -147,7 +150,8 @@
                                                             SaveRequested="SaveStepAsync"
                                                             FileChangeRequested="ChangeFileAsync"
                                                             RevertRequested="EventCallback.Factory.Create(this, () => RevertAsync(step))"
-                                                            CancelRequested="EventCallback.Factory.Create(this, () => CancelStepEdit(step))" />
+                                                            CancelRequested="EventCallback.Factory.Create(this, () => CancelStepEdit(step))"
+                                                            DirtyChanged="OnStepDraftDirty" />
                     }
                     else if (CanOfferPen(step))
                     {
@@ -189,6 +193,8 @@
                             <OfficerDateEdit @ref="_backfillDateEdit"
                                              InputId="@($"submission-date-{ApplicationProfileInstanceId}")"
                                              @bind-Date="_backfillDate"
+                                             @bind-Date:after="OnBackfillChanged"
+                                             TextEdited="OnBackfillDateText"
                                              Enabled="@(!_busy)" />
                             <label class="ct-label" for="submission-number-@ApplicationProfileInstanceId" style="margin-top:10px">@VisaUiMessages.Get("ApplicationProfileInstance.Workspace.SubmissionDocumentNumber")</label>
                             <input id="submission-number-@ApplicationProfileInstanceId"
@@ -197,6 +203,7 @@
                                    maxlength="@ApplicationMigrationSubmission.MaxDocumentNumberLength"
                                    @bind="_backfillNumber"
                                    @bind:event="oninput"
+                                   @bind:after="OnBackfillChanged"
                                    disabled="@_busy" />
                             <label class="ct-label" style="margin-top:10px">@VisaUiMessages.Get("ApplicationProfileInstance.Workspace.SubmissionDocumentCopy")</label>
                             @if (!string.IsNullOrWhiteSpace(_backfillFileName))
@@ -207,12 +214,6 @@
                                 <InputFile OnChange="OnSubmissionCopySelected" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp" disabled="@_busy" />
                                 <span>☁ @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.UploadFile")<br /><span>@VisaUiMessages.Format("ApplicationProfileInstance.Workspace.ScanLimit", MaxUploadMb)</span></span>
                             </label>
-                            <button type="button"
-                                    class="app-toolbar__action"
-                                    disabled="@_busy"
-                                    @onclick="SaveSubmissionAsync">
-                                @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.SaveSubmission")
-                            </button>
                         </div>
                     }
                     else if (!CanOfferPen(step) && !IsEditing(step) && step.State != "current" && step.MissingMinistryLetter && !hasStepFiles)
@@ -223,6 +224,18 @@
                                 <InputFile OnChange="e => OnMinistryLetterSelected(e, step)" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.gif,.bmp" disabled="@_busy" />
                                 <span>☁ @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.UploadApprovalCopy")<br /><span>@VisaUiMessages.Format("ApplicationProfileInstance.Workspace.ScanLimit", MaxUploadMb)</span></span>
                             </label>
+                            @foreach (var staged in StagedFilesFor(step))
+                            {
+                                <p class="ct-muted" style="margin:8px 0 0">
+                                    @staged.FileName
+                                    <button type="button"
+                                            class="ct-step-file__btn"
+                                            disabled="@_busy"
+                                            @onclick="() => DropStagedFile(staged)">
+                                        @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.RemoveFile")
+                                    </button>
+                                </p>
+                            }
                         </div>
                     }
                     @if (step.State == "current")
@@ -473,6 +486,7 @@
     [Parameter] public EventCallback<OfficerShellCaseMigrationSubmissionRequest> SaveMigrationSubmissionRequested { get; set; }
     [Parameter] public EventCallback<OfficerShellCaseProgressRevertRequest> RevertProgressRequested { get; set; }
     [Parameter] public EventCallback<OfficerShellCaseProgressStepCorrection> SaveStepRequested { get; set; }
+    [Parameter] public EventCallback<bool> StepDraftDirtyChanged { get; set; }
     [Parameter] public EventCallback<OfficerShellCaseProgressFileChange> ChangeFileRequested { get; set; }
     [Parameter] public bool ShowRevertToHere { get; set; }
     [Parameter] public string PreviewSlotOwnerViewId { get; set; } = OfficerShellViewIds.DetailView;
@@ -488,6 +502,9 @@
     private bool _advancing;
     private bool _revertConfirmVisible;
     private string? _editingStepKey;
+    private bool _editorDraftDirty;
+    private OfficerShellProgressStepCorrection? _stepEditor;
+    private readonly List<OfficerShellCaseProgressFileChange> _stagedExistingFiles = new();
     private int _seenCorrectionRevision;
     private string _pendingLetterStepKey = string.Empty;
     private readonly List<ProgressLetterInlineFile> _pendingFiles = new();
@@ -503,6 +520,7 @@
     private string _submissionDocumentNumber = string.Empty;
     private OfficerDateEdit? _backfillDateEdit;
     private DateTime? _backfillDate;
+    private bool _backfillDateRejected;
     private string _backfillNumber = string.Empty;
     private string? _backfillFileName;
     private byte[]? _backfillFileContent;
@@ -657,11 +675,7 @@
     protected override void OnParametersSet()
     {
         if (CorrectionSavedRevision != _seenCorrectionRevision)
-        {
             _seenCorrectionRevision = CorrectionSavedRevision;
-            if (!IsStatusError)
-                _editingStepKey = null;
-        }
 
         if (IsStatusError)
         {
@@ -835,14 +849,25 @@
 
     private bool IsAccordionOpen(ApplicationWorkspaceCaseProgressStep step) =>
         !string.Equals(step.State, "pending", StringComparison.OrdinalIgnoreCase)
-        && string.Equals(_openStepKey, step.Key, StringComparison.OrdinalIgnoreCase);
+        && (IsEditing(step)
+            || string.Equals(_openStepKey, step.Key, StringComparison.OrdinalIgnoreCase));
 
     private void ToggleAccordion(ApplicationWorkspaceCaseProgressStep step)
     {
         if (_busy || string.Equals(step.State, "pending", StringComparison.OrdinalIgnoreCase))
             return;
 
-        _openStepKey = IsAccordionOpen(step) ? null : step.Key;
+        if (!IsAccordionOpen(step))
+        {
+            _openStepKey = step.Key;
+            return;
+        }
+
+        // The pen editor keeps the panel open. Closing the header leaves that editor.
+        if (IsEditing(step))
+            CancelStepEdit(step);
+
+        _openStepKey = null;
     }
 
     private void ToggleStepEdit(ApplicationWorkspaceCaseProgressStep step)
@@ -850,7 +875,116 @@
         if (_busy || !CanOfferPen(step))
             return;
 
-        _editingStepKey = IsEditing(step) ? null : step.Key;
+        if (IsEditing(step))
+        {
+            _editingStepKey = null;
+            _stepEditor = null;
+            _ = OnStepDraftDirty(false);
+            return;
+        }
+
+        _editingStepKey = step.Key;
+    }
+
+    public async Task<ProgressStepDraftPrepare> PrepareStepDraftAsync()
+    {
+        var editor = _stepEditor == null
+            ? ProgressStepDraftPrepare.None()
+            : await _stepEditor.PrepareSaveAsync();
+        if (editor.Failed)
+            return editor;
+
+        var submission = TryPrepareBackfill(out var submissionError);
+        if (submissionError != null)
+        {
+            _localAdvanceError = submissionError;
+            return ProgressStepDraftPrepare.Invalid();
+        }
+
+        var files = new List<OfficerShellCaseProgressFileChange>();
+        if (editor.Files.Count > 0)
+            files.AddRange(editor.Files);
+        if (_stagedExistingFiles.Count > 0)
+            files.AddRange(_stagedExistingFiles);
+
+        if (editor.Request == null && files.Count == 0 && submission == null)
+            return ProgressStepDraftPrepare.None();
+
+        return new ProgressStepDraftPrepare
+        {
+            Request = editor.Request,
+            Files = files,
+            Submission = submission,
+        };
+    }
+
+    public void DiscardStepDraft()
+    {
+        _stagedExistingFiles.Clear();
+        ClearBackfillDraft();
+        if (_stepEditor != null)
+        {
+            _stepEditor.ResetDraft();
+            return;
+        }
+
+        _editorDraftDirty = false;
+        _ = PublishCombinedDirty();
+    }
+
+    public void AcceptSavedDraft()
+    {
+        _stagedExistingFiles.Clear();
+        ClearBackfillDraft();
+        _stepEditor?.AcceptSavedFiles();
+        _ = PublishCombinedDirty();
+    }
+
+    private Task OnStepDraftDirty(bool editorDirty)
+    {
+        _editorDraftDirty = editorDirty;
+        return PublishCombinedDirty();
+    }
+
+    private Task PublishCombinedDirty() =>
+        StepDraftDirtyChanged.HasDelegate
+            ? StepDraftDirtyChanged.InvokeAsync(_editorDraftDirty || _stagedExistingFiles.Count > 0 || BackfillDirty)
+            : Task.CompletedTask;
+
+    private void OnBackfillChanged() => _ = PublishCombinedDirty();
+
+    private void OnBackfillDateText(string? text)
+    {
+        text = (text ?? string.Empty).Trim();
+        if (DateTime.TryParseExact(text, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var display)
+            || DateTime.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out display))
+        {
+            _backfillDate = display.Date;
+            _backfillDateRejected = false;
+        }
+        else if (CountDateDigits(text) == 0)
+        {
+            _backfillDate = null;
+            _backfillDateRejected = false;
+        }
+        else
+        {
+            _backfillDateRejected = true;
+        }
+
+        OnBackfillChanged();
+    }
+
+    private static int CountDateDigits(string text)
+    {
+        var count = 0;
+        foreach (var ch in text)
+        {
+            if (char.IsDigit(ch))
+                count++;
+        }
+
+        return count;
     }
 
     private void RemovePending(int index)
@@ -885,7 +1019,7 @@
 
                 if (attachTo is Guid progressId && progressId != Guid.Empty)
                 {
-                    await ChangeFileRequested.InvokeAsync(new OfficerShellCaseProgressFileChange
+                    _stagedExistingFiles.Add(new OfficerShellCaseProgressFileChange
                     {
                         ProgressId = progressId,
                         Slot = step.ShowMigrationSubmission
@@ -904,7 +1038,25 @@
         finally
         {
             _busy = false;
+            _ = PublishCombinedDirty();
         }
+    }
+
+    private IEnumerable<OfficerShellCaseProgressFileChange> StagedFilesFor(ApplicationWorkspaceCaseProgressStep step)
+    {
+        var id = step.DecisionProgressId ?? (step.MissingMinistryLetter ? step.ProgressId : null);
+        if (id is not Guid progressId || progressId == Guid.Empty)
+            return Array.Empty<OfficerShellCaseProgressFileChange>();
+
+        return _stagedExistingFiles.Where(file => file.ProgressId == progressId);
+    }
+
+    private void DropStagedFile(OfficerShellCaseProgressFileChange change)
+    {
+        if (!_stagedExistingFiles.Remove(change))
+            return;
+
+        _ = PublishCombinedDirty();
     }
 
     private async Task SaveStepAsync(OfficerShellCaseProgressStepCorrection request)
@@ -1001,6 +1153,12 @@
 
     private bool TryValidateAdvance(string code, out string? error)
     {
+        if (_advanceDateEdit?.HasUnparsedText == true)
+        {
+            error = VisaUiMessages.Get("ApplicationProfileInstance.LinkReview.EnterDates");
+            return false;
+        }
+
         if (IsMissingAdvanceDate(_advanceDate))
         {
             error = VisaUiMessages.Get("ApplicationProfileInstance.Workspace.DateRequired");
@@ -1096,41 +1254,69 @@
         await stream.CopyToAsync(buffer);
         _backfillFileName = file.Name;
         _backfillFileContent = buffer.ToArray();
+        OnBackfillChanged();
     }
 
-    private async Task SaveSubmissionAsync()
+    private bool BackfillDirty
     {
-        if (_busy)
-            return;
-
-        if (IsMissingAdvanceDate(_backfillDate))
+        get
         {
-            _localAdvanceError = VisaUiMessages.Get("ApplicationProfileInstance.Workspace.DateRequired");
-            return;
+            if (!View.ProgressSteps.Any(IsBackfillStep))
+                return false;
+
+            return _backfillDateRejected
+                || _backfillDate != null
+                || !string.IsNullOrWhiteSpace(_backfillNumber)
+                || _backfillFileContent is { Length: > 0 };
+        }
+    }
+
+    private static bool IsBackfillStep(ApplicationWorkspaceCaseProgressStep step)
+    {
+        var hasStepFiles = step.Files.Count > 0 || !string.IsNullOrWhiteSpace(step.MinistryLetterFileName);
+        return !CanOfferPen(step)
+            && step.State != "current"
+            && step.ShowMigrationSubmission
+            && !hasStepFiles;
+    }
+
+    private OfficerShellCaseMigrationSubmissionRequest? TryPrepareBackfill(out string? error)
+    {
+        error = null;
+        if (!BackfillDirty)
+            return null;
+
+        if (_backfillDateRejected || IsMissingAdvanceDate(_backfillDate))
+        {
+            error = _backfillDateRejected
+                ? VisaUiMessages.Get("ApplicationProfileInstance.LinkReview.EnterDates")
+                : VisaUiMessages.Get("ApplicationProfileInstance.Workspace.DateRequired");
+            return null;
         }
 
         if (!ApplicationMigrationSubmission.TryNormalizeDocumentNumber(_backfillNumber, out _, out var numberError))
         {
-            _localAdvanceError = numberError;
-            return;
+            error = numberError;
+            return null;
         }
 
-        _busy = true;
+        return new OfficerShellCaseMigrationSubmissionRequest
+        {
+            Date = _backfillDate!.Value.Date,
+            DocumentNumber = _backfillNumber,
+            FileName = _backfillFileName,
+            FileContent = _backfillFileContent,
+        };
+    }
+
+    private void ClearBackfillDraft()
+    {
+        _backfillDate = null;
+        _backfillDateRejected = false;
+        _backfillNumber = string.Empty;
+        _backfillFileName = null;
+        _backfillFileContent = null;
         _localAdvanceError = null;
-        try
-        {
-            await SaveMigrationSubmissionRequested.InvokeAsync(new OfficerShellCaseMigrationSubmissionRequest
-            {
-                Date = _backfillDate!.Value.Date,
-                DocumentNumber = _backfillNumber,
-                FileName = _backfillFileName,
-                FileContent = _backfillFileContent,
-            });
-        }
-        finally
-        {
-            _busy = false;
-        }
     }
 
     /// <summary>

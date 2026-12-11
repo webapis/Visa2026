@@ -6,6 +6,60 @@ Read **before** progress/approval work; **append** after verified fixes. Promoti
 
 ## Entries
 
+### 2026-12-11 — Save stayed off until the officer left the field
+
+- **Symptom**: On a case, Save stayed disabled while the caret was still in a date or a case-summary box. A partial date such as `20. 2026` and a finished date such as `20.10.2026` both waited for tab.
+- **Cause**: The date mask commits when the field loses focus, and that event does not bubble. Case-summary text used the blur event.
+- **Fix**: Each keystroke in a date is read from the mask. A complete date updates the value immediately. An incomplete date still enables Save; Save then stays on the case and asks for `dd.MM.yyyy`. Case-summary text enables Save on each character.
+- **Officer**: Stop F5, rebuild, and hard-refresh. Open a step, change the date without leaving the box. Save enables on the first changed digit.
+- **Prevent**: Do not enable the case ribbon Save only from a date's blur callback.
+- **Verify**: Isolated build 0 errors (session stepsave). Not clicked in the running app.
+
+### 2026-12-11 — Save replaced the ribbon with empty buttons
+
+- **Symptom**: Clicking Save on a case turned New, Save, Save and Close, Delete, and Close into empty grey squares while the write finished.
+- **Cause**: The ribbon was rebuilt whenever save started or the dirty flag changed. DevExpress paints that rebuild as empty items.
+- **Fix**: The ribbon stays mounted. The clicked Save or Save and Close button shows a spinner, and the other buttons stay as they are.
+- **Officer**: Rebuild and hard-refresh. Edit a step, click Save. The case and the other ribbon buttons stay put, and Save shows a spinner until the pill says Saved.
+- **Prevent**: Do not put the save-busy flag in the ribbon `@key`.
+- **Verify**: Isolated build 0 errors (session stepsave). Not clicked in the running app.
+
+### 2026-12-11 — Approval number sat beside the date on a process step
+
+- **Symptom**: On every process step, the Approval number label sat to the right of the date and Exceptional date, and the value field dropped onto the next row.
+- **Cause**: `.ct-prog-advance` was a wrapping row, so the label was a flex item beside the date stack.
+- **Fix**: That form is a vertical stack. The approval number, and the other step fields, sit full width under the date.
+- **Officer**: Hard-refresh. Open a step. Approval number is the next field under Exceptional date, label above the box.
+- **Prevent**: Do not put `.ct-prog-advance` in a row with the toolbar actions. The action rows are separate.
+- **Verify**: CSS only. Not clicked in the running app.
+
+### 2026-12-11 — Open process step stayed open when its header was clicked
+
+- **Symptom**: A finished step opened for editing (date, exceptional date, files, Cancel) did not collapse when its header was clicked.
+- **Cause**: The accordion stays open while the pen editor is active, so clearing the open key left the panel expanded.
+- **Fix**: A header click on the open step leaves the editor and collapses the panel. Unsaved edits in that editor are dropped, the same as Cancel.
+- **Officer**: Rebuild and hard-refresh. Open a finished step, then click its header. The form closes and the row shows only the title.
+- **Prevent**: Do not treat “keep the editor mounted” as “ignore the header click.”
+- **Verify**: Isolated build 0 errors (session stepsave). Not clicked in the running app.
+
+### 2026-12-11 — One case save, and the case stays on screen
+
+- **Symptom**: Adding, replacing, or removing a step file wrote immediately. The step still had its own Save changes button, and the migration backfill form had Save submission. After a write, the open case was replaced by the opening screen.
+- **Cause**: File changes called `ChangeFile` and committed on their own. `LoadWorkspaceAsync` defaulted to the opening skeleton, which destroys the case window.
+- **Fix**: The case ribbon Save and Save and Close are the only writers for later step edits: date, exceptional date, numbers, staged file add/replace/remove, a missing-letter upload, and the migration backfill. Cancel and Discard drop that draft, including chosen files. Advance, Revert, Delete, and link/unlink stay their own confirmed actions. A refresh of a case that is already open does not show the opening screen, and the pen editor stays open. The opening screen is only for the first open of a case.
+- **Officer**: Stop F5, rebuild, hard-refresh. On a finished step, add or remove a file and change the date. The ribbon Save turns on, and the file is not stored until Save or Save and Close. The case must stay put: no opening screen, the step stays open, and scroll stays where it was. Advance still moves the case forward without that opening screen.
+- **Prevent**: Do not commit a process-step edit from the control that changed. Do not pass the opening-skeleton flag when refreshing a case that is already on screen.
+- **Verify**: Isolated build 0 errors (session stepsave). Not clicked in the running app; F5 was still the previous build.
+
+### 2026-12-11 — Pen-edit on a process step did not enable Save
+
+- **Symptom**: On a finished process step, turning on Exceptional date or changing the date, approval number, submission number, or process number left the case ribbon Save disabled. Save and Close closed the case and dropped the edit.
+- **Cause**: Those fields lived only in the step editor. The ribbon dirty flag watched case-summary fields. Save and Close skips the write when that flag is clear.
+- **Fix**: The step editor reports a draft. The ribbon Save and Save and Close send it through `CorrectStep`, including the date still in the mask. `CorrectStep` calls `SetModified` on the progress row so a later bool or date is in the commit. Cancel and Discard drop the draft. The step stays open while it is being edited.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open a case, edit a finished step, turn on Exceptional date, change the date, and click Save. The pill returns to Saved and the date stays after reopen. Save and Close writes, then leaves.
+- **Prevent**: Do not keep pen-edit values only inside the step component. The case ribbon is the save for later updates of a step. Advance is still the button that moves the current step forward. File add, replace, and remove still write when chosen.
+- **Verify**: Isolated build 0 errors (session stepsave). Not clicked in the running app.
+
 ### 2026-11-18 — Invitation CO step vanished on green (Resmileşdirildi)
 
 - **Symptom**: Via-ministry **Çakylyk Almak** showed **CO belgisi alyndy** while on that step, but after deploy the CO/AS node disappeared for green **Resmileşdirildi** cases (and looked missing once `PROCESS_ISSUED` was in history).

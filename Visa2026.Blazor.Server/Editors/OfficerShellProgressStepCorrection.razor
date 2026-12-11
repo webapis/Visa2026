@@ -1,6 +1,11 @@
 @using System.Collections.Generic
+@using System.Globalization
 @using System.IO
+@using System.Linq
 @using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@implements IDisposable
 @using Visa2026.Blazor.Server.Components
 @using Visa2026.Module.BusinessObjects
 @using Visa2026.Module.Localization
@@ -12,10 +17,12 @@
         @if (Step.CanCorrectDate && Step.DateProgressId is Guid)
         {
             <div class="ct-prog-date-stack">
-                <div class="ct-prog-date-line__field">
+                <div class="ct-prog-date-line__field" @oninput="OnDateTyping" @onchange="OnDateTyping">
                     <label class="ct-label @DateLabelClass" for="step-date-@Step.Key">@VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Date")</label>
                     <OfficerDateEdit InputId="@($"step-date-{Step.Key}")"
                                      @bind-Date="_date"
+                                     @bind-Date:after="OnStepDateCommitted"
+                                     TextEdited="OnStepDateText"
                                      CssClass="@DateCssClass"
                                      Enabled="@(!Busy)" />
                 </div>
@@ -43,6 +50,7 @@
                    maxlength="@ApplicationProgressResultNumberHelper.MaxLength"
                    @bind="_resultNumber"
                    @bind:event="oninput"
+                   @bind:after="NotifyDraft"
                    disabled="@Busy"
                    placeholder="@VisaUiMessages.Get("ApplicationProfileInstance.Workspace.ApprovalNumber")" />
         }
@@ -55,6 +63,7 @@
                    maxlength="@ApplicationMigrationSubmission.MaxDocumentNumberLength"
                    @bind="_number"
                    @bind:event="oninput"
+                   @bind:after="NotifyDraft"
                    disabled="@Busy" />
         }
         @if (Step.CanEditProcessNumber)
@@ -66,6 +75,7 @@
                    maxlength="@ApplicationProcessNumberHelper.MaxLength"
                    @bind="_processNumber"
                    @bind:event="oninput"
+                   @bind:after="NotifyDraft"
                    disabled="@Busy"
                    placeholder="@VisaUiMessages.Get("ApplicationProfileInstance.Workspace.ProcessNumberPlaceholder")" />
         }
@@ -75,8 +85,42 @@
             <div class="ct-step-files" style="margin-top:10px">
                 @foreach (var file in Step.Files)
                 {
-                    <div class="ct-step-file" title="@file.FileName">
-                        @if (FileProgressId is Guid previewProgressId)
+                    var removed = _removedFileIds.Contains(file.FileId);
+                    _replacements.TryGetValue(file.FileId, out var replacement);
+                    <div class="ct-step-file" title="@(replacement?.FileName ?? file.FileName)" style="@(removed ? "opacity:.55" : null)">
+                        @if (removed)
+                        {
+                            <span class="ct-step-file__name" style="text-decoration:line-through">@file.FileName</span>
+                            @if (Step.CanEditFiles)
+                            {
+                                <button type="button"
+                                        class="ct-step-file__btn"
+                                        disabled="@Busy"
+                                        @onclick="() => UndoRemove(file.FileId)">
+                                    @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.CancelEdit")
+                                </button>
+                            }
+                        }
+                        else if (replacement != null)
+                        {
+                            <span class="ct-step-file__name">@replacement.FileName</span>
+                            @if (Step.CanEditFiles)
+                            {
+                                <button type="button"
+                                        class="ct-step-file__btn"
+                                        disabled="@Busy"
+                                        @onclick="() => UndoReplace(file.FileId)">
+                                    @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.CancelEdit")
+                                </button>
+                                <button type="button"
+                                        class="ct-step-file__btn ct-step-file__btn--danger"
+                                        disabled="@Busy"
+                                        @onclick="() => AskRemove(file.FileId, file.FileName)">
+                                    @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.RemoveFile")
+                                </button>
+                            }
+                        }
+                        else if (FileProgressId is Guid previewProgressId)
                         {
                             <ProgressMinistryLetterPreviewLink ApplicationProfileInstanceId="ApplicationProfileInstanceId"
                                                                ProgressId="previewProgressId"
@@ -85,21 +129,36 @@
                                                                LinkText="@file.FileName"
                                                                CssClass="ct-step-file__name ct-letter-preview"
                                                                OwnerViewId="@OwnerViewId" />
+                            @if (Step.CanEditFiles)
+                            {
+                                <label class="ct-step-file__btn">
+                                    <InputFile OnChange="e => ReplaceAsync(e, file.FileId)" accept="@Accept" disabled="@Busy" />
+                                    @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.ReplaceFile")
+                                </label>
+                                <button type="button"
+                                        class="ct-step-file__btn ct-step-file__btn--danger"
+                                        disabled="@Busy"
+                                        @onclick="() => AskRemove(file.FileId, file.FileName)">
+                                    @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.RemoveFile")
+                                </button>
+                            }
                         }
                         else
                         {
                             <span class="ct-step-file__name">@file.FileName</span>
                         }
+                    </div>
+                }
+                @foreach (var added in _addedFiles)
+                {
+                    <div class="ct-step-file" title="@added.FileName">
+                        <span class="ct-step-file__name">@added.FileName</span>
                         @if (Step.CanEditFiles)
                         {
-                            <label class="ct-step-file__btn">
-                                <InputFile OnChange="e => ReplaceAsync(e, file.FileId)" accept="@Accept" disabled="@Busy" />
-                                @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.ReplaceFile")
-                            </label>
                             <button type="button"
                                     class="ct-step-file__btn ct-step-file__btn--danger"
                                     disabled="@Busy"
-                                    @onclick="() => AskRemove(file.FileId, file.FileName)">
+                                    @onclick="() => DropAdded(added)">
                                 @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.RemoveFile")
                             </button>
                         }
@@ -135,15 +194,6 @@
                         disabled="@Busy"
                         @onclick="CancelAsync">
                     @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.CancelEdit")
-                </button>
-            }
-            @if (Step.CanCorrectDate || Step.CanEditSubmissionNumber || Step.CanEditResultNumber || Step.CanEditProcessNumber)
-            {
-                <button type="button"
-                        class="app-toolbar__action"
-                        disabled="@Busy"
-                        @onclick="SaveAsync">
-                    @VisaUiMessages.Get("ApplicationProfileInstance.Workspace.SaveChanges")
                 </button>
             }
         </div>
@@ -184,9 +234,13 @@
     [Parameter] public EventCallback<OfficerShellCaseProgressFileChange> FileChangeRequested { get; set; }
     [Parameter] public EventCallback RevertRequested { get; set; }
     [Parameter] public EventCallback CancelRequested { get; set; }
+    [Parameter] public EventCallback<bool> DirtyChanged { get; set; }
 
     private DateTime? _date;
     private bool _exceptionalDate;
+    private bool _dateInputRejected;
+    private bool _dirtyNotified;
+    private bool _disposed;
     private string _number = string.Empty;
     private string _resultNumber = string.Empty;
     private string _processNumber = string.Empty;
@@ -196,26 +250,38 @@
     private bool _revertConfirmVisible;
     private Guid _pendingRemoveFileId;
     private string _removeConfirmMessage = string.Empty;
+    private readonly List<OfficerShellCaseProgressFileChange> _addedFiles = new();
+    private readonly Dictionary<Guid, OfficerShellCaseProgressFileChange> _replacements = new();
+    private readonly HashSet<Guid> _removedFileIds = new();
 
     protected override void OnParametersSet()
     {
-        var stamp = $"{Step.DateProgressId:N}:{Step.DateValue:yyyyMMdd}:{Step.ExceptionalDate}:{Step.SubmissionDocumentNumber}:{Step.ResultNumber}:{Step.ProcessNumber}";
+        var files = string.Join("|", Step.Files.Select(file => $"{file.FileId:N}:{file.FileName}"));
+        var stamp = $"{Step.DateProgressId:N}:{Step.DateValue:yyyyMMdd}:{Step.ExceptionalDate}:{Step.SubmissionDocumentNumber}:{Step.ResultNumber}:{Step.ProcessNumber}:{files}";
         if (stamp == _stamp)
             return;
 
         _stamp = stamp;
         _showDateErrors = false;
+        _dateInputRejected = false;
         _date = Step.DateValue;
         _exceptionalDate = Step.ExceptionalDate;
         _number = Step.SubmissionDocumentNumber ?? string.Empty;
         _resultNumber = Step.ResultNumber ?? string.Empty;
         _processNumber = Step.ProcessNumber ?? string.Empty;
+        ClearFileDraft();
+        NotifyDraft();
     }
 
     private string? DateError
     {
         get
         {
+            if (_dateInputRejected)
+                return _showDateErrors
+                    ? VisaUiMessages.Get("ApplicationProfileInstance.LinkReview.EnterDates")
+                    : null;
+
             if (_date is not DateTime date || date == default)
                 return _showDateErrors
                     ? VisaUiMessages.Get("ApplicationProfileInstance.Workspace.DateRequired")
@@ -265,7 +331,244 @@
         : ShowExceptionalChrome ? "ct-label--exceptional"
         : null;
 
-    private void ToggleExceptionalDate() => _exceptionalDate = !_exceptionalDate;
+    private void ToggleExceptionalDate()
+    {
+        _exceptionalDate = !_exceptionalDate;
+        NotifyDraft();
+    }
+
+    private Task OnDateTyping() => ReadDateAndNotifyAsync();
+
+    private void OnStepDateText(string? text)
+    {
+        ApplyDateText(text);
+        NotifyDraft();
+    }
+
+    private void OnStepDateCommitted()
+    {
+        _dateInputRejected = false;
+        NotifyDraft();
+    }
+
+    public async Task<ProgressStepDraftPrepare> PrepareSaveAsync()
+    {
+        await ReadEditorValuesAsync();
+        NotifyDraft();
+        var files = BuildFileChanges();
+        if (!IsScalarDirty() && files.Count == 0)
+            return ProgressStepDraftPrepare.None();
+
+        OfficerShellCaseProgressStepCorrection? request = null;
+        if (IsScalarDirty())
+        {
+            if (!TryBuildRequest(out request))
+            {
+                await InvokeAsync(StateHasChanged);
+                return ProgressStepDraftPrepare.Invalid();
+            }
+        }
+
+        return new ProgressStepDraftPrepare
+        {
+            Request = request,
+            Files = files,
+        };
+    }
+
+    public void AcceptSavedFiles()
+    {
+        if (!HasFileDraft)
+            return;
+
+        ClearFileDraft();
+        NotifyDraft();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void ResetDraft()
+    {
+        _showDateErrors = false;
+        _dateInputRejected = false;
+        _date = Step.DateValue;
+        _exceptionalDate = Step.ExceptionalDate;
+        _number = Step.SubmissionDocumentNumber ?? string.Empty;
+        _resultNumber = Step.ResultNumber ?? string.Empty;
+        _processNumber = Step.ProcessNumber ?? string.Empty;
+        ClearFileDraft();
+        NotifyDraft();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+            return;
+
+        _disposed = true;
+        if (_dirtyNotified && DirtyChanged.HasDelegate)
+            _ = DirtyChanged.InvokeAsync(false);
+    }
+
+    private async Task ReadDateAndNotifyAsync()
+    {
+        await ReadDateInputAsync();
+        NotifyDraft();
+    }
+
+    private async Task ReadEditorValuesAsync()
+    {
+        await ReadDateInputAsync();
+        if (Step.CanEditResultNumber)
+        {
+            var text = await ReadInputAsync($"step-result-{Step.Key}");
+            if (text != null)
+                _resultNumber = text;
+        }
+
+        if (Step.CanEditSubmissionNumber)
+        {
+            var text = await ReadInputAsync($"step-number-{Step.Key}");
+            if (text != null)
+                _number = text;
+        }
+
+        if (Step.CanEditProcessNumber)
+        {
+            var text = await ReadInputAsync($"step-process-{Step.Key}");
+            if (text != null)
+                _processNumber = text;
+        }
+    }
+
+    private async Task ReadDateInputAsync()
+    {
+        var text = await ReadInputAsync($"step-date-{Step.Key}");
+        if (text == null)
+            return;
+
+        ApplyDateText(text);
+    }
+
+    private void ApplyDateText(string? text)
+    {
+        text = (text ?? string.Empty).Trim();
+        var parsed = ParseOfficerDate(text);
+        if (parsed.HasValue)
+        {
+            _date = parsed;
+            _dateInputRejected = false;
+            return;
+        }
+
+        if (CountDigits(text) == 0)
+        {
+            _date = null;
+            _dateInputRejected = false;
+            return;
+        }
+
+        _dateInputRejected = true;
+    }
+
+    private async Task<string?> ReadInputAsync(string id)
+    {
+        try
+        {
+            return await JS.InvokeAsync<string?>("visaCaseWorkspaceNav.readInputValue", id);
+        }
+        catch (JSDisconnectedException)
+        {
+            return null;
+        }
+        catch (JSException)
+        {
+            return null;
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    private static DateTime? ParseOfficerDate(string text)
+    {
+        if (DateTime.TryParseExact(text, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var display))
+            return display.Date;
+        if (DateTime.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var iso))
+            return iso.Date;
+        return null;
+    }
+
+    private static int CountDigits(string text)
+    {
+        var count = 0;
+        foreach (var ch in text)
+        {
+            if (char.IsDigit(ch))
+                count++;
+        }
+
+        return count;
+    }
+
+    private bool IsDraftDirty() => IsScalarDirty() || HasFileDraft;
+
+    private bool HasFileDraft =>
+        _addedFiles.Count > 0 || _replacements.Count > 0 || _removedFileIds.Count > 0;
+
+    private bool IsScalarDirty()
+    {
+        if (_dateInputRejected || _exceptionalDate != Step.ExceptionalDate)
+            return true;
+        if (_date?.Date != Step.DateValue?.Date)
+            return true;
+        if (Step.CanEditResultNumber && !SameText(_resultNumber, Step.ResultNumber))
+            return true;
+        if (Step.CanEditSubmissionNumber && !SameText(_number, Step.SubmissionDocumentNumber))
+            return true;
+        if (Step.CanEditProcessNumber && !SameText(_processNumber, Step.ProcessNumber))
+            return true;
+        return false;
+    }
+
+    private static bool SameText(string? draft, string? saved) =>
+        string.Equals((draft ?? string.Empty).Trim(), (saved ?? string.Empty).Trim(), StringComparison.Ordinal);
+
+    private void NotifyDraft()
+    {
+        if (_disposed)
+            return;
+
+        var dirty = IsDraftDirty();
+        if (dirty == _dirtyNotified)
+            return;
+
+        _dirtyNotified = dirty;
+        if (DirtyChanged.HasDelegate)
+            _ = DirtyChanged.InvokeAsync(dirty);
+    }
+
+    private bool TryBuildRequest(out OfficerShellCaseProgressStepCorrection? request)
+    {
+        request = null;
+        _showDateErrors = true;
+        if (Step.DateProgressId is not Guid progressId)
+            return false;
+        if (_dateInputRejected || _date is not DateTime date || date == default || !string.IsNullOrWhiteSpace(DateError))
+            return false;
+
+        request = new OfficerShellCaseProgressStepCorrection
+        {
+            ProgressId = progressId,
+            Date = date.Date,
+            SubmissionDocumentNumber = Step.CanEditSubmissionNumber ? _number : null,
+            ResultNumber = Step.CanEditResultNumber ? _resultNumber : null,
+            ProcessNumber = Step.CanEditProcessNumber ? _processNumber : null,
+            ExceptionalDate = _exceptionalDate,
+        };
+        return true;
+    }
 
     private bool IsDateInvalid =>
         !string.IsNullOrWhiteSpace(DateError)
@@ -280,26 +583,6 @@
 
     private Task CancelAsync() =>
         CancelRequested.HasDelegate ? CancelRequested.InvokeAsync() : Task.CompletedTask;
-
-    private async Task SaveAsync()
-    {
-        if (Busy || Step.DateProgressId is not Guid progressId)
-            return;
-
-        _showDateErrors = true;
-        if (_date is not DateTime date || date == default || !string.IsNullOrWhiteSpace(DateError))
-            return;
-
-        await SaveRequested.InvokeAsync(new OfficerShellCaseProgressStepCorrection
-        {
-            ProgressId = progressId,
-            Date = date.Date,
-            SubmissionDocumentNumber = Step.CanEditSubmissionNumber ? _number : null,
-            ResultNumber = Step.CanEditResultNumber ? _resultNumber : null,
-            ProcessNumber = Step.CanEditProcessNumber ? _processNumber : null,
-            ExceptionalDate = _exceptionalDate,
-        });
-    }
 
     private void AskRevert() => _revertConfirmVisible = true;
 
@@ -319,18 +602,75 @@
 
     private Task ConfirmRemoveAsync()
     {
-        if (Busy || FileProgressId is not Guid progressId || _pendingRemoveFileId == Guid.Empty)
+        if (Busy || _pendingRemoveFileId == Guid.Empty)
             return Task.CompletedTask;
 
         var id = _pendingRemoveFileId;
         _pendingRemoveFileId = Guid.Empty;
-        return FileChangeRequested.InvokeAsync(new OfficerShellCaseProgressFileChange
+        _removedFileIds.Add(id);
+        _replacements.Remove(id);
+        NotifyDraft();
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private void UndoRemove(Guid fileId)
+    {
+        if (!_removedFileIds.Remove(fileId))
+            return;
+
+        NotifyDraft();
+    }
+
+    private void UndoReplace(Guid fileId)
+    {
+        if (!_replacements.Remove(fileId))
+            return;
+
+        NotifyDraft();
+    }
+
+    private void DropAdded(OfficerShellCaseProgressFileChange added)
+    {
+        if (!_addedFiles.Remove(added))
+            return;
+
+        NotifyDraft();
+    }
+
+    private void ClearFileDraft()
+    {
+        _addedFiles.Clear();
+        _replacements.Clear();
+        _removedFileIds.Clear();
+    }
+
+    private List<OfficerShellCaseProgressFileChange> BuildFileChanges()
+    {
+        if (FileProgressId is not Guid progressId)
+            return new List<OfficerShellCaseProgressFileChange>();
+
+        var changes = new List<OfficerShellCaseProgressFileChange>();
+        foreach (var fileId in _removedFileIds)
         {
-            ProgressId = progressId,
-            FileId = id,
-            Remove = true,
-            Slot = Step.FileSlot,
-        });
+            changes.Add(new OfficerShellCaseProgressFileChange
+            {
+                ProgressId = progressId,
+                FileId = fileId,
+                Remove = true,
+                Slot = Step.FileSlot,
+            });
+        }
+
+        foreach (var replacement in _replacements.Values)
+        {
+            if (replacement.FileId is Guid fileId && _removedFileIds.Contains(fileId))
+                continue;
+
+            changes.Add(replacement);
+        }
+
+        changes.AddRange(_addedFiles);
+        return changes;
     }
 
     private async Task AddAsync(InputFileChangeEventArgs e)
@@ -344,7 +684,7 @@
             if (content == null)
                 continue;
 
-            await FileChangeRequested.InvokeAsync(new OfficerShellCaseProgressFileChange
+            _addedFiles.Add(new OfficerShellCaseProgressFileChange
             {
                 ProgressId = progressId,
                 Slot = Step.FileSlot,
@@ -352,6 +692,9 @@
                 Content = content,
             });
         }
+
+        NotifyDraft();
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task ReplaceAsync(InputFileChangeEventArgs e, Guid fileId)
@@ -364,14 +707,17 @@
         if (content == null)
             return;
 
-        await FileChangeRequested.InvokeAsync(new OfficerShellCaseProgressFileChange
+        _removedFileIds.Remove(fileId);
+        _replacements[fileId] = new OfficerShellCaseProgressFileChange
         {
             ProgressId = progressId,
             FileId = fileId,
             Slot = Step.FileSlot,
             FileName = file.Name,
             Content = content,
-        });
+        };
+        NotifyDraft();
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task<byte[]?> ReadAsync(IBrowserFile file)

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DevExpress.ExpressApp;
+using DevExpress.ExpressApp.EFCore;
 using DevExpress.Persistent.BaseImpl.EF;
 using Microsoft.EntityFrameworkCore;
 using Visa2026.Module.BusinessObjects;
@@ -446,6 +447,13 @@ public sealed class OfficerShellCaseProgressService : IOfficerShellCaseProgressS
         }
 
         ApplicationLatestProgressSyncHelper.Sync(application, objectSpace);
+        // Later edits (exceptional date, date, numbers) must enter the commit batch.
+        // XAF can skip a tracked bool when only DetectChanges has seen it.
+        if (objectSpace is EFCoreObjectSpace { DbContext: { } dbContext })
+            dbContext.ChangeTracker.DetectChanges();
+        objectSpace.SetModified(row);
+        if (step.CanEditProcessNumber)
+            objectSpace.SetModified(application);
         return OfficerShellCaseProgressResult.Succeeded();
     }
 

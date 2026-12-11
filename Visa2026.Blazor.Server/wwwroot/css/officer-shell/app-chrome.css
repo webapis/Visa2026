@@ -268,7 +268,15 @@
   background: transparent;
 }
 
-.ct-prog-advance,
+.ct-prog-advance {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.ct-prog-advance > .app-toolbar__action {
+  align-self: flex-start;
+}
 .ct-prog-actions__row,
 .ct-prog-edit-actions,
 .ct-prog-acc__tools {

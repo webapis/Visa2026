@@ -1,12 +1,18 @@
 @namespace Visa2026.Blazor.Server.Components
+@using System.Globalization
 @using DevExpress.Blazor
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 @*
   Shared officer date field: dd.MM.yyyy + advancing caret (same UX as Passport DetailView
   DateTimeMaskAdvancingController / VisaFamilyMembersTextComponent).
   Mouse wheel must not change day/month/year (keyboard only).
+  A keystroke reports the mask text before the officer tabs out.
 *@
-<div class="officer-date-edit-host"
+<div @ref="_host"
+     class="officer-date-edit-host"
      @onfocusin="OnFocusIn"
      @onfocusout="OnFocusOut"
      @onwheel:preventDefault
@@ -30,18 +36,31 @@
 @code {
     [Parameter] public DateTime? Date { get; set; }
     [Parameter] public EventCallback<DateTime?> DateChanged { get; set; }
+    /// <summary>Mask text on each keystroke, including a date that is not complete yet.</summary>
+    [Parameter] public EventCallback<string> TextEdited { get; set; }
     [Parameter] public string? CssClass { get; set; }
     [Parameter] public string? InputId { get; set; }
     [Parameter] public bool Enabled { get; set; } = true;
     [Parameter] public bool ReadOnly { get; set; }
 
+    /// <summary>The officer has typed digits that are not a full dd.MM.yyyy date.</summary>
+    public bool HasUnparsedText { get; private set; }
+
     private DxDateEdit<DateTime?>? _editor;
+    private ElementReference _host;
+    private DotNetObjectReference<OfficerDateEdit>? _self;
     private DateTime? _date;
+    private string? _lastMask;
     private bool _editing;
     private bool _holdParameter;
+    private bool _keepMask;
+    private bool _watchAttached;
+    private bool _disposed;
 
     public Task FocusAsync() =>
         _editor is null ? Task.CompletedTask : _editor.FocusAsync().AsTask();
+
+    protected override bool ShouldRender() => !_keepMask;
 
     protected override void OnParametersSet()
     {
@@ -57,11 +76,123 @@
         _date = Date;
     }
 
-    protected override void OnAfterRender(bool firstRender) => _holdParameter = false;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        _holdParameter = false;
+        if (_watchAttached || ReadOnly)
+            return;
+
+        _self ??= DotNetObjectReference.Create(this);
+        try
+        {
+            await JS.InvokeVoidAsync("visaCaseWorkspaceNav.watchDateInput", _host, _self);
+            _watchAttached = true;
+        }
+        catch (Exception ex) when (ex is JSDisconnectedException or JSException or InvalidOperationException)
+        {
+        }
+    }
 
     private void OnFocusIn() => _editing = true;
 
-    private void OnFocusOut() => _editing = false;
+    private void OnFocusOut()
+    {
+        _editing = false;
+        _keepMask = false;
+    }
+
+    [JSInvokable]
+    public async Task NotifyMaskText(string? text)
+    {
+        if (_disposed)
+            return;
+
+        text ??= string.Empty;
+        if (string.Equals(text, _lastMask, StringComparison.Ordinal))
+            return;
+
+        var previousDigits = CountDigits(_lastMask ?? string.Empty);
+        _lastMask = text;
+        _editing = true;
+        var digits = CountDigits(text);
+        var parsed = TryParse(text);
+        if (parsed.HasValue)
+        {
+            _keepMask = false;
+            HasUnparsedText = false;
+            if (!Nullable.Equals(_date?.Date, parsed.Value.Date))
+            {
+                _date = parsed.Value.Date;
+                if (DateChanged.HasDelegate)
+                    await DateChanged.InvokeAsync(_date);
+            }
+        }
+        else if (digits > 0)
+        {
+            // Keep the typed mask. A parent refresh must not paint the last saved date back.
+            _keepMask = true;
+            HasUnparsedText = true;
+        }
+        else if (previousDigits > 0)
+        {
+            _keepMask = false;
+            HasUnparsedText = false;
+            if (_date != null)
+            {
+                _date = null;
+                if (DateChanged.HasDelegate)
+                    await DateChanged.InvokeAsync(_date);
+            }
+        }
+        else
+        {
+            // Focusing the field can report an empty mask. That is not a clear.
+            return;
+        }
+
+        if (TextEdited.HasDelegate)
+            await TextEdited.InvokeAsync(text);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed)
+            return;
+
+        _disposed = true;
+        try
+        {
+            if (_watchAttached)
+                await JS.InvokeVoidAsync("visaCaseWorkspaceNav.releaseDateInput", _host);
+        }
+        catch (Exception ex) when (ex is JSDisconnectedException or JSException or InvalidOperationException)
+        {
+        }
+
+        _self?.Dispose();
+    }
+
+    private static DateTime? TryParse(string text)
+    {
+        text = text.Trim();
+        if (DateTime.TryParseExact(text, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var display))
+            return display.Date;
+        if (DateTime.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var iso))
+            return iso.Date;
+        return null;
+    }
+
+    private static int CountDigits(string text)
+    {
+        var count = 0;
+        foreach (var ch in text)
+        {
+            if (char.IsDigit(ch))
+                count++;
+        }
+
+        return count;
+    }
 
     private string ResolvedCssClass =>
         (string.IsNullOrWhiteSpace(CssClass)

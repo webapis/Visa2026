@@ -121,6 +121,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         SaveMigrationSubmissionRequested = EventCallback.Factory.Create<OfficerShellCaseMigrationSubmissionRequest>(this, SaveMigrationSubmissionAsync),
         RevertProgressRequested = EventCallback.Factory.Create<OfficerShellCaseProgressRevertRequest>(this, RevertCaseProgressAsync),
         SaveStepRequested = EventCallback.Factory.Create<OfficerShellCaseProgressStepCorrection>(this, SaveStepAsync),
+        TrySaveStep = SaveStepDraftAsync,
         ChangeFileRequested = EventCallback.Factory.Create<OfficerShellCaseProgressFileChange>(this, ChangeFileAsync),
         PersonLinkSearchRequested = EventCallback.Factory.Create<string>(this, SearchPersonLinkCandidatesAsync),
         LinkPersonFromPickerRequested = EventCallback.Factory.Create<Guid>(this, LinkPersonFromPickerAsync),
@@ -189,7 +190,10 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
             await LoadCatalogAsync(model, objectSpace);
 
             if (model.CurrentPage == OfficerShellPage.Case && model.CaseApplicationProfileInstanceId != Guid.Empty)
-                await LoadWorkspaceAsync(model, model.CaseApplicationProfileInstanceId);
+            {
+                var caseId = model.CaseApplicationProfileInstanceId;
+                await LoadWorkspaceAsync(model, caseId, showLoading: !IsCaseOnScreen(model, caseId));
+            }
         }
         catch (Exception ex)
         {
@@ -219,7 +223,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         return Task.CompletedTask;
     }
 
-    private async Task LoadWorkspaceAsync(OfficerShellModel model, Guid applicationId, bool showLoading = true)
+    private async Task LoadWorkspaceAsync(OfficerShellModel model, Guid applicationId, bool showLoading = false)
     {
         if (_application == null || applicationId == Guid.Empty)
             return;
@@ -290,6 +294,11 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         return LoadWorkspaceAsync(model, model.CaseApplicationProfileInstanceId, showLoading: false);
     }
 
+    private static bool IsCaseOnScreen(OfficerShellModel model, Guid applicationId) =>
+        applicationId != Guid.Empty
+        && model.WorkspaceSnapshot != null
+        && model.WorkspaceSnapshot.ApplicationProfileInstanceId == applicationId;
+
     private async Task NavigateAsync(OfficerShellPage page)
     {
         var model = ComponentModel;
@@ -306,7 +315,10 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
             model.TemplatesDetailOpen = false;
 
         if (page == OfficerShellPage.Case && model.CaseApplicationProfileInstanceId != Guid.Empty)
-            await LoadWorkspaceAsync(model, model.CaseApplicationProfileInstanceId);
+        {
+            var caseId = model.CaseApplicationProfileInstanceId;
+            await LoadWorkspaceAsync(model, caseId, showLoading: !IsCaseOnScreen(model, caseId));
+        }
     }
 
     private async Task OpenCaseAsync(Guid applicationId)
@@ -321,7 +333,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         model.PeopleLinkedRecordFocusKey = null;
         model.LastLinkedPersonId = Guid.Empty;
         model.ShowProgressRevertToHere = false;
-        await LoadWorkspaceAsync(model, applicationId);
+        await LoadWorkspaceAsync(model, applicationId, showLoading: !IsCaseOnScreen(model, applicationId));
     }
 
     private Task OnCaseTabChanged(string tab)
@@ -1283,11 +1295,16 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         }
     }
 
-    private async Task SaveStepAsync(OfficerShellCaseProgressStepCorrection request)
+    private Task SaveStepAsync(OfficerShellCaseProgressStepCorrection request) =>
+        SaveStepDraftAsync(ProgressStepDraftPrepare.Ready(request));
+
+    private async Task<bool> SaveStepDraftAsync(ProgressStepDraftPrepare draft)
     {
         var model = ComponentModel;
         if (model == null || _application == null || model.CaseApplicationProfileInstanceId == Guid.Empty)
-            return;
+            return false;
+        if (draft.Failed || !draft.HasWork)
+            return !draft.Failed;
 
         try
         {
@@ -1295,32 +1312,98 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
             var service = _caseProgressService
                 ?? _application.ServiceProvider?.GetService<IOfficerShellCaseProgressService>()
                 ?? new OfficerShellCaseProgressService();
-            var result = service.CorrectStep(
-                objectSpace,
-                model.CaseApplicationProfileInstanceId,
-                request.ProgressId,
-                request.Date,
-                request.SubmissionDocumentNumber,
-                request.ResultNumber,
-                request.ProcessNumber,
-                request.ExceptionalDate);
-            if (!result.Success)
+            var applicationId = model.CaseApplicationProfileInstanceId;
+
+            if (draft.Request is { } request)
             {
-                model.ProgressStatusMessage = result.ErrorMessage ?? "Could not save this step.";
-                model.ProgressStatusIsError = true;
-                return;
+                var corrected = service.CorrectStep(
+                    objectSpace,
+                    applicationId,
+                    request.ProgressId,
+                    request.Date,
+                    request.SubmissionDocumentNumber,
+                    request.ResultNumber,
+                    request.ProcessNumber,
+                    request.ExceptionalDate);
+                if (!corrected.Success)
+                {
+                    model.ProgressStatusMessage = corrected.ErrorMessage ?? "Could not save this step.";
+                    model.ProgressStatusIsError = true;
+                    return false;
+                }
+            }
+
+            if (draft.Submission is { } submission)
+            {
+                var submitted = service.SaveMigrationSubmission(
+                    objectSpace,
+                    applicationId,
+                    submission.Date,
+                    submission.DocumentNumber,
+                    submission.FileName,
+                    submission.FileContent);
+                if (!submitted.Success)
+                {
+                    model.ProgressStatusMessage = submitted.ErrorMessage ?? "Could not save the migration submission.";
+                    model.ProgressStatusIsError = true;
+                    return false;
+                }
+            }
+
+            foreach (var change in draft.Files)
+            {
+                OfficerShellCaseProgressResult fileResult;
+                if (change.Remove)
+                {
+                    fileResult = service.RemoveProgressFile(
+                        objectSpace,
+                        applicationId,
+                        change.ProgressId,
+                        change.FileId ?? Guid.Empty);
+                }
+                else if (change.FileId is Guid fileId && fileId != Guid.Empty)
+                {
+                    fileResult = service.ReplaceProgressFile(
+                        objectSpace,
+                        applicationId,
+                        change.ProgressId,
+                        fileId,
+                        change.FileName,
+                        change.Content);
+                }
+                else
+                {
+                    fileResult = service.AddProgressFile(
+                        objectSpace,
+                        applicationId,
+                        change.ProgressId,
+                        change.Slot,
+                        change.FileName,
+                        change.Content);
+                }
+
+                if (!fileResult.Success)
+                {
+                    model.ProgressStatusMessage = fileResult.ErrorMessage ?? "Could not update the file.";
+                    model.ProgressStatusIsError = true;
+                    return false;
+                }
             }
 
             objectSpace.CommitChanges();
-            model.ProgressStatusMessage = VisaUiMessages.Get("ApplicationProfileInstance.Workspace.StepSaved");
+            model.ProgressStatusMessage = draft.Submission != null && draft.Request == null && draft.Files.Count == 0
+                ? "Submission saved."
+                : VisaUiMessages.Get("ApplicationProfileInstance.Workspace.StepSaved");
             model.ProgressStatusIsError = false;
             model.ProgressCorrectionRevision++;
-            await LoadWorkspaceAsync(model, model.CaseApplicationProfileInstanceId);
+            await LoadWorkspaceAsync(model, applicationId);
+            return true;
         }
         catch (Exception ex)
         {
             model.ProgressStatusMessage = ex.Message;
             model.ProgressStatusIsError = true;
+            return false;
         }
     }
 

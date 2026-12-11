@@ -72,6 +72,31 @@ public sealed class OfficerShellCaseProgressRevertRequest
     public string? StepKey { get; init; }
 }
 
+/// <summary>
+/// Pen-edit draft captured for the case ribbon. <see cref="Failed"/> means the
+/// officer changed the step but the values cannot be stored yet.
+/// </summary>
+public sealed class ProgressStepDraftPrepare
+{
+    public bool Failed { get; init; }
+
+    public OfficerShellCaseProgressStepCorrection? Request { get; init; }
+
+    public IReadOnlyList<OfficerShellCaseProgressFileChange> Files { get; init; }
+        = Array.Empty<OfficerShellCaseProgressFileChange>();
+
+    public OfficerShellCaseMigrationSubmissionRequest? Submission { get; init; }
+
+    public bool HasWork => Request != null || Files.Count > 0 || Submission != null;
+
+    public static ProgressStepDraftPrepare None() => new();
+
+    public static ProgressStepDraftPrepare Invalid() => new() { Failed = true };
+
+    public static ProgressStepDraftPrepare Ready(OfficerShellCaseProgressStepCorrection request) =>
+        new() { Request = request };
+}
+
 public sealed class OfficerShellCaseProgressFileUpload
 {
     public string FileName { get; init; } = string.Empty;

@@ -4,15 +4,15 @@
 @using Visa2026.Module.Services.PersonIntake
 @inject IImageUrlService ImageUrls
 
-<div class="record-ribbon-host @(Compact ? "app-toolbar" : null)" @onmousedown:preventDefault="HoldFocus">
-    <DxRibbon @key="@($"ribbon-{CanSave}-{IsBusy}-{NewEnabled}-{Compact}-{_spinTarget}")" CssClass="@RibbonCssClass" SizeMode="@RibbonSize">
+<div class="record-ribbon-host @(Compact ? "app-toolbar" : null) @(ShowSpinner ? "is-saving" : null) @(SpinOn("save-close") ? "is-saving-close" : null) @(!CanSave ? "is-save-off" : null)" @onmousedown:preventDefault="HoldFocus">
+    <DxRibbon @key="@($"ribbon-{NewEnabled}-{Compact}")" CssClass="@RibbonCssClass" SizeMode="@RibbonSize">
         <DxRibbonTab Text="@T("Group")">
             @if (CanCreate)
             {
                 <DxRibbonGroup Text="@T("Group")">
                     <DxRibbonItem Text="@T("New")"
                                   IconUrl="@_newIcon"
-                                  Enabled="@(NewEnabled && !ShowSpinner)"
+                                  Enabled="@NewEnabled"
                                   Click="OnNewClick" />
                 </DxRibbonGroup>
             }
@@ -20,14 +20,14 @@
             {
                 <DxRibbonGroup Text="@T("Save")">
                     <DxRibbonItem Text="@T("Save")"
-                                  CssClass="@(SpinOn("save") ? "record-ribbon__item--busy" : null)"
+                                  CssClass="record-ribbon__save"
                                   IconUrl="@_saveIcon"
-                                  Enabled="@(CanSave && !ShowSpinner)"
+                                  Enabled="true"
                                   Click="OnSaveClick" />
                     <DxRibbonItem Text="@T("SaveAndClose")"
-                                  CssClass="@(SpinOn("save-close") ? "record-ribbon__item--busy" : null)"
+                                  CssClass="record-ribbon__save-close"
                                   IconUrl="@_saveCloseIcon"
-                                  Enabled="@(!ShowSpinner)"
+                                  Enabled="true"
                                   Click="OnSaveAndCloseClick" />
                 </DxRibbonGroup>
             }
@@ -36,7 +36,7 @@
                 <DxRibbonGroup Text="@T("GroupEdit")">
                     <DxRibbonItem Text="@T("Delete")"
                                   IconUrl="@_deleteIcon"
-                                  Enabled="@(CanDelete && !ShowSpinner && !_acting)"
+                                  Enabled="@(CanDelete && !_acting)"
                                   Tooltip="@DeleteTitle"
                                   Click="OnDeleteClick" />
                 </DxRibbonGroup>
@@ -46,7 +46,7 @@
                 <DxRibbonGroup Text="@T("Close")">
                     <DxRibbonItem Text="@T("Close")"
                                   IconUrl="@_closeIcon"
-                                  Enabled="@(!ShowSpinner)"
+                                  Enabled="true"
                                   Click="OnCloseClick" />
                 </DxRibbonGroup>
             }
@@ -264,6 +264,8 @@
     {
         if (_saving)
             return false;
+        if (!CanSave && target == "save")
+            return true;
         if (TrySave == null)
             return !IsDirty;
 

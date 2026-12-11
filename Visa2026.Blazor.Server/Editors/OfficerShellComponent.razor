@@ -111,6 +111,7 @@
                                                                 SaveMigrationSubmissionRequested="@SaveMigrationSubmissionRequested"
                                                                 RevertProgressRequested="@RevertProgressRequested"
                                                                 SaveStepRequested="@SaveStepRequested"
+                                                                TrySaveStep="@TrySaveStep"
                                                                 ChangeFileRequested="@ChangeFileRequested"
                                                                 ShowPersonLinkPicker="@ShowPersonLinkPicker"
                                                                 PersonLinkCandidates="@PersonLinkCandidates"
@@ -249,6 +250,7 @@
     [Parameter] public EventCallback<OfficerShellCaseMigrationSubmissionRequest> SaveMigrationSubmissionRequested { get; set; }
     [Parameter] public EventCallback<OfficerShellCaseProgressRevertRequest> RevertProgressRequested { get; set; }
     [Parameter] public EventCallback<OfficerShellCaseProgressStepCorrection> SaveStepRequested { get; set; }
+    [Parameter] public Func<ProgressStepDraftPrepare, Task<bool>>? TrySaveStep { get; set; }
     [Parameter] public EventCallback<OfficerShellCaseProgressFileChange> ChangeFileRequested { get; set; }
     [Parameter] public bool ShowPersonLinkPicker { get; set; }
     [Parameter] public IReadOnlyList<ApplicationProfileInstancePersonLinkCandidateRow> PersonLinkCandidates { get; set; } = Array.Empty<ApplicationProfileInstancePersonLinkCandidateRow>();

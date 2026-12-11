@@ -253,6 +253,12 @@ public sealed class ApplicationWorkspaceModel : ComponentModelBase
         set => SetPropertyValue(value);
     }
 
+    public Func<ProgressStepDraftPrepare, Task<bool>>? TrySaveStep
+    {
+        get => GetPropertyValue<Func<ProgressStepDraftPrepare, Task<bool>>>();
+        set => SetPropertyValue(value);
+    }
+
     public EventCallback<OfficerShellCaseProgressFileChange> ChangeFileRequested
     {
         get => GetPropertyValue<EventCallback<OfficerShellCaseProgressFileChange>>();

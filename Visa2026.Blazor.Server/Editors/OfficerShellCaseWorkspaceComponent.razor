@@ -160,8 +160,8 @@
 
         <DetailRecordRibbon @ref="_recordRibbon"
                             RecordTitle="@CaseRecordTitle(view)"
-                            IsDirty="@(_pendingHeaders.Count > 0)"
-                            CanSave="@(_pendingHeaders.Count > 0 && !_summarySaving)"
+                            IsDirty="@CaseRecordDirty"
+                            CanSave="@(CaseRecordDirty && !_summarySaving)"
                             CanCreate="@NewCaseRequested.HasDelegate"
                             CanDelete="@DeleteCaseRequested.HasDelegate"
                             DeleteConfirmMessage="@VisaUiMessages.Format("ApplicationProfileInstance.Workspace.ConfirmDeleteToBin", CaseRecordTitle(view))"
@@ -646,6 +646,7 @@
     [Parameter] public EventCallback<OfficerShellCaseMigrationSubmissionRequest> SaveMigrationSubmissionRequested { get; set; }
     [Parameter] public EventCallback<OfficerShellCaseProgressRevertRequest> RevertProgressRequested { get; set; }
     [Parameter] public EventCallback<OfficerShellCaseProgressStepCorrection> SaveStepRequested { get; set; }
+    [Parameter] public Func<ProgressStepDraftPrepare, Task<bool>>? TrySaveStep { get; set; }
     [Parameter] public EventCallback<OfficerShellCaseProgressFileChange> ChangeFileRequested { get; set; }
     [Parameter] public bool ShowRevertToHere { get; set; }
     [Parameter] public bool ShowPersonLinkPicker { get; set; }
@@ -702,6 +703,12 @@
     private IReadOnlyList<ApplicationWorkspaceCaseHeaderField>? _boundHeaderFields;
     private Dictionary<string, HeaderOriginal>? _headerOriginals;
     private readonly Dictionary<string, PendingHeader> _pendingHeaders = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _pendingDateMasks = new(StringComparer.Ordinal);
+    private string? _summaryDateError;
+    private bool _progressStepDirty;
+
+    private bool CaseRecordDirty =>
+        _pendingHeaders.Count > 0 || _pendingDateMasks.Count > 0 || _progressStepDirty;
     private bool _organizationEditing;
 
     private bool IsCaseSummaryEditing =>
@@ -1290,8 +1297,11 @@
             _summaryCatalogGearOn = false;
             _summarySaving = false;
             _pendingHeaders.Clear();
+            _pendingDateMasks.Clear();
+            _summaryDateError = null;
             _headerOriginals = null;
             _boundHeaderFields = null;
+            _progressStepDirty = false;
             PublishUnsaved();
             _organizationEditing = false;
             _rightCaseTab = null;
@@ -1533,6 +1543,19 @@
         // Mouse-down on Save keeps focus in the field. Read that value, then save once.
         var focused = await ReadFocusedSummaryFieldAsync();
         ApplyFocusedSummaryField(focused);
+        if (_pendingDateMasks.Count > 0)
+        {
+            _summaryDateError = Msg("ApplicationProfileInstance.LinkReview.EnterDates");
+            return false;
+        }
+
+        _summaryDateError = null;
+        var stepDraft = _progressTab == null
+            ? ProgressStepDraftPrepare.None()
+            : await _progressTab.PrepareStepDraftAsync();
+        if (stepDraft.Failed)
+            return false;
+
         var updates = _pendingHeaders
             .Select(item => new ApplicationWorkspaceCaseHeaderFieldUpdate
             {
@@ -1540,7 +1563,9 @@
                 Value = item.Value.Value,
             })
             .ToList();
-        if (updates.Count == 0 || !HeaderFieldsSaved.HasDelegate)
+        var saveHeaders = updates.Count > 0 && HeaderFieldsSaved.HasDelegate;
+        var saveStep = stepDraft.HasWork;
+        if (!saveHeaders && !saveStep)
             return true;
 
         _summarySaving = true;
@@ -1548,19 +1573,63 @@
         await Task.Yield();
         try
         {
-            await HeaderFieldsSaved.InvokeAsync(updates);
-            if (HeaderFieldStatusIsError)
-                return false;
+            if (saveStep)
+            {
+                var saved = await SaveProgressStepAsync(stepDraft);
+                if (!saved)
+                    return false;
 
-            _pendingHeaders.Clear();
-            _headerOriginals = null;
-            PublishUnsaved();
+                _progressTab?.AcceptSavedDraft();
+                _progressStepDirty = false;
+                PublishUnsaved();
+            }
+
+            if (saveHeaders)
+            {
+                await HeaderFieldsSaved.InvokeAsync(updates);
+                if (HeaderFieldStatusIsError)
+                    return false;
+
+                _pendingHeaders.Clear();
+                _pendingDateMasks.Clear();
+                _summaryDateError = null;
+                _headerOriginals = null;
+                PublishUnsaved();
+            }
+
             return true;
         }
         finally
         {
             _summarySaving = false;
         }
+    }
+
+    private async Task<bool> SaveProgressStepAsync(ProgressStepDraftPrepare draft)
+    {
+        if (TrySaveStep != null)
+            return await TrySaveStep(draft);
+
+        if (draft.Request != null
+            && SaveStepRequested.HasDelegate
+            && draft.Files.Count == 0
+            && draft.Submission == null)
+        {
+            await SaveStepRequested.InvokeAsync(draft.Request);
+            return !ProgressStatusIsError;
+        }
+
+        return false;
+    }
+
+    private Task OnProgressStepDraftDirty(bool dirty)
+    {
+        if (_progressStepDirty == dirty)
+            return Task.CompletedTask;
+
+        _progressStepDirty = dirty;
+        PublishUnsaved();
+        return Task.CompletedTask;
     }
 
     private async Task<FocusedSummaryField?> ReadFocusedSummaryFieldAsync()
@@ -1876,8 +1945,49 @@
             ? InvitationSiteCreateRequested.InvokeAsync(fieldKey)
             : Task.CompletedTask;
 
-    private Task OnHeaderDateChanged(string key, DateTime? value) =>
-        OnHeaderFieldChanged(key, ApplicationWorkspaceCaseHeaderField.FormatEditorDate(value));
+    private Task OnHeaderDateChanged(string key, DateTime? value)
+    {
+        _pendingDateMasks.Remove(key);
+        _summaryDateError = null;
+        return OnHeaderFieldChanged(key, ApplicationWorkspaceCaseHeaderField.FormatEditorDate(value));
+    }
+
+    private Task OnHeaderDateTyping(string key, string? text)
+    {
+        text = (text ?? string.Empty).Trim();
+        if (DateTime.TryParseExact(text, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var display)
+            || DateTime.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out display))
+        {
+            _pendingDateMasks.Remove(key);
+            return OnHeaderDateChanged(key, display.Date);
+        }
+
+        var field = Snapshot?.CaseView.HeaderFields.FirstOrDefault(item =>
+            string.Equals(item.Key, key, StringComparison.Ordinal));
+        var shown = field?.EditorDate?.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) ?? string.Empty;
+        var digits = 0;
+        foreach (var ch in text)
+        {
+            if (char.IsDigit(ch))
+                digits++;
+        }
+
+        if (digits == 0 || string.Equals(text, shown, StringComparison.Ordinal))
+        {
+            if (_pendingDateMasks.Remove(key))
+            {
+                if (_pendingDateMasks.Count == 0)
+                    _summaryDateError = null;
+                PublishUnsaved();
+            }
+
+            return Task.CompletedTask;
+        }
+
+        _pendingDateMasks[key] = text;
+        PublishUnsaved();
+        return Task.CompletedTask;
+    }
 
     private Task OnHeaderFieldChanged(string key, string? value)
     {
@@ -2013,7 +2123,11 @@
         }
 
         _pendingHeaders.Clear();
+        _pendingDateMasks.Clear();
+        _summaryDateError = null;
         _headerOriginals = null;
+        _progressTab?.DiscardStepDraft();
+        _progressStepDirty = false;
         PublishUnsaved();
         if ((Snapshot?.CaseView.HeaderFields.Count ?? 0) > 0)
             _caseSummaryEditing = true;
@@ -3154,6 +3268,7 @@
             {
                 <OfficerDateEdit Date="@field.EditorDate"
                                  DateChanged="value => OnHeaderDateChanged(field.Key, value)"
+                                 TextEdited="text => OnHeaderDateTyping(field.Key, text)"
                                  CssClass="cw-summary-date"
                                  ReadOnly="@readOnly"
                                  Enabled="@(!readOnly)" />
@@ -3266,7 +3381,7 @@
                        value="@field.Value"
                        maxlength="@(field.MaxLength ?? ApplicationWorkspaceCaseHeaderFieldsHelper.InstanceNumberMaxLength)"
                        disabled="@readOnly"
-                       @onchange="e => OnHeaderFieldChanged(field.Key, e.Value?.ToString())" />
+                       @oninput="e => OnHeaderFieldChanged(field.Key, e.Value?.ToString())" />
             }
             else if (field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.Text
                      && ApplicationWorkspaceCaseHeaderFieldsHelper.IsAddressDefaultTextField(field.Key))
@@ -3331,7 +3446,7 @@
                           maxlength="@ApplicationWorkspaceCaseHeaderFieldsHelper.PurposeMaxLength"
                           rows="4"
                           disabled="@readOnly"
-                          @onchange="e => OnHeaderFieldChanged(field.Key, e.Value?.ToString())">@field.Value</textarea>
+                          @oninput="e => OnHeaderFieldChanged(field.Key, e.Value?.ToString())">@field.Value</textarea>
             }
             else
             {
@@ -3339,7 +3454,7 @@
                        class="cw-summary-field__input"
                        value="@field.Value"
                        disabled="@readOnly"
-                       @onchange="e => OnHeaderFieldChanged(field.Key, e.Value?.ToString())" />
+                       @oninput="e => OnHeaderFieldChanged(field.Key, e.Value?.ToString())" />
             }
         </div>
     };
@@ -3447,6 +3562,7 @@
                                              SaveMigrationSubmissionRequested="@SaveMigrationSubmissionRequested"
                                              RevertProgressRequested="@RevertProgressRequested"
                                              SaveStepRequested="@SaveStepRequested"
+                                             StepDraftDirtyChanged="OnProgressStepDraftDirty"
                                              ChangeFileRequested="@ChangeFileRequested"
                                              ShowRevertToHere="@ShowRevertToHere"
                                              PreviewSlotOwnerViewId="@PreviewSlotOwnerViewId" />
@@ -3515,6 +3631,10 @@
                             }
                         </div>
                     </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(_summaryDateError))
+                {
+                    <p class="cw-summary-status is-error" role="alert">@_summaryDateError</p>
                 }
                 @if (!string.IsNullOrWhiteSpace(HeaderFieldStatusMessage))
                 {
@@ -6061,7 +6181,7 @@
 
     private void PublishUnsaved()
     {
-        var dirty = _pendingHeaders.Count > 0;
+        var dirty = CaseRecordDirty;
         if (dirty == _unsavedNotified)
             return;
         _unsavedNotified = dirty;
@@ -6071,7 +6191,7 @@
 
     private async Task SyncLeaveWarningAsync()
     {
-        var warn = _pendingHeaders.Count > 0;
+        var warn = CaseRecordDirty;
         if (warn == _leaveWarned)
             return;
         _leaveWarned = warn;
