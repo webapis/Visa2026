@@ -137,6 +137,9 @@ button.cw-person:focus-visible {
 .cw-layout--no-nav > .cw-case-level1 {
   grid-column: 1 / -1;
 }
+.cw-layout > .cw-main {
+  min-width: 0;
+}
 .cw-layout--no-nav > .cw-main {
   grid-column: 1;
   min-width: 0;
@@ -432,6 +435,24 @@ button.cw-person:focus-visible {
 .officer-case-workspace {
   container-type: inline-size;
   container-name: officer-case;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+/* The instance stays put. Only a linked list scrolls sideways. */
+.officer-shell-host .os-content:has(.officer-case-workspace),
+.app-workspace--case,
+.detail-view-item:has(.officer-case-workspace),
+.detail-view-item:has(.officer-case-workspace) .editor,
+.dxbl-layout-item:has(.officer-case-workspace),
+.dxbl-form-group:has(.officer-case-workspace) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+.dxbl-scroll-viewer:has(.officer-case-workspace) > .dxbl-scroll-viewer-horz-scroll-bar {
+  display: none;
 }
 @container officer-case (max-width: 1120px) {
   .cw-layout:has(.cw-overview) {
@@ -598,6 +619,15 @@ button.cw-person:focus-visible {
   flex-direction: column;
   gap: 12px;
   min-width: 0;
+  max-width: 100%;
+}
+/* Flex items default to min-width:auto, so a wide people or issued table
+   stretches the tab to its text and the case clips it. No scrollbar appears.
+   Keep every tab inside the case column; the list inside it scrolls. */
+.officer-case-workspace .cw-hybrid > *,
+.officer-case-workspace .cw-hybrid-issued > * {
+  min-width: 0;
+  max-width: 100%;
 }
 .cw-hybrid__level1,
 .cw-hybrid__level2 {
@@ -3761,23 +3791,32 @@ body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
 
 /* People toolbar / row actions — quieter secondary chrome. */
 .cw-people-links-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin-bottom: 0;
   min-width: 0;
+  max-width: 100%;
   padding: 0;
   overflow: hidden;
 }
-/* Height is the space left under the case summary, set by visaCaseWorkspaceNav.fitPeopleLinks. */
-.cw-people-links-scroll {
-  overflow: auto;
+/* Height is the space left under the case summary, set by visaCaseWorkspaceNav.fitPeopleLinks.
+   The scroller must stay the width of the case. The table is wider than that and scrolls inside it. */
+.officer-case-workspace .cw-people-links-scroll {
+  display: block;
+  box-sizing: border-box;
+  overflow-x: scroll;
+  overflow-y: auto;
   max-height: none;
   min-height: 10rem;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
 }
 .cw-people-links-scroll .os-table--people-links {
   width: max-content;
-  min-width: 100%;
+  min-width: max-content;
   margin: 0;
 }
 .cw-people-links-scroll .os-table--people-links thead th {
@@ -3790,17 +3829,18 @@ body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
 .cw-people-links-scroll .os-table--people-links th,
 .cw-people-links-scroll .os-table--people-links td {
   white-space: nowrap;
+  width: max-content;
 }
 .cw-people-links-scroll .os-table--people-links .os-people-doc-cell {
-  white-space: normal;
-  min-width: 12rem;
-  max-width: 28rem;
+  white-space: nowrap;
+  max-width: none;
 }
 .cw-people-links-scroll .os-table--people-links .os-people-doc {
-  white-space: normal;
+  white-space: nowrap;
+  max-width: none;
   overflow: visible;
-  text-overflow: unset;
-  word-break: break-word;
+  text-overflow: clip;
+  word-break: normal;
 }
 .cw-people-toolbar {
   gap: 8px;
@@ -3830,6 +3870,15 @@ body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+.officer-case-workspace .cw-wp-tab,
+.officer-case-workspace .issue-issued-header-slot,
+.officer-case-workspace .issue-issued-header-slot-panel,
+.officer-case-workspace .resminamalar-slot-panel__catalog {
+  min-width: 0;
+  max-width: 100%;
 }
 .cw-issued-xaf-toolbar {
   display: flex;
@@ -4404,6 +4453,9 @@ body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
 }
 .officer-case-workspace .cw-main {
   padding: 10px 12px 8px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
 }
 .officer-case-workspace .cw-hybrid {
   gap: 8px;
@@ -4520,13 +4572,13 @@ body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-  max-width: 22rem;
+  max-width: none;
 }
 .officer-case-workspace .cw-people-links-scroll .os-people-doc {
   display: inline-block;
-  max-width: 18rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
   white-space: nowrap;
   word-break: normal;
 }
@@ -5014,10 +5066,45 @@ body:has(#visa-preview-slot.visa-preview-slot--excel-overlay) .dxbl-popup.xafPop
   flex-direction: column;
 }
 
+.officer-case-workspace .cw-issued-list-fill,
+.officer-case-workspace .cw-issued-list--table,
+.officer-case-workspace .wp-split-items,
+.officer-case-workspace .cw-people-links-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--os-ink) 55%, transparent) color-mix(in srgb, var(--os-ink) 14%, transparent);
+}
+.officer-case-workspace .cw-issued-list-fill::-webkit-scrollbar,
+.officer-case-workspace .cw-issued-list--table::-webkit-scrollbar,
+.officer-case-workspace .wp-split-items::-webkit-scrollbar,
+.officer-case-workspace .cw-people-links-scroll::-webkit-scrollbar {
+  height: 12px;
+  width: 12px;
+}
+.officer-case-workspace .cw-issued-list-fill::-webkit-scrollbar-thumb,
+.officer-case-workspace .cw-issued-list--table::-webkit-scrollbar-thumb,
+.officer-case-workspace .wp-split-items::-webkit-scrollbar-thumb,
+.officer-case-workspace .cw-people-links-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--os-ink) 55%, transparent);
+  border-radius: 6px;
+}
+.officer-case-workspace .cw-issued-list-fill::-webkit-scrollbar-track,
+.officer-case-workspace .cw-issued-list--table::-webkit-scrollbar-track,
+.officer-case-workspace .wp-split-items::-webkit-scrollbar-track,
+.officer-case-workspace .cw-people-links-scroll::-webkit-scrollbar-track {
+  background: color-mix(in srgb, var(--os-ink) 16%, transparent);
+}
+
 .officer-case-workspace .cw-issued-list-fill {
   overflow: auto;
+  max-width: 100%;
+  min-width: 0;
   min-height: 10rem;
   margin-bottom: 0;
+}
+.officer-case-workspace .cw-issued-list--table .cw-issued-list__head,
+.officer-case-workspace .cw-issued-list--table .cw-issued-list__row--cols {
+  width: max-content;
+  min-width: max(100%, calc(var(--issued-cols, 8) * 11rem));
 }
 
 .officer-case-workspace .cw-issued-list-fill .cw-issued-list__head {

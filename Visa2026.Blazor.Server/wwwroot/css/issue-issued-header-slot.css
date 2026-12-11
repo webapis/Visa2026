@@ -879,6 +879,8 @@
   grid-row: 1 / span 2;
   margin: 0;
   border-radius: 0;
+  min-width: 0;
+  max-width: 100%;
   min-height: 0;
   overflow: auto;
 }

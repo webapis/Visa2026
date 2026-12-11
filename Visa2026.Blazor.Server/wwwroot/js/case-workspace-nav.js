@@ -28,31 +28,59 @@ window.visaCaseWorkspaceNav = window.visaCaseWorkspaceNav || (function () {
         fitWorkPermitItems();
     }
 
-    // People & links table fills the viewport under the case summary.
+    // Bottom edge of the visible case, so the list's horizontal bar stays on screen
+    // when the case's own vertical scroller is at the top.
+    function visibleBottom(el) {
+        var limit = window.innerHeight;
+        var node = el.parentElement;
+        while (node && node !== document.documentElement) {
+            var style = window.getComputedStyle(node);
+            var overflowY = style.overflowY;
+            var bounded = overflowY === "auto" || overflowY === "scroll";
+            if (bounded) {
+                var height = style.height;
+                var maxHeight = style.maxHeight;
+                var hasBox = (height && height !== "auto") || (maxHeight && maxHeight !== "none");
+                if (!hasBox && node.scrollHeight <= node.clientHeight + 2)
+                    bounded = false;
+            }
+            if (bounded) {
+                var rect = node.getBoundingClientRect();
+                if (rect.height > 40 && rect.bottom < limit)
+                    limit = rect.bottom;
+            }
+            node = node.parentElement;
+        }
+        return limit;
+    }
+
+    function fitScrollBox(el, extraBottom) {
+        if (!el.getClientRects().length)
+            return;
+        var top = el.getBoundingClientRect().top;
+        var height = Math.floor(visibleBottom(el) - top - extraBottom);
+        if (height < 120)
+            height = 120;
+        var px = height + "px";
+        if (el.style.height !== px) {
+            el.style.height = px;
+            el.style.maxHeight = px;
+        }
+    }
+
+    // People & links table fills the visible case under the summary.
     function fitPeopleLinks() {
         var scrollers = document.querySelectorAll(".officer-case-workspace .cw-people-links-scroll");
         for (var i = 0; i < scrollers.length; i++) {
             var scroller = scrollers[i];
-            if (!scroller.getClientRects().length)
-                continue;
-            var top = scroller.getBoundingClientRect().top;
-            if (top < 0)
-                top = 0;
-            var bottom = 12;
+            var bottom = 8;
             var main = scroller.closest(".cw-main");
             if (main) {
                 var mainStyle = window.getComputedStyle(main);
                 bottom += parseFloat(mainStyle.paddingBottom) || 0;
                 bottom += parseFloat(mainStyle.borderBottomWidth) || 0;
             }
-            var height = Math.floor(window.innerHeight - top - bottom);
-            if (height < 160)
-                height = 160;
-            var px = height + "px";
-            if (scroller.style.height !== px) {
-                scroller.style.height = px;
-                scroller.style.maxHeight = px;
-            }
+            fitScrollBox(scroller, bottom);
         }
     }
 
@@ -63,10 +91,7 @@ window.visaCaseWorkspaceNav = window.visaCaseWorkspaceNav || (function () {
             var list = lists[i];
             if (!list.getClientRects().length)
                 continue;
-            var top = list.getBoundingClientRect().top;
-            if (top < 0)
-                top = 0;
-            var bottom = 12;
+            var bottom = 8;
             var main = list.closest(".cw-main");
             if (main) {
                 var mainStyle = window.getComputedStyle(main);
@@ -90,14 +115,7 @@ window.visaCaseWorkspaceNav = window.visaCaseWorkspaceNav || (function () {
                 bottom += parseFloat(cardStyle.paddingBottom) || 0;
                 bottom += parseFloat(cardStyle.borderBottomWidth) || 0;
             }
-            var height = Math.floor(window.innerHeight - top - bottom);
-            if (height < 160)
-                height = 160;
-            var px = height + "px";
-            if (list.style.height !== px) {
-                list.style.height = px;
-                list.style.maxHeight = px;
-            }
+            fitScrollBox(list, bottom);
         }
     }
 
@@ -245,6 +263,17 @@ window.visaCaseWorkspaceNav = window.visaCaseWorkspaceNav || (function () {
     }
 
     window.addEventListener("resize", apply);
+    var fitScheduled = false;
+    document.addEventListener("scroll", function () {
+        if (fitScheduled)
+            return;
+        fitScheduled = true;
+        requestAnimationFrame(function () {
+            fitScheduled = false;
+            fitPeopleLinks();
+            fitWorkPermitItems();
+        });
+    }, true);
     document.addEventListener("click", function () {
         if (holds > 0)
             requestAnimationFrame(apply);
