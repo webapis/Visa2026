@@ -582,6 +582,7 @@
     private int _rightPanelSwitchId;
     private string _rightPanelBusyLabel = string.Empty;
     private Guid _relinkingPersonId;
+    private Guid _openingLinkPersonId;
     private string? _documentCopiesCompletenessKey;
     private bool _documentCopiesNavReady;
     private bool _documentCopiesLoadAttempted;
@@ -4737,6 +4738,8 @@
                                            aria-label="Select all people"
                                            @onchange="e => OnSelectAllFilteredPeopleChanged(selectablePeople, e)" />
                                 </th>
+                                <th class="os-people-icon-col" scope="col" aria-label="@Msg("ApplicationProfileInstance.Workspace.Edit")"></th>
+                                <th class="os-people-icon-col" scope="col" aria-label="Unlink"></th>
                                 <th scope="col" aria-sort="@PeopleSortAria("person")">
                                     <button type="button" class="os-people-sort" @onclick='() => TogglePeopleSort("person")'>
                                         Person
@@ -4770,7 +4773,6 @@
                                 }
                                 <th></th>
                                 <th></th>
-                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -4779,7 +4781,7 @@
                                 var orderLabel = (person.Index + 1).ToString(CultureInfo.InvariantCulture);
                                 var personSelected = IsDocumentPersonSelected(person.PersonId);
                                 <tr class="os-person-row @(person.Index == SelectedPersonRowIndex ? "is-selected" : null) @(person.PersonId == LastLinkedPersonId ? "is-just-linked" : null) @(person.IsExcluded ? "is-excluded" : null)"
-                                    @onclick="() => OpenPersonReviewFromRowAsync(person)">
+                                    @onclick="() => SelectPersonRow(person.Index)">
                                     <td class="os-people-order-col">@orderLabel</td>
                                     <td class="os-people-check-col" @onclick:stopPropagation="true">
                                         @if (!person.IsExcluded && person.PersonId != Guid.Empty)
@@ -4790,6 +4792,31 @@
                                                    aria-label="@($"Select {person.Name}")"
                                                    @onchange="e => OnPersonRowCheckedChanged(person.PersonId, e)" />
                                         }
+                                    </td>
+                                    <td class="os-people-actions os-people-icon-col" @onclick:stopPropagation="true">
+                                        <button type="button"
+                                                class="app-toolbar__action app-toolbar__action--icon @(person.PersonId == _openingLinkPersonId ? "is-opening" : null)"
+                                                title="@(person.PersonId == _openingLinkPersonId ? "Opening…" : Msg("ApplicationProfileInstance.Workspace.Edit"))"
+                                                aria-label="@(person.PersonId == _openingLinkPersonId ? "Opening…" : Msg("ApplicationProfileInstance.Workspace.Edit"))"
+                                                aria-busy="@(person.PersonId == _openingLinkPersonId)"
+                                                disabled="@(person.PersonId == Guid.Empty || !CanLinkPerson || IsRelinking || (IsOpeningLinkReview && person.PersonId != _openingLinkPersonId))"
+                                                @onclick="() => OpenPersonReviewFromRowAsync(person)">
+                                            <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                <path d="M11.2 2.4l2.4 2.4L6 12.4 3.2 13.2 4 10.4 11.2 2.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                                            </svg>
+                                        </button>
+                                    </td>
+                                    <td class="os-people-actions os-people-icon-col" @onclick:stopPropagation="true">
+                                        <button type="button"
+                                                class="app-toolbar__action app-toolbar__action--danger app-toolbar__action--icon"
+                                                title="@(person.IsExcluded ? VisaUiMessages.Get("ApplicationProfileInstance.People.ExcludedStayOnRoster") : "Unlink")"
+                                                aria-label="Unlink"
+                                                disabled="@(!CanUnlinkPerson || person.PersonId == Guid.Empty || IsRelinking || person.IsExcluded)"
+                                                @onclick="() => UnlinkPersonById(person.PersonId)">
+                                            <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                <path d="M3.2 4.4h9.6M6.2 4.4V3.2h3.6v1.2M4.4 4.4l.6 8.2h6l.6-8.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                            </svg>
+                                        </button>
                                     </td>
                                     <td>
                                         <button type="button"
@@ -4846,14 +4873,6 @@
                                                 @onclick="() => RelinkPersonById(person.PersonId)">
                                             @(person.PersonId == _relinkingPersonId ? "Relinking…" : "Relink")
                                         </button>
-                                    </td>
-                                    <td class="os-people-actions">
-                                        <button type="button"
-                                                class="app-toolbar__action app-toolbar__action--danger"
-                                                disabled="@(!CanUnlinkPerson || person.PersonId == Guid.Empty || IsRelinking || person.IsExcluded)"
-                                                title="@(person.IsExcluded ? VisaUiMessages.Get("ApplicationProfileInstance.People.ExcludedStayOnRoster") : null)"
-                                                @onclick:stopPropagation="true"
-                                                @onclick="() => UnlinkPersonById(person.PersonId)">Unlink</button>
                                     </td>
                                     <td class="os-people-actions">
                                         <button type="button" class="app-toolbar__action" @onclick:stopPropagation="true" @onclick="() => OpenPersonByIndex(person.Index)">Open person detail</button>
@@ -6295,11 +6314,21 @@
 
     private async Task OpenPersonReviewFromRowAsync(ApplicationWorkspaceCasePerson person)
     {
-        if (person == null)
+        if (person == null || person.PersonId == Guid.Empty || !CanLinkPerson || IsOpeningLinkReview)
             return;
 
-        await SelectPersonRow(person.Index);
-        await OpenExistingPersonLinkReviewAsync(person.PersonId);
+        _openingLinkPersonId = person.PersonId;
+        await InvokeAsync(StateHasChanged);
+        await Task.Delay(16);
+        try
+        {
+            await SelectPersonRow(person.Index);
+            await OpenExistingPersonLinkReviewAsync(person.PersonId);
+        }
+        finally
+        {
+            _openingLinkPersonId = Guid.Empty;
+        }
     }
 
     private bool IsPreviewSlotOpen => PreviewSlotService.State.Mode != VisaPreviewSlotMode.Closed;
@@ -6696,6 +6725,8 @@
     }
 
     private bool IsRelinking => _relinkingPersonId != Guid.Empty;
+
+    private bool IsOpeningLinkReview => _openingLinkPersonId != Guid.Empty;
 
     private async Task RelinkPersonById(Guid personId)
     {
