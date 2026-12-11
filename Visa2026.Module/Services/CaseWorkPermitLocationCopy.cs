@@ -37,9 +37,11 @@ public static class CaseWorkPermitLocationCopy
     /// Link-review overview row: same Results &amp; fields gate as Case
     /// (<see cref="ApplicationProfileConfigurationResolver.ShowCaseRequestedWorkPermitLocation"/>).
     /// Person data Work permit item controls the WP document tile only.
+    /// Visa-and-work-permit extension keeps the row on the linked person while the case field is off.
     /// </summary>
     public static bool ShowInLinkReview(ApplicationProfileInstance? application) =>
-        ApplicationProfileConfigurationResolver.ShowCaseRequestedWorkPermitLocation(application);
+        ApplicationProfileConfigurationResolver.PersonFillsAddressAndRequestedLocations(application?.ApplicationProfile)
+        || ApplicationProfileConfigurationResolver.ShowCaseRequestedWorkPermitLocation(application);
 
     public static bool IsComplete(string? caseLocations) =>
         !string.IsNullOrWhiteSpace(caseLocations);

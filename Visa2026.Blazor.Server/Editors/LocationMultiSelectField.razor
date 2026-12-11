@@ -7,7 +7,7 @@
     <div class="cw-loc-ms__row">
         <div class="cw-loc-ms__field" @onfocusin="OnFocusIn" @onfocusout="OnFocusOut">
             <div class="cw-loc-ms__box" @onclick="FocusInput">
-                @foreach (var chip in VisibleChips)
+                @foreach (var chip in _chips)
                 {
                     var chipItem = chip;
                     <span class="cw-loc-ms__chip" title="@chipItem.Label">
@@ -42,13 +42,6 @@
                                     @onclick:stopPropagation="true">×</button>
                         }
                     </span>
-                }
-                @if (ShowMoreChip)
-                {
-                    <span class="cw-loc-ms__chip cw-loc-ms__chip--more"
-                          @onmousedown:preventDefault="true"
-                          @onclick="ExpandChips"
-                          @onclick:stopPropagation="true">+@(_chips.Count - CaseLocationAutocomplete.LimitTags)</span>
                 }
                 <input id="@_inputId"
                        class="cw-loc-ms__input"
@@ -177,7 +170,6 @@
     private bool _listOpen;
     private bool _pickInFlight;
     private bool _focused;
-    private bool _forceExpand;
     private bool _preventEnter;
     private bool _suggestionsFailed;
     private int _activeIndex = -1;
@@ -209,14 +201,6 @@
             return hit?.UseCount ?? 0;
         }
     }
-
-    private IEnumerable<Chip> VisibleChips =>
-        (!_focused && !_forceExpand && _chips.Count > CaseLocationAutocomplete.LimitTags)
-            ? _chips.Take(CaseLocationAutocomplete.LimitTags)
-            : _chips;
-
-    private bool ShowMoreChip =>
-        !_focused && !_forceExpand && _chips.Count > CaseLocationAutocomplete.LimitTags;
 
     protected override void OnParametersSet()
     {
@@ -298,16 +282,9 @@
         try { await _inputRef.FocusAsync(); } catch { /* ignore */ }
     }
 
-    private void ExpandChips()
-    {
-        _forceExpand = true;
-        _ = FocusInput();
-    }
-
     private void OnFocusIn()
     {
         _focused = true;
-        _forceExpand = true;
         RefreshStatus(keepList: true);
     }
 
@@ -316,7 +293,6 @@
         if (_pickInFlight || _dialogOpen)
             return;
         _focused = false;
-        _forceExpand = false;
         _listOpen = false;
         _activeIndex = -1;
         // Spec: unpicked search text is discarded on blur.

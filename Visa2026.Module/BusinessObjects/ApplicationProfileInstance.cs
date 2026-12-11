@@ -657,8 +657,10 @@ namespace Visa2026.Module.BusinessObjects
             BusinessTripDestinationHelper.ApplyDefaultsFromProfile(this, applicationProfile);
             if (!string.IsNullOrWhiteSpace(applicationProfile.DefaultPurpose))
                 Purpose = applicationProfile.DefaultPurpose.Trim();
-            if (string.IsNullOrWhiteSpace(BorderZoneLocation)
-                || BorderZoneSelectionHelper.IsNoneValue(BorderZoneLocation))
+            // Extension of visa and work permit fills border zone on the linked person, not the case.
+            if (!ApplicationProfileConfigurationResolver.PersonFillsAddressAndRequestedLocations(applicationProfile)
+                && (string.IsNullOrWhiteSpace(BorderZoneLocation)
+                    || BorderZoneSelectionHelper.IsNoneValue(BorderZoneLocation)))
             {
                 if (ApplicationProfileConfigurationResolver.EffectiveRequireBorderZone(applicationProfile))
                 {
@@ -672,7 +674,9 @@ namespace Visa2026.Module.BusinessObjects
                 }
             }
             // Do not clobber officer multi-select when profile defaults re-apply (e.g. draft rebuild).
-            if (string.IsNullOrWhiteSpace(MovementPermitLocation)
+            // Extension of visa and work permit fills this on the linked person, not the case.
+            if (!ApplicationProfileConfigurationResolver.PersonFillsAddressAndRequestedLocations(applicationProfile)
+                && string.IsNullOrWhiteSpace(MovementPermitLocation)
                 && !string.IsNullOrWhiteSpace(applicationProfile.DefaultWorkPermitLocation))
                 MovementPermitLocation = applicationProfile.DefaultWorkPermitLocation;
 

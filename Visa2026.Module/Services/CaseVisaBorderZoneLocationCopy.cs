@@ -27,9 +27,11 @@ public static class CaseVisaBorderZoneLocationCopy
 
     /// <summary>
     /// Same Results &amp; fields gate as Case when the profile does not produce a border-zone permit.
+    /// Visa-and-work-permit extension keeps the row on the linked person while the case field is off.
     /// </summary>
     public static bool ShowInLinkReview(ApplicationProfileInstance? application) =>
-        IsEnabled(application);
+        ApplicationProfileConfigurationResolver.PersonFillsAddressAndRequestedLocations(application?.ApplicationProfile)
+        || IsEnabled(application);
 
     public static bool IsComplete(string? caseLocations) =>
         !string.IsNullOrWhiteSpace(caseLocations);

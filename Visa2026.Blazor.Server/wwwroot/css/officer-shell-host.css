@@ -211,6 +211,7 @@
 ),
 .os-link-review :is(
   .os-link-review__select,
+  .os-link-review__wrap-select,
   .cw-addr-ac__ta,
   .cw-addr-ac__selected,
   .cw-loc-ms__box
@@ -233,7 +234,7 @@
 ),
 .officer-case-workspace .cw-summary-field :is(.cw-addr-ac__ta.is-saved, .cw-addr-ac__selected),
 .officer-case-workspace .cw-summary-field .cw-loc-ms:has(.cw-loc-ms__chip) .cw-loc-ms__box,
-.os-link-review :is(.os-link-review__select.is-saved, .cw-addr-ac__ta.is-saved, .cw-addr-ac__selected),
+.os-link-review :is(.os-link-review__select.is-saved, .os-link-review__wrap-select.is-saved, .cw-addr-ac__ta.is-saved, .cw-addr-ac__selected),
 .os-link-review .cw-loc-ms:has(.cw-loc-ms__chip) .cw-loc-ms__box {
   border-color: #2fa36b;
   box-shadow: none;
@@ -261,6 +262,7 @@
 ),
 .dxbl-theme-fluent-mode-light .os-link-review :is(
   .os-link-review__select,
+  .os-link-review__wrap-select,
   .cw-addr-ac__ta,
   .cw-addr-ac__selected,
   .cw-loc-ms__box
@@ -282,7 +284,7 @@
 ),
 .dxbl-theme-fluent-mode-light .officer-case-workspace .cw-summary-field :is(.cw-addr-ac__ta.is-saved, .cw-addr-ac__selected),
 .dxbl-theme-fluent-mode-light .officer-case-workspace .cw-summary-field .cw-loc-ms:has(.cw-loc-ms__chip) .cw-loc-ms__box,
-.dxbl-theme-fluent-mode-light .os-link-review :is(.os-link-review__select.is-saved, .cw-addr-ac__ta.is-saved, .cw-addr-ac__selected),
+.dxbl-theme-fluent-mode-light .os-link-review :is(.os-link-review__select.is-saved, .os-link-review__wrap-select.is-saved, .cw-addr-ac__ta.is-saved, .cw-addr-ac__selected),
 .dxbl-theme-fluent-mode-light .os-link-review .cw-loc-ms:has(.cw-loc-ms__chip) .cw-loc-ms__box {
   border-color: #17804f;
 }

@@ -1,3 +1,35 @@
+## 2026-12-10 — Visa and work-permit extension hides Medical
+
+- **Need**: On Wiza we Iş Rugsatnamasyny Uzaltmak, Linked records still showed Medical.
+- **Fix**: Calik JSON sets `RequirePersonMedical` false for `extend_visa_wp` only. Linked records follow that flag.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open Linked records on that profile. Medical is gone. Iş Rugsatnamasyny Uzaltmak still shows Medical.
+- **Prevent**: Do not turn `RequirePersonMedical` back on for `extend_visa_wp`.
+- **Verify**: `ApplicationProfileTenantCatalogExtendVisaWpTests` passed (session dutywrap). Not re-opened on the running localhost host.
+
+## 2026-12-10 — Linked records can create Gelmeginiň maksady
+
+- **Need**: On Linked records, Gelmeginiň maksady showed “—” and the plus button could not save a value when the employee had none.
+- **Fix**: The plus button opens a description box. Save creates a `WorkDuty` on that person and selects it for the case link. The pen edits an existing description.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open Linked records for a person with no Gelmeginiň maksady. Click +, type the purpose, Save. The row shows that text. Save the dialog to keep it on the case.
+- **Prevent**: Do not leave WorkDuty out of the link-review create form. The text belongs on the person, not only on the case.
+- **Verify**: `PersonLinkReviewWorkDutyCreateTests` passed (session extloc1). Not clicked on the running localhost host.
+
+## 2026-12-10 — Extension wizard Address 1 stays off
+
+- **Need**: After the location fields left the create wizard, Address 1 was still on Wiza we Iş Rugsatnamasyny Uzaltmak. The template JSON already had `RequireAddress1` false.
+- **Fix**: Host-start SQL was copying the person-address flag back onto case Address 1. That copy now skips `extend_visa_wp`, and a follow-up statement clears case Address 1 for that code. The create wizard and case summary also hide Address 1 for this profile even if the stored flag is still on. Linked records still show Address.
+- **Officer**: Stop F5, rebuild, hard-refresh. Create Wiza we Iş Rugsatnamasyny Uzaltmak. Address 1 is gone, with the two location fields. Link a person. Address is still there.
+- **Prevent**: Do not let the legacy person-address backfill set `RequireAddress1` on `extend_visa_wp`. Do not turn `RequireAddress1` back on in the Calik JSON for that row.
+- **Verify**: Catalog and address visibility tests passed (session extloc1). Not re-opened on the running localhost host.
+
+## 2026-12-10 — Visa and work-permit extension fills address and locations on the person
+
+- **Need**: On Wiza we Iş Rugsatnamasyny Uzaltmak, Address 1, Requested border zone location, and Requested work permit location showed on the create wizard. The officer fills those when a person is linked, not on the case.
+- **Fix**: Calik JSON turns `RequireAddress1`, `RequireBorderZone`, and `RequireWorkPermitLocation` off for `extend_visa_wp` only. Create wizard and case summary follow those flags. Linked records still show Address (person address stays on), and still show the two location rows even though the case flags are off. A new case does not copy a border-zone or work-permit location onto the person.
+- **Officer**: Stop F5, rebuild, hard-refresh. Create Wiza we Iş Rugsatnamasyny Uzaltmak. Address 1, Requested border zone location, and Requested work permit location are gone. Link a person. Those three fields are on Linked records.
+- **Prevent**: Do not turn those three Require flags back on for `extend_visa_wp`. Do not hide the linked-person rows because the case flags are off. Do not apply this to Iş Rugsatnamasyny Uzaltmak.
+- **Verify**: Catalog and location-copy tests passed (18, session extloc1). Not re-opened on the running localhost host.
+
 ## 2026-12-09 — Cancellation linked person hides Address and Gelmeginiň maksady
 
 - **Need**: Ýatyrmak linked records still showed Address and Gelmeginiň maksady (Wiza we Iş Rugsatnamany Ýatyrmak). Officers do not fill those on a cancellation.

@@ -119,4 +119,23 @@ public class CaseWorkPermitLocationCopyTests
         application.ApplicationProfile.RequireWorkPermitLocation = false;
         Assert.False(CaseWorkPermitLocationCopy.ShowInLinkReview(application));
     }
+
+    [Fact]
+    public void ShowInLinkReview_extend_visa_wp_stays_on_person_when_case_flag_is_off()
+    {
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile
+            {
+                Code = "extend_visa_wp",
+                ProduceWorkPermit = true,
+                RequireWorkPermitLocation = false,
+                RequirePersonWorkPermitItem = true,
+            },
+        };
+
+        Assert.False(ApplicationProfileConfigurationResolver.ShowCaseRequestedWorkPermitLocation(application));
+        Assert.False(CaseWorkPermitLocationCopy.CanApplyCaseDefault(application));
+        Assert.True(CaseWorkPermitLocationCopy.ShowInLinkReview(application));
+    }
 }

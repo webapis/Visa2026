@@ -1454,9 +1454,9 @@
   align-items: center;
   gap: 4px;
   min-height: 34px;
-  max-height: 4.75rem;
-  overflow-x: hidden;
-  overflow-y: auto;
+  height: auto;
+  align-content: flex-start;
+  overflow: visible;
   padding: 3px 34px 3px 6px;
   background: var(--ap-field, var(--os-surface, #fff));
   border: 1px solid var(--ap-ctl, var(--os-border, #c6c6d6));

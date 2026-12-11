@@ -821,7 +821,6 @@
 }
 .issue-issued-header-slot-panel .cw-loc-ms__box,
 .issue-issued-wp-dialog .cw-loc-ms__box {
-  max-height: 8.5rem;
   align-items: flex-start;
   align-content: flex-start;
   background: var(--issue-sunken);

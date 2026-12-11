@@ -854,6 +854,12 @@ public static partial class PersonLinkReview
             .AsEnumerable()
             .Select(row => Choice(row.ID, PositionSummary(row).Summary, PositionFields(row)))
             .ToList(),
+        ApplicationProfileInstancePersonLinkKind.WorkDuty => objectSpace.GetObjectsQuery<WorkDuty>()
+            .Where(row => row.Person != null && row.Person.ID == personId)
+            .OrderByDescending(row => row.ID)
+            .AsEnumerable()
+            .Select(row => Choice(row.ID, row.Description, TextFields(ApplicationProfileLocalization.LinkedRecordLabel("Gelmeginiň maksady"), row.Description ?? string.Empty)))
+            .ToList(),
         ApplicationProfileInstancePersonLinkKind.Visa => VisaChoices(
             objectSpace.GetObjectsQuery<Visa>()
                 .Where(row => row.Passport != null && row.Passport.Person != null && row.Passport.Person.ID == personId)
@@ -1308,6 +1314,7 @@ public static partial class PersonLinkReview
             ApplicationProfileInstancePersonLinkKind.Passport => PassportCreateFields(objectSpace),
             ApplicationProfileInstancePersonLinkKind.Education => EducationCreateFields(objectSpace),
             ApplicationProfileInstancePersonLinkKind.Position => PositionCreateFields(objectSpace),
+            ApplicationProfileInstancePersonLinkKind.WorkDuty => WorkDutyCreateFields(),
             ApplicationProfileInstancePersonLinkKind.AddressOfResidence => AddressCreateFields(objectSpace),
             ApplicationProfileInstancePersonLinkKind.Visa => VisaCreateFields(objectSpace),
             _ => new List<PersonLinkReviewCreateField>(),
@@ -1384,6 +1391,7 @@ public static partial class PersonLinkReview
             ApplicationProfileInstancePersonLinkKind.Passport => CreatePassport(objectSpace, person, form, out error),
             ApplicationProfileInstancePersonLinkKind.Education => CreateEducation(objectSpace, person, form, out error),
             ApplicationProfileInstancePersonLinkKind.Position => CreatePosition(objectSpace, person, form, out error),
+            ApplicationProfileInstancePersonLinkKind.WorkDuty => CreateWorkDuty(objectSpace, person, form, out error),
             ApplicationProfileInstancePersonLinkKind.AddressOfResidence => CreateAddress(objectSpace, person, form, application, out error),
             ApplicationProfileInstancePersonLinkKind.Visa => CreateVisa(objectSpace, person, form, passportId, application, out error),
             _ => null,
@@ -1430,6 +1438,12 @@ public static partial class PersonLinkReview
                 Set(form, "position", IdText(position.Position));
                 Set(form, "actual", IdText(position.ActualPosition));
                 Set(form, "department", IdText(position.Department));
+                return true;
+            case ApplicationProfileInstancePersonLinkKind.WorkDuty:
+                var duty = objectSpace.GetObjectByKey<WorkDuty>(line.ObjectId);
+                if (duty == null || duty.Person?.ID != person?.ID)
+                    return false;
+                Set(form, "description", duty.Description);
                 return true;
             case ApplicationProfileInstancePersonLinkKind.AddressOfResidence:
                 var address = objectSpace.GetObjectByKey<AddressOfResidence>(line.ObjectId);
@@ -1566,6 +1580,16 @@ public static partial class PersonLinkReview
         LookupField("department", T("Department"), false, CatalogOptions<Department>(objectSpace)),
     };
 
+    private static List<PersonLinkReviewCreateField> WorkDutyCreateFields()
+    {
+        var description = TextField(
+            "description",
+            ApplicationProfileLocalization.LinkedRecordLabel("Gelmeginiň maksady"),
+            true);
+        description.Editor = "textarea";
+        return new List<PersonLinkReviewCreateField> { description };
+    }
+
     private static List<PersonLinkReviewCreateOption> ActualPositionOptions(IObjectSpace objectSpace) =>
         objectSpace.GetObjectsQuery<ActualPosition>()
             .OrderBy(row => row.Name)
@@ -1701,6 +1725,24 @@ public static partial class PersonLinkReview
         position.ActualPosition = Lookup<ActualPosition>(objectSpace, Value(form, "actual"));
         position.Department = Lookup<Department>(objectSpace, Value(form, "department"));
         return position;
+    }
+
+    private static WorkDuty? CreateWorkDuty(IObjectSpace objectSpace, Person person, PersonLinkReviewCreateForm form, out string? error)
+    {
+        error = null;
+        var duty = form.ObjectId == Guid.Empty
+            ? objectSpace.CreateObject<WorkDuty>()
+            : objectSpace.GetObjectByKey<WorkDuty>(form.ObjectId);
+        if (duty == null || (form.ObjectId != Guid.Empty && duty.Person?.ID != person.ID))
+        {
+            error = T("NotFound");
+            return null;
+        }
+
+        if (form.ObjectId == Guid.Empty)
+            duty.Person = person;
+        duty.Description = Value(form, "description");
+        return duty;
     }
 
     private static AddressOfResidence? CreateAddress(

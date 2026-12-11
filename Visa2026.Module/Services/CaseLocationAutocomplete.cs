@@ -12,7 +12,6 @@ public static class CaseLocationAutocomplete
 {
     public const int MaxLength = 100;
     public const int MaxResults = CaseAddressAutocomplete.MaxResults;
-    public const int LimitTags = 3;
 
     public static string NormalizeDisplay(string? text)
     {

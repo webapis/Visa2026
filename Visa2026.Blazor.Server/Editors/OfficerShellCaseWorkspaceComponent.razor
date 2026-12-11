@@ -4528,6 +4528,28 @@
                                                                       RenameSaved="pair => OnCaseLocationRenameAsync(lrField, pair)" />
                                         </div>
                                     }
+                                    else if (_reviewGearOn
+                                        && line.Kind == ApplicationProfileInstancePersonLinkKind.WorkDuty
+                                        && line.Choices.Count > 0)
+                                    {
+                                        var dutyChoices = PersonLinkReview.ChoicesForManualPick(line, _reviewActiveOnly);
+                                        var selectedDuty = dutyChoices.FirstOrDefault(choice => choice.ObjectId == line.ObjectId);
+                                        var dutyLabel = !string.IsNullOrWhiteSpace(selectedDuty?.Label)
+                                            ? selectedDuty!.Label
+                                            : (string.IsNullOrWhiteSpace(line.Summary) ? "—" : line.Summary);
+                                        <div class="os-link-review__wrap-select @(line.ObjectId != Guid.Empty ? "is-saved" : null)">
+                                            <span class="os-link-review__wrap-select-text" aria-hidden="true">@dutyLabel</span>
+                                            <select class="os-link-review__wrap-select-native"
+                                                    aria-label="@ApplicationProfileLocalization.LinkedRecordLabel(line.Label)"
+                                                    value="@line.ObjectId"
+                                                    @onchange="e => OnReviewChoiceChanged(line, e)">
+                                                @foreach (var choice in dutyChoices)
+                                                {
+                                                    <option value="@choice.ObjectId">@choice.Label</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    }
                                     else if (_reviewGearOn && line.Choices.Count > 0)
                                     {
                                         <select class="os-link-review__select @(line.ObjectId != Guid.Empty ? "is-saved" : null)"
@@ -4600,6 +4622,13 @@
                                         <OfficerDateEdit Date="@CreateFieldDate(field)"
                                                          DateChanged="value => OnCreateDateChanged(field, value)"
                                                          CssClass="os-link-review-form__date" />
+                                    }
+                                    else if (field.Editor == "textarea")
+                                    {
+                                        <textarea class="os-link-review__textarea"
+                                                  rows="4"
+                                                  value="@field.Value"
+                                                  @onchange="e => OnCreateFieldChanged(draft, field, e)"></textarea>
                                     }
                                     else
                                     {

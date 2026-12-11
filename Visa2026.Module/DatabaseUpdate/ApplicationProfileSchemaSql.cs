@@ -757,7 +757,7 @@ public static class ApplicationProfileSchemaSql
     internal const string EnsureRequireAddress2Postgres =
         """ALTER TABLE "ApplicationProfiles" ADD COLUMN IF NOT EXISTS "RequireAddress2" boolean NOT NULL DEFAULT false;""";
 
-    /// <summary>One-time map from legacy person-step address flags onto RequireAddress1/2 when both new flags are still false. Cancellation (ActionFamily = 1) never collects case Address 1/2.</summary>
+    /// <summary>One-time map from legacy person-step address flags onto RequireAddress1/2 when both new flags are still false. Cancellation (ActionFamily = 1) never collects case Address 1/2. Visa-and-work-permit extension keeps case Address 1 off; the linked person fills it.</summary>
     internal const string BackfillRequireAddressFlagsFromLegacyPostgres = """
         UPDATE "ApplicationProfiles"
         SET
@@ -766,7 +766,16 @@ public static class ApplicationProfileSchemaSql
         WHERE COALESCE("RequirePersonAddressOfResidence", false) = true
           AND COALESCE("RequireAddress1", false) = false
           AND COALESCE("RequireAddress2", false) = false
-          AND COALESCE("ActionFamily", 0) <> 1;
+          AND COALESCE("ActionFamily", 0) <> 1
+          AND lower(COALESCE("Code", '')) <> 'extend_visa_wp';
+        """;
+
+    /// <summary>Wiza we Iş Rugsatnamasyny Uzaltmak: case Address 1 stays off after the legacy person-address backfill.</summary>
+    internal const string ClearExtendVisaWpCaseAddressPostgres = """
+        UPDATE "ApplicationProfiles"
+        SET "RequireAddress1" = false
+        WHERE lower(COALESCE("Code", '')) = 'extend_visa_wp'
+          AND COALESCE("RequireAddress1", false) = true;
         """;
 
     /// <summary>Cancellation templates do not show case Address 1 or Address 2. ActionFamily 1 = Cancellation.</summary>
@@ -1089,6 +1098,7 @@ public static class ApplicationProfileSchemaSql
         EnsureRequireAddress1Postgres,
         EnsureRequireAddress2Postgres,
         BackfillRequireAddressFlagsFromLegacyPostgres,
+        ClearExtendVisaWpCaseAddressPostgres,
         ClearCancellationRequireAddressPostgres,
         ClearCancellationPersonAddressPostgres,
         EnsureInstanceAddress1IdPostgres,
@@ -1428,7 +1438,13 @@ public static class ApplicationProfileSchemaSql
             WHERE COALESCE(RequirePersonAddressOfResidence, 0) = 1
               AND COALESCE(RequireAddress1, 0) = 0
               AND COALESCE(RequireAddress2, 0) = 0
-              AND COALESCE(ActionFamily, 0) <> 1;
+              AND COALESCE(ActionFamily, 0) <> 1
+              AND LOWER(COALESCE(Code, N'')) <> N'extend_visa_wp';
+
+            UPDATE dbo.ApplicationProfiles
+            SET RequireAddress1 = 0
+            WHERE LOWER(COALESCE(Code, N'')) = N'extend_visa_wp'
+              AND COALESCE(RequireAddress1, 0) = 1;
 
             UPDATE dbo.ApplicationProfiles
             SET RequireAddress1 = 0,

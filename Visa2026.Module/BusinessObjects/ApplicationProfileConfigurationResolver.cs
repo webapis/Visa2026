@@ -214,6 +214,14 @@ public static class ApplicationProfileConfigurationResolver
         requireWorkPermitLocation || produceWorkPermit;
 
     /// <summary>
+    /// Wiza we Iş Rugsatnamasyny Uzaltmak (<c>extend_visa_wp</c>): Address 1, requested border
+    /// zone, and requested work permit location are filled on the linked person. The create
+    /// wizard and case summary stay off via the Require flags.
+    /// </summary>
+    public static bool PersonFillsAddressAndRequestedLocations(ApplicationProfile? profile) =>
+        string.Equals(profile?.Code?.Trim(), "extend_visa_wp", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
     /// Case summary / create: optional Requested border zone location — visibility from profile
     /// <see cref="ApplicationProfile.RequireBorderZone"/> (Results &amp; fields USE / template JSON).
     /// Empty never blocks Create.
@@ -501,9 +509,13 @@ public static class ApplicationProfileConfigurationResolver
     public static bool ShowPreviousInvitationItem(ApplicationProfileInstance? application) =>
         Resolve(application, p => p.RequirePersonInvitationItem, t => t.ShowPreviousInvitationItem);
 
-    /// <summary>Case summary Address 1 — catalog <see cref="ApplicationProfile.RequireAddress1"/> only.</summary>
-    public static bool ShowAddress1(ApplicationProfileInstance? application) =>
-        Resolve(application, p => p.RequireAddress1, t => t.ShowCurrentAddressOfResidence);
+    /// <summary>Case summary Address 1 — catalog <see cref="ApplicationProfile.RequireAddress1"/> only. Visa-and-work-permit extension fills Address 1 on the linked person.</summary>
+    public static bool ShowAddress1(ApplicationProfileInstance? application)
+    {
+        if (PersonFillsAddressAndRequestedLocations(application?.ApplicationProfile))
+            return false;
+        return Resolve(application, p => p.RequireAddress1, t => t.ShowCurrentAddressOfResidence);
+    }
 
     /// <summary>Case summary Address 2 — catalog <see cref="ApplicationProfile.RequireAddress2"/> only.</summary>
     public static bool ShowAddress2(ApplicationProfileInstance? application) =>
