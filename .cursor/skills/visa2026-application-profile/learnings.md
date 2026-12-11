@@ -1,3 +1,35 @@
+## 2026-12-11 — Open person detail shows Opening while Person intake loads
+
+- **Need**: Person intake takes a while, and the linked-person button gave no sign that the click was working.
+- **Fix**: The clicked button shows a spinner and “Opening…” before the dialog is built. Other Open person detail buttons wait. The label returns when the dialog is up.
+- **Officer**: Stop F5, rebuild, hard-refresh. Click Open person detail. The button shows Opening… until Person intake appears.
+- **Prevent**: Do not start the intake open before the button has painted.
+- **Verify**: Isolated Blazor build (session stepsave). Not clicked on the running localhost host.
+
+## 2026-12-11 — Linked person Open person detail opens Person intake
+
+- **Need**: Open person detail on a linked-person row opened the native Person form. Officers use Person intake everywhere else.
+- **Fix**: That button opens Person intake in a dialog. The case stays behind it. Without Read on the intake host, the native form still opens, also as a dialog.
+- **Officer**: Stop F5, rebuild, hard-refresh. On a linked person, click Open person detail. Person intake opens. The case is still there when the dialog closes.
+- **Prevent**: Do not send this button through PersonDetailOpenHelper.
+- **Verify**: Isolated Blazor build 0 errors (session stepsave). Not clicked on the running localhost host.
+
+## 2026-12-11 — Gelmeginiň maksady add dialog opens larger and resizes
+
+- **Need**: The Add dialog was a small fixed box, too tight for a purpose of arrival.
+- **Fix**: Default size is about 48rem by 28rem. The officer drags the bottom-right corner. The text area fills the dialog.
+- **Officer**: Hard-refresh. Open Add: Gelmeginiň maksady. The box is larger. Drag the corner to change width and height.
+- **Prevent**: Do not pin this dialog back to 28rem or turn resize off.
+- **Verify**: Stylesheet only. Not clicked on the running localhost host.
+
+## 2026-12-11 — Gelmeginiň maksady plus keeps the linked-records form
+
+- **Need**: The plus on Gelmeginiň maksady replaced the linked-records overview with a full editor. Officers lost the list of documents they were looking at.
+- **Fix**: Plus and pen stay on the overview and open a small Add/Edit dialog (same chrome as Add: Department). Add saves the purpose on the person and selects it. Cancel leaves the overview as it was.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open a linked person, turn the gear on, and click + on Gelmeginiň maksady. The document list stays. A dialog titled Add: Gelmeginiň maksady asks for Name (Tm). Add selects it in the row.
+- **Prevent**: Do not switch the linked-records tab to WorkDuty for that plus or pen.
+- **Verify**: Isolated Blazor build 0 errors (session stepsave). Not clicked on the running localhost host.
+
 ## 2026-12-10 — Visa and work-permit extension hides Medical
 
 - **Need**: On Wiza we Iş Rugsatnamasyny Uzaltmak, Linked records still showed Medical.

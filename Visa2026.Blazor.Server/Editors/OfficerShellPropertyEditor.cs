@@ -22,6 +22,7 @@ using Visa2026.Module.Services.ApplicationPersonLink;
 using Visa2026.Module.Services.ApplicationPersonRoster;
 using Visa2026.Module.Localization;
 using Visa2026.Module.Services.OfficerShell;
+using Visa2026.Module.Services.PersonIntake;
 using Visa2026.Blazor.Server.Services;
 using Visa2026.Module.Services.OrganizationCatalogs;
 using Visa2026.Module.Services.PreviewSlot;
@@ -1618,11 +1619,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         if (personId == Guid.Empty)
             return;
 
-        PersonDetailOpenHelper.TryShowDetailView(
-            _application,
-            _application.MainWindow,
-            personId);
-
+        PersonIntakeWizardOpenHelper.TryShowExisting(_application, personId);
         await Task.Delay(16);
     }
 

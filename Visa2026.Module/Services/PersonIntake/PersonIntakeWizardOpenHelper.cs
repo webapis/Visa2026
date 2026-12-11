@@ -94,6 +94,44 @@ public static class PersonIntakeWizardOpenHelper
         string.Equals(view?.Id, PersonIntakeWizardViewIds.DetailView, StringComparison.Ordinal);
 
     /// <summary>
+    /// Opens Person intake for a linked person. The case stays behind the dialog.
+    /// Without Read on the intake host, the native person form opens in a dialog instead.
+    /// </summary>
+    public static bool TryShowExisting(XafApplication? application, Guid personId)
+    {
+        if (application == null || personId == Guid.Empty)
+            return false;
+
+        using var lookup = application.CreateObjectSpace(typeof(Person));
+        var person = lookup.GetObjectByKey<Person>(personId);
+        if (person == null)
+            return false;
+
+        var wizard = PersonIntakeWizardAccess.IsWizardEnabled(lookup)
+            ? OpenExisting(application, person)
+            : OpenNativeExisting(application, person);
+        if (wizard == null)
+            return false;
+
+        if (IsCustomWizard(wizard))
+        {
+            Show(application, wizard);
+            return true;
+        }
+
+        if (application.ShowViewStrategy == null || application.MainWindow == null)
+        {
+            wizard.Dispose();
+            return false;
+        }
+
+        application.ShowViewStrategy.ShowView(
+            new ShowViewParameters(wizard) { TargetWindow = TargetWindow.NewModalWindow },
+            new ShowViewSource(application.MainWindow, null));
+        return true;
+    }
+
+    /// <summary>
     /// Shows the custom Employee / Family member wizard in a dialog. The list stays behind it.
     /// </summary>
     public static void Show(XafApplication? application, DetailView? wizardView)

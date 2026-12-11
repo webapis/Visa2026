@@ -19,6 +19,7 @@
 @using Visa2026.Module.Editors
 @using Visa2026.Module.Services.PreviewSlot
 @using Visa2026.Module.Services.HeaderLinkedDocuments
+@using Visa2026.Module.Services.PersonIntake
 @using Visa2026.Module.Services.PersonLinkedDocuments
 @using Visa2026.Module.Services.WordReports
 @using Visa2026.Blazor.Server.Components
@@ -584,6 +585,7 @@
     private string _rightPanelBusyLabel = string.Empty;
     private Guid _relinkingPersonId;
     private Guid _openingLinkPersonId;
+    private int _openingPersonDetailIndex = -1;
     private string? _documentCopiesCompletenessKey;
     private bool _documentCopiesNavReady;
     private bool _documentCopiesLoadAttempted;
@@ -1269,6 +1271,7 @@
             _reviewActiveOnly = true;
             _reviewTab = "overview";
             _reviewCreating = false;
+            _workDutyDialogOpen = false;
             _linkReviewUserPositioned = false;
             _linkReviewPosX = null;
             _linkReviewPosY = null;
@@ -4424,9 +4427,9 @@
             <DxWindow Visible="true"
                       VisibleChanged="OnPersonLinkReviewVisibleChanged"
                       HeaderText="@Msg("ApplicationProfileInstance.Workspace.LinkedRecords")"
-                      ShowFooter="@(_reviewTab == "overview" && !_reviewCreating)"
+                      ShowFooter="@(_reviewTab == "overview" && (!_reviewCreating || _workDutyDialogOpen))"
                       ShowCloseButton="true"
-                      CloseOnEscape="true"
+                      CloseOnEscape="@(!_workDutyDialogOpen)"
                       AllowDrag="true"
                       AllowDragByHeaderOnly="true"
                       AllowResize="true"
@@ -4726,6 +4729,35 @@
                     {
                         <div class="os-banner @(PersonLinkStatusIsError ? "os-banner--warn" : "os-banner--ok")">@PersonLinkStatusMessage</div>
                     }
+                    @if (WorkDutyDialogOpen && PersonLinkReviewCreateForm is { } dutyForm)
+                    {
+                        var dutyField = dutyForm.Fields.FirstOrDefault(field => field.Key == "description");
+                        var dutyIsEdit = dutyForm.ObjectId != Guid.Empty;
+                        <div class="pi-dlg-backdrop os-duty-add-backdrop" @onclick="CancelCreate"></div>
+                        <div class="pi-dlg os-duty-add" role="dialog" aria-modal="true" aria-labelledby="os-duty-add-title" @onclick:stopPropagation="true">
+                            <form @onsubmit="SaveCreateAsync" @onsubmit:preventDefault="true">
+                                <header class="pi-dlg__head">
+                                    <h2 id="os-duty-add-title" class="pi-dlg__title">@PersonIntakeText.Format(dutyIsEdit ? "LookupDialog.TitleEdit" : "LookupDialog.TitleAdd", dutyForm.Title)</h2>
+                                    <button type="button" class="pi-dlg__x" aria-label="@PersonIntakeText.Get("Close")" @onclick="CancelCreate">×</button>
+                                </header>
+                                <div class="pi-dlg__body">
+                                    <label class="pi-dlg__label" for="os-duty-add-text">@PersonIntakeText.Get("LookupDialog.Name")</label>
+                                    <textarea id="os-duty-add-text"
+                                              class="pi-dlg__input pi-dlg__textarea"
+                                              rows="4"
+                                              value="@(dutyField?.Value)"
+                                              aria-invalid="@(!string.IsNullOrWhiteSpace(dutyForm.Error))"
+                                              @onchange="e => { if (dutyField != null) OnCreateFieldChanged(dutyForm, dutyField, e); }"></textarea>
+                                    <p class="pi-dlg__hint">@(dutyIsEdit ? PersonIntakeText.Get("LookupDialog.Hint.Rename") : PersonIntakeText.Get("LookupDialog.Hint.Add"))</p>
+                                    <p class="pi-dlg__err" role="alert">@(dutyForm.Error ?? string.Empty)</p>
+                                </div>
+                                <footer class="pi-dlg__foot">
+                                    <button type="button" class="pi-dlg__btn" disabled="@_reviewCreateSaving" @onclick="CancelCreate">@PersonIntakeText.Get("Cancel")</button>
+                                    <button type="submit" class="pi-dlg__btn pi-dlg__btn--primary" disabled="@(_reviewCreateSaving || dutyField == null)">@(dutyIsEdit ? PersonIntakeText.Get("Save.SaveChanges") : PersonIntakeText.Get("LookupDialog.Add"))</button>
+                                </footer>
+                            </form>
+                        </div>
+                    }
                 </BodyContentTemplate>
                 <FooterContentTemplate>
                     <div class="os-link-review__actions">
@@ -4934,7 +4966,23 @@
                                         </button>
                                     </td>
                                     <td class="os-people-actions">
-                                        <button type="button" class="app-toolbar__action" @onclick:stopPropagation="true" @onclick="() => OpenPersonByIndex(person.Index)">Open person detail</button>
+                                        <button type="button"
+                                                class="app-toolbar__action @(person.Index == _openingPersonDetailIndex ? "is-busy" : null)"
+                                                disabled="@(IsOpeningPersonDetail || person.PersonId == Guid.Empty)"
+                                                aria-busy="@(person.Index == _openingPersonDetailIndex)"
+                                                title="@(person.Index == _openingPersonDetailIndex ? "Opening…" : "Open person detail")"
+                                                @onclick:stopPropagation="true"
+                                                @onclick="() => OpenPersonByIndex(person.Index)">
+                                            @if (person.Index == _openingPersonDetailIndex)
+                                            {
+                                                <span class="cw-advance-spin" aria-hidden="true"></span>
+                                                <span>Opening…</span>
+                                            }
+                                            else
+                                            {
+                                                <span>Open person detail</span>
+                                            }
+                                        </button>
                                     </td>
                                 </tr>
                             }
@@ -6477,16 +6525,29 @@
     private bool _reviewGearOn;
     private bool _reviewActiveOnly = true;
     private bool _reviewCreating;
+    private bool _workDutyDialogOpen;
     private bool _reviewCreateSaving;
     private string _reviewTab = "overview";
     private PersonLinkReviewLine? ActiveReviewLine =>
         PersonLinkReviewLines.FirstOrDefault(line => line.ResolveTabKey() == _reviewTab);
+
+    private bool WorkDutyDialogOpen =>
+        _workDutyDialogOpen
+        && PersonLinkReviewCreateForm?.Kind == ApplicationProfileInstancePersonLinkKind.WorkDuty;
 
     private async Task StartCreateAsync(PersonLinkReviewLine line)
     {
         if (line.UsesMultilineText)
             return;
         _reviewCreating = true;
+        if (line.Kind == ApplicationProfileInstancePersonLinkKind.WorkDuty)
+        {
+            _workDutyDialogOpen = true;
+            await CreatePersonLinkReviewRequested.InvokeAsync(line);
+            return;
+        }
+
+        _workDutyDialogOpen = false;
         _reviewTab = line.Kind.ToString();
         await CreatePersonLinkReviewRequested.InvokeAsync(line);
     }
@@ -6494,6 +6555,14 @@
     private async Task StartEditAsync(PersonLinkReviewLine line)
     {
         _reviewCreating = true;
+        if (line.Kind == ApplicationProfileInstancePersonLinkKind.WorkDuty)
+        {
+            _workDutyDialogOpen = true;
+            await EditPersonLinkReviewRequested.InvokeAsync(line);
+            return;
+        }
+
+        _workDutyDialogOpen = false;
         _reviewTab = line.Kind.ToString();
         await EditPersonLinkReviewRequested.InvokeAsync(line);
     }
@@ -6501,7 +6570,10 @@
     private void SelectReviewTab(string tab)
     {
         if (!string.Equals(_reviewTab, tab, StringComparison.Ordinal))
+        {
             _reviewCreating = false;
+            _workDutyDialogOpen = false;
+        }
         _reviewTab = tab;
     }
 
@@ -6517,6 +6589,7 @@
             return;
 
         _reviewCreating = false;
+        _workDutyDialogOpen = false;
         _reviewTab = "overview";
     }
 
@@ -6533,6 +6606,7 @@
     private void CancelCreate()
     {
         _reviewCreating = false;
+        _workDutyDialogOpen = false;
         _reviewTab = "overview";
     }
 
@@ -6549,6 +6623,7 @@
             if (form.Saved)
             {
                 _reviewCreating = false;
+                _workDutyDialogOpen = false;
                 _reviewTab = "overview";
             }
         }
@@ -6775,12 +6850,27 @@
             await SelectPersonRowRequested.InvokeAsync(rowIndex);
     }
 
+    private bool IsOpeningPersonDetail => _openingPersonDetailIndex >= 0;
+
     private async Task OpenPersonByIndex(int rowIndex)
     {
-        if (OpenPersonDetailByIndexRequested.HasDelegate)
-            await OpenPersonDetailByIndexRequested.InvokeAsync(rowIndex);
-        else if (OpenPersonDetailRequested.HasDelegate)
-            await OpenPersonDetailRequested.InvokeAsync();
+        if (IsOpeningPersonDetail)
+            return;
+
+        _openingPersonDetailIndex = rowIndex;
+        await InvokeAsync(StateHasChanged);
+        await Task.Delay(16);
+        try
+        {
+            if (OpenPersonDetailByIndexRequested.HasDelegate)
+                await OpenPersonDetailByIndexRequested.InvokeAsync(rowIndex);
+            else if (OpenPersonDetailRequested.HasDelegate)
+                await OpenPersonDetailRequested.InvokeAsync();
+        }
+        finally
+        {
+            _openingPersonDetailIndex = -1;
+        }
     }
 
     private bool IsRelinking => _relinkingPersonId != Guid.Empty;

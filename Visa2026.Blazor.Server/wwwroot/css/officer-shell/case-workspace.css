@@ -859,6 +859,11 @@ button.cw-person:focus-visible {
   text-align: center;
   vertical-align: middle;
 }
+.os-people-actions .app-toolbar__action.is-busy:disabled {
+  opacity: 1;
+  color: var(--os-ink);
+  cursor: progress;
+}
 .os-people-actions .app-toolbar__action.is-opening {
   position: relative;
   pointer-events: none;
@@ -3129,6 +3134,43 @@ select.cw-summary-field__input option {
   display: flex;
   flex-direction: column;
   align-items: stretch;
+}
+body:has(.os-link-review-popup) .os-duty-add-backdrop {
+  z-index: 100050;
+}
+body:has(.os-link-review-popup) .os-duty-add {
+  z-index: 100051;
+  top: 10vh;
+  left: 50%;
+  transform: none;
+  margin-left: calc(min(48rem, 100vw - 2rem) / -2);
+  width: min(48rem, calc(100vw - 2rem));
+  height: min(28rem, calc(100vh - 14vh));
+  min-width: 22rem;
+  min-height: 16rem;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100vh - 2rem);
+  overflow: hidden;
+  resize: both;
+  display: flex;
+  flex-direction: column;
+}
+body:has(.os-link-review-popup) .os-duty-add > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+body:has(.os-link-review-popup) .os-duty-add .pi-dlg__body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
+  flex: 1 1 auto;
+  min-height: 8rem;
+  height: 100%;
+  resize: none;
 }
 .os-link-review-popup {
   --os-panel: var(--DS-color-surface-neutral-default-rest, var(--bs-body-bg, #ffffff));
