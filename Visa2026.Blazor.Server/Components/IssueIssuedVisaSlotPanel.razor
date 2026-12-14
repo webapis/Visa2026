@@ -889,8 +889,10 @@
         _visaDialog = CloneVisaPerson(person);
         _visaDialogRemovedDocs.Clear();
         _visaPlaceGear = false;
-        // End = start + Wiza möhleti (gün / aý / ýyl); start day counts.
-        ApplyInvitationVisaEnd(_visaDialog);
+        // New / incomplete: end = start + Wiza möhleti. Already issued: keep stored ExpirationDate
+        // so the dialog matches the issued-visas ListView (do not overwrite e.g. 23.12 with 30-gün math).
+        if (!_visaDialog.AlreadyIssued || !IssueComposeFieldCue.HasDate(_visaDialog.ExpirationDate))
+            ApplyInvitationVisaEnd(_visaDialog);
         _visaDialogFocus = true;
         _actionError = null;
     }
