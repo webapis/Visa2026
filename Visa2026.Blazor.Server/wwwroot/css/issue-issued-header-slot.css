@@ -815,6 +815,27 @@
   color: #fff !important;
   -webkit-text-fill-color: #fff;
 }
+.issue-issued-header-slot-panel .app-toolbar__action--outline {
+  color: var(--issue-ink);
+  -webkit-text-fill-color: var(--issue-ink);
+  background: transparent;
+  border: 1px solid var(--issue-line);
+  border-radius: 6px;
+  padding: 0 12px;
+}
+.issue-issued-header-slot-panel .app-toolbar__action--outline .app-toolbar__icon--new {
+  color: currentColor;
+}
+.issue-issued-header-slot-panel .app-toolbar__action--outline:hover:not(:disabled) {
+  background: var(--issue-hover);
+  border-color: var(--issue-ink);
+}
+.issue-issued-header-slot-panel .app-toolbar__action--outline:disabled {
+  color: var(--issue-muted);
+  -webkit-text-fill-color: var(--issue-muted);
+  border-color: var(--issue-line);
+  background: transparent;
+}
 .issue-issued-header-slot-panel .cw-loc-ms__input::placeholder {
   color: var(--issue-muted) !important;
   -webkit-text-fill-color: var(--issue-muted) !important;
