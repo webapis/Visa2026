@@ -1,3 +1,11 @@
+## 2026-12-14 — Issued visa end follows start + Wiza möhleti (gün/aý/ýyl)
+
+- **Symptom**: Officers typed Gutarýan senesi by hand (e.g. 11.11.2026) and the month became 01; end did not stay aligned with Wiza möhleti when start or period changed.
+- **Cause**: Dialog end used the invitation issued date, not the visa start. Typing month 11 re-rendered OfficerDateEdit on the intermediate 11.01.2026 and locked January.
+- **Fix**: End = visa start (or issue date if start is empty) + period. Units GUN / AY / YYL; a month is 30 days; start day counts (05.11.2026 + 30 gün → 04.12.2026). Re-applies on open, period change, start change, and when issue moves start. OfficerDateEdit keeps the mask while a complete date is still being typed.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open issued visa, set start and Wiza möhleti (gün / aý / ýyl). Gutarýan senesi fills automatically. Changing start or period updates end. End box stays editable.
+- **Prevent**: Do not count invitation letter issued date as the visa validity start for this dialog. Do not re-render OfficerDateEdit on every complete mask parse while the caret is still in the field.
+- **Verify**: IssuedExtensionDefaultsHelperTests passed; Blazor isolated build 0 errors (session visaend1). Not clicked in the running app.
 ## 2026-12-11 — Saved details also cover Requested work permit / border zone location
 
 - **Need**: Same reuse as Address 1 for the two requested locations on the Linked Records dialog.

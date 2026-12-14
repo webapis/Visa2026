@@ -889,6 +889,8 @@
         _visaDialog = CloneVisaPerson(person);
         _visaDialogRemovedDocs.Clear();
         _visaPlaceGear = false;
+        // End = start + Wiza möhleti (gün / aý / ýyl); start day counts.
+        ApplyInvitationVisaEnd(_visaDialog);
         _visaDialogFocus = true;
         _actionError = null;
     }
@@ -1094,7 +1096,7 @@
 
     private void ApplyInvitationVisaEnd(IssueIssuedVisaPersonCardDraft card)
     {
-        if (_draft?.UsesInvitationSource != true)
+        if (_draft?.UsesInvitationSource != true || card == null)
             return;
 
         var period = _draft.VisaPeriods.FirstOrDefault(option =>
@@ -1102,8 +1104,13 @@
         if (period == null)
             return;
 
+        // Anchor on visa start (issue date if start is empty). Period unit is GUN / AY / YYL.
+        var anchor = card.StartDate != default ? card.StartDate.Date : card.IssueDate.Date;
+        if (anchor == default)
+            return;
+
         if (IssuedExtensionDefaultsHelper.TryComputeInvitationVisaEnd(
-                card.InvitationIssuedDate,
+                anchor,
                 period.PeriodCount,
                 period.PeriodUnit,
                 out var end))

@@ -204,7 +204,7 @@ public static class IssueIssuedVisaComposeService
                 if (already && existingVisa?.ExpirationDate is DateTime existingExp && existingExp != default)
                     expiration = existingExp.Date;
                 else if (IssuedExtensionDefaultsHelper.TryComputeInvitationVisaEnd(
-                             invitation.IssuedDate,
+                             startDate,
                              invitation.VisaPeriod ?? instance.VisaPeriod,
                              out var computedEnd))
                     expiration = computedEnd;

@@ -118,7 +118,7 @@
         var parsed = TryParse(text);
         if (parsed.HasValue)
         {
-            _keepMask = false;
+            _keepMask = true; // keep mask while typing month 11 (not 01)
             HasUnparsedText = false;
             if (!Nullable.Equals(_date?.Date, parsed.Value.Date))
             {

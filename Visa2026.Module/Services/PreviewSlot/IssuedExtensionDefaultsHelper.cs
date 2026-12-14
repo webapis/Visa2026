@@ -8,9 +8,9 @@ namespace Visa2026.Module.Services.PreviewSlot;
 /// <summary>
 /// Prefill helpers for issued Visa / WorkPermit dates.
 /// Extension cases use the linked document plus the case <see cref="VisaPeriod"/>.
-/// An invitation-sourced visa uses <see cref="TryComputeInvitationVisaEnd"/>:
-/// the invitation issued date plus the invitation period. A month is 30 days,
-/// and the issued day counts as day 1.
+/// An invitation-sourced visa uses <see cref="TryComputeInvitationVisaEnd"/> from the
+/// visa start date (issue date when start is empty) plus Wiza möhleti (gün / aý / ýyl).
+/// A month is 30 days, and the start day counts as day 1.
 /// </summary>
 public static class IssuedExtensionDefaultsHelper
 {
@@ -45,38 +45,38 @@ public static class IssuedExtensionDefaultsHelper
     }
 
     /// <summary>
-    /// Last day an invitation-sourced visa is valid, counted from the invitation issued date.
-    /// A month is 30 days and the issued day is day 1.
-    /// Invitation CO340458 issued 12.11.2026, period 6 months, visa A1228152 valid through 10.05.2027.
+    /// Last day an invitation-sourced visa is valid from <paramref name="periodStart"/> (visa start).
+    /// A month is 30 days and the start day is day 1.
+    /// Example: start 05.11.2026, period 30 gün → end 04.12.2026.
     /// </summary>
-    public static bool TryComputeInvitationVisaEnd(DateTime invitationIssued, VisaPeriod? period, out DateTime end)
+    public static bool TryComputeInvitationVisaEnd(DateTime periodStart, VisaPeriod? period, out DateTime end)
     {
         end = default;
-        if (period == null || invitationIssued == default)
+        if (period == null || periodStart == default)
             return false;
 
-        return TryComputeInvitationVisaEnd(invitationIssued, period.PdfForm_Count, ResolveUnit(period), out end);
+        return TryComputeInvitationVisaEnd(periodStart, period.PdfForm_Count, ResolveUnit(period), out end);
     }
 
     /// <summary>
     /// Same rule as <see cref="TryComputeInvitationVisaEnd(DateTime, VisaPeriod?, out DateTime)"/>
     /// when the dialog already has the resolved unit (<c>AY</c>, <c>GUN</c>, or <c>YYL</c>).
     /// </summary>
-    public static bool TryComputeInvitationVisaEnd(DateTime invitationIssued, int count, string? unit, out DateTime end)
+    public static bool TryComputeInvitationVisaEnd(DateTime periodStart, int count, string? unit, out DateTime end)
     {
         end = default;
-        if (count <= 0 || invitationIssued == default || string.IsNullOrWhiteSpace(unit))
+        if (count <= 0 || periodStart == default || string.IsNullOrWhiteSpace(unit))
             return false;
 
-        var issued = invitationIssued.Date;
+        var start = periodStart.Date;
         var computed = unit.Trim().ToUpperInvariant() switch
         {
-            UnitMonths => issued.AddDays(count * 30 - 1),
-            UnitDays => issued.AddDays(count - 1),
-            UnitYears => issued.AddYears(count).AddDays(-1),
+            UnitMonths => start.AddDays(count * 30 - 1),
+            UnitDays => start.AddDays(count - 1),
+            UnitYears => start.AddYears(count).AddDays(-1),
             _ => default,
         };
-        if (computed == default || computed.Date <= issued)
+        if (computed == default || computed.Date <= start)
             return false;
 
         end = computed.Date;

@@ -83,10 +83,9 @@ public class IssuedExtensionDefaultsHelperTests
     }
 
     [Fact]
-    public void TryComputeInvitationVisaEnd_SixMonths_MatchesAlisbahSticker()
+    public void TryComputeInvitationVisaEnd_SixMonths_UsesThirtyDayMonthsFromStart()
     {
-        // Invitation CO340458 issued 12.11.2026, period 6 months.
-        // Visa A1228152 is valid through 10.05.2027 (MRZ 270510), not 6 calendar months after the 18.11.2026 start.
+        // Start 12.11.2026, period 6 months (30-day months, start day counts) → 10.05.2027.
         var period = new VisaPeriod { PdfForm__Code = "AY", PdfForm_Count = 6, LocalizationKey = "Month6" };
         Assert.True(IssuedExtensionDefaultsHelper.TryComputeInvitationVisaEnd(
             new DateTime(2026, 11, 12), period, out var end));
@@ -94,11 +93,24 @@ public class IssuedExtensionDefaultsHelperTests
     }
 
     [Fact]
-    public void TryComputeInvitationVisaEnd_DaysAndYears_StopTheDayBeforeTheAnniversary()
+    public void TryComputeInvitationVisaEnd_ThirtyDays_MatchesOfficerSample()
+    {
+        // Start 05.11.2026, Wiza möhleti 30 gün → end 04.12.2026.
+        Assert.True(IssuedExtensionDefaultsHelper.TryComputeInvitationVisaEnd(
+            new DateTime(2026, 11, 5), 30, IssuedExtensionDefaultsHelper.UnitDays, out var end));
+        Assert.Equal(new DateTime(2026, 12, 4), end);
+    }
+
+    [Fact]
+    public void TryComputeInvitationVisaEnd_DaysMonthsYears_StopTheDayBeforeTheAnniversary()
     {
         Assert.True(IssuedExtensionDefaultsHelper.TryComputeInvitationVisaEnd(
             new DateTime(2026, 1, 1), 30, IssuedExtensionDefaultsHelper.UnitDays, out var days));
         Assert.Equal(new DateTime(2026, 1, 30), days);
+
+        Assert.True(IssuedExtensionDefaultsHelper.TryComputeInvitationVisaEnd(
+            new DateTime(2026, 11, 5), 1, IssuedExtensionDefaultsHelper.UnitMonths, out var month));
+        Assert.Equal(new DateTime(2026, 12, 4), month);
 
         Assert.True(IssuedExtensionDefaultsHelper.TryComputeInvitationVisaEnd(
             new DateTime(2026, 3, 15), 1, IssuedExtensionDefaultsHelper.UnitYears, out var years));
