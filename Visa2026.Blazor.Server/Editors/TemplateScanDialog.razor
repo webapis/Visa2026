@@ -13,6 +13,7 @@
 @using Visa2026.Module.Services.TemplateScan
 @using Visa2026.Module.Services
 @using Visa2026.Module.Services.UserReports
+@using Visa2026.Module.Services.WordReports
 @using Visa2026.Module.Localization
 @using Visa2026.Blazor.Server.Localization
 @using DevExpress.ExpressApp.Blazor.Services
@@ -2192,11 +2193,15 @@
             var savedName = string.IsNullOrWhiteSpace(saved.TemplateName)
                 ? _templateName.Trim()
                 : saved.TemplateName.Trim();
-            var userTemplate = ApplicationProfileTemplateUserReportBridge.TryFindByName(
-                objectSpace,
-                savedName);
+            var userTemplate = ApplicationProfileNestedTemplateCatalogHelper.TryResolveMergeTemplate(
+                    objectSpace,
+                    saved)
+                ?? ApplicationProfileTemplateUserReportBridge.TryFindByName(objectSpace, savedName);
+            var extractBytes = saved.TemplateFile?.Content is { Length: > 0 } nested
+                ? nested
+                : _outcome.Content;
             if (userTemplate != null)
-                await UserReportMaintenance.ExtractAndValidatePlaceholdersAsync(userTemplate.ID);
+                await UserReportMaintenance.ExtractAndValidatePlaceholdersAsync(userTemplate.ID, extractBytes);
 
             _templateName = savedName;
             _savedTemplateName = savedName;

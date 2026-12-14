@@ -33,8 +33,14 @@ public sealed class UserReportTemplateMaintenanceService : IUserReportTemplateMa
         _logger = logger;
     }
 
+    public Task<UserReportTemplateExtractResult> ExtractPlaceholdersAsync(
+        Guid templateId,
+        CancellationToken cancellationToken = default) =>
+        ExtractPlaceholdersAsync(templateId, contentOverride: null, cancellationToken);
+
     public async Task<UserReportTemplateExtractResult> ExtractPlaceholdersAsync(
         Guid templateId,
+        byte[]? contentOverride,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -46,7 +52,9 @@ public sealed class UserReportTemplateMaintenanceService : IUserReportTemplateMa
             if (template == null)
                 return FailedExtract("Template not found.");
 
-            var content = ReadFileContent(objectSpace, template.TemplateFile);
+            var content = contentOverride is { Length: > 0 }
+                ? contentOverride
+                : ReadFileContent(objectSpace, template.TemplateFile);
             if (content == null || content.Length == 0)
                 return FailedExtract("Template file has no content.");
 
@@ -146,11 +154,18 @@ public sealed class UserReportTemplateMaintenanceService : IUserReportTemplateMa
         }
     }
 
+    public Task<UserReportTemplateExtractValidateResult> ExtractAndValidatePlaceholdersAsync(
+        Guid templateId,
+        CancellationToken cancellationToken = default) =>
+        ExtractAndValidatePlaceholdersAsync(templateId, contentOverride: null, cancellationToken);
+
     public async Task<UserReportTemplateExtractValidateResult> ExtractAndValidatePlaceholdersAsync(
         Guid templateId,
+        byte[]? contentOverride,
         CancellationToken cancellationToken = default)
     {
-        var extract = await ExtractPlaceholdersAsync(templateId, cancellationToken).ConfigureAwait(false);
+        var extract = await ExtractPlaceholdersAsync(templateId, contentOverride, cancellationToken)
+            .ConfigureAwait(false);
         if (!extract.Success || extract.PlaceholderCount == 0)
         {
             return new UserReportTemplateExtractValidateResult

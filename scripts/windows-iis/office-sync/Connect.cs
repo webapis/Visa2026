@@ -61,7 +61,8 @@ namespace Visa2026.OfficeSync
 
     /// <summary>
     /// Application add-in. Sync is on the Home tab only while the active file is a
-    /// Visa2026 template (a sibling <c>.meta.json</c> written by Edit template).
+    /// Visa2026 template (sibling <c>.meta.json</c>, or the same name under
+    /// <c>%LOCALAPPDATA%\Visa2026\TemplateEdit</c> after Save As / <c>(2)</c> copies).
     /// </summary>
     [ComVisible(true)]
     [Guid("A7C3E1B2-4D58-4F0A-9C21-6B8E5D4A1F30")]
@@ -150,8 +151,8 @@ namespace Visa2026.OfficeSync
                     return;
                 }
 
-                var metaPath = path + ".meta.json";
-                if (!File.Exists(metaPath))
+                var metaPath = TryResolveMetaPath(path);
+                if (string.IsNullOrWhiteSpace(metaPath) || !File.Exists(metaPath))
                 {
                     Show("This file was not opened from Visa2026. Use Edit template, then Sync.");
                     return;
@@ -161,7 +162,8 @@ namespace Visa2026.OfficeSync
                 var templateId = JsonString(meta, "templateId");
                 // ribbon-host.json is rewritten on every Edit template click.
                 // A per-file meta can still name the PC that first exported it.
-                var host = ReadHost(Path.GetDirectoryName(path));
+                // Prefer the TemplateEdit host when meta came from there (Save As copies).
+                var host = ReadHost(Path.GetDirectoryName(metaPath));
                 var server = host.Server;
                 var token = host.Token;
                 if (string.IsNullOrWhiteSpace(server))
@@ -245,17 +247,56 @@ namespace Visa2026.OfficeSync
 
         private static bool IsVisaTemplate(string path)
         {
-            if (string.IsNullOrWhiteSpace(path))
-                return false;
-
             try
             {
-                return File.Exists(path + ".meta.json");
+                return !string.IsNullOrWhiteSpace(TryResolveMetaPath(path));
             }
             catch (Exception)
             {
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Sibling <c>.meta.json</c>, or the Edit-template sandbox copy (including Word
+        /// <c>Name (2).docx</c> Save As files that lost their meta).
+        /// </summary>
+        private static string TryResolveMetaPath(string documentPath)
+        {
+            if (string.IsNullOrWhiteSpace(documentPath))
+                return null;
+
+            var beside = documentPath + ".meta.json";
+            if (File.Exists(beside))
+                return beside;
+
+            var fileName = Path.GetFileName(documentPath);
+            if (string.IsNullOrWhiteSpace(fileName))
+                return null;
+
+            var sandbox = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Visa2026",
+                "TemplateEdit");
+            if (!Directory.Exists(sandbox))
+                return null;
+
+            var sameName = Path.Combine(sandbox, fileName + ".meta.json");
+            if (File.Exists(sameName))
+                return sameName;
+
+            var stem = Path.GetFileNameWithoutExtension(fileName);
+            var ext = Path.GetExtension(fileName);
+            if (string.IsNullOrWhiteSpace(stem))
+                return null;
+
+            // Word Save As: "Cakylyk Almak case header (2).docx" → sandbox meta for the original.
+            var stripped = Regex.Replace(stem, @"\s*\(\d+\)$", string.Empty).Trim();
+            if (stripped.Length == 0 || string.Equals(stripped, stem, StringComparison.Ordinal))
+                return null;
+
+            var originalMeta = Path.Combine(sandbox, stripped + ext + ".meta.json");
+            return File.Exists(originalMeta) ? originalMeta : null;
         }
 
         private string ActivePath()

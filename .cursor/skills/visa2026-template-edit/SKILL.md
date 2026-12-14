@@ -45,7 +45,7 @@ disable-model-invocation: false
 
 | Symptom | First step | Likely owner |
 |---------|------------|--------------|
-| Preview still shows the old wording or weight after Sync | Compare master `UserReportTemplate` FileData with the same-name `ApplicationProfileTemplate.TemplateFile`. Sync must publish both | **This skill** |
+| Preview still shows the old wording or weight after Sync | Compare master `UserReportTemplate` FileData with the same-name `ApplicationProfileTemplate.TemplateFile`. Sync must publish both. Also check Word did not **Save As** to `Downloads\… (2).docx` without meta — Sync must upload that open file via sandbox meta fallback | **This skill** |
 | Sync SQL fails on PostgreSQL | Quote `"FileData"`, `"Content"`, `"Size"`. Do not use SQL Server `[brackets]` | **This skill** |
 | Home **Sync** missing, including on a new template | The button is one Word/Excel add-in, not a control inside each file. It is visible only when `{file}.meta.json` sits beside the active file. One **Edit template** writes `ribbon-host.json` for the folder. If Connect stays false, rebuild the add-in with real `IDTExtensibility2` (`csc /link`) | **This skill** |
 | Home **Sync** shows on a document that is not a Visa2026 template | `GetSyncVisible` must be false unless `{FullName}.meta.json` exists. The add-in invalidates the ribbon when the active file changes. Close Word and Excel, then run **Install.cmd** so the new DLL loads | **This skill** |

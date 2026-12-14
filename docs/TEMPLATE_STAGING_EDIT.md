@@ -208,6 +208,7 @@ Same-machine development uses `write-local` and `import-local`. Production uses 
 | Word or Excel did not open | On that PC, click **Install on this PC**, run `Install.cmd` once, then click **Edit template** again. Log: `%LOCALAPPDATA%\Visa2026\TemplateEdit\edit-host.log` |
 | Export failed / staging disabled | `TemplateEditStaging:Enabled`, user has edit permission |
 | Sync finds nothing | File saved in Word? `%LOCALAPPDATA%\Visa2026\TemplateEdit`? `.meta.json` next to the file? |
+| Preview ignores Word edits after Sync | Word may have **Save As** to `Downloads\… (2).docx` (no sibling `.meta.json`). Sync then published the TemplateEdit copy, not the open file. Prefer **Edit template** and keep editing that sandbox file. The Home Sync add-in also resolves `Name (2).ext` to the sandbox meta when present. |
 | Word "Restricted Sites" | Run the Office trust script; use HTTPS; or open the file from Explorer |
 | HTTPS required | Production must use HTTPS; run `Enable-Visa2026IisHttps.ps1` |
 

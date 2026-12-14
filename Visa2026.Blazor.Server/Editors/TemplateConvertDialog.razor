@@ -12,6 +12,7 @@
 @using Visa2026.Module.Services.TemplateAuthoring
 @using Visa2026.Module.Services.TemplateConvert
 @using Visa2026.Module.Services.UserReports
+@using Visa2026.Module.Services.WordReports
 
 @* Officer-facing template conversion (E7b). Interaction contract: docs/TEMPLATE_AI_CONVERT_UI_FLOW.md. *@
 
@@ -1182,12 +1183,20 @@
             var savedName = string.IsNullOrWhiteSpace(saved.TemplateName)
                 ? _templateName.Trim()
                 : saved.TemplateName.Trim();
-            var userTemplate = ApplicationProfileTemplateUserReportBridge.TryFindByName(
-                objectSpace,
-                savedName);
+            // Kind-aware link (Word vs Excel twins) + nested bytes just saved — not name-only
+            // master lookup, which can extract an empty or other-format file and warn wrongly.
+            var userTemplate = ApplicationProfileNestedTemplateCatalogHelper.TryResolveMergeTemplate(
+                    objectSpace,
+                    saved)
+                ?? ApplicationProfileTemplateUserReportBridge.TryFindByName(objectSpace, savedName);
+            var extractBytes = saved.TemplateFile?.Content is { Length: > 0 } nested
+                ? nested
+                : content;
             if (userTemplate != null)
             {
-                var check = await UserReportMaintenance.ExtractAndValidatePlaceholdersAsync(userTemplate.ID);
+                var check = await UserReportMaintenance.ExtractAndValidatePlaceholdersAsync(
+                    userTemplate.ID,
+                    extractBytes);
                 _savedPlaceholderIssues = LoadPlaceholderIssues(userTemplate.ID, check);
             }
 

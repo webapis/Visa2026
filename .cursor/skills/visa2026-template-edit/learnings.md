@@ -4,6 +4,15 @@ Append-only. Newest first. Add a row only after a verified fix. Promote a repeat
 
 ## Entries
 
+### 2026-12-14 — Preview lagged Word after Sync (Save As copy)
+
+- **Need**: Case header letter — Word showed yellow edits; catalog Preview did not match. Officer believed Sync wrote the DB but Preview was stale.
+- **Cause**: Word had `Downloads\Cakylyk Almak case header (2).docx` open (Save As, **no** sibling `.meta.json`). TemplateEdit + DB still held the earlier sandbox file. Sync/meta bind the sandbox name; Preview merges that catalog copy, not the Downloads `(2)` buffer.
+- **Fix**: Office Sync `TryResolveMetaPath` also maps `Name (N).ext` to `%LOCALAPPDATA%\Visa2026\TemplateEdit\Name.ext.meta.json`, then uploads the **active** file bytes. Recompiled/installed `Visa2026.OfficeSync.dll`.
+- **Officer**: Close Word and Excel so the new add-in loads. Open the `(2)` file (or prefer **Edit template** sandbox), Home **Sync**, then Preview again.
+- **Prevent**: Do not treat Preview drift as a publish-cache bug until the open Word path and TemplateEdit meta are the same template file.
+- **Cross-skill**: visa2026-resminamalar
+
 ### 2026-11-28 — Install on this PC crashed in SecuritySystem
 
 - **Need**: **Install on this PC** should download the setup zip.
