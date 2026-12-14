@@ -256,7 +256,7 @@
                         }
                         else
                         {
-                            @RenderRightCasePanel(view)
+                        @RenderRightCasePanel(view)
                         }
                     </div>
                 </aside>
@@ -1590,15 +1590,15 @@
             }
 
             if (saveHeaders)
-            {
-                await HeaderFieldsSaved.InvokeAsync(updates);
-                if (HeaderFieldStatusIsError)
-                    return false;
+        {
+            await HeaderFieldsSaved.InvokeAsync(updates);
+            if (HeaderFieldStatusIsError)
+                return false;
 
-                _pendingHeaders.Clear();
+            _pendingHeaders.Clear();
                 _pendingDateMasks.Clear();
                 _summaryDateError = null;
-                _headerOriginals = null;
+            _headerOriginals = null;
                 PublishUnsaved();
             }
 
@@ -4136,7 +4136,7 @@
                                             <span></span>
                                             @if (!UsesIssuedRowActions(selectedIssued.Key))
                                             {
-                                                <span></span>
+                                            <span></span>
                                             }
                                         </li>
                                     }
@@ -5953,7 +5953,7 @@
         {
             var data = await Task.Run(() =>
             {
-                using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
                 return (
                     Work: CaseSavedLocation.List(objectSpace, ApplicationProfileSavedLocationField.WorkPermitLocation),
                     Border: CaseSavedLocation.List(objectSpace, ApplicationProfileSavedLocationField.BorderZone),
@@ -6009,10 +6009,10 @@
                     ? ApplicationProfileSavedLocationField.WorkPermitLocation
                     : ApplicationProfileSavedLocationField.BorderZone;
                 var none = workPermit ? string.Empty : CommaSeparatedSelectionHelper.NoneValue;
-                using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
-                var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(instanceId);
-                if (application?.ApplicationProfile == null)
-                    return;
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(instanceId);
+            if (application?.ApplicationProfile == null)
+                return;
                 CaseSavedLocation.ReplaceEdited(
                     objectSpace,
                     application.ApplicationProfile,
@@ -6429,8 +6429,8 @@
         await Task.Delay(16);
         try
         {
-            await SelectPersonRow(person.Index);
-            await OpenExistingPersonLinkReviewAsync(person.PersonId);
+        await SelectPersonRow(person.Index);
+        await OpenExistingPersonLinkReviewAsync(person.PersonId);
         }
         finally
         {
@@ -6861,11 +6861,11 @@
         await InvokeAsync(StateHasChanged);
         await Task.Delay(16);
         try
-        {
-            if (OpenPersonDetailByIndexRequested.HasDelegate)
-                await OpenPersonDetailByIndexRequested.InvokeAsync(rowIndex);
-            else if (OpenPersonDetailRequested.HasDelegate)
-                await OpenPersonDetailRequested.InvokeAsync();
+    {
+        if (OpenPersonDetailByIndexRequested.HasDelegate)
+            await OpenPersonDetailByIndexRequested.InvokeAsync(rowIndex);
+        else if (OpenPersonDetailRequested.HasDelegate)
+            await OpenPersonDetailRequested.InvokeAsync();
         }
         finally
         {
