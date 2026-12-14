@@ -26,6 +26,7 @@ window.visaCaseWorkspaceNav = window.visaCaseWorkspaceNav || (function () {
         el.classList.remove("visa-app-shell--nav-collapsed-for-case");
         fitPeopleLinks();
         fitWorkPermitItems();
+        fitCaseRight();
     }
 
     // Bottom edge of the visible case, so the list's horizontal bar stays on screen
@@ -116,6 +117,24 @@ window.visaCaseWorkspaceNav = window.visaCaseWorkspaceNav || (function () {
                 bottom += parseFloat(cardStyle.borderBottomWidth) || 0;
             }
             fitScrollBox(list, bottom);
+        }
+    }
+
+    // Templates / Overview / Progress right pane: fill the window under its top edge.
+    // Do not match the hybrid tab column height (People, Invitation, Rejection, Issued visa).
+    function fitCaseRight() {
+        var panels = document.querySelectorAll(".officer-case-workspace .cw-layout--right-case > .cw-case-right");
+        for (var i = 0; i < panels.length; i++) {
+            var panel = panels[i];
+            if (!panel.getClientRects().length)
+                continue;
+            // Narrow stacked layout: let CSS height:auto win.
+            if (window.matchMedia && window.matchMedia("(max-width: 1100px)").matches) {
+                panel.style.height = "";
+                panel.style.maxHeight = "";
+                continue;
+            }
+            fitScrollBox(panel, 8);
         }
     }
 
@@ -272,6 +291,7 @@ window.visaCaseWorkspaceNav = window.visaCaseWorkspaceNav || (function () {
             fitScheduled = false;
             fitPeopleLinks();
             fitWorkPermitItems();
+            fitCaseRight();
         });
     }, true);
     document.addEventListener("click", function () {

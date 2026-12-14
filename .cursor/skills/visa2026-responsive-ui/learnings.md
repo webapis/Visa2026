@@ -20,6 +20,16 @@
 
 ## Entries
 
+### 2026-12-14 — Templates pane height followed hybrid tabs
+
+- **Symptom**: With Templates open on the right, switching People / Invitation / Rejection / Issued visa changed the pane height. Short tabs (empty Issued visa) left empty space under the pane; tall tabs stretched it.
+- **Try**: `.cw-layout--right-case > .cw-case-right` used `height:0; min-height:100%; max-height:100%` so it matched the case column the hybrid tabs sized.
+- **Test**: Hard-refresh localhost:5001 with Templates open; switch bottom tabs — pane bottom should stay at the window, not jump with the tab body.
+- **Root cause**: Right pane was deliberately tied to the left column row height.
+- **Fix**: Sticky viewport height on the right pane; `visaCaseWorkspaceNav.fitCaseRight` sizes from the pane top to the visible window bottom. Narrow ≤1100px keeps stacked `height:auto`.
+- **Prevent**: Do not restore `height:0; min-height:100%` on `.cw-case-right` to “match the case.”
+- **Cross-skill**: responsive-ui | application-profile | resminamalar
+
 ### 2026-12-09 — Invitation and work-permit headers sit on one row
 
 - **Symptom**: Invitation and work-permit fields stacked down the case tab. The people list started lower, so fewer invitation items and work-permit items were on screen.

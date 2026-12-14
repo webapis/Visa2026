@@ -1013,7 +1013,8 @@ public static partial class PersonLinkReview
 
     /// <summary>
     /// Gear-on dropdown. Active-only keeps active rows and the value already selected.
-    /// Education / position / address, and an unchecked box, list every choice.
+    /// Education / position / address, and an unchecked box, list every choice — including expired
+    /// visas/permits so the officer can pin history on Join (auto-link still uses <c>CanLink*</c>).
     /// </summary>
     public static IReadOnlyList<PersonLinkReviewChoice> ChoicesForManualPick(PersonLinkReviewLine? line, bool activeOnly)
     {

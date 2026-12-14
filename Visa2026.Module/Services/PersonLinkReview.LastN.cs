@@ -22,21 +22,64 @@ public static partial class PersonLinkReview
             return Array.Empty<PersonLinkReviewLine>();
 
         var entities = ResolveLastNEntities(objectSpace, application, person, kind, lastCount);
+        var choices = ChoicesFor(objectSpace, kind, person.ID);
+
+        // Active Last-N may be empty while history (expired / inactive) still exists in Choices.
+        // Keep pick rows so Active-only-off can pin those records. Extra empty slots (up to Last-N)
+        // appear when history outnumbers the active resolve set.
+        int slotTotal;
         if (entities.Count == 0)
         {
-            var empty = Line(objectSpace, kind, label, person);
-            empty.SlotIndex = 0;
-            empty.SlotCount = 0;
-            return new[] { empty };
+            if (choices.Count == 0)
+            {
+                var empty = Line(objectSpace, kind, label, person);
+                empty.SlotIndex = 0;
+                empty.SlotCount = 0;
+                return new[] { empty };
+            }
+
+            slotTotal = Math.Min(lastCount, Math.Max(1, choices.Count));
+        }
+        else if (entities.Count < lastCount && choices.Count > entities.Count)
+        {
+            slotTotal = Math.Min(lastCount, choices.Count);
+        }
+        else
+        {
+            slotTotal = entities.Count;
         }
 
-        var total = entities.Count;
-        var rows = new List<PersonLinkReviewLine>(total);
-        for (var i = 0; i < total; i++)
+        var rows = new List<PersonLinkReviewLine>(slotTotal);
+        for (var i = 0; i < slotTotal; i++)
         {
-            var line = LineFromEntity(objectSpace, kind, label, person, entities[i]);
-            line.SlotIndex = i + 1;
-            line.SlotCount = total;
+            PersonLinkReviewLine line;
+            if (i < entities.Count)
+            {
+                line = LineFromEntity(objectSpace, kind, label, person, entities[i]);
+            }
+            else
+            {
+                line = new PersonLinkReviewLine
+                {
+                    Kind = kind,
+                    Label = label,
+                    Summary = "—",
+                    ObjectId = Guid.Empty,
+                };
+                Attach(line, choices);
+            }
+
+            if (slotTotal > 1)
+            {
+                line.SlotIndex = i + 1;
+                line.SlotCount = slotTotal;
+            }
+            else
+            {
+                line.SlotIndex = 0;
+                line.SlotCount = 0;
+            }
+
             rows.Add(line);
         }
 

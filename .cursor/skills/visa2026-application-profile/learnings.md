@@ -1,3 +1,11 @@
+## 2026-12-14 — Manual expired visa pin via Active only off
+
+- **Symptom**: On Linked Records, clearing **Active only** / **Diňe işjeň** still did not pin an expired visa after Sakla. The dropdown looked like the expired row was selected while ObjectId stayed empty.
+- **Cause**: Overview `<select>` had no empty `—` option. After Active only was cleared, the browser showed the first expired choice without firing change, so Join skipped Guid.Empty. Last-N also only built slots from active ResolveVisas, so history-only people had a weak pick surface.
+- **Fix**: Always render a `—` option when ObjectId is empty (or not in the filtered list). LastNLines keeps pick rows when Choices include history beyond the active resolve set (up to Last-N). ApplyChoice / ApplyJoinLinks already persist expired without CanLinkVisa. Auto-link for extend_visa_wp stays non-expired-only; Çakylyk Almak includeExpired unchanged.
+- **Officer**: Gear on → clear Active only → pick the expired Wiza (do not rely on the first row looking selected) → Sakla. Relink / person add still auto-picks active visas only.
+- **Prevent**: Do not auto-link expired visas on extension profiles. Do not remove the empty select option when Active-filtered lists can leave ObjectId unmatched.
+- **Verify**: `VisaChoices_ActiveOnlyOff_ListsExpired_AndApplyChoicePinsExpired` in ApplicationPersonValidItemsTests.
 ## 2026-12-14 — Issued visa end follows start + Wiza möhleti (gün/aý/ýyl)
 
 - **Symptom**: Officers typed Gutarýan senesi by hand (e.g. 11.11.2026) and the month became 01; end did not stay aligned with Wiza möhleti when start or period changed.

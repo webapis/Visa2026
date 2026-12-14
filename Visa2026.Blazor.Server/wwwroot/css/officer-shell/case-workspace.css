@@ -129,7 +129,7 @@ button.cw-person:focus-visible {
 }
 .cw-layout--no-nav.cw-layout--right-case {
   grid-template-columns: minmax(0, 1fr) var(--cw-case-right-width, 560px);
-  align-items: stretch;
+  align-items: start;
 }
 .cw-layout--no-nav.cw-layout--right-resizing {
   user-select: none;
@@ -149,13 +149,16 @@ button.cw-person:focus-visible {
   min-width: 0;
   position: relative;
 }
-/* Match the case column. height:0 keeps this panel from growing the row;
-   min-height:100% fills the row the case already sized. */
+/* Viewport height only — not the hybrid tabs under the summary (People,
+   Invitation, Rejection, Issued visa). Sticky keeps the pane in view while
+   the case column scrolls. Height is refined by visaCaseWorkspaceNav.fitCaseRight. */
 .cw-layout--no-nav.cw-layout--right-case > .cw-case-right {
-  align-self: stretch;
-  height: 0;
-  min-height: 100%;
-  max-height: 100%;
+  align-self: start;
+  position: sticky;
+  top: 12px;
+  height: calc(100dvh - 11rem);
+  min-height: calc(100dvh - 11rem);
+  max-height: calc(100dvh - 11rem);
 }
 .cw-case-level1 {
   display: flex;
@@ -424,6 +427,8 @@ button.cw-person:focus-visible {
   }
   .cw-layout--no-nav.cw-layout--right-case > .cw-case-right {
     grid-column: 1;
+    position: static;
+    top: auto;
     height: auto;
     min-height: 0;
     max-height: none;

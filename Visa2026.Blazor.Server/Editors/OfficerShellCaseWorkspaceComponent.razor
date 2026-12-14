@@ -4591,6 +4591,11 @@
                                                     aria-label="@ApplicationProfileLocalization.LinkedRecordLabel(line.Label)"
                                                     value="@line.ObjectId"
                                                     @onchange="e => OnReviewChoiceChanged(line, e)">
+                                                @* Empty option keeps Guid.Empty selectable after Active only is cleared (expired history). *@
+                                                @if (line.ObjectId == Guid.Empty || dutyChoices.All(choice => choice.ObjectId != line.ObjectId))
+                                                {
+                                                    <option value="@Guid.Empty">—</option>
+                                                }
                                                 @foreach (var choice in dutyChoices)
                                                 {
                                                     <option value="@choice.ObjectId">@choice.Label</option>
@@ -4600,10 +4605,16 @@
                                     }
                                     else if (_reviewGearOn && line.Choices.Count > 0)
                                     {
+                                        var pickChoices = PersonLinkReview.ChoicesForManualPick(line, _reviewActiveOnly);
                                         <select class="os-link-review__select @(line.ObjectId != Guid.Empty ? "is-saved" : null)"
                                                 value="@line.ObjectId"
                                                 @onchange="e => OnReviewChoiceChanged(line, e)">
-                                            @foreach (var choice in PersonLinkReview.ChoicesForManualPick(line, _reviewActiveOnly))
+                                            @* Empty option: without it, clearing Active only can show the first expired visa while ObjectId stays empty and Sakla skips the pin. *@
+                                            @if (line.ObjectId == Guid.Empty || pickChoices.All(choice => choice.ObjectId != line.ObjectId))
+                                            {
+                                                <option value="@Guid.Empty">—</option>
+                                            }
+                                            @foreach (var choice in pickChoices)
                                             {
                                                 <option value="@choice.ObjectId">@choice.Label</option>
                                             }

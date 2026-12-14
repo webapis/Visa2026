@@ -382,6 +382,57 @@ public class ApplicationProfileInstancePersonValidItemsTests
     }
 
     [Fact]
+    public void VisaChoices_ActiveOnlyOff_ListsExpired_AndApplyChoicePinsExpired()
+    {
+        var live = CreateVisa(Today.AddMonths(-2), Today.AddMonths(6));
+        live.ID = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa01");
+        live.VisaNumber = "A-LIVE";
+        var expired = CreateVisa(Today.AddYears(-1), Today.AddDays(-1));
+        expired.ID = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbb02");
+        expired.VisaNumber = "A-EXPIRED";
+
+        var choices = PersonLinkReview.VisaChoices(new[] { expired, live });
+        Assert.Equal(2, choices.Count);
+        Assert.True(choices.Single(c => c.ObjectId == live.ID).Active);
+        Assert.False(choices.Single(c => c.ObjectId == expired.ID).Active);
+
+        var emptyPick = new PersonLinkReviewLine
+        {
+            Kind = ApplicationProfileInstancePersonLinkKind.Visa,
+            ObjectId = Guid.Empty,
+            Choices = choices,
+        };
+        Assert.Equal(1, PersonLinkReview.ChoicesForManualPick(emptyPick, activeOnly: true).Count);
+        Assert.Equal(2, PersonLinkReview.ChoicesForManualPick(emptyPick, activeOnly: false).Count);
+        Assert.Contains(
+            PersonLinkReview.ChoicesForManualPick(emptyPick, activeOnly: false),
+            choice => choice.ObjectId == expired.ID);
+
+        // Exceptional path: Active only off → officer picks expired → Join uses ApplyChoice ObjectId.
+        PersonLinkReview.ApplyChoice(emptyPick, expired.ID);
+        Assert.Equal(expired.ID, emptyPick.ObjectId);
+        Assert.Contains("A-EXPIRED", emptyPick.Summary, StringComparison.Ordinal);
+
+        var pinnedExpired = new PersonLinkReviewLine
+        {
+            Kind = ApplicationProfileInstancePersonLinkKind.Visa,
+            ObjectId = expired.ID,
+            Choices = choices,
+        };
+        var withPin = PersonLinkReview.ChoicesForManualPick(pinnedExpired, activeOnly: true);
+        Assert.Equal(2, withPin.Count);
+        Assert.Contains(withPin, choice => choice.ObjectId == expired.ID);
+
+        Assert.False(ApplicationProfileInstancePersonValidItems.CanAutoLink(
+            new ApplicationProfileInstance
+            {
+                ApplicationProfile = new ApplicationProfile { Code = "extend_visa_wp" },
+            },
+            ApplicationProfileInstancePersonLinkKind.Visa,
+            expired));
+    }
+
+    [Fact]
     public void InvitationChoices_ActiveUsesLinkableRule()
     {
         var live = new InvitationItem
