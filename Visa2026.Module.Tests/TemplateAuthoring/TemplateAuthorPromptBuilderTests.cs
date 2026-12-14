@@ -19,8 +19,13 @@ public class TemplateAuthorPromptBuilderTests
         Assert.EndsWith("-case-header.md", file.FileName);
         Assert.Contains("| AFNUM | {{ds.AFNUM}} |", file.Markdown);
         Assert.Contains("Doly ýüztutma belgisi", file.Markdown);
-        Assert.Contains("Keep the original layout and formatting", file.Markdown);
+        Assert.Contains("Keep the original layout. Do not move paragraphs", file.Markdown);
+        Assert.Contains("Set the page size to A4 portrait.", file.Markdown);
+        Assert.Contains("Set the page margins to left 3 cm, right 1 cm, top 2 cm, and bottom 2.65 cm.", file.Markdown);
+        Assert.Contains("Set the font to Times New Roman at 16 point on every text.", file.Markdown);
         Assert.Contains("A right-aligned line stays right-aligned", file.Markdown);
+        Assert.Contains("A justified line stays justified", file.Markdown);
+        Assert.Contains("Keep the line breaks and the paragraph spacing from the yellow-marked letter.", file.Markdown);
         Assert.Contains("Do not add `{{#ds.rows}}`", file.Markdown);
         Assert.DoesNotContain("| PLN |", file.Markdown);
         Assert.DoesNotContain("{{IMAGE:PPH}}", file.Markdown);

@@ -1,0 +1,18 @@
+---
+description: Default Word letter prompt format — Times New Roman 16 pt, A4, letter margins
+globs: "**/*.docx,**/TemplateAuthoring/**,**/Resources/Templates/**"
+alwaysApply: false
+---
+
+# Word letter display format
+
+Every Word letter template in Visa2026 uses the same page and font layout (Example: `ELYASOWA.docx`).
+
+- **Page:** A4 portrait.
+- **Margins:** Left 3 cm, right 1 cm, top 2 cm, bottom 2.65 cm.
+- **Font:** Times New Roman at 16 pt on every text in the letter, including the heading, the body, and the signatory. Keep each run's bold.
+- **Alignment:** A right-aligned line stays right-aligned. A centered line stays centered. A justified line stays justified. Do not change alignment when replacing yellow text.
+- **Structure:** Keep the line breaks and the paragraph spacing from the yellow-marked letter. Do not move paragraphs.
+- Bold and the printed words that are not yellow may still differ by letter.
+
+These rules are the default for every Word user prompt (case header, one document per person, and header with people list). `TemplateAuthorPromptBuilder` writes them into each Word prompt. Do not wait for a separate request. Apply them when a Word letter template is created, restored, or modified. Do not leave Calibri, another body size, Letter paper, or wide equal side margins on a finished letter template.

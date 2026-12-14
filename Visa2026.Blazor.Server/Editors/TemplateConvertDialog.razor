@@ -9,6 +9,7 @@
 @using Visa2026.Module.Localization
 @using Visa2026.Module.Services.ApplicationProfileWizard
 @using Visa2026.Module.Services.RuntimeLogging
+@using Visa2026.Module.Services.TemplateAuthoring
 @using Visa2026.Module.Services.TemplateConvert
 @using Visa2026.Module.Services.UserReports
 
@@ -145,6 +146,18 @@
                                     <small>or click to browse — the case values in it are what gets mapped</small>
                                 }
                             </label>
+                            @if (_manual && _letterLayoutIssues.Count > 0)
+                            {
+                                <div class="tac-field__hint" style="color:#b91c1c;margin-top:0.5rem" role="alert">
+                                    <strong>Letter layout must match the standard before Add to profile:</strong>
+                                    <ul style="margin:0.35rem 0 0 1.1rem;padding:0">
+                                        @foreach (var issue in _letterLayoutIssues)
+                                        {
+                                            <li>@issue</li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
                         </div>
 
                         <div class="tac-field">
@@ -596,6 +609,7 @@
     private bool _messageIsError;
     private string _savedTemplateName = string.Empty;
     private List<string> _savedPlaceholderIssues = new();
+    private List<string> _letterLayoutIssues = new();
 
     private readonly List<ChatBubble> _chatMessages = new();
     private string _chatInput = string.Empty;
@@ -726,6 +740,7 @@
         _messageIsError = false;
         _savedTemplateName = string.Empty;
         _savedPlaceholderIssues = new();
+        _letterLayoutIssues = new();
         _chatMessages.Clear();
         _chatInput = string.Empty;
         _chatBusy = false;
@@ -912,8 +927,9 @@
         _messageIsError = false;
         _fileBytes = null;
         _fileName = string.Empty;
+        _letterLayoutIssues = new();
 
-        if (!Orchestrator.TryResolveFormat(file.Name, out _))
+        if (!Orchestrator.TryResolveFormat(file.Name, out var format))
         {
             _message = "Only Word (.docx) and Excel (.xlsx) files are supported. Save older .doc or .xls files in the new format first.";
             _messageIsError = true;
@@ -936,6 +952,22 @@
         _fileName = file.Name;
         if (string.IsNullOrWhiteSpace(_templateName))
             _templateName = Path.GetFileNameWithoutExtension(file.Name);
+
+        if (_manual && format == TemplateSourceFormat.Docx)
+            ApplyLetterLayoutCheck(_fileBytes);
+    }
+
+    private void ApplyLetterLayoutCheck(byte[] content)
+    {
+        var result = WordLetterLayoutValidator.Validate(content);
+        _letterLayoutIssues = result.IsValid
+            ? new List<string>()
+            : result.Issues.ToList();
+        if (_letterLayoutIssues.Count == 0)
+            return;
+
+        _message = "Fix the letter layout, then choose the file again.";
+        _messageIsError = true;
     }
 
     private bool CanAnalyze =>
@@ -1042,7 +1074,10 @@
         && (!_outcome.HasWarnings || _acknowledgedWarnings);
 
     private bool CanAddManual =>
-        !_busy && _fileBytes is { Length: > 0 } && !string.IsNullOrWhiteSpace(_templateName);
+        !_busy
+        && _fileBytes is { Length: > 0 }
+        && !string.IsNullOrWhiteSpace(_templateName)
+        && _letterLayoutIssues.Count == 0;
 
     private Task ApproveAsync() => SaveAsync(_outcome?.Content, converted: true);
 
@@ -1116,6 +1151,13 @@
             var kind = Orchestrator.TryResolveFormat(_fileName, out var format) && format == TemplateSourceFormat.Xlsx
                 ? ApplicationProfileTemplateKind.Excel
                 : ApplicationProfileTemplateKind.Word;
+
+            if (!converted && kind == ApplicationProfileTemplateKind.Word)
+            {
+                ApplyLetterLayoutCheck(content);
+                if (_letterLayoutIssues.Count > 0)
+                    return;
+            }
 
             var saved = Orchestrator.Save(new TemplateConvertSaveRequest
             {

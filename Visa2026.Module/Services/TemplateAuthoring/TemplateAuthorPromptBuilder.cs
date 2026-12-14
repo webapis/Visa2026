@@ -421,9 +421,12 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             sb.AppendLine("- A yellow span that holds several values, often separated by commas, becomes several placeholders in that same order. Keep the commas and the surrounding words.");
             sb.AppendLine("- Remove every yellow highlight from the finished document.");
             sb.AppendLine("- Match the yellow words to the **Turkmen** column first, then English.");
-            sb.AppendLine("- Keep the original layout and formatting. Do not move, realign, or restyle any text.");
-            sb.AppendLine("- A right-aligned line stays right-aligned. A centered line stays centered. Bold stays bold.");
-            sb.AppendLine("- Keep the fonts, spacing, line breaks, margins, and page size.");
+            sb.AppendLine("- Keep the original layout. Do not move paragraphs, and do not change alignment or bold.");
+            sb.AppendLine("- Set the page size to A4 portrait.");
+            sb.AppendLine("- Set the page margins to left 3 cm, right 1 cm, top 2 cm, and bottom 2.65 cm.");
+            sb.AppendLine("- Set the font to Times New Roman at 16 point on every text. Keep each run's bold and the paragraph alignment.");
+            sb.AppendLine("- A right-aligned line stays right-aligned. A centered line stays centered. A justified line stays justified. Bold stays bold.");
+            sb.AppendLine("- Keep the line breaks and the paragraph spacing from the yellow-marked letter.");
             sb.AppendLine("- Change only the yellow words: write the placeholder in their place and remove the yellow. Leave every other word.");
         }
 
