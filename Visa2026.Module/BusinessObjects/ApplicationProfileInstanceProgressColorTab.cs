@@ -40,9 +40,36 @@ public static class ApplicationProfileInstanceProgressColorTab
         Rejected,
     ];
 
+    /// <summary>
+    /// Direct-migration ListView strip — no ministry approval colors
+    /// (Ministrlige iberlen / Ministrlikden çykan).
+    /// </summary>
+    private static readonly string[] DirectMigrationBucketOrder =
+    [
+        Office,
+        Submitted,
+        ProcessStarted,
+        Issued,
+        Rejected,
+    ];
+
     public readonly record struct TabInfo(string Key, string Label, string BackgroundHex, int Count);
 
     public static IReadOnlyList<string> OrderedBucketKeys => BucketOrder;
+    /// <summary>
+    /// Color-tab keys for a ListView. Direct migration hides ministry approval tabs.
+    /// </summary>
+    public static IReadOnlyList<string> GetBucketKeysForListView(string? listViewId)
+    {
+        if (string.Equals(
+                listViewId,
+                ApplicationProfileInstanceProgressRouteNavigation.ListViewDirectMigration,
+                StringComparison.Ordinal))
+            return DirectMigrationBucketOrder;
+
+        return BucketOrder;
+    }
+
     /// <summary>
     /// Ascending ListView sort: color-tab strip left→right, then cancelled (no tab).
     /// </summary>
@@ -237,7 +264,8 @@ public static class ApplicationProfileInstanceProgressColorTab
         string selectedKey,
         bool includeSearchTab = false,
         int searchMatchCount = 0,
-        ISet<Guid>? specialFollowUpIds = null)
+        ISet<Guid>? specialFollowUpIds = null,
+        IReadOnlyList<string>? bucketKeys = null)
     {
         var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         var total = 0;
@@ -266,7 +294,8 @@ public static class ApplicationProfileInstanceProgressColorTab
             tabs.Add(new TabInfo(SearchKey, GetSearchLabel(), string.Empty, Math.Max(0, searchMatchCount)));
         }
 
-        foreach (var key in BucketOrder)
+        var keys = bucketKeys ?? BucketOrder;
+        foreach (var key in keys)
         {
             counts.TryGetValue(key, out var count);
             tabs.Add(new TabInfo(key, GetLabel(key), GetBackgroundHex(key), count));

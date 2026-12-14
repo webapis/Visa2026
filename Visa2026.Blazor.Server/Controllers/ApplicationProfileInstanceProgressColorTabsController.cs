@@ -342,7 +342,8 @@ public sealed class ApplicationProfileInstanceProgressColorTabsController : View
             selectedKey,
             includeSearchTab: includeSearch,
             searchMatchCount: searchCount,
-            specialFollowUpIds: ResolveLiveSpecialFollowUpIds());
+            specialFollowUpIds: ResolveLiveSpecialFollowUpIds(),
+            bucketKeys: ApplicationProfileInstanceProgressColorTab.GetBucketKeysForListView(View?.Id));
 
         selectedKey = ApplicationProfileInstanceProgressColorTab.NormalizeSelection(selectedKey, tabs);
     }

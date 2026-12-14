@@ -75,7 +75,8 @@ All reject outcomes share one red (`#fca5a5`). Cancelled stays the lighter coral
 
 Above every Application Profile Instance ListView grid:
 
-- **Ähli** always; every color bucket always visible (count may be **0**; empty grid when selected)
+- **Ähli** always; color buckets for the ListView route always visible (count may be **0**; empty grid when selected)
+- **Direct migration** ListView (`Application_ListView_DirectMigration` / Ylalaşyk zerur bolmadyk): hides **Ministrlige iberlen** and **Ministrlikden çykan**; Via Ministries and other instance lists keep the full strip
 - One tab **per painted color** (swatch + Turkmen label + count) — **no** Cancelled / Ýüz tutma ýatyryldy tab (cancelled rows stay under Ähli)
 - **Last tab** is the officer watch list: Turkmen **Ýörite gözegçilik**, Turkish **Özel takip**, English **Special follow-up**, Russian **Особый контроль**. It lists instances whose case-header switch is on, at any progress step. Those rows keep their progress color on the other tabs. The switch does not change the step, the row color, or notifications.
 - Filter uses `ProgressColorTabKey` (Via Ministries green gate and Ministrlikden çykan included). The watch tab filters `IsSpecialFollowUp = True` instead.
@@ -100,3 +101,4 @@ Prototype: [`docs/prototypes/application-profile-instance-listview-process-color
 | 2026-11-17 | Last tab Ýörite gözegçilik / Özel takip: case-header switch, any progress step |
 | 2026-11-27 | Ähli-only sortable **State** column (ProgressColorTabDisplay) before State preview |
 | 2026-11-28 | State sort uses tab strip order via `ProgressColorTabSortOrder` (cancelled after last color tab) |
+| 2026-12-14 | Direct migration ListView hides ministry approval color tabs |
