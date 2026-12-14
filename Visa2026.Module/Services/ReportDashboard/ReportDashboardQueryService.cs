@@ -4536,9 +4536,10 @@ public sealed class ReportDashboardQueryService : IReportDashboardQueryService
         var buckets = AssignCategoricalCss(groups);
         var cssByLabel = buckets.ToDictionary(b => b.Label, b => b.CssClass, StringComparer.Ordinal);
         var totalCount = buckets.Sum(b => b.Count);
+        // Exclude 0 / sort use work-permit end — this sheet is permit-based (visa may be blank/expired).
         var rows = labeled
-            .OrderBy(x => OfficerDateSortGroup(x.Row.VisaEndDate))
-            .ThenBy(x => VisaDaysRemainingSortValue(x.Row.VisaEndDate))
+            .OrderBy(x => OfficerDateSortGroup(x.Row.WorkPermitEndDate))
+            .ThenBy(x => VisaDaysRemainingSortValue(x.Row.WorkPermitEndDate))
             .ThenBy(x => x.Row.PersonName)
             .Take(PreviewLimit)
             .Select(x =>
@@ -4569,7 +4570,7 @@ public sealed class ReportDashboardQueryService : IReportDashboardQueryService
                         row.AddressLabel ?? string.Empty,
                         string.Empty
                     ],
-                    DaysRemainingValue = DaysRemainingFromEndDate(row.VisaEndDate),
+                    DaysRemainingValue = DaysRemainingFromEndDate(row.WorkPermitEndDate),
                     Status = x.Status,
                     StatusCssClass = cssByLabel.TryGetValue(x.Status, out var css) ? css : "st-cat-1"
                 };

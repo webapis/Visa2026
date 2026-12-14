@@ -1,3 +1,14 @@
+## 2026-12-14 — çalışma izni Exclude 0 uses work-permit days
+
+**Ask:** Exclude 0 on çalışma izni listesi was hiding people with a valid work permit but no current visa (Refik Yazıcı, Rıza Özkan, Semih Alemdar).
+
+**Cause:** `DaysRemainingValue` came from `VisaEndDate`. Blank/expired visa → null/≤0 → dropped while the sheet is permit-based.
+
+**Now:** `BuildWorkPermitCalismaPanel` sets `DaysRemainingValue` from `WorkPermitEndDate` and sorts by permit end. The on-screen `Vize bitmesine kalan süre` column stays visa-based.
+
+**Prevent:** Do not wire çalışma izni Exclude 0 / sort to visa end again.
+
+**Files:** `ReportDashboardQueryService.cs`, `docs/REPORT_DASHBOARD.md`
 # Report Dashboard — Learnings (append-only)
 
 Date format: `YYYY-MM-DD`

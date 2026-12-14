@@ -186,6 +186,7 @@ public static class ReportDashboardCatalog
     /// <summary>
     /// When checked, drop preview/Excel rows whose <see cref="ReportDashboardPreviewRow.DaysRemainingValue"/>
     /// is null or ≤ 0. No-op when the sub-report does not support the filter or no row carries a value.
+    /// For çalışma izni listesi that value is work-permit days remaining (not visa).
     /// </summary>
     public static ReportDashboardPanelData ApplyExcludeNonPositiveDaysRemaining(
         ReportDashboardPanelData panel,
