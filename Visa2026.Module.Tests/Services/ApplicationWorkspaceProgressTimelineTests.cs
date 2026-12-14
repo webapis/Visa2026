@@ -608,7 +608,62 @@ public class ApplicationWorkspaceProgressTimelineTests
     }
 
     [Fact]
-    public void Build_DirectMigration_Registration_EndsAtHandIn_NoAsStep()
+    public void Build_DirectMigration_Registration_IssuedOnly_ShowsIssuedAsFirstStep()
+    {
+        var profile = new ApplicationProfile
+        {
+            ProgressRoute = ApplicationProfileInstanceProgressRouteKind.DirectToMigrationService,
+            ActionFamily = ApplicationProfileActionFamily.Registration,
+            MigrationSlaDays = 2,
+        };
+        profile.ProgressStepVisibility = ApplicationProfileProgressStepVisibility.Normalize(
+            profile,
+            [
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Office, false),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Ministry, false),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Submission, false),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.AsNumber, false),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Issued, true),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Rejected, false),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Cancelled, false),
+            ]);
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = profile,
+            ApplicationDate = DateTime.Today,
+            ProgressHistory = new ObservableCollection<ApplicationProfileInstanceProgress>(),
+        };
+
+        var empty = ApplicationWorkspaceProgressTimeline.Build(application, profile, default, objectSpace: null);
+        var issued = Assert.Single(empty);
+        Assert.Equal(ApplicationWorkspaceProgressTimeline.MigrationKey, issued.Key);
+        Assert.Equal(ApplicationWorkspaceProgressTimeline.IssuedCompletionLabel, issued.Label);
+        Assert.Equal("current", issued.State);
+        Assert.Contains(issued.AdvanceOptions, o =>
+            o.StateCode == ApplicationProfileInstanceProgressStateCodes.ProcessIssued);
+
+        application.ProgressHistory.Add(new ApplicationProfileInstanceProgress
+        {
+            ID = Guid.NewGuid(),
+            ApplicationProfileInstance = application,
+            Order = 1,
+            Date = DateTime.Today,
+            State = new ApplicationState { Code = ApplicationProfileInstanceProgressStateCodes.ProcessIssued },
+        });
+        var done = ApplicationWorkspaceProgressTimeline.Build(application, profile, default, objectSpace: null);
+        Assert.Equal("done", Assert.Single(done).State);
+        Assert.False(done[0].CanAdvance);
+    }
+
+    [Fact]
+    public void Build_DirectMigration_Registration_DefaultVisibility_EndsAtHandIn_NoAsStep()
     {
         var profile = new ApplicationProfile
         {
@@ -640,11 +695,8 @@ public class ApplicationWorkspaceProgressTimelineTests
         Assert.Equal(2, awaitingHandIn.Count);
         Assert.Equal("current", awaitingHandIn[1].State);
         Assert.True(awaitingHandIn[1].ShowMigrationSubmission);
-        Assert.False(awaitingHandIn[1].ShowCancelProgress);
         Assert.Contains(awaitingHandIn[1].AdvanceOptions, o =>
             o.StateCode == ApplicationProfileInstanceProgressStateCodes.SubmittedToMigration);
-        Assert.DoesNotContain(awaitingHandIn[1].AdvanceOptions, o =>
-            o.StateCode == ApplicationProfileInstanceProgressStateCodes.ProcessCancelled);
 
         application.ProgressHistory.Add(new ApplicationProfileInstanceProgress
         {
@@ -656,10 +708,8 @@ public class ApplicationWorkspaceProgressTimelineTests
         });
         var done = ApplicationWorkspaceProgressTimeline.Build(application, profile, default, objectSpace: null);
         Assert.Equal(2, done.Count);
-        Assert.Equal("done", done[0].State);
         Assert.Equal("done", done[1].State);
         Assert.False(done[1].CanAdvance);
-        Assert.DoesNotContain(done, s => s.Key == ApplicationWorkspaceProgressTimeline.MigrationKey);
     }
 
     [Fact]

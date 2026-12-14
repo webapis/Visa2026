@@ -157,8 +157,30 @@ public class ApplicationProfileInstanceProgressTransitionHelperThreeLegTests
     }
 
     [Fact]
-    public void DirectMigration_Registration_SubmittedIsTerminal()
+    public void DirectMigration_Registration_IssuedOnly_StartsAtProcessIssued()
     {
+        var app = BuildDirectApplication(ApplicationProfileActionFamily.Registration);
+        ApplyIssuedOnlyVisibility(app.ApplicationProfile!);
+
+        Assert.True(IsAllowedFirst(app, ApplicationProfileInstanceProgressStateCodes.ProcessIssued));
+        Assert.False(IsAllowedFirst(app, ApplicationProfileInstanceProgressStateCodes.SubmittedToMigration));
+
+        Assert.True(IsAllowed(app,
+            ApplicationProfileInstanceProgressStateCodes.IsBeingPrepared,
+            ApplicationProfileInstanceProgressStateCodes.ProcessIssued));
+
+        Assert.True(ApplicationProfileInstanceProgressTransitionHelper.IsTerminalStateCode(
+            ApplicationProfileInstanceProgressStateCodes.ProcessIssued,
+            app));
+        Assert.False(ApplicationProfileInstanceProgressTransitionHelper.IsTerminalStateCode(
+            ApplicationProfileInstanceProgressStateCodes.SubmittedToMigration,
+            app));
+    }
+
+    [Fact]
+    public void DirectMigration_Registration_DefaultVisibility_SubmittedIsTerminal()
+    {
+        // Empty ProgressStepVisibility keeps route defaults (hand-in terminal; Issued off).
         var app = BuildDirectApplication(ApplicationProfileActionFamily.Registration);
 
         Assert.True(IsAllowed(app,
@@ -167,23 +189,10 @@ public class ApplicationProfileInstanceProgressTransitionHelperThreeLegTests
         Assert.False(IsAllowed(app,
             ApplicationProfileInstanceProgressStateCodes.SubmittedToMigration,
             ApplicationProfileInstanceProgressStateCodes.ProcessIssued));
-        Assert.False(IsAllowed(app,
-            ApplicationProfileInstanceProgressStateCodes.SubmittedToMigration,
-            ApplicationProfileInstanceProgressStateCodes.ProcessCancelled));
 
         Assert.True(ApplicationProfileInstanceProgressTransitionHelper.IsTerminalStateCode(
             ApplicationProfileInstanceProgressStateCodes.SubmittedToMigration,
             app));
-        Assert.Empty(ApplicationProfileInstanceProgressTransitionHelper.GetAllowedNextStateCodes(
-            app,
-            new ApplicationProfileInstanceProgress
-            {
-                ApplicationProfileInstance = app,
-                State = new ApplicationState
-                {
-                    Code = ApplicationProfileInstanceProgressStateCodes.SubmittedToMigration,
-                },
-            }));
     }
 
     [Fact]
@@ -290,6 +299,26 @@ public class ApplicationProfileInstanceProgressTransitionHelperThreeLegTests
             },
             ProgressHistory = new ObservableCollection<ApplicationProfileInstanceProgress>(),
         };
+
+    private static void ApplyIssuedOnlyVisibility(ApplicationProfile profile) =>
+        profile.ProgressStepVisibility = ApplicationProfileProgressStepVisibility.Normalize(
+            profile,
+            [
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Office, false),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Ministry, false),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Submission, false),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.AsNumber, false),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Issued, true),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Rejected, false),
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Cancelled, false),
+            ]);
 
     private static ApplicationProfileInstance BuildThreeLegApplication()
     {

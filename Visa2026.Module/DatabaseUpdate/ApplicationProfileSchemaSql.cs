@@ -761,7 +761,7 @@ public static class ApplicationProfileSchemaSql
     internal const string EnsureSyncPersonSavedDetailsPostgres =
         """ALTER TABLE "ApplicationProfiles" ADD COLUMN IF NOT EXISTS "SyncPersonSavedDetails" boolean NOT NULL DEFAULT false;""";
 
-    /// <summary>One-time map from legacy person-step address flags onto RequireAddress1/2 when both new flags are still false. Cancellation (ActionFamily = 1) never collects case Address 1/2. Visa-and-work-permit extension keeps case Address 1 off; the linked person fills it.</summary>
+    /// <summary>One-time map from legacy person-step address flags onto RequireAddress1/2 when both new flags are still false. Cancellation (ActionFamily = 1) never collects case Address 1/2. Profiles that intentionally keep case Address 1 off are excluded (see ClearCaseAddress1OffProfilesPostgres).</summary>
     internal const string BackfillRequireAddressFlagsFromLegacyPostgres = """
         UPDATE "ApplicationProfiles"
         SET
@@ -771,7 +771,22 @@ public static class ApplicationProfileSchemaSql
           AND COALESCE("RequireAddress1", false) = false
           AND COALESCE("RequireAddress2", false) = false
           AND COALESCE("ActionFamily", 0) <> 1
-          AND lower(COALESCE("Code", '')) <> 'extend_visa_wp';
+          AND lower(COALESCE("Code", '')) NOT IN (
+              'extend_visa_wp',
+              'pasport_change',
+              'visa_category_change',
+              'change_workpermit',
+              'get_border_zone',
+              'get_invitation_according_to_wp',
+              'visa_for_new_born_fm',
+              'workpermit_extension',
+              'check_in_from_abroad',
+              'check_in_internal',
+              'check_out',
+              'check_out_internal',
+              'reg_info_change_visa',
+              'reg_info_change_passport'
+          );
         """;
 
     /// <summary>Wiza we Iş Rugsatnamasyny Uzaltmak: case Address 1 stays off after the legacy person-address backfill.</summary>
@@ -779,6 +794,28 @@ public static class ApplicationProfileSchemaSql
         UPDATE "ApplicationProfiles"
         SET "RequireAddress1" = false
         WHERE lower(COALESCE("Code", '')) = 'extend_visa_wp'
+          AND COALESCE("RequireAddress1", false) = true;
+        """;
+
+    /// <summary>Calik seed: case Address 1 off for these profiles (matrix APPLICATION_PROFILE_CASE_FIELDS.md). Keeps legacy person-address backfill from turning it back on.</summary>
+    internal const string ClearCaseAddress1OffProfilesPostgres = """
+        UPDATE "ApplicationProfiles"
+        SET "RequireAddress1" = false
+        WHERE lower(COALESCE("Code", '')) IN (
+              'pasport_change',
+              'visa_category_change',
+              'change_workpermit',
+              'get_border_zone',
+              'get_invitation_according_to_wp',
+              'visa_for_new_born_fm',
+              'workpermit_extension',
+              'check_in_from_abroad',
+              'check_in_internal',
+              'check_out',
+              'check_out_internal',
+              'reg_info_change_visa',
+              'reg_info_change_passport'
+          )
           AND COALESCE("RequireAddress1", false) = true;
         """;
 
@@ -1104,6 +1141,7 @@ public static class ApplicationProfileSchemaSql
         EnsureSyncPersonSavedDetailsPostgres,
         BackfillRequireAddressFlagsFromLegacyPostgres,
         ClearExtendVisaWpCaseAddressPostgres,
+        ClearCaseAddress1OffProfilesPostgres,
         ClearCancellationRequireAddressPostgres,
         ClearCancellationPersonAddressPostgres,
         EnsureInstanceAddress1IdPostgres,

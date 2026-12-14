@@ -286,7 +286,7 @@ internal static class ApplicationWorkspaceProgressTimeline
                 allowProcessNumberCorrection: allowProcessNumberCorrection));
         }
 
-        // Cancellation templates: last step is Işlendi. Date and Advance, no AS number.
+        // Cancellation / Registration Issued completion: last step is Işlendi. Date and Advance, no AS number.
         if (directEndsAtSubmission && showIssued)
         {
             var issuedRow = history.LastOrDefault(p =>
@@ -294,11 +294,25 @@ internal static class ApplicationWorkspaceProgressTimeline
                     p.State?.Code,
                     ApplicationProfileInstanceProgressStateCodes.ProcessIssued,
                     StringComparison.OrdinalIgnoreCase));
-            var issuedState = atOffice || !submissionRecorded
-                ? "pending"
-                : issuedRow != null
+            // Issued-only (Office and Submission off): first visible step is Işlendi — current until recorded.
+            string issuedState;
+            if (!showOffice && !showSubmission)
+            {
+                issuedState = issuedRow != null
                     ? "done"
-                    : "current";
+                    : cancelledOnCurrent
+                        ? "pending"
+                        : "current";
+            }
+            else
+            {
+                issuedState = atOffice || !submissionRecorded
+                    ? "pending"
+                    : issuedRow != null
+                        ? "done"
+                        : "current";
+            }
+
             var issuedCurrent = issuedState == "current";
             steps.Add(BuildFilledStep(
                 MigrationKey,

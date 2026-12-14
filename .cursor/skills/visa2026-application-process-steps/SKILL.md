@@ -46,7 +46,7 @@ A case is **complete**, and the **list row** and the **case workspace** turn **g
 
 Report Dashboard colors stay on their own rules.
 
-**Code today:** Seretmezlik list rows turn Issued green when the latest step is `SUBMITTED_MIGRATION` (`ApplicationListViewDisplayState.IsCompleteAtHandIn`). `ApplicationWorkspaceViaMinistryIssuanceGreenGate` turns a row Issued green at `PROCESS_STARTED` when the wizard produce-flag chips are N/N, on via-ministry and direct routes, plus the `extend_visa_wp` day-0 case. Registration/cancellation at Issued, and rejected/cancelled green, are **not** implemented yet.
+**Code today:** Seretmezlik list rows turn Issued green when the latest step is `SUBMITTED_MIGRATION` (`ApplicationListViewDisplayState.IsCompleteAtHandIn`). Registration Calik seed is Issued-only (Office off); list/workspace green when latest is `PROCESS_ISSUED`. `ApplicationWorkspaceViaMinistryIssuanceGreenGate` turns a row Issued green at `PROCESS_STARTED` when the wizard produce-flag chips are N/N, on via-ministry and direct routes, plus the `extend_visa_wp` day-0 case. Cancellation-at-Issued and rejected/cancelled green are **not** fully covered yet.
 
 ## Same-task checklist
 

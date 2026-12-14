@@ -138,6 +138,7 @@ namespace Visa2026.Module
                 new DatabaseUpdate.ApplicationProfileSeedUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.ApplicationProfilePickerShelfSeedUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.ApplicationProfileTenantCatalogSeedUpdater(objectSpace, versionFromDB),
+                new DatabaseUpdate.RegistrationOfficeToIssuedMigrationUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.ApplicationProfileNestedTemplateTenantCatalogSeedUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.ApprovalLegProfileSeedUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.ApplicationProfileApprovalLegVersionTenantCatalogSeedUpdater(objectSpace, versionFromDB),

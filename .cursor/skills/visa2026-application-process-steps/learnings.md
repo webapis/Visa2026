@@ -12,6 +12,14 @@ Neighbor logs when the fix landed there:
 
 ## Entries
 
+
+### 2026-12-14 — Registration Issued-only (Office off) + Office auto-advance
+
+- **Symptom / ask**: Registration profiles should show only Issued; Office off; complete/green at PROCESS_ISSUED; existing Office registration instances auto-treated as Issued.
+- **Fix**: Calik `ProgressSteps` office=false / issued=true for 8 Registration codes; matrix doc updated; first-state + timeline Issued-only path; `RegistrationOfficeToIssuedMigrationUpdater` appends PROCESS_ISSUED for Office/empty registration instances after catalog seed.
+- **Test**: `DirectMigration_Registration_IssuedOnly_StartsAtProcessIssued`, `Build_DirectMigration_Registration_IssuedOnly_ShowsIssuedAsFirstStep`, `Resolve_registration_issued_is_green`.
+- **Prevent**: Do not treat Seretmezlik (Office off, Issued off → Submitted) the same as Registration Issued-only. Do not auto-promote mid-pipeline Submitted/ReviewStarted registration rows.
+- **Cross-skill**: visa2026-application-profile, visa2026-bo-state-colors
 ### 2026-12-01 — Change invitation stays yellow at CO until the new invitation is issued
 
 - **Symptom**: `change_invitation` at `PROCESS_STARTED` (CO belgisi alyndy) stayed yellow after the new invitation was added. A first pass painted every Change row green as soon as the CO number was saved.

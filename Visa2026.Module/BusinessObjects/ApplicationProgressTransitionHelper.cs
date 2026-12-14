@@ -313,12 +313,21 @@ public static class ApplicationProfileInstanceProgressTransitionHelper
         var route = ApplicationProfileInstanceProgressRouteHelper.GetTypePickerRouteFilter(application);
         if (route == ApplicationProfileInstanceProgressRouteKind.DirectToMigrationService)
         {
-            // Office step hidden (e.g. Seretmezlik): hand-in is the first officer action.
+            // Office step hidden: Issued-only Registration starts at Işlendi; Seretmezlik at hand-in.
             if (ApplicationProfileConfigurationResolver.DirectEndsAtMigrationSubmission(application)
                 && !ApplicationProfileProgressStepVisibility.IsVisible(
                     application?.ApplicationProfile,
                     ApplicationProfileProgressStepVisibility.Office))
             {
+                if (IncludeLastStep(application, ApplicationProfileProgressStepVisibility.Issued))
+                {
+                    return
+                    [
+                        ApplicationProfileInstanceProgressStateCodes.ProcessIssued,
+                        ApplicationProfileInstanceProgressStateCodes.ProcessCancelled
+                    ];
+                }
+
                 return
                 [
                     ApplicationProfileInstanceProgressStateCodes.SubmittedToMigration,
@@ -369,6 +378,15 @@ public static class ApplicationProfileInstanceProgressTransitionHelper
         {
             if (route == ApplicationProfileInstanceProgressRouteKind.DirectToMigrationService)
             {
+                // Registration Issued-only (and any direct hand-in route with Issued on): leave Office to Işlendi.
+                if (ApplicationProfileConfigurationResolver.DirectEndsAtMigrationSubmission(application)
+                    && IncludeLastStep(application, ApplicationProfileProgressStepVisibility.Issued)
+                    && string.Equals(
+                        to.StateCode,
+                        ApplicationProfileInstanceProgressStateCodes.ProcessIssued,
+                        StringComparison.OrdinalIgnoreCase))
+                    return true;
+
                 return string.Equals(to.StateCode, ApplicationProfileInstanceProgressLegCodes.ReviewStarted(1), StringComparison.OrdinalIgnoreCase)
                     || string.Equals(to.StateCode, ApplicationProfileInstanceProgressStateCodes.ProcessCancelled, StringComparison.OrdinalIgnoreCase);
             }
@@ -429,9 +447,15 @@ public static class ApplicationProfileInstanceProgressTransitionHelper
             else
             {
                 // Registration/Cancellation/Business trip: hand-in is the last step,
-                // except cancellation templates that enable Işlendi (date only, no AS number).
+                // except templates that enable Işlendi (date only, no AS number).
                 if (IncludeLastStep(application, ApplicationProfileProgressStepVisibility.Issued))
-                    edges.Add(new ProgressTransition(submittedToMigration, Step(ApplicationProfileInstanceProgressStateCodes.ProcessIssued)));
+                {
+                    var processIssued = Step(ApplicationProfileInstanceProgressStateCodes.ProcessIssued);
+                    edges.Add(new ProgressTransition(submittedToMigration, processIssued));
+                    // Issued-only Registration (Office/Submission off): leave the left-office marker to Işlendi.
+                    edges.Add(new ProgressTransition(leftOffice, processIssued));
+                }
+
                 // Cancelled only from office (not on the final hand-in step).
                 AddCancellationFromActiveSteps(edges, leftOffice);
             }

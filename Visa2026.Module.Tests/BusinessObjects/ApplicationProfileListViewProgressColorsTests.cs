@@ -175,6 +175,43 @@ public class ApplicationProfileListViewProgressColorsTests
     }
 
     [Fact]
+    public void Resolve_registration_issued_is_green()
+    {
+        var app = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile
+            {
+                Code = "check_in_from_abroad",
+                ProgressRoute = ApplicationProfileInstanceProgressRouteKind.DirectToMigrationService,
+                ActionFamily = ApplicationProfileActionFamily.Registration,
+                ProgressStepVisibility =
+                    "[{\"Key\":\"office\",\"Visible\":false},{\"Key\":\"ministry\",\"Visible\":false},{\"Key\":\"migration-submitted\",\"Visible\":false},{\"Key\":\"migration\",\"Visible\":false},{\"Key\":\"process-issued\",\"Visible\":true},{\"Key\":\"process-rejected\",\"Visible\":false},{\"Key\":\"process-cancelled\",\"Visible\":false}]",
+            },
+            ProgressHistory = new ObservableCollection<ApplicationProfileInstanceProgress>
+            {
+                new()
+                {
+                    Date = new DateTime(2026, 12, 14),
+                    State = new ApplicationState
+                    {
+                        Code = ApplicationProfileInstanceProgressStateCodes.ProcessIssued,
+                    },
+                },
+            },
+        };
+
+        var state = ApplicationListViewDisplayState.Resolve(app);
+
+        Assert.Equal(
+            ApplicationProfileInstanceProgressStateCodes.ProcessIssued,
+            state.PrimaryStateCode);
+        Assert.Equal(
+            ApplicationProfileInstanceProgressStateCodes.ProcessIssued,
+            state.ListRowAppearanceStateCode);
+        Assert.Contains("PROCESS_ISSUED", state.ListRowCssClass, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void Resolve_submitted_stays_yellow_when_a_later_step_is_still_visible()
     {
         var app = new ApplicationProfileInstance
