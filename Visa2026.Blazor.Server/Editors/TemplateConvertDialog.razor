@@ -147,12 +147,12 @@
                                     <small>or click to browse — the case values in it are what gets mapped</small>
                                 }
                             </label>
-                            @if (_manual && _letterLayoutIssues.Count > 0)
+                            @if (_manual && _layoutIssues.Count > 0)
                             {
                                 <div class="tac-field__hint" style="color:#b91c1c;margin-top:0.5rem" role="alert">
-                                    <strong>Letter layout must match the standard before Add to profile:</strong>
+                                    <strong>Template layout must match the standard before Add to profile:</strong>
                                     <ul style="margin:0.35rem 0 0 1.1rem;padding:0">
-                                        @foreach (var issue in _letterLayoutIssues)
+                                        @foreach (var issue in _layoutIssues)
                                         {
                                             <li>@issue</li>
                                         }
@@ -610,7 +610,7 @@
     private bool _messageIsError;
     private string _savedTemplateName = string.Empty;
     private List<string> _savedPlaceholderIssues = new();
-    private List<string> _letterLayoutIssues = new();
+    private List<string> _layoutIssues = new();
 
     private readonly List<ChatBubble> _chatMessages = new();
     private string _chatInput = string.Empty;
@@ -741,7 +741,7 @@
         _messageIsError = false;
         _savedTemplateName = string.Empty;
         _savedPlaceholderIssues = new();
-        _letterLayoutIssues = new();
+        _layoutIssues = new();
         _chatMessages.Clear();
         _chatInput = string.Empty;
         _chatBusy = false;
@@ -928,7 +928,7 @@
         _messageIsError = false;
         _fileBytes = null;
         _fileName = string.Empty;
-        _letterLayoutIssues = new();
+        _layoutIssues = new();
 
         if (!Orchestrator.TryResolveFormat(file.Name, out var format))
         {
@@ -954,20 +954,27 @@
         if (string.IsNullOrWhiteSpace(_templateName))
             _templateName = Path.GetFileNameWithoutExtension(file.Name);
 
-        if (_manual && format == TemplateSourceFormat.Docx)
-            ApplyLetterLayoutCheck(_fileBytes);
+        if (_manual)
+            ApplyLayoutCheck(_fileBytes, format);
     }
 
-    private void ApplyLetterLayoutCheck(byte[] content)
+    private void ApplyLayoutCheck(byte[] content, TemplateSourceFormat format)
     {
-        var result = WordLetterLayoutValidator.Validate(content);
-        _letterLayoutIssues = result.IsValid
-            ? new List<string>()
-            : result.Issues.ToList();
-        if (_letterLayoutIssues.Count == 0)
+        if (format == TemplateSourceFormat.Xlsx)
+        {
+            var excel = ExcelListLayoutValidator.Validate(content);
+            _layoutIssues = excel.IsValid ? new List<string>() : excel.Issues.ToList();
+        }
+        else
+        {
+            var word = WordLetterLayoutValidator.Validate(content);
+            _layoutIssues = word.IsValid ? new List<string>() : word.Issues.ToList();
+        }
+
+        if (_layoutIssues.Count == 0)
             return;
 
-        _message = "Fix the letter layout, then choose the file again.";
+        _message = "Fix the template layout, then choose the file again.";
         _messageIsError = true;
     }
 
@@ -1078,7 +1085,7 @@
         !_busy
         && _fileBytes is { Length: > 0 }
         && !string.IsNullOrWhiteSpace(_templateName)
-        && _letterLayoutIssues.Count == 0;
+        && _layoutIssues.Count == 0;
 
     private Task ApproveAsync() => SaveAsync(_outcome?.Content, converted: true);
 
@@ -1149,14 +1156,15 @@
                 return;
             }
 
-            var kind = Orchestrator.TryResolveFormat(_fileName, out var format) && format == TemplateSourceFormat.Xlsx
+            var resolved = Orchestrator.TryResolveFormat(_fileName, out var format);
+            var kind = resolved && format == TemplateSourceFormat.Xlsx
                 ? ApplicationProfileTemplateKind.Excel
                 : ApplicationProfileTemplateKind.Word;
 
-            if (!converted && kind == ApplicationProfileTemplateKind.Word)
+            if (!converted && resolved)
             {
-                ApplyLetterLayoutCheck(content);
-                if (_letterLayoutIssues.Count > 0)
+                ApplyLayoutCheck(content, format);
+                if (_layoutIssues.Count > 0)
                     return;
             }
 
