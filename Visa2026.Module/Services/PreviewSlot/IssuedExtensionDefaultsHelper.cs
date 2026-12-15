@@ -8,9 +8,9 @@ namespace Visa2026.Module.Services.PreviewSlot;
 /// <summary>
 /// Prefill helpers for issued Visa / WorkPermit dates.
 /// Extension cases use the linked document plus the case <see cref="VisaPeriod"/>.
-/// An invitation-sourced visa uses <see cref="TryComputeInvitationVisaEnd"/> from the
-/// visa start date (issue date when start is empty) plus Wiza möhleti (gün / aý / ýyl).
-/// A month is 30 days, and the start day counts as day 1.
+/// An invitation-sourced visa on a case that also produces a work permit ends on
+/// <see cref="Invitation.WorkPermitEndDate"/>. Other invitation visas use
+/// <see cref="TryComputeInvitationVisaEnd"/> from the visa start plus Wiza möhleti.
 /// </summary>
 public static class IssuedExtensionDefaultsHelper
 {
@@ -42,6 +42,31 @@ public static class IssuedExtensionDefaultsHelper
             _ => default,
         };
         return end != default;
+    }
+
+    /// <summary>
+    /// Visa end for an invitation-sourced visa.
+    /// When the case also produces a work permit, the end is <paramref name="workPermitEnd"/> on the invitation.
+    /// </summary>
+    public static bool TryResolveInvitationSourcedVisaEnd(
+        bool producesWorkPermit,
+        DateTime? workPermitEnd,
+        DateTime periodStart,
+        int count,
+        string? unit,
+        out DateTime end)
+    {
+        end = default;
+        if (producesWorkPermit)
+        {
+            if (workPermitEnd is not DateTime wp || wp == default)
+                return false;
+
+            end = wp.Date;
+            return end != default;
+        }
+
+        return TryComputeInvitationVisaEnd(periodStart, count, unit, out end);
     }
 
     /// <summary>

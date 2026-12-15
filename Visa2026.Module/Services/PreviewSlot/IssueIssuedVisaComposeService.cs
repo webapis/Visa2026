@@ -200,12 +200,20 @@ public static class IssueIssuedVisaComposeService
                     : issueDate;
                 if (startDate < issueDate)
                     startDate = issueDate;
+                var producesWorkPermit = IssueIssuedHeaderComposeService.ProducesInvitationAndWorkPermit(instance);
+                var period = invitation.VisaPeriod ?? instance.VisaPeriod;
+                var workPermitEnd = invitation.WorkPermitEndDate is DateTime wpEnd && wpEnd != default
+                    ? wpEnd.Date
+                    : (DateTime?)null;
                 DateTime? expiration;
                 if (already && existingVisa?.ExpirationDate is DateTime existingExp && existingExp != default)
                     expiration = existingExp.Date;
-                else if (IssuedExtensionDefaultsHelper.TryComputeInvitationVisaEnd(
+                else if (IssuedExtensionDefaultsHelper.TryResolveInvitationSourcedVisaEnd(
+                             producesWorkPermit,
+                             workPermitEnd,
                              startDate,
-                             invitation.VisaPeriod ?? instance.VisaPeriod,
+                             period?.PdfForm_Count ?? 0,
+                             period == null ? null : IssuedExtensionDefaultsHelper.ResolveVisaPeriodUnit(period),
                              out var computedEnd))
                     expiration = computedEnd;
                 else
@@ -245,6 +253,8 @@ public static class IssueIssuedVisaComposeService
                     IssueDate = issueDate,
                     StartDate = startDate,
                     ExpirationDate = expiration,
+                    VisaEndFollowsInvitationWorkPermit = producesWorkPermit,
+                    InvitationWorkPermitEndDate = producesWorkPermit ? workPermitEnd : null,
                     BorderZoneLocation = already
                         ? existingVisa?.BorderZoneLocation?.Trim()
                             ?? CasePersonRequestedLocation.ResolveForPrefill(
@@ -981,6 +991,11 @@ public static class IssueIssuedVisaComposeService
         var startDate = visa.StartDate == default ? issueDate : visa.StartDate.Date;
         if (startDate < issueDate)
             startDate = issueDate;
+        var producesWorkPermit = IssueIssuedHeaderComposeService.ProducesInvitationAndWorkPermit(
+            visa.IssuingApplicationProfileInstance);
+        var workPermitEnd = invitation?.WorkPermitEndDate is DateTime wpEnd && wpEnd != default
+            ? wpEnd.Date
+            : (DateTime?)null;
         return new IssueIssuedVisaPersonCardDraft
         {
             InvitationId = invitation?.ID ?? Guid.Empty,
@@ -1008,6 +1023,8 @@ public static class IssueIssuedVisaComposeService
             IssueDate = issueDate,
             StartDate = startDate,
             ExpirationDate = visa.ExpirationDate?.Date,
+            VisaEndFollowsInvitationWorkPermit = producesWorkPermit,
+            InvitationWorkPermitEndDate = producesWorkPermit ? workPermitEnd : null,
             BorderZoneLocation = visa.BorderZoneLocation?.Trim() ?? string.Empty,
             Documents = ListDocuments(objectSpace, visa.ID).ToList(),
         };

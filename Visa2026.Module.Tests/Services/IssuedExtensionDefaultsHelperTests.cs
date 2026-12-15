@@ -83,6 +83,28 @@ public class IssuedExtensionDefaultsHelperTests
     }
 
     [Fact]
+    public void TryResolveInvitationSourcedVisaEnd_UsesInvitationWorkPermitEnd()
+    {
+        var start = new DateTime(2026, 12, 15);
+        Assert.True(IssuedExtensionDefaultsHelper.TryResolveInvitationSourcedVisaEnd(
+            producesWorkPermit: true,
+            workPermitEnd: new DateTime(2027, 5, 10),
+            start,
+            6,
+            IssuedExtensionDefaultsHelper.UnitMonths,
+            out var end));
+        Assert.Equal(new DateTime(2027, 5, 10), end);
+
+        Assert.False(IssuedExtensionDefaultsHelper.TryResolveInvitationSourcedVisaEnd(
+            producesWorkPermit: true,
+            workPermitEnd: null,
+            start,
+            6,
+            IssuedExtensionDefaultsHelper.UnitMonths,
+            out _));
+    }
+
+    [Fact]
     public void TryComputeInvitationVisaEnd_SixMonths_UsesThirtyDayMonthsFromStart()
     {
         // Start 12.11.2026, period 6 months (30-day months, start day counts) → 10.05.2027.

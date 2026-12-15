@@ -1,3 +1,11 @@
+## 2026-12-15 — Visa end is the invitation work-permit end
+
+- **Need**: On Çakylyk we Iş Rugsatnamasyny Almak, a new visa counted its end from the visa start (15.12.2026 and 6 months became 12.06.2027). The end on the invitation is the work-permit end date.
+- **Fix**: When the case produces a work permit with the invitation, a new visa’s end is `Invitation.WorkPermitEndDate`. Changing the visa start or period does not move that end. The end box stays editable. If the invitation has no work-permit end date, the visa end stays empty. An invitation that does not produce a work permit still counts the end from the visa start. A visa that is already saved keeps its stored end until the officer changes the start.
+- **Officer**: Stop F5, rebuild, hard-refresh. Set Work permit end date on the invitation, then open a new visa. The end matches that date.
+- **Prevent**: Do not count this profile’s visa end from the visa start. Do not treat a month as 30 days for this end.
+- **Verify**: `IssuedExtensionDefaultsHelperTests` (session visend1).
+
 ## 2026-12-15 — Remove Case dialog window chrome buttons
 
 - **Need**: Officer asked to remove maximize/minimize/restore from the Case dialog for now.

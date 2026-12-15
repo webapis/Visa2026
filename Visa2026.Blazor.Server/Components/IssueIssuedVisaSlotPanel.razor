@@ -1101,6 +1101,12 @@
         if (_draft?.UsesInvitationSource != true || card == null)
             return;
 
+        if (card.VisaEndFollowsInvitationWorkPermit)
+        {
+            card.ExpirationDate = card.InvitationWorkPermitEndDate;
+            return;
+        }
+
         var period = _draft.VisaPeriods.FirstOrDefault(option =>
             card.VisaPeriodId is Guid id && option.Id == id);
         if (period == null)
@@ -1230,6 +1236,8 @@
             IssueDate = source.IssueDate,
             StartDate = source.StartDate,
             ExpirationDate = source.ExpirationDate,
+            VisaEndFollowsInvitationWorkPermit = source.VisaEndFollowsInvitationWorkPermit,
+            InvitationWorkPermitEndDate = source.InvitationWorkPermitEndDate,
             BorderZoneLocation = source.BorderZoneLocation,
             Documents = source.Documents.ToList(),
             PendingCopyFileName = source.PendingCopyFileName,

@@ -68,6 +68,11 @@ public sealed class IssueIssuedVisaPersonCardDraft
 
     public DateTime? ExpirationDate { get; set; }
 
+    /// <summary>New visa end is <see cref="InvitationWorkPermitEndDate"/> and does not follow the visa start.</summary>
+    public bool VisaEndFollowsInvitationWorkPermit { get; init; }
+
+    public DateTime? InvitationWorkPermitEndDate { get; init; }
+
     public string BorderZoneLocation { get; set; } = string.Empty;
 
     public List<IssueIssuedHeaderDocumentRow> Documents { get; set; } = new();
