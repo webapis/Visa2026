@@ -1,8 +1,11 @@
+using System.Collections;
+using System.Reflection;
 using DevExpress.ExpressApp;
 using DevExpress.ExpressApp.Editors;
 using Visa2026.Module;
-using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.Services;
+using Visa2026.Module.BusinessObjects;
+using Visa2026.Module.BusinessObjects.ApplicationWorkspace;
 using Visa2026.Module.BusinessObjects.PersonIntake;
 
 namespace Visa2026.Module.Services.PersonIntake;
@@ -119,34 +122,76 @@ public static class PersonIntakeWizardOpenHelper
             return true;
         }
 
-        if (application.ShowViewStrategy == null || application.MainWindow == null)
-        {
-            wizard.Dispose();
-            return false;
-        }
-
-        application.ShowViewStrategy.ShowView(
-            new ShowViewParameters(wizard) { TargetWindow = TargetWindow.NewModalWindow },
-            new ShowViewSource(application.MainWindow, null));
-        return true;
+        return ShowDialog(application, wizard);
     }
 
     /// <summary>
-    /// Shows the custom Employee / Family member wizard in a dialog. The list stays behind it.
+    /// Shows the custom Employee / Family member wizard in its own modal dialog.
+    /// When the Case popup is already open, the Case frame is the ShowView source so
+    /// XAF stacks a second modal on top instead of replacing the Case view.
     /// </summary>
     public static void Show(XafApplication? application, DetailView? wizardView)
     {
         if (application?.ShowViewStrategy == null || wizardView == null)
             return;
 
-        if (application.MainWindow == null)
-        {
+        if (!ShowDialog(application, wizardView))
             wizardView.Dispose();
-            return;
+    }
+
+    private static bool ShowDialog(XafApplication application, View view)
+    {
+        var source = ResolveDialogSource(application);
+        if (source == null)
+            return false;
+
+        application.ShowViewStrategy!.ShowView(
+            new ShowViewParameters(view)
+            {
+                TargetWindow = TargetWindow.NewModalWindow,
+                NewWindowTarget = NewWindowTarget.Separate,
+            },
+            source);
+        return true;
+    }
+
+    /// <summary>
+    /// Prefer the open Case popup as source so Person intake is a nested modal above it.
+    /// Fall back to MainWindow when Case is not open (list / shell).
+    /// </summary>
+    private static ShowViewSource? ResolveDialogSource(XafApplication application)
+    {
+        var casePopup = FindOpenWindowByViewId(application, ApplicationWorkspaceViewIds.DetailView);
+        if (casePopup != null)
+            return new ShowViewSource(casePopup, null);
+
+        if (application.MainWindow != null)
+            return new ShowViewSource(application.MainWindow, null);
+
+        return null;
+    }
+
+    private static Window? FindOpenWindowByViewId(XafApplication application, string viewId)
+    {
+        var strategy = application.ShowViewStrategy;
+        if (strategy == null || string.IsNullOrEmpty(viewId))
+            return null;
+
+        var windows = strategy.GetType()
+            .GetProperty("Windows", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+            ?.GetValue(strategy) as IEnumerable;
+        if (windows == null)
+            return null;
+
+        foreach (var item in windows)
+        {
+            if (item is Window window
+                && window.View != null
+                && !window.View.IsDisposed
+                && string.Equals(window.View.Id, viewId, StringComparison.Ordinal))
+                return window;
         }
 
-        application.ShowViewStrategy.ShowView(
-            new ShowViewParameters(wizardView) { TargetWindow = TargetWindow.NewModalWindow },
-            new ShowViewSource(application.MainWindow, null));
+        return null;
     }
 }

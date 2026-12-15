@@ -1,3 +1,10 @@
+## 2026-12-15 — Open person detail stacks above Case
+
+- **Need**: From Case People, Open person detail put Person intake inside / over the Case window instead of a clear second dialog on top.
+- **Fix**: `PersonIntakeWizardOpenHelper.Show` uses the open Case popup Frame as `ShowViewSource` + `NewModalWindow` / `NewWindowTarget.Separate` so XAF opens a nested modal. Intake size is 72vw×86vh (Case stays 60vw×90vh). CSS raises `.person-intake-wizard` modals above Case (`z-index: 100040`).
+- **Officer**: Stop F5, rebuild, hard-refresh. Case → People → Open person detail. Person intake is its own dialog; Case remains visible behind it. Close intake → Case is still there.
+- **Prevent**: Do not Show intake with only `MainWindow` while Case is open (Blazor can replace the Case view). Do not drop the Case-source or z-index rule.
+- **Cross-skill**: responsive-ui
 ## 2026-12-15 — Overview drops Linked Records tiles; dialog 60×90
 
 - **Need**: Case dialog match screenshot margins; Overview still showed Linked records tiles (Address / WP location / etc.).

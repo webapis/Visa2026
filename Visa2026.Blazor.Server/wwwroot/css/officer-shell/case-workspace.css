@@ -4823,10 +4823,11 @@ body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
 .cw-prompts-dialog th { font-weight: 600; }
 .cw-prompts-dialog code { font-size: 0.78rem; }
 
-/* Delete confirmation is opened from inside the case popup, so it must paint above that popup. */
+/* Nested dialogs opened from the case popup must paint above that popup. */
 body:has(.officer-case-workspace) .dxbl-modal:has(.officer-delete-confirm-popup),
-body:has(.officer-case-workspace) .dxbl-modal:has(.officer-work-permit-header-popup) {
-  z-index: 100030 !important;
+body:has(.officer-case-workspace) .dxbl-modal:has(.officer-work-permit-header-popup),
+body:has(.officer-case-workspace) .dxbl-modal:has(.person-intake-wizard) {
+  z-index: 100040 !important;
 }
 
 .officer-work-permit-header-popup {

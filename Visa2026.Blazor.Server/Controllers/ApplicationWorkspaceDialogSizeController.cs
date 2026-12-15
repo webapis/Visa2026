@@ -9,6 +9,8 @@ namespace Visa2026.Blazor.Server.Controllers;
 /// <summary>
 /// Default size for the case dialog and person intake wizard; keeps the popup
 /// resizable and movable (drag by header) like a normal XAF popup.
+/// Person intake is sized slightly smaller than Case so a second modal clearly
+/// stacks on top when opened from the Case people list.
 /// </summary>
 public sealed class ApplicationWorkspaceDialogSizeController : WindowController
 {
@@ -43,8 +45,9 @@ public sealed class ApplicationWorkspaceDialogSizeController : WindowController
     private void ApplySize()
     {
         var viewId = Window.View?.Id;
-        if (viewId != ApplicationWorkspaceViewIds.DetailView
-            && viewId != PersonIntakeWizardViewIds.DetailView)
+        var isCase = viewId == ApplicationWorkspaceViewIds.DetailView;
+        var isIntake = viewId == PersonIntakeWizardViewIds.DetailView;
+        if (!isCase && !isIntake)
             return;
 
         if (Window.Template is IPopupWindowTemplateMoveable moveable)
@@ -60,9 +63,19 @@ public sealed class ApplicationWorkspaceDialogSizeController : WindowController
             return;
 
         size.MaxWidth = "100vw";
-        size.Width = "60vw";
         size.MaxHeight = "100vh";
-        size.Height = "90vh";
+        if (isIntake)
+        {
+            // Slightly inset vs Case (60vw x 90vh) so the Case chrome stays visible behind.
+            size.Width = "72vw";
+            size.Height = "86vh";
+        }
+        else
+        {
+            size.Width = "60vw";
+            size.Height = "90vh";
+        }
+
         _defaultSizeApplied = true;
     }
 }
