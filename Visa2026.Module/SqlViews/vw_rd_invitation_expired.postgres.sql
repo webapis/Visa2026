@@ -261,12 +261,26 @@ WHERE COALESCE(ii."GCRecord", 0) = 0
         AND COALESCE(vis."GCRecord", 0) = 0)
   AND NOT EXISTS (
       SELECT 1
-      FROM "ApplicationProfileInstanceInvitationItems" j
+      FROM "InvitationItems" ii_closed
+      INNER JOIN "Invitations" inv_closed
+          ON inv_closed."ID" = ii_closed."InvitationID"
+         AND COALESCE(inv_closed."GCRecord", 0) = 0
+      INNER JOIN "ApplicationProfileInstanceInvitationItems" j
+          ON j."InvitationItemId" = ii_closed."ID"
       INNER JOIN "ApplicationProfileInstances" api ON api."ID" = j."ApplicationProfileInstanceId"
       INNER JOIN "ApplicationProfiles" ap ON ap."ID" = api."ApplicationProfileID"
-      WHERE j."InvitationItemId" = ii."ID"
+      WHERE COALESCE(ii_closed."GCRecord", 0) = 0
         AND COALESCE(api."GCRecord", 0) = 0
         AND COALESCE(ap."GCRecord", 0) = 0
+        AND ii_closed."PersonID" = ii."PersonID"
+        AND (
+            ii_closed."ID" = ii."ID"
+            OR (
+                BTRIM(COALESCE(inv."InvitationNumber", '')) <> ''
+                AND BTRIM(COALESCE(inv_closed."InvitationNumber", ''))
+                    = BTRIM(COALESCE(inv."InvitationNumber", ''))
+            )
+        )
         AND (
             (ap."ActionFamily" = 1
              AND BTRIM(COALESCE(api."LatestPrimaryStateCode", '')) = 'PROCESS_ISSUED')

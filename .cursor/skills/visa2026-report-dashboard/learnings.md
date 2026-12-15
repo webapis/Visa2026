@@ -2874,3 +2874,11 @@ but not executed (repo is Postgres-only at runtime). Not yet confirmed in a runn
 - **Officer**: Linked change-invitation sources leave the ready report once the change case reaches CO belgisi alyndy.
 - **Prevent**: Keep SQL closed-document rules aligned with `IssuedDocumentLifecycle` (Change ≠ Cancellation state gate).
 - **Verify**: Prod recreate views; Baglan/Efe absent from `vw_rd_invitation_ready`; zero Change PROCESS_STARTED/ISSUED rows remain on ready.
+
+### 2026-05-15 — Ready excludes changed invitation-number duplicates
+- **Symptom**: Mustafa Ünal Kara CO0235165 / CO335657 stayed on hazır kullanılabilecek davetiye after change_invitation PROCESS_STARTED.
+- **Cause**: Two live `Invitation`/`InvitationItem` rows shared invitation number CO335657 for the same person. Only the linked item was excluded; the duplicate line stayed on ready.
+- **Fix**: Cancel/change NOT EXISTS also matches same `PersonID` + same non-empty `InvitationNumber` on a sibling item (ready, expired, valid_until).
+- **Officer**: Changing one of the duplicate lines removes that invitation number from ready for that person.
+- **Prevent**: Prefer one invitation header/item per number; keep SQL closed rules on number+person as well as item id.
+- **Verify**: Prod recreate; Kara CO335657 absent from ready; ASGH336399 row may remain if not changed.
