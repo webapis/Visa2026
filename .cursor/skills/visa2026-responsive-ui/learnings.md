@@ -1,3 +1,10 @@
+## 2026-12-15 — Shared Application / result tab strip chrome
+
+- **Need**: Invitation / Rejection / Issued visa (and Combined People) tabs were tiny, low-contrast, thin underline only.
+- **Fix**: One strip design in `app-chrome.css` for `.cw-hybrid__level2` / `.cw-hybrid__tab--sub` (spacing, baseline, active folder tab, badges is-ok/is-zero/is-warn). Conflicting level2 rules cleared from `case-workspace.css`.
+- **Officer**: Hard-refresh. Application result and Combined bottom tabs share the larger strip; active tab connects to the panel below.
+- **Prevent**: Do not restyle those strips only in case-workspace.css — use app-chrome.css.
+- **Cross-skill**: application-profile
 ## 2026-12-15 — Application Result lists fill free height
 
 - **Symptom**: Work permit / Invitation / Issued visa people lists stayed short with an inner scrollbar while Application Result left empty space under them (Section layout).

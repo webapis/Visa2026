@@ -308,6 +308,46 @@ window.visaCaseWorkspaceNav = window.visaCaseWorkspaceNav || (function () {
             requestAnimationFrame(apply);
     }, true);
 
+    // Arrow keys on shared Application / result tab strips (role=tablist.cw-hybrid__level2).
+    document.addEventListener("keydown", function (event) {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End")
+            return;
+        var tab = event.target && event.target.closest
+            ? event.target.closest(".cw-hybrid__level2 [role='tab']")
+            : null;
+        if (!tab)
+            return;
+        var list = tab.closest(".cw-hybrid__level2");
+        if (!list)
+            return;
+        var tabs = list.querySelectorAll("[role='tab']:not(:disabled)");
+        if (!tabs.length)
+            return;
+        var index = -1;
+        for (var i = 0; i < tabs.length; i++) {
+            if (tabs[i] === tab) {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0)
+            return;
+        var next = index;
+        if (event.key === "ArrowLeft")
+            next = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === "ArrowRight")
+            next = (index + 1) % tabs.length;
+        else if (event.key === "Home")
+            next = 0;
+        else
+            next = tabs.length - 1;
+        if (next === index)
+            return;
+        event.preventDefault();
+        tabs[next].focus();
+        tabs[next].click();
+    }, true);
+
     if (window.MutationObserver) {
         var observer = new MutationObserver(function () {
             if (holds > 0 || caseVisible())

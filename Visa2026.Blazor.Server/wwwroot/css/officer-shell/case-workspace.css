@@ -709,19 +709,15 @@ button.cw-person:focus-visible {
   min-width: 0;
   max-width: 100%;
 }
-.cw-hybrid__level1,
-.cw-hybrid__level2 {
+.cw-hybrid__level1 {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   align-items: center;
 }
-.cw-hybrid__level2 {
-  padding-top: 8px;
-  margin-top: 2px;
-  border-top: 1px solid var(--os-line);
-}
-.cw-hybrid__tab {
+/* Level-2 strip (.cw-hybrid__level2 / .cw-hybrid__tab--sub / counts): owned by app-chrome.css.
+   Base .cw-hybrid__tab below is for other hybrid chrome only — exclude --sub so it cannot fight the shared strip. */
+.cw-hybrid__tab:not(.cw-hybrid__tab--sub) {
   border: 1px solid transparent;
   background: transparent;
   color: var(--os-muted);
@@ -734,33 +730,15 @@ button.cw-person:focus-visible {
   align-items: center;
   gap: 6px;
 }
-.cw-hybrid__tab:hover:not(:disabled):not(.is-active) {
+.cw-hybrid__tab:not(.cw-hybrid__tab--sub):hover:not(:disabled):not(.is-active) {
   color: var(--os-ink);
   background: var(--os-surface);
 }
-.cw-hybrid__tab.is-active {
+.cw-hybrid__tab:not(.cw-hybrid__tab--sub).is-active {
   color: var(--os-ink);
   border-color: transparent;
   background: transparent;
-  box-shadow: inset 0 -2px 0 0 #7c3aed;
-}
-.cw-hybrid__tab--sub {
-  font-size: 0.8rem;
-  font-weight: 550;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  background: transparent;
-  padding: 6px 10px;
-}
-.cw-hybrid__tab--sub:hover:not(:disabled):not(.is-active) {
-  border-color: var(--os-line);
-  background: var(--os-surface);
-}
-.cw-hybrid__tab--sub.is-active {
-  border-color: color-mix(in srgb, #7c3aed 40%, var(--os-line));
-  background: color-mix(in srgb, #7c3aed 12%, var(--os-panel));
-  box-shadow: none;
-  color: var(--os-ink);
+  box-shadow: inset 0 -2px 0 0 var(--os-accent, #7c3aed);
 }
 .cw-hybrid__tab-badge {
   min-width: 1.1rem;
@@ -3853,18 +3831,8 @@ body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
   line-height: 1;
 }
 
-/* Hybrid issued tabs: coverage on tab + XAF-like toolbar (VISA2014 feel). */
-.cw-hybrid__tab-count {
-  margin-left: 4px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  font-size: 0.78em;
-  opacity: 0.62;
-  letter-spacing: 0.01em;
-}
-.cw-hybrid__tab--sub.is-active .cw-hybrid__tab-count {
-  opacity: 0.78;
-}
+/* Hybrid issued tab counts: owned by app-chrome.css */
+
 
 /* People toolbar / row actions — quieter secondary chrome. */
 .cw-people-links-panel {
@@ -4591,19 +4559,8 @@ body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
   width: auto;
   max-width: none;
 }
-.officer-case-workspace .cw-hybrid__level2 {
-  padding-top: 4px;
-  margin-top: 0;
-}
-.officer-case-workspace .cw-hybrid__tab--sub.is-active {
-  background: color-mix(in srgb, #7c3aed 14%, var(--os-panel));
-}
-.officer-case-workspace .cw-hybrid__tab-count {
-  padding: 0 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--os-ink) 10%, transparent);
-  opacity: 1;
-}
+/* Level-2 strip overrides moved to app-chrome.css */
+
 .officer-case-workspace .cw-people-toolbar__hint {
   margin-left: auto;
 }
@@ -5145,6 +5102,8 @@ body:has(#visa-preview-slot.visa-preview-slot--excel-overlay) .dxbl-popup.xafPop
 .cw-hybrid--section-result > .cw-hybrid__level2 {
   flex: 0 0 auto;
 }
+.cw-hybrid--section-result > [role="tabpanel"],
+.cw-hybrid--section-result > [role="tabpanel"] > .cw-overview.cw-hybrid-issued,
 .cw-hybrid--section-result > .cw-overview.cw-hybrid-issued,
 .cw-overview.cw-hybrid-issued > .cw-issued-panel {
   flex: 1 1 auto;

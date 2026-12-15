@@ -8,9 +8,9 @@
      .app-toolbar__icon        16px stroke icon
      .app-toolbar__icon--new   amber plus (New)
      .app-toolbar__sep         1px group separator
-     .app-tabs / .app-tab      reserved for the next rollout; the live strips
-                               still use .cw-hybrid__tab and .cw-hybrid__tab--sub
-     .app-tab__badge           count chip shared with sub-tab counts
+     .cw-hybrid__level2       shared Application / Application-result tab strip
+     .cw-hybrid__tab--sub      strip tabs (People, Invitation, Work permit, …)
+     .cw-hybrid__tab-count / .app-tab__badge   count chip on those tabs
      .app-section              one tab section
      .app-section__header      uppercase title, count on the right
      .app-section__toolbar     action row under the header
@@ -116,55 +116,180 @@
   background: var(--os-line);
 }
 
+/* —— Shared case tab strip (Application result + Combined People/issued) ——
+   One place for Invitation / Rejection / Issued visa / People & links tabs. */
+.officer-case-workspace .cw-hybrid__level2 {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 4px;
+  box-sizing: border-box;
+  margin: 16px 0;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--os-line);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.officer-case-workspace .cw-hybrid__level2::-webkit-scrollbar {
+  display: none;
+  height: 0;
+  width: 0;
+}
+
+.officer-case-workspace .cw-hybrid__tab--sub {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 96px;
+  min-height: 40px;
+  margin: 0 0 -1px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--os-ink) 78%, var(--os-muted));
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.officer-case-workspace .cw-hybrid__tab--sub:hover:not(:disabled):not(.is-active) {
+  background: color-mix(in srgb, #fff 8%, transparent);
+  color: var(--os-ink);
+  border-color: transparent;
+  cursor: pointer;
+}
+
+.officer-case-workspace .cw-hybrid__tab--sub.is-active {
+  background: var(--os-panel);
+  color: var(--os-ink);
+  font-weight: 600;
+  border-color: var(--os-line);
+  border-top: 3px solid var(--os-accent);
+  border-bottom: 1px solid var(--os-panel);
+  box-shadow: none;
+}
+
+.officer-case-workspace .cw-hybrid__tab--sub:focus-visible {
+  outline: 2px solid var(--os-accent);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+.officer-case-workspace .cw-hybrid__tab--sub:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .app-tab__badge,
 .officer-case-workspace .cw-hybrid__tab-count {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.25rem;
-  height: 1.15rem;
-  margin-left: 6px;
-  padding: 0 0.35rem;
-  border-radius: 999px;
+  box-sizing: border-box;
+  min-width: 22px;
+  height: 20px;
+  margin: 0;
+  padding: 0 6px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--os-ink) 14%, var(--os-panel));
   color: var(--os-ink);
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
-  opacity: 1;
   line-height: 1;
+  text-align: center;
+  opacity: 1;
 }
 
-.officer-case-workspace .cw-case-level1 .cw-hybrid__tab,
-.officer-case-workspace .cw-hybrid__tab--sub {
-  font-size: var(--app-action-font);
-  font-weight: 600;
+.officer-case-workspace .cw-hybrid__tab-count.is-ok {
+  background: color-mix(in srgb, var(--os-ok, #22c55e) 22%, var(--os-panel));
+  color: color-mix(in srgb, var(--os-ok, #16a34a) 70%, var(--os-ink));
 }
 
+.officer-case-workspace .cw-hybrid__tab-count.is-zero {
+  background: color-mix(in srgb, var(--os-ink) 12%, var(--os-panel));
+  color: var(--os-muted);
+}
+
+.officer-case-workspace .cw-hybrid__tab-count.is-warn {
+  background: color-mix(in srgb, var(--os-warn, #f59e0b) 24%, var(--os-panel));
+  color: color-mix(in srgb, var(--os-warn, #d97706) 75%, var(--os-ink));
+}
+
+.officer-case-workspace .cw-hybrid__tab--sub.is-active .cw-hybrid__tab-count {
+  background: var(--os-accent);
+  color: #fff;
+}
+
+/* Content panel sits under the active tab like a connected surface. */
+.officer-case-workspace .cw-hybrid__level2 + [role="tabpanel"],
+.officer-case-workspace .cw-hybrid__level2 + .cw-overview.cw-hybrid-issued,
+.officer-case-workspace .cw-hybrid__level2 + .cw-people-links-panel,
+.officer-case-workspace .cw-hybrid--section-result > [role="tabpanel"] {
+  margin-top: 0;
+  background: var(--os-panel);
+  border: 1px solid var(--os-line);
+  border-radius: 0 8px 8px 8px;
+  padding: 16px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.officer-case-workspace .cw-hybrid__level2 + [role="tabpanel"] > .cw-overview.cw-hybrid-issued,
+.officer-case-workspace .cw-hybrid--section-result > [role="tabpanel"] > .cw-overview.cw-hybrid-issued,
+.officer-case-workspace .cw-hybrid__level2 + .cw-overview.cw-hybrid-issued > .cw-issued-panel,
+.officer-case-workspace .cw-hybrid__level2 + [role="tabpanel"] > .cw-overview.cw-hybrid-issued > .cw-issued-panel,
+.officer-case-workspace .cw-hybrid--section-result > [role="tabpanel"] > .cw-overview.cw-hybrid-issued > .cw-issued-panel {
+  margin-top: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.officer-case-workspace .cw-issued-panel > .app-toolbar,
+.officer-case-workspace .cw-issued-panel > .record-ribbon-host,
+.officer-case-workspace .cw-issued-panel > .cw-issued-xaf-toolbar {
+  margin: 0 0 12px;
+  align-self: flex-start;
+}
+
+/* Level-1 chrome (Overview / Progress / Documents): keep quiet underline, reuse accent. */
 .officer-case-workspace .cw-case-level1 .cw-hybrid__tab {
-  padding: 8px 10px 9px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 14px;
+  min-height: 40px;
+}
+
+.officer-case-workspace .cw-case-level1 .cw-hybrid__tab.is-active {
+  font-weight: 600;
 }
 
 .officer-case-workspace .cw-case-level1 .cw-hybrid__tab.is-active::after {
   background: var(--os-accent);
 }
 
-.officer-case-workspace .cw-hybrid__tab--sub {
-  padding: 6px 10px;
-}
-
-.officer-case-workspace .cw-hybrid__tab--sub.is-active {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--os-accent) 16%, var(--os-panel));
-  box-shadow: inset 0 -2px 0 0 var(--os-accent);
-  color: var(--os-ink);
-}
-
-.officer-case-workspace .cw-hybrid__tab:focus-visible,
-.officer-case-workspace .cw-hybrid__tab--sub:focus-visible {
+.officer-case-workspace .cw-hybrid__tab:focus-visible {
   outline: 2px solid var(--os-accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .app-section {
