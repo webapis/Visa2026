@@ -1,3 +1,10 @@
+## 2026-12-15 — Case dialog maximize / minimize / restore
+
+- **Need**: Application Profile instance detail popup header had only Close (×); officers want the same window chrome as document preview.
+- **Fix**: `ApplicationWorkspaceDialogSizeController` drives `DocumentPreviewPopupWindowState` on the Case XAF popup (`IPopupWindowTemplate` / `DxPopupModel`): header hosts `ViewCaptionComponent` + `DocumentPreviewPopupWindowButtons` left of native Close; maximize/minimize/restore sizes and CSS (`visa-case-workspace-popup--minimized`) match document preview. Person intake unchanged (72×86).
+- **Officer**: Hard-refresh, open a case — header shows − / □ / ×. Maximize fills viewport; wrap-down (❐) restores; minimize collapses to a bottom-right title bar then restore.
+- **Prevent**: Do not hide ShowCloseButton or replace header without keeping ViewCaption; keep `xafPopup` on CssClass (preview-slot CSS depends on it).
+- **Cross-skill**: preview-slot (document preview buttons), responsive-ui
 ## 2026-12-15 — Open person detail stacks above Case
 
 - **Need**: From Case People, Open person detail put Person intake inside / over the Case window instead of a clear second dialog on top.
