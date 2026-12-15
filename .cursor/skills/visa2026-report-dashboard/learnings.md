@@ -2866,3 +2866,11 @@ but not executed (repo is Postgres-only at runtime). Not yet confirmed in a runn
 **Prevent:** Do not persist Exclude Excel summary. Do not disable UI change log when the Excel summary is excluded. Do not track aggregates as membership.
 
 **Files:** ReportDashboardCatalog, ReportDashboardComponent, report-dashboard.css, UiStrings + VisaUiMessageCatalog, REPORT_DASHBOARD.md
+
+### 2026-05-15 — Ready invitations exclude Change at PROCESS_STARTED
+- **Symptom**: Akın Baglan (CO338467) and Efe Yenibayrak (CO341653) stayed on hazır kullanılabilecek davetiye after their lines were linked on `change_invitation` at CO / PROCESS_STARTED.
+- **Cause**: `vw_rd_invitation_ready` (and expired / valid_until) dropped Cancellation+Change only when `LatestPrimaryStateCode = PROCESS_ISSUED`. Change family is already in effect at PROCESS_STARTED (`IssuedDocumentLifecycle.IsChanged`).
+- **Fix**: NOT EXISTS now: Cancellation → PROCESS_ISSUED only; Change (ActionFamily 4) → PROCESS_STARTED or PROCESS_ISSUED. Same predicate on `vw_rd_invitation_expired` and `vw_rd_invitation_valid_until`.
+- **Officer**: Linked change-invitation sources leave the ready report once the change case reaches CO belgisi alyndy.
+- **Prevent**: Keep SQL closed-document rules aligned with `IssuedDocumentLifecycle` (Change ≠ Cancellation state gate).
+- **Verify**: Prod recreate views; Baglan/Efe absent from `vw_rd_invitation_ready`; zero Change PROCESS_STARTED/ISSUED rows remain on ready.
