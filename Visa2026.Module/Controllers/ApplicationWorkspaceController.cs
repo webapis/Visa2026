@@ -82,7 +82,7 @@ public sealed class ApplicationWorkspaceController : ViewController
             return;
 
         e.ShowViewParameters.CreatedView = workspaceView;
-        // Dialog over the list or the legacy detail. Current replaced that view.
-        e.ShowViewParameters.TargetWindow = TargetWindow.NewModalWindow;
+        // Tabbed MDI tab keeps the list mounted. Current replaced that view; NewModalWindow was a dialog.
+        e.ShowViewParameters.TargetWindow = TargetWindow.NewWindow;
     }
 }

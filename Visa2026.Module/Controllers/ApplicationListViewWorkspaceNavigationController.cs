@@ -62,7 +62,7 @@ public sealed class ApplicationListViewWorkspaceNavigationController : ViewContr
         if (workspaceView == null)
             return;
 
-        // Dialog keeps the ListView mounted. Current replaced the list; a new tab hid the list behind the case.
+        // Tabbed MDI tab keeps the ListView mounted. Current would replace the list.
         ApplicationWorkspaceOpenHelper.Show(Application, workspaceView);
 
         e.Handled = true;

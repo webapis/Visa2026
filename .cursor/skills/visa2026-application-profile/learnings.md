@@ -6,6 +6,13 @@
 - **Prevent**: Do not count this profile’s visa end from the visa start. Do not treat a month as 30 days for this end.
 - **Verify**: `IssuedExtensionDefaultsHelperTests` (session visend1).
 
+## 2026-12-15 — Case workspace opens as Tabbed MDI tab
+
+- **Need**: Application Profile Instance Case (`ApplicationWorkspaceHost`) opened as a dialog; officers want a native XAF Blazor tab like other DetailViews.
+- **Fix**: `ApplicationWorkspaceOpenHelper.Show` + ListView Open workspace / Start process use `TargetWindow.NewWindow` (not `NewModalWindow`). Preview-slot CSS keys off `.officer-case-workspace` (tab or dialog). Popup size controller only sizes Person intake (Case size is dialog fallback only). Nested Person intake / delete / WP dialogs stay modals above the Case tab.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open a case from the instance list — it opens as a tab; close the tab to return to the list. Open person detail still opens as a dialog on top.
+- **Prevent**: Do not reopen Case with `NewModalWindow`. Do not open native `ApplicationProfileInstance_DetailView` for this screen.
+- **Cross-skill**: preview-slot, responsive-ui
 ## 2026-12-15 — Remove Case dialog window chrome buttons
 
 - **Need**: Officer asked to remove maximize/minimize/restore from the Case dialog for now.

@@ -127,8 +127,8 @@ public static class PersonIntakeWizardOpenHelper
 
     /// <summary>
     /// Shows the custom Employee / Family member wizard in its own modal dialog.
-    /// When the Case popup is already open, the Case frame is the ShowView source so
-    /// XAF stacks a second modal on top instead of replacing the Case view.
+    /// When the Case tab (or dialog) is already open, that frame is the ShowView source so
+    /// XAF stacks a modal on top instead of replacing the Case view.
     /// </summary>
     public static void Show(XafApplication? application, DetailView? wizardView)
     {
@@ -156,14 +156,14 @@ public static class PersonIntakeWizardOpenHelper
     }
 
     /// <summary>
-    /// Prefer the open Case popup as source so Person intake is a nested modal above it.
-    /// Fall back to MainWindow when Case is not open (list / shell).
+    /// Prefer the open Case window (Tabbed MDI tab or dialog) as source so Person intake
+    /// opens as a modal above it. Fall back to MainWindow when Case is not open.
     /// </summary>
     private static ShowViewSource? ResolveDialogSource(XafApplication application)
     {
-        var casePopup = FindOpenWindowByViewId(application, ApplicationWorkspaceViewIds.DetailView);
-        if (casePopup != null)
-            return new ShowViewSource(casePopup, null);
+        var caseWindow = FindOpenWindowByViewId(application, ApplicationWorkspaceViewIds.DetailView);
+        if (caseWindow != null)
+            return new ShowViewSource(caseWindow, null);
 
         if (application.MainWindow != null)
             return new ShowViewSource(application.MainWindow, null);

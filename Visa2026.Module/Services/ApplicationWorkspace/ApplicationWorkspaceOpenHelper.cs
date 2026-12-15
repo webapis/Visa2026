@@ -35,8 +35,9 @@ public static class ApplicationWorkspaceOpenHelper
     }
 
     /// <summary>
-    /// Shows the custom case workspace in a dialog. The list (or other source) stays where it is.
+    /// Shows the custom case workspace as a Tabbed MDI tab. The list (or other source) stays mounted.
     /// The native Application Profile Instance DetailView is not this screen.
+    /// Do not use NewModalWindow here — Case is a tab, not a dialog.
     /// </summary>
     public static void Show(XafApplication? application, DetailView? workspaceView)
     {
@@ -50,7 +51,7 @@ public static class ApplicationWorkspaceOpenHelper
         }
 
         application.ShowViewStrategy.ShowView(
-            new ShowViewParameters(workspaceView) { TargetWindow = TargetWindow.NewModalWindow },
+            new ShowViewParameters(workspaceView) { TargetWindow = TargetWindow.NewWindow },
             new ShowViewSource(application.MainWindow, null));
     }
 

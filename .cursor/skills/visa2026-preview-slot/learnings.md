@@ -1,3 +1,10 @@
+### 2026-12-15 — Case tab host for preview slot (shell)
+
+- **Symptom**: Preview CSS assumed Case lived in `.dxbl-popup.xafPopup`.
+- **Fix**: Slot open rules key on `body:has(.officer-case-workspace)` so they work when Case is a Tabbed MDI tab. Popup width shrink remains as dialog fallback.
+- **Test**: Open Case as tab → Resminamalar/Document copies Preview → slot beside Case.
+- **Prevent**: Do not require `.dxbl-popup` in Case+slot selectors.
+- **Cross-skill**: preview-slot | application-profile
 # Learnings (append-only): Global preview slot
 
 Purpose: **shell, layout, occupants, catalog card UX, JS/CSS** — not Resminamalar merge or document-copy scan rules.
