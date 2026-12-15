@@ -92,7 +92,7 @@ public sealed class WordReportBatchesController : ControllerBase
         if (zip == null || zip.Content == null || zip.Content.Length == 0)
             return NotFound();
 
-        var fileName = string.IsNullOrWhiteSpace(zip.FileName) ? "Resminamalar.zip" : zip.FileName;
+        var fileName = string.IsNullOrWhiteSpace(zip.FileName) ? "Reports.zip" : zip.FileName;
         return File(zip.Content, "application/zip", fileName);
     }
 

@@ -901,12 +901,11 @@
         foreach (var pending in IssuedCompose.PendingRows)
         {
             var personId = pending.PersonId;
-            <li class="cw-issued-list__row cw-issued-list__row--cols is-pending"
+            <li class="cw-issued-list__row cw-issued-list__row--cols app-list__row is-pending"
                 @onclick="() => OpenPendingIssuedAsync(personId)">
                 @if (UsesIssuedRowActions(catalogKey))
                 {
-                    <span></span>
-                    <span></span>
+                    <span class="app-list__actions" aria-hidden="true"></span>
                 }
                 @foreach (var cell in pending.Cells)
                 {
@@ -3886,21 +3885,20 @@
                             <span class="app-section__count">@tile.Rows.Count</span>
                         </div>
                     @IssuedDeleteConfirmBar(tile.Key)
-                    <ul class="cw-issued-list @(tile.ColumnKeys.Count > 0 ? "cw-issued-list--table" : null) @IssuedLeadListClass(tile.Key) @(IsIssuedVisaKey(tile.Key) ? "cw-issued-list-fill" : null)"
+                    <ul class="cw-issued-list app-list @(tile.ColumnKeys.Count > 0 ? "cw-issued-list--table" : null) @IssuedLeadListClass(tile.Key) @(IsIssuedVisaKey(tile.Key) ? "cw-issued-list-fill" : null)"
                         style="@(tile.ColumnKeys.Count > 0 ? $"--issued-cols:{tile.ColumnKeys.Count}" : null)">
                         @if (tile.ColumnKeys.Count > 0)
                         {
-                            <li class="cw-issued-list__head" aria-hidden="true">
+                            <li class="cw-issued-list__head app-list__header" aria-hidden="true">
                                 @if (UsesIssuedRowActions(tile.Key))
                                 {
-                                    <span></span>
-                                    <span></span>
+                                    <span class="app-list__actions" aria-hidden="true"></span>
                                 }
                                 @foreach (var columnKey in tile.ColumnKeys)
                                 {
-                                    <span>@IssuedColumnCaption(columnKey)</span>
+                                    <span class="app-list__cell">@IssuedColumnCaption(columnKey)</span>
                                 }
-                                <span></span>
+                                <span class="app-list__cell"></span>
                             </li>
                         }
                         @PendingIssuedRows(tile.Key, deleteColumn: false)
@@ -3913,7 +3911,7 @@
                             var isIssuedVisaRow = UsesIssuedRowActions(tile.Key);
                             @if (row.Cells.Count > 0)
                             {
-                                <li class="cw-issued-list__row cw-issued-list__row--cols @(isSelected ? "is-selected" : null) @(isIssuedVisaRow ? "cw-issued-list__row--static" : null)"
+                                <li class="cw-issued-list__row cw-issued-list__row--cols app-list__row @(isSelected ? "is-selected" : null) @(isIssuedVisaRow ? "cw-issued-list__row--static" : null)"
                                     @onclick="IssuedRowClick(isIssuedVisaRow, tile.Key, issuedRowId)">
                                     @if (isIssuedVisaRow)
                                     {
@@ -3927,7 +3925,7 @@
                                     }
                                     @foreach (var cell in row.Cells)
                                     {
-                                        <span>@cell</span>
+                                        <span class="app-list__cell">@cell</span>
                                     }
                                     @if (canPreviewIssued)
                                     {
@@ -4119,24 +4117,23 @@
                             else
                             {
                                 @IssuedDeleteConfirmBar(selectedIssued.Key)
-                                <ul class="cw-issued-list @(selectedIssued.ColumnKeys.Count > 0 ? "cw-issued-list--table" : null) @IssuedLeadListClass(selectedIssued.Key)"
+                                <ul class="cw-issued-list app-list @(selectedIssued.ColumnKeys.Count > 0 ? "cw-issued-list--table" : null) @IssuedLeadListClass(selectedIssued.Key)"
                                     style="@(selectedIssued.ColumnKeys.Count > 0 ? $"--issued-cols:{selectedIssued.ColumnKeys.Count}" : null)">
                                     @if (selectedIssued.ColumnKeys.Count > 0)
                                     {
-                                        <li class="cw-issued-list__head" aria-hidden="true">
+                                        <li class="cw-issued-list__head app-list__header" aria-hidden="true">
                                             @if (UsesIssuedRowActions(selectedIssued.Key))
                                             {
-                                                <span></span>
-                                                <span></span>
+                                                <span class="app-list__actions" aria-hidden="true"></span>
                                             }
                                             @foreach (var columnKey in selectedIssued.ColumnKeys)
                                             {
-                                                <span>@IssuedColumnCaption(columnKey)</span>
+                                                <span class="app-list__cell">@IssuedColumnCaption(columnKey)</span>
                                             }
-                                            <span></span>
+                                            <span class="app-list__cell"></span>
                                             @if (!UsesIssuedRowActions(selectedIssued.Key))
                                             {
-                                            <span></span>
+                                            <span class="app-list__cell"></span>
                                             }
                                         </li>
                                     }
@@ -4152,7 +4149,7 @@
                                         var issuedRowOpen = IsIssuedRowOpen(issuedCatalogKey, issuedRowId);
                                         @if (row.Cells.Count > 0)
                                         {
-                                            <li class="cw-issued-list__row cw-issued-list__row--cols @(issuedRowOpen ? "is-selected" : null) @(isIssuedVisa ? "cw-issued-list__row--static" : null)"
+                                            <li class="cw-issued-list__row cw-issued-list__row--cols app-list__row @(issuedRowOpen ? "is-selected" : null) @(isIssuedVisa ? "cw-issued-list__row--static" : null)"
                                                 @onclick="IssuedRowClick(isIssuedVisa, issuedCatalogKey, issuedRowId)">
                                                 @if (isIssuedVisa)
                                                 {
@@ -4166,7 +4163,7 @@
                                                 }
                                                 @foreach (var cell in row.Cells)
                                                 {
-                                                    <span>@cell</span>
+                                                    <span class="app-list__cell">@cell</span>
                                                 }
                                                 @if (canPreviewIssued)
                                                 {
@@ -4377,8 +4374,6 @@
         filteredPeople = string.IsNullOrEmpty(_peopleSortKey)
             ? OrderLastLinkedFirst(filteredPeople).ToList()
             : SortLinkedPeople(filteredPeople);
-        var selectablePeople = filteredPeople.Where(p => !p.IsExcluded && p.PersonId != Guid.Empty).ToList();
-        var allPeopleSelected = AreAllDocumentPeopleSelected(selectablePeople);
         <div class="ct-page">
             <div class="os-toolbar cw-people-toolbar app-toolbar" role="toolbar">
                 <DxTextBox @bind-Text="_peopleSearchText"
@@ -4798,8 +4793,6 @@
             }
             else
             {
-                var peopleLinkColumns = view.People.FirstOrDefault()?.Records
-                    ?? Array.Empty<ApplicationWorkspaceCasePersonRecord>();
                 <div class="os-panel cw-people-links-panel">
                     @if (_unlinkConfirmVisible)
                     {
@@ -4823,25 +4816,6 @@
                     <table class="os-table os-table--people-links">
                         <thead>
                             <tr>
-                                <th class="os-people-order-col" scope="col" aria-sort="@PeopleSortAria("order")">
-                                    <button type="button" class="os-people-sort" @onclick='() => TogglePeopleSort("order")'>
-                                        №
-                                        @if (IsPeopleSortColumn("order"))
-                                        {
-                                            <span class="os-people-sort__mark" aria-hidden="true">@PeopleSortMark("order")</span>
-                                        }
-                                    </button>
-                                </th>
-                                <th class="os-people-check-col">
-                                    <input type="checkbox"
-                                           checked="@allPeopleSelected"
-                                           disabled="@(selectablePeople.Count == 0)"
-                                           title="Select all"
-                                           aria-label="Select all people"
-                                           @onchange="e => OnSelectAllFilteredPeopleChanged(selectablePeople, e)" />
-                                </th>
-                                <th class="os-people-icon-col" scope="col" aria-label="@Msg("ApplicationProfileInstance.Workspace.Edit")"></th>
-                                <th class="os-people-icon-col" scope="col" aria-label="Unlink"></th>
                                 <th scope="col" aria-sort="@PeopleSortAria("person")">
                                     <button type="button" class="os-people-sort" @onclick='() => TogglePeopleSort("person")'>
                                         Person
@@ -4851,28 +4825,8 @@
                                         }
                                     </button>
                                 </th>
-                                <th scope="col" aria-sort="@PeopleSortAria("role")">
-                                    <button type="button" class="os-people-sort" @onclick='() => TogglePeopleSort("role")'>
-                                        Role
-                                        @if (IsPeopleSortColumn("role"))
-                                        {
-                                            <span class="os-people-sort__mark" aria-hidden="true">@PeopleSortMark("role")</span>
-                                        }
-                                    </button>
-                                </th>
-                                @foreach (var col in peopleLinkColumns)
-                                {
-                                    var sortKey = col.Key;
-                                    <th scope="col" aria-sort="@PeopleSortAria(sortKey)">
-                                        <button type="button" class="os-people-sort" @onclick="() => TogglePeopleSort(sortKey)">
-                                            @ApplicationProfileLocalization.LinkedRecordLabel(col.Label)
-                                            @if (IsPeopleSortColumn(sortKey))
-                                            {
-                                                <span class="os-people-sort__mark" aria-hidden="true">@PeopleSortMark(sortKey)</span>
-                                            }
-                                        </button>
-                                    </th>
-                                }
+                                <th class="os-people-icon-col" scope="col" aria-label="@Msg("ApplicationProfileInstance.Workspace.Edit")"></th>
+                                <th class="os-people-icon-col" scope="col" aria-label="Unlink"></th>
                                 <th></th>
                                 <th></th>
                             </tr>
@@ -4880,19 +4834,17 @@
                         <tbody>
                             @foreach (var person in filteredPeople)
                             {
-                                var orderLabel = (person.Index + 1).ToString(CultureInfo.InvariantCulture);
-                                var personSelected = IsDocumentPersonSelected(person.PersonId);
                                 <tr class="os-person-row @(person.Index == SelectedPersonRowIndex ? "is-selected" : null) @(person.PersonId == LastLinkedPersonId ? "is-just-linked" : null) @(person.IsExcluded ? "is-excluded" : null)"
                                     @onclick="() => SelectPersonRow(person.Index)">
-                                    <td class="os-people-order-col">@orderLabel</td>
-                                    <td class="os-people-check-col" @onclick:stopPropagation="true">
-                                        @if (!person.IsExcluded && person.PersonId != Guid.Empty)
+                                    <td>
+                                        <button type="button"
+                                                class="ct-link"
+                                                disabled="@(person.PersonId == Guid.Empty || !CanLinkPerson)"
+                                                @onclick:stopPropagation="true"
+                                                @onclick="() => OpenExistingPersonLinkReviewAsync(person.PersonId)">@person.Name</button>
+                                        @if (person.IsExcluded)
                                         {
-                                            <input type="checkbox"
-                                                   checked="@personSelected"
-                                                   title="Include in preview"
-                                                   aria-label="@($"Select {person.Name}")"
-                                                   @onchange="e => OnPersonRowCheckedChanged(person.PersonId, e)" />
+                                            <span class="cw-excluded-badge @(person.ExcludedLetterCount > 1 ? "is-multi" : null)" title="@ExcludedTitle(person)">@ApplicationListLinkedPeople.FormatExcludedBadge(person.ExcludedLetterNumber, person.ExcludedLetterDate, person.ExcludedMoreLetters)</span>
                                         }
                                     </td>
                                     <td class="os-people-actions os-people-icon-col" @onclick:stopPropagation="true">
@@ -4920,53 +4872,6 @@
                                             </svg>
                                         </button>
                                     </td>
-                                    <td>
-                                        <button type="button"
-                                                class="ct-link"
-                                                disabled="@(person.PersonId == Guid.Empty || !CanLinkPerson)"
-                                                @onclick:stopPropagation="true"
-                                                @onclick="() => OpenExistingPersonLinkReviewAsync(person.PersonId)">@person.Name</button>
-                                        @if (person.IsExcluded)
-                                        {
-                                            <span class="cw-excluded-badge @(person.ExcludedLetterCount > 1 ? "is-multi" : null)" title="@ExcludedTitle(person)">@ApplicationListLinkedPeople.FormatExcludedBadge(person.ExcludedLetterNumber, person.ExcludedLetterDate, person.ExcludedMoreLetters)</span>
-                                        }
-                                    </td>
-                                    <td class="os-people-role">@person.RoleLabel</td>
-                                    @foreach (var col in peopleLinkColumns)
-                                    {
-                                        var record = person.Records.FirstOrDefault(r =>
-                                            string.Equals(r.Key, col.Key, StringComparison.OrdinalIgnoreCase));
-                                        var missing = record != null
-                                            && ApplicationWorkspacePeopleLinksCompleteness.IsRecordShort(record, view.Chrome.ResolvedLinksLocked);
-                                        var mono = string.Equals(col.Key, "passport", StringComparison.OrdinalIgnoreCase);
-                                        <td class="@(mono ? "os-people-mono" : null)">
-                                            <div class="os-people-doc-cell">
-                                                <span class="os-people-doc @(missing ? "cw-cell-missing" : null)">@FormatPeopleLinkCell(person, record)</span>
-                                                @if (TryGetPeopleDocUploadTarget(person, record, out var uploadKind, out var uploadSourceId))
-                                                {
-                                                    var kind = uploadKind;
-                                                    var sourceId = uploadSourceId;
-                                                    var missingScans = !PeopleDocHasScans(kind, sourceId);
-                                                    var showFileIcon = !missingScans || !SuppressPeopleMissingFileWarning(record?.Key);
-                                                    if (showFileIcon)
-                                                    {
-                                                    <button type="button"
-                                                            class="os-people-doc-icon @(missingScans ? "os-people-doc-icon--missing" : "os-people-doc-icon--ready")"
-                                                            title="@(missingScans
-                                                                ? Msg("PersonDocumentCopies.Menu.NoFile")
-                                                                : Msg("PersonDocumentCopies.Action.Preview"))"
-                                                            aria-label="@(missingScans
-                                                                ? Msg("PersonDocumentCopies.Menu.NoFile")
-                                                                : Msg("PersonDocumentCopies.Action.Preview"))"
-                                                            @onclick:stopPropagation="true"
-                                                            @onclick="() => OpenPeopleDocNusgaAsync(person, kind, sourceId, record)">
-                                                        <span aria-hidden="true">@(missingScans ? "⚠" : "📄")</span>
-                                                    </button>
-                                                    }
-                                                }
-                                            </div>
-                                        </td>
-                                    }
                                     <td class="os-people-actions">
                                         <button type="button"
                                                 class="app-toolbar__action"

@@ -980,10 +980,12 @@
 }
 
 .wp-permit-band__actions {
-  margin-left: auto;
+  /* Keep Preview / Edit / Delete beside the letter fields (left cluster). */
+  margin-left: 0;
   display: flex;
   align-items: center;
   gap: 0.45rem;
+  flex: 0 0 auto;
 }
 
 .wp-permit-copy-list {
@@ -1045,9 +1047,12 @@
 
 .wp-split-item {
   display: grid;
-  grid-template-columns: 34px 34px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: 34px 34px minmax(9rem, max-content) max-content max-content;
   gap: 8px;
   align-items: center;
+  justify-content: start;
+  width: max-content;
+  max-width: 100%;
   padding: 8px;
   border: 1px solid var(--issue-line);
   border-radius: 8px;
@@ -1055,7 +1060,7 @@
 }
 .wp-split-item--invitation,
 .wp-split-item--rejection {
-  grid-template-columns: 34px 34px minmax(0, 1fr);
+  grid-template-columns: 34px 34px minmax(9rem, max-content);
 }
 
 .wp-split-item__who {
@@ -1111,7 +1116,8 @@
 
 .wp-split-items-table {
   width: max-content;
-  min-width: 100%;
+  max-width: 100%;
+  min-width: 0;
   border-collapse: collapse;
 }
 

@@ -9,7 +9,7 @@ namespace Visa2026.Module.Services.WordReports;
 public sealed class WordReportBundleResult
 {
     public int ReportCount { get; init; }
-    public string ZipFileName { get; init; } = "Resminamalar.zip";
+    public string ZipFileName { get; init; } = "Reports.zip";
 }
 
 /// <summary>Builds the Resminamalar zip for one <see cref="Application"/>.</summary>

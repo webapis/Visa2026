@@ -429,7 +429,9 @@ button.cw-person:focus-visible {
 }
 .cw-issued-list--table { overflow-x: auto; }
 .cw-issued-list--table {
-  --issued-template: minmax(150px, 1.6fr) repeat(calc(var(--issued-cols, 8) - 1), minmax(96px, 1fr)) 64px 48px;
+  width: max-content;
+  max-width: 100%;
+  --issued-template: minmax(9rem, max-content) repeat(calc(var(--issued-cols, 8) - 1), max-content) max-content max-content;
 }
 .cw-issued-list__head,
 .cw-issued-list__row--cols {

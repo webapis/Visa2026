@@ -66,11 +66,7 @@ public sealed class WordReportBundleBuilder : IWordReportBundleBuilder
                 }
             }
 
-            string zipName = ZipEntryFileNameSanitizer.Sanitize(
-                $"Resminamalar_{ZipEntryFileNameSanitizer.FlattenApplicationNumber(application.FullApplicationNumber)}_{DateTime.Now:yyyyMMdd}.zip",
-                maxLength: 180);
-            if (!zipName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
-                zipName += ".zip";
+            string zipName = BuildPackageZipFileName(application);
 
             return new WordReportBundleResult
             {
@@ -83,5 +79,21 @@ public sealed class WordReportBundleBuilder : IWordReportBundleBuilder
             foreach (var (_, stream) in results)
                 stream.Dispose();
         }
+    }
+
+    /// <summary>
+    /// Outer ZIP download name: application number with application date in parentheses
+    /// (<c>11_-008 (10.11.2023).zip</c>) — no "Resminamalar" prefix.
+    /// </summary>
+    internal static string BuildPackageZipFileName(ApplicationProfileInstance application)
+    {
+        string number = ZipEntryFileNameSanitizer.FlattenApplicationNumber(application.FullApplicationNumber);
+        DateTime date = application.ApplicationDate == default ? DateTime.Now : application.ApplicationDate;
+        string zipName = ZipEntryFileNameSanitizer.Sanitize(
+            $"{number} ({date:dd.MM.yyyy}).zip",
+            maxLength: 180);
+        if (!zipName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+            zipName += ".zip";
+        return zipName;
     }
 }

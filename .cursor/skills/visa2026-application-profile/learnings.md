@@ -1,3 +1,18 @@
+## 2026-12-15 — Application result lists compact left
+
+- **Need**: Issued work permit / items / invitation / rejection / visa lists stretched full width.
+- **Fix**: CSS in case-workspace / app-chrome / issue-issued-header-slot — `max-content` columns, band actions not pushed right. See responsive-ui learnings.
+- **Officer**: Hard-refresh. Open each issued tab — data clusters on the left.
+- **Prevent**: Do not restore `1fr` stretch on `--issued-template`.
+- **Cross-skill**: responsive-ui
+## 2026-12-15 — People & links table keeps Person + actions only
+
+- **Need**: Linked data / People & links list should show Person, Edit, Delete, Relink, Open Person Detail only; hide №, checkboxes, Role, and linked-record columns (passport, address, etc.).
+- **Fix**: `OfficerShellCaseWorkspaceComponent.RenderPeople` table columns reduced to that set (Person first, then Edit / Delete / Relink / Open person detail).
+- **Officer**: Stop F5, rebuild Blazor, hard-refresh. Open People & links — only name and those actions remain. Edit still opens Linked records.
+- **Prevent**: Do not put Role or dynamic `peopleLinkColumns` back on this table without an officer request.
+- **Verify**: Isolated Blazor-only build.
+- **Cross-skill**: —
 ## 2026-12-14 — Manual expired visa pin via Active only off
 
 - **Symptom**: On Linked Records, clearing **Active only** / **Diňe işjeň** still did not pin an expired visa after Sakla. The dropdown looked like the expired row was selected while ObjectId stayed empty.

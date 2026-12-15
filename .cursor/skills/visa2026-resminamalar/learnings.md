@@ -1,3 +1,19 @@
+### 2026-12-15 — ZIP name option A (number + date in parentheses)
+
+- **Need**: Distinguish application number from date; date as `dd.MM.yyyy` (officer chose format A).
+- **Cause**: Prior name was `{number}_{yyyyMMdd}.zip` with no visual separation and ISO-style date.
+- **Fix**: `BuildPackageZipFileName` → `{FullApplicationNumber} ({dd.MM.yyyy}).zip` e.g. `11_-008 (10.11.2023).zip`.
+- **Officer**: Restart/rebuild, Download package. File name shows number then date in parentheses.
+- **Prevent**: Do not collapse back to a single underscore + `yyyyMMdd` without officer agreement.
+- **Cross-skill**: —
+### 2026-12-15 — ZIP download named application number + date
+
+- **Need**: Downloads used `Resminamalar_{number}_{today}.zip` (e.g. `Resminamalar_11_-008_20261215`). Officers want the package file named from the case, not the word Resminamalar.
+- **Cause**: `WordReportBundleBuilder` hardcoded the `Resminamalar_` prefix and used `DateTime.Now`.
+- **Fix**: Outer ZIP name is `{FullApplicationNumber}_{ApplicationDate:yyyyMMdd}.zip` via `BuildPackageZipFileName` (slash flattened; empty date falls back to today). Fallback download name when FileData has no name is `Reports.zip`.
+- **Officer**: Restart/rebuild, Download package again. File should look like `11_-008_20231110.zip` for that case — no Resminamalar prefix.
+- **Prevent**: Do not put a static `Resminamalar_` stem on the outer ZIP; keep number + application date only.
+- **Cross-skill**: —
 
 ### 2026-12-10 — Excel Preview rows collapse on Linux after LibreOffice 26.8.3
 

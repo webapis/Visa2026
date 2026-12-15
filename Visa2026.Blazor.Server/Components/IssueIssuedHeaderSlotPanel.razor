@@ -61,18 +61,18 @@
                 }
                 @if (WorkPermitStack)
                 {
-                    <section class="wp-permit-band app-section" aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.WorkPermit")">
-                        <span class="wp-permit-band__label">@ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.WorkPermit")</span>
-                        <span class="wp-permit-band__field">
-                            <span class="wp-permit-band__key">@NumberLabel</span>
-                            <span>@(string.IsNullOrWhiteSpace(_draft.HeaderNumber) ? "—" : _draft.HeaderNumber)</span>
+                    <section class="wp-permit-band app-section app-record-card" aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.WorkPermit")">
+                        <span class="wp-permit-band__label app-record-card__label">@ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.WorkPermit")</span>
+                        <span class="wp-permit-band__field app-record-card__field">
+                            <span class="wp-permit-band__key app-record-card__key">@NumberLabel</span>
+                            <span class="app-record-card__value">@(string.IsNullOrWhiteSpace(_draft.HeaderNumber) ? "—" : _draft.HeaderNumber)</span>
                         </span>
-                        <span class="wp-permit-band__field">
-                            <span class="wp-permit-band__key">@PrimaryDateLabel</span>
-                            <span>@WpDate(_primaryDate)</span>
+                        <span class="wp-permit-band__field app-record-card__field">
+                            <span class="wp-permit-band__key app-record-card__key">@PrimaryDateLabel</span>
+                            <span class="app-record-card__value">@WpDate(_primaryDate)</span>
                         </span>
-                        <span class="wp-permit-band__field wp-permit-band__copies">
-                            <span class="wp-permit-band__key">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.File")</span>
+                        <span class="wp-permit-band__field wp-permit-band__copies app-record-card__field">
+                            <span class="wp-permit-band__key app-record-card__key">@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.File")</span>
                             @if (_draft.Documents.Count == 0)
                             {
                                 <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.NoCopy")</span>
@@ -94,7 +94,7 @@
                                 </ul>
                             }
                         </span>
-                        <span class="wp-permit-band__actions app-toolbar" role="toolbar">
+                        <span class="wp-permit-band__actions app-toolbar app-record-card__actions" role="toolbar">
                             <button type="button"
                                     class="app-toolbar__action"
                                     disabled="@(_busy || _draft.Documents.Count == 0)"
@@ -130,8 +130,8 @@
                 }
                 else if (InvitationStack)
                 {
-                    <section class="wp-permit-band app-section" aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.Invitation")">
-                        <span class="wp-permit-band__label">@ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.Invitation")</span>
+                    <section class="wp-permit-band app-section app-record-card" aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.Invitation")">
+                        <span class="wp-permit-band__label app-record-card__label">@ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.Invitation")</span>
                         <span class="wp-permit-band__field">
                             <span class="wp-permit-band__key">@NumberLabel</span>
                             <span>@(string.IsNullOrWhiteSpace(_draft.HeaderNumber) ? "—" : _draft.HeaderNumber)</span>
@@ -167,7 +167,7 @@
                                 </ul>
                             }
                         </span>
-                        <span class="wp-permit-band__actions app-toolbar" role="toolbar">
+                        <span class="wp-permit-band__actions app-toolbar app-record-card__actions" role="toolbar">
                             <button type="button"
                                     class="app-toolbar__action"
                                     disabled="@(_busy || _draft.Documents.Count == 0)"
@@ -198,8 +198,8 @@
                 }
                 else if (RejectionStack)
                 {
-                    <section class="wp-permit-band app-section" aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.Rejection")">
-                        <span class="wp-permit-band__label">@ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.Rejection")</span>
+                    <section class="wp-permit-band app-section app-record-card" aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.Rejection")">
+                        <span class="wp-permit-band__label app-record-card__label">@ApplicationProfileLocalization.Msg("ApplicationProfile.Doc.Rejection")</span>
                         <span class="wp-permit-band__field">
                             <span class="wp-permit-band__key">@NumberLabel</span>
                             <span>@(string.IsNullOrWhiteSpace(_draft.HeaderNumber) ? "—" : _draft.HeaderNumber)</span>
@@ -235,7 +235,7 @@
                                 </ul>
                             }
                         </span>
-                        <span class="wp-permit-band__actions app-toolbar" role="toolbar">
+                        <span class="wp-permit-band__actions app-toolbar app-record-card__actions" role="toolbar">
                             <button type="button"
                                     class="app-toolbar__action"
                                     disabled="@(_busy || _draft.Documents.Count == 0)"
@@ -432,36 +432,37 @@
                         }
                         else
                         {
-                            <ul class="cw-issued-list cw-issued-list--table cw-issued-list--item-rows cw-issued-list-fill" style="--issued-cols:2">
-                                <li class="cw-issued-list__head" aria-hidden="true">
-                                    <span></span>
-                                    <span></span>
-                                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Person")</span>
-                                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfile.Person.Passport")</span>
+                            <ul class="cw-issued-list cw-issued-list--table cw-issued-list--item-rows cw-issued-list-fill app-list" style="--issued-cols:2">
+                                <li class="cw-issued-list__head app-list__header" aria-hidden="true">
+                                    <span class="app-list__actions" aria-hidden="true"></span>
+                                    <span class="app-list__cell">@IssuedListCaption("ApplicationProfileInstance.Issued.Person")</span>
+                                    <span class="app-list__cell">@IssuedListCaption("ApplicationProfile.Person.Passport")</span>
                                 </li>
                                 @foreach (var person in InvitationItemsAdded)
                                 {
-                                    <li class="cw-issued-list__row cw-issued-list__row--cols cw-issued-list__row--static" @key="@($"{_boundOccupantKey}:inv-item:{person.PersonId:N}")">
-                                        <button type="button"
-                                                class="app-toolbar__action app-toolbar__action--icon"
-                                                title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
-                                                aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
-                                                @onclick="() => OpenInvitationPerson(person)">
-                                            <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                                                <path d="M11.2 2.4l2.4 2.4L6 12.4 3.2 13.2 4 10.4 11.2 2.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-                                            </svg>
-                                        </button>
-                                        <button type="button"
-                                                class="app-toolbar__action app-toolbar__action--danger app-toolbar__action--icon"
-                                                title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
-                                                aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
-                                                @onclick="() => AskRemoveInvitationItem(person)">
-                                            <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                                                <path d="M3.2 4.4h9.6M6.2 4.4V3.2h3.6v1.2M4.4 4.4l.6 8.2h6l.6-8.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                                            </svg>
-                                        </button>
-                                        <span>@person.PersonName</span>
-                                        <span>@(string.IsNullOrWhiteSpace(person.PassportNumber) ? "—" : person.PassportNumber)</span>
+                                    <li class="cw-issued-list__row cw-issued-list__row--cols cw-issued-list__row--static app-list__row" @key="@($"{_boundOccupantKey}:inv-item:{person.PersonId:N}")">
+                                        <div class="app-list__actions">
+                                            <button type="button"
+                                                    class="app-toolbar__action app-toolbar__action--icon"
+                                                    title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
+                                                    aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
+                                                    @onclick="() => OpenInvitationPerson(person)">
+                                                <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                    <path d="M11.2 2.4l2.4 2.4L6 12.4 3.2 13.2 4 10.4 11.2 2.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                                                </svg>
+                                            </button>
+                                            <button type="button"
+                                                    class="app-toolbar__action app-toolbar__action--danger app-toolbar__action--icon"
+                                                    title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
+                                                    aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
+                                                    @onclick="() => AskRemoveInvitationItem(person)">
+                                                <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                    <path d="M3.2 4.4h9.6M6.2 4.4V3.2h3.6v1.2M4.4 4.4l.6 8.2h6l.6-8.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        <span class="app-list__cell app-list__cell--person">@person.PersonName</span>
+                                        <span class="app-list__cell">@(string.IsNullOrWhiteSpace(person.PassportNumber) ? "—" : person.PassportNumber)</span>
                                     </li>
                                 }
                             </ul>
@@ -625,46 +626,48 @@
                         }
                         else
                         {
-                            <ul class="cw-issued-list cw-issued-list--table cw-issued-list--item-rows cw-issued-list-fill" style="--issued-cols:7">
-                                <li class="cw-issued-list__head" aria-hidden="true">
-                                    <span></span>
-                                    <span></span>
-                                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Person")</span>
-                                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.ItemWorkPermitNumber")</span>
-                                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.ASNumber")</span>
-                                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfile.Person.Passport")</span>
-                                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Start")</span>
-                                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.End")</span>
-                                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.WorkPermittedLocations")</span>
+                            <ul class="cw-issued-list cw-issued-list--table cw-issued-list--item-rows cw-issued-list-fill app-list" style="--issued-cols:7">
+                                <li class="cw-issued-list__head app-list__header" aria-hidden="true">
+                                    <span class="app-list__actions" aria-hidden="true"></span>
+                                    <span class="app-list__cell">@IssuedListCaption("ApplicationProfileInstance.Issued.Person")</span>
+                                    @IssuedListHeaderCell("ApplicationProfileInstance.Issued.ItemWorkPermitNumber")
+                                    @IssuedListHeaderCell("ApplicationProfileInstance.Issued.ASNumber")
+                                    <span class="app-list__cell">@IssuedListCaption("ApplicationProfile.Person.Passport")</span>
+                                    <span class="app-list__cell">@IssuedListCaption("ApplicationProfileInstance.Issued.Start")</span>
+                                    <span class="app-list__cell">@IssuedListCaption("ApplicationProfileInstance.Issued.End")</span>
+                                    @IssuedListHeaderCell("ApplicationProfileInstance.Issued.WorkPermittedLocations")
                                 </li>
                                 @foreach (var person in WorkPermitItemsAdded)
                                 {
-                                    <li class="cw-issued-list__row cw-issued-list__row--cols cw-issued-list__row--static" @key="@($"{_boundOccupantKey}:wp-item:{person.PersonId:N}")">
-                                        <button type="button"
-                                                class="app-toolbar__action app-toolbar__action--icon"
-                                                title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
-                                                aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
-                                                @onclick="() => OpenWorkPermitPerson(person)">
-                                            <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                                                <path d="M11.2 2.4l2.4 2.4L6 12.4 3.2 13.2 4 10.4 11.2 2.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-                                            </svg>
-                                        </button>
-                                        <button type="button"
-                                                class="app-toolbar__action app-toolbar__action--danger app-toolbar__action--icon"
-                                                title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
-                                                aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
-                                                @onclick="() => AskRemoveWorkPermitItem(person)">
-                                            <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                                                <path d="M3.2 4.4h9.6M6.2 4.4V3.2h3.6v1.2M4.4 4.4l.6 8.2h6l.6-8.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                                            </svg>
-                                        </button>
-                                        <span>@person.PersonName</span>
-                                        <span>@(string.IsNullOrWhiteSpace(person.ItemNumber) ? "—" : person.ItemNumber)</span>
-                                        <span>@(string.IsNullOrWhiteSpace(person.ASNumber) ? "—" : person.ASNumber)</span>
-                                        <span>@(string.IsNullOrWhiteSpace(person.PassportNumber) ? "—" : person.PassportNumber)</span>
-                                        <span>@WpDate(person.ItemStartDate)</span>
-                                        <span>@WpDate(person.ItemExpirationDate)</span>
-                                        <span>@ShortLocations(person.WorkPermittedLocations)</span>
+                                    var locationsFull = FullLocations(person.WorkPermittedLocations);
+                                    <li class="cw-issued-list__row cw-issued-list__row--cols cw-issued-list__row--static app-list__row" @key="@($"{_boundOccupantKey}:wp-item:{person.PersonId:N}")">
+                                        <div class="app-list__actions">
+                                            <button type="button"
+                                                    class="app-toolbar__action app-toolbar__action--icon"
+                                                    title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
+                                                    aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
+                                                    @onclick="() => OpenWorkPermitPerson(person)">
+                                                <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                    <path d="M11.2 2.4l2.4 2.4L6 12.4 3.2 13.2 4 10.4 11.2 2.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                                                </svg>
+                                            </button>
+                                            <button type="button"
+                                                    class="app-toolbar__action app-toolbar__action--danger app-toolbar__action--icon"
+                                                    title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
+                                                    aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
+                                                    @onclick="() => AskRemoveWorkPermitItem(person)">
+                                                <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                    <path d="M3.2 4.4h9.6M6.2 4.4V3.2h3.6v1.2M4.4 4.4l.6 8.2h6l.6-8.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        <span class="app-list__cell app-list__cell--person">@person.PersonName</span>
+                                        <span class="app-list__cell">@(string.IsNullOrWhiteSpace(person.ItemNumber) ? "—" : person.ItemNumber)</span>
+                                        <span class="app-list__cell">@(string.IsNullOrWhiteSpace(person.ASNumber) ? "—" : person.ASNumber)</span>
+                                        <span class="app-list__cell">@(string.IsNullOrWhiteSpace(person.PassportNumber) ? "—" : person.PassportNumber)</span>
+                                        <span class="app-list__cell">@WpDate(person.ItemStartDate)</span>
+                                        <span class="app-list__cell">@WpDate(person.ItemExpirationDate)</span>
+                                        <span class="app-list__cell app-list__cell--wide" title="@locationsFull">@ShortLocations(person.WorkPermittedLocations)</span>
                                     </li>
                                 }
                             </ul>
@@ -951,36 +954,37 @@
                         }
                         else
                         {
-                            <ul class="cw-issued-list cw-issued-list--table cw-issued-list--item-rows" style="--issued-cols:2">
-                                <li class="cw-issued-list__head" aria-hidden="true">
-                                    <span></span>
-                                    <span></span>
-                                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.Person")</span>
-                                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfile.Person.Passport")</span>
+                            <ul class="cw-issued-list cw-issued-list--table cw-issued-list--item-rows app-list" style="--issued-cols:2">
+                                <li class="cw-issued-list__head app-list__header" aria-hidden="true">
+                                    <span class="app-list__actions" aria-hidden="true"></span>
+                                    <span class="app-list__cell">@IssuedListCaption("ApplicationProfileInstance.Issued.Person")</span>
+                                    <span class="app-list__cell">@IssuedListCaption("ApplicationProfile.Person.Passport")</span>
                                 </li>
                                 @foreach (var person in RejectionItemsAdded)
                                 {
-                                    <li class="cw-issued-list__row cw-issued-list__row--cols cw-issued-list__row--static" @key="@($"{_boundOccupantKey}:rej-item:{person.PersonId:N}")">
-                                        <button type="button"
-                                                class="app-toolbar__action app-toolbar__action--icon"
-                                                title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
-                                                aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
-                                                @onclick="() => OpenRejectionPerson(person)">
-                                            <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                                                <path d="M11.2 2.4l2.4 2.4L6 12.4 3.2 13.2 4 10.4 11.2 2.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-                                            </svg>
-                                        </button>
-                                        <button type="button"
-                                                class="app-toolbar__action app-toolbar__action--danger app-toolbar__action--icon"
-                                                title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
-                                                aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
-                                                @onclick="() => AskRemoveRejectionItem(person)">
-                                            <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                                                <path d="M3.2 4.4h9.6M6.2 4.4V3.2h3.6v1.2M4.4 4.4l.6 8.2h6l.6-8.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                                            </svg>
-                                        </button>
-                                        <span>@person.PersonName</span>
-                                        <span>@(string.IsNullOrWhiteSpace(person.PassportNumber) ? "—" : person.PassportNumber)</span>
+                                    <li class="cw-issued-list__row cw-issued-list__row--cols cw-issued-list__row--static app-list__row" @key="@($"{_boundOccupantKey}:rej-item:{person.PersonId:N}")">
+                                        <div class="app-list__actions">
+                                            <button type="button"
+                                                    class="app-toolbar__action app-toolbar__action--icon"
+                                                    title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
+                                                    aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Edit")"
+                                                    @onclick="() => OpenRejectionPerson(person)">
+                                                <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                    <path d="M11.2 2.4l2.4 2.4L6 12.4 3.2 13.2 4 10.4 11.2 2.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                                                </svg>
+                                            </button>
+                                            <button type="button"
+                                                    class="app-toolbar__action app-toolbar__action--danger app-toolbar__action--icon"
+                                                    title="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
+                                                    aria-label="@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Delete")"
+                                                    @onclick="() => AskRemoveRejectionItem(person)">
+                                                <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                    <path d="M3.2 4.4h9.6M6.2 4.4V3.2h3.6v1.2M4.4 4.4l.6 8.2h6l.6-8.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        <span class="app-list__cell app-list__cell--person">@person.PersonName</span>
+                                        <span class="app-list__cell">@(string.IsNullOrWhiteSpace(person.PassportNumber) ? "—" : person.PassportNumber)</span>
                                     </li>
                                 }
                             </ul>
@@ -2560,6 +2564,33 @@
             return "—";
         return text.Length <= 48 ? text : text[..45] + "…";
     }
+
+    private static string FullLocations(string? stored)
+    {
+        var text = stored?.Trim();
+        return string.IsNullOrEmpty(text) ? string.Empty : text;
+    }
+
+    /// <summary>Table header text without a glued trailing required asterisk.</summary>
+    private static string IssuedListCaption(string key)
+    {
+        var raw = ApplicationProfileLocalization.Msg(key);
+        return string.IsNullOrEmpty(raw) ? string.Empty : raw.TrimEnd(' ', '*');
+    }
+
+    private static RenderFragment IssuedListHeaderCell(string key) => __builder =>
+    {
+        var raw = ApplicationProfileLocalization.Msg(key) ?? string.Empty;
+        var required = raw.TrimEnd().EndsWith('*');
+        var text = raw.TrimEnd(' ', '*');
+        <span class="app-list__cell">
+            @text
+            @if (required)
+            {
+                <span class="app-list__req" aria-hidden="true">*</span>
+            }
+        </span>
+    };
 
     private void LoadDraft()
     {

@@ -1922,21 +1922,18 @@ select.cw-summary-field__input option {
 }
 .cw-issued-list--table { overflow-x: auto; }
 .cw-issued-list--table {
-  --issued-template: minmax(150px, 1.6fr) repeat(calc(var(--issued-cols, 8) - 1), minmax(96px, 1fr)) 64px 48px;
-}
-.cw-issued-list--table.cw-issued-list--visa,
-.cw-issued-list--table.cw-issued-list--work-permit,
-.cw-issued-list--table.cw-issued-list--invitation,
-.cw-issued-list--table.cw-issued-list--rejection {
-  --issued-template: 34px 34px minmax(150px, 1.6fr) repeat(calc(var(--issued-cols, 8) - 1), minmax(96px, 1fr)) 72px;
+  /* Column template + spacing owned by app-issued-list.css. */
+  width: max-content;
+  max-width: 100%;
 }
 .cw-issued-list__head,
 .cw-issued-list__row--cols {
   display: grid;
   grid-template-columns: var(--issued-template);
-  gap: 8px;
+  /* Spacing comes from app-issued-list.css (--app-list-gap / padding). */
+  column-gap: var(--app-list-gap, 16px);
   align-items: center;
-  padding: 8px 12px;
+  padding: var(--app-list-pad-y, 10px) var(--app-list-pad-x, 16px);
 }
 .cw-issued-list__head {
   font-size: 0.7rem; font-weight: 750; color: var(--os-ink);
@@ -5109,7 +5106,7 @@ body:has(#visa-preview-slot.visa-preview-slot--excel-overlay) .dxbl-popup.xafPop
 .officer-case-workspace .cw-issued-list--table .cw-issued-list__head,
 .officer-case-workspace .cw-issued-list--table .cw-issued-list__row--cols {
   width: max-content;
-  min-width: max(100%, calc(var(--issued-cols, 8) * 11rem));
+  min-width: 0;
 }
 
 .officer-case-workspace .cw-issued-list-fill .cw-issued-list__head {

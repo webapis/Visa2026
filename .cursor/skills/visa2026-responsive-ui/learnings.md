@@ -20,6 +20,24 @@
 
 ## Entries
 
+### 2026-12-15 — Shared app-list spacing for issued Case tabs
+
+- **Symptom**: Invitation / Work permit / Rejection / Issued visa tables had almost no column gap; headers and cells ran together; row height was tight; record strips cramped; action icons hugged PERSON.
+- **Try**: Hard-refresh. Open each issued tab with 0/1/many people. Headers and cells left-aligned with 16px gaps; `*` is a separate accent span; locations show full text on hover.
+- **Test**: Isolated Blazor-only build.
+- **Root cause**: Shared list used 8px gap and two 34px action columns; required markers were glued into caption strings; no shared spacing tokens.
+- **Fix**: `app-issued-list.css` (`.app-list` / `.app-record-card`) + `--space-*` tokens; actions wrapped in 72px `.app-list__actions`; applied on IssueIssuedHeaderSlotPanel and OfficerShellCaseWorkspaceComponent issued lists.
+- **Prevent**: Do not reintroduce per-tab `gap: 8px` or dual 34px action columns for these tables — extend the shared classes.
+- **Cross-skill**: application-profile
+### 2026-12-15 — Issued result lists hug content on the left
+
+- **Symptom**: Work permit, invitation, rejection, issued visa, and item rows stretched across the case pane; Preview/Edit/Delete sat on the far right; columns looked scattered.
+- **Try**: Hard-refresh after CSS change. Open Work permit / Rejection / Issued visa — columns pack left; actions sit beside letter fields.
+- **Test**: CSS-only; hard-refresh localhost:5001 (no rebuild required for static CSS if host serves wwwroot live).
+- **Root cause**: `--issued-template` used `1fr`; rows had `min-width: max(100%, …)`; `.wp-permit-band__actions` used `margin-left: auto`; items table `min-width: 100%`.
+- **Fix**: Templates use `max-content`; drop full-width min on rows; band actions stay in the left cluster; items table no longer forced to 100%.
+- **Prevent**: Do not put `1fr` back on issued list columns or `margin-left: auto` on `.wp-permit-band__actions` without an officer request for full-bleed stretch.
+- **Cross-skill**: application-profile
 ### 2026-12-14 — Templates pane height followed hybrid tabs
 
 - **Symptom**: With Templates open on the right, switching People / Invitation / Rejection / Issued visa changed the pane height. Short tabs (empty Issued visa) left empty space under the pane; tall tabs stretched it.

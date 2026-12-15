@@ -1,0 +1,232 @@
+/* Shared Case issued lists + record header cards (Invitation / WP / Rejection / Visa). */
+.app-list,
+.cw-issued-list.cw-issued-list--table {
+  --app-list-actions-w: 72px;
+  --app-list-person-min: 180px;
+  --app-list-field-min: 128px;
+  --app-list-wide-min: 220px;
+  --app-list-gap: var(--space-4, 16px);
+  --app-list-pad-y: 10px;
+  --app-list-pad-x: var(--space-4, 16px);
+  --app-list-row-min: 44px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--os-line, var(--issue-line, rgba(255, 255, 255, 0.14)));
+  border-radius: 8px;
+  background: var(--os-panel, var(--issue-panel, #2b2b32));
+}
+
+.app-list__header,
+.app-list__row,
+.cw-issued-list--table .cw-issued-list__head,
+.cw-issued-list--table .cw-issued-list__row--cols {
+  display: grid;
+  grid-template-columns: var(--issued-template);
+  column-gap: var(--app-list-gap);
+  row-gap: 0;
+  align-items: center;
+  min-height: var(--app-list-row-min);
+  padding: var(--app-list-pad-y) var(--app-list-pad-x);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 0;
+  text-align: left;
+}
+
+/* Actions + person + (issued-cols - 1) fields [+ preview for lead lists] */
+.cw-issued-list--table.app-list,
+.cw-issued-list.cw-issued-list--table {
+  --issued-template: var(--app-list-actions-w) minmax(var(--app-list-person-min), max-content) repeat(calc(var(--issued-cols, 2) - 1), minmax(var(--app-list-field-min), max-content));
+}
+
+.cw-issued-list--table.cw-issued-list--visa,
+.cw-issued-list--table.cw-issued-list--work-permit,
+.cw-issued-list--table.cw-issued-list--invitation,
+.cw-issued-list--table.cw-issued-list--rejection {
+  --issued-template: var(--app-list-actions-w) minmax(var(--app-list-person-min), max-content) repeat(calc(var(--issued-cols, 8) - 1), minmax(var(--app-list-field-min), max-content)) max-content;
+}
+
+/* Work-permit people: person + 5 short + locations (wide) */
+.cw-issued-list--table.cw-issued-list--item-rows {
+  --issued-template: var(--app-list-actions-w) minmax(var(--app-list-person-min), max-content) repeat(5, minmax(var(--app-list-field-min), max-content)) minmax(var(--app-list-wide-min), max-content);
+}
+
+.cw-issued-list--table.cw-issued-list--item-rows[style*="--issued-cols:2"] {
+  --issued-template: var(--app-list-actions-w) minmax(var(--app-list-person-min), max-content) minmax(var(--app-list-field-min), max-content);
+}
+
+.app-list__header,
+.cw-issued-list--table .cw-issued-list__head {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--os-muted, var(--issue-muted, rgba(243, 244, 246, 0.62)));
+  background: var(--os-surface, var(--issue-sunken, rgba(255, 255, 255, 0.04)));
+  border-bottom: 1px solid var(--os-line, var(--issue-line, rgba(255, 255, 255, 0.14)));
+}
+
+.app-list__row,
+.cw-issued-list--table .cw-issued-list__row--cols {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--os-ink, var(--issue-ink, #f3f4f6));
+  border-bottom: 1px solid var(--os-line, var(--issue-line, rgba(255, 255, 255, 0.14)));
+  background: var(--os-panel, var(--issue-panel, #2b2b32));
+}
+
+.cw-issued-list--table .cw-issued-list__row--cols:last-child,
+.app-list__row:last-child {
+  border-bottom: 0;
+}
+
+.app-list__row:hover,
+.cw-issued-list--table .cw-issued-list__row--cols:hover {
+  background: var(--os-surface, var(--issue-hover, rgba(255, 255, 255, 0.06)));
+}
+
+.app-list__cell,
+.cw-issued-list--table .cw-issued-list__head > span,
+.cw-issued-list--table .cw-issued-list__row--cols > span {
+  min-width: 0;
+  max-width: 28rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+
+.cw-issued-list--table .cw-issued-list__row--cols > span:nth-child(2),
+.cw-issued-list--table.app-list .cw-issued-list__row--cols > .app-list__cell--person {
+  font-weight: 650;
+  max-width: 22rem;
+}
+
+.app-list__cell--wide,
+.cw-issued-list--table.cw-issued-list--item-rows .cw-issued-list__row--cols > span:last-child {
+  max-width: 28rem;
+}
+
+.app-list__req {
+  margin-left: var(--space-1, 4px);
+  color: var(--os-accent, #7c3aed);
+  font-weight: 700;
+}
+
+.app-list__actions,
+.cw-issued-list--table .app-list__actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2, 8px);
+  width: var(--app-list-actions-w);
+  min-width: var(--app-list-actions-w);
+  margin-right: var(--space-2, 8px);
+  box-sizing: border-box;
+}
+
+.app-list__actions .app-toolbar__action,
+.cw-issued-list--table .app-list__actions .app-toolbar__action {
+  flex: 0 0 auto;
+}
+
+/* Record header strip (Invitation / Work permit / Rejection) */
+.app-record-card,
+.wp-permit-band.app-record-card,
+section.wp-permit-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5, 24px) 2rem;
+  padding: var(--space-3, 12px) var(--space-4, 16px);
+  margin: 0 0 var(--space-4, 16px);
+  border-radius: 8px;
+  border: 1px solid var(--os-line, var(--issue-line, rgba(255, 255, 255, 0.14)));
+  border-left: 3px solid #7c3aed;
+  background: color-mix(in srgb, var(--os-ink, var(--issue-ink, #fff)) 8%, var(--os-panel, var(--issue-panel, #2b2b32)));
+}
+
+.app-record-card__label,
+.wp-permit-band__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--os-muted, var(--issue-muted));
+}
+
+.app-record-card__field,
+.wp-permit-band__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  min-width: 7.5rem;
+}
+
+.app-record-card__key,
+.wp-permit-band__key {
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--os-muted, var(--issue-muted));
+}
+
+.app-record-card__value,
+.wp-permit-band__field > span:not(.wp-permit-band__key) {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--os-ink, var(--issue-ink));
+  font-variant-numeric: tabular-nums;
+}
+
+.app-record-card__actions,
+.wp-permit-band__actions {
+  margin-left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2, 8px) var(--space-3, 12px);
+  flex: 0 0 auto;
+}
+
+.app-record-card__actions .app-toolbar__sep,
+.wp-permit-band__actions .app-toolbar__sep {
+  width: 1px;
+  height: 1.1rem;
+  background: var(--os-line, var(--issue-line));
+  opacity: 0.7;
+}
+
+/* People-on-this section chrome */
+.wp-split-items.app-section {
+  padding: var(--space-4, 16px);
+  margin-top: 0;
+}
+
+.wp-split-items.app-section > .app-section__header {
+  margin-bottom: var(--space-3, 12px);
+}
+
+.wp-split-items.app-section > .app-section__toolbar {
+  margin-bottom: var(--space-3, 12px);
+}
+
+.wp-split-items.app-section > .cw-issued-list,
+.wp-split-items.app-section > .app-list {
+  margin-top: var(--space-2, 8px);
+}
+
+.cw-issued-section {
+  margin-bottom: var(--space-4, 16px);
+}
+
+.cw-issued-section + .cw-issued-section,
+.app-record-card + .wp-split-items {
+  margin-top: var(--space-4, 16px);
+}

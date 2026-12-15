@@ -369,6 +369,8 @@ Development (the site and the browser are the same PC) creates that folder from 
 
 4. Toast **Download ZIP** when the worker completes.
 
+5. Download file name is **`{FullApplicationNumber} ({ApplicationDate:dd.MM.yyyy}).zip`** (slashes flattened, e.g. `11_-008 (10.11.2023).zip`) — not a `Resminamalar_` prefix.
+
 
 
 ## Architecture

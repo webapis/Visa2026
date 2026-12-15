@@ -291,7 +291,7 @@
 }
 
 .officer-case-workspace .cw-issued-list--visa {
-  --issued-template: 36px 36px minmax(150px, 1.6fr) repeat(calc(var(--issued-cols, 8) - 1), minmax(96px, 1fr)) auto;
+  --issued-template: var(--app-list-actions-w, 72px) minmax(var(--app-list-person-min, 180px), max-content) repeat(calc(var(--issued-cols, 8) - 1), minmax(var(--app-list-field-min, 128px), max-content)) max-content;
 }
 
 .officer-case-workspace .cw-issued-list--visa .cw-issued-list__head {
@@ -315,7 +315,7 @@
 }
 
 .cw-issued-list--table.cw-issued-list--item-rows {
-  --issued-template: 36px 36px minmax(150px, 1.6fr) repeat(calc(var(--issued-cols, 2) - 1), minmax(96px, 1fr));
+  --issued-template: var(--app-list-actions-w, 72px) minmax(var(--app-list-person-min, 180px), max-content) repeat(calc(var(--issued-cols, 2) - 1), minmax(var(--app-list-field-min, 128px), max-content));
 }
 
 .cw-issued-list--item-rows .cw-issued-list__head {
