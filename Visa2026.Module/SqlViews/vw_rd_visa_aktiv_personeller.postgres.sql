@@ -4,8 +4,9 @@
 -- A missing current work permit leaves the permit end empty.
 -- A visa linked to a cancellation instance (ActionFamily Cancellation)
 -- or a check-out instance (Registration + CheckOut, including check_out_internal)
--- is closed even when ExpirationDate is still in the future. The link is enough;
--- LatestPrimaryStateCode may still be blank. Then keep the latest remaining visa.
+-- is closed when that instance reaches PROCESS_ISSUED, even if ExpirationDate
+-- is still in the future. In-review cancellation/check-out still counts as active.
+-- Then keep the latest remaining open visa.
 DROP VIEW IF EXISTS vw_rd_visa_aktiv_personeller;
 CREATE VIEW vw_rd_visa_aktiv_personeller AS
 WITH open_visas AS (
@@ -21,6 +22,7 @@ WITH open_visas AS (
             ON ap."ID" = api."ApplicationProfileID"
            AND COALESCE(ap."GCRecord", 0) = 0
         WHERE j."VisaId" = src."ID"
+          AND BTRIM(COALESCE(api."LatestPrimaryStateCode", '')) = 'PROCESS_ISSUED'
           AND (
               ap."ActionFamily" = 1
               OR (
@@ -123,7 +125,8 @@ LEFT JOIN LATERAL (
           WHERE j."WorkPermitItemId" = wpi."ID"
             AND COALESCE(api."GCRecord", 0) = 0
             AND COALESCE(ap."GCRecord", 0) = 0
-            AND ap."ActionFamily" = 1)
+            AND ap."ActionFamily" = 1
+            AND BTRIM(COALESCE(api."LatestPrimaryStateCode", '')) = 'PROCESS_ISSUED')
     ORDER BY wpi."StartDate" DESC NULLS LAST, wpi."ExpirationDate" DESC NULLS LAST, wpi."ID" DESC
     LIMIT 1
 ) permit ON TRUE

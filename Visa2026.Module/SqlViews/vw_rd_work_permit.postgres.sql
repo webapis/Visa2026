@@ -58,7 +58,8 @@ WHERE COALESCE(wpi."GCRecord", 0) = 0
       WHERE j."WorkPermitItemId" = wpi."ID"
         AND COALESCE(api."GCRecord", 0) = 0
         AND COALESCE(ap."GCRecord", 0) = 0
-        AND ap."ActionFamily" = 1)
+        AND ap."ActionFamily" = 1
+        AND BTRIM(COALESCE(api."LatestPrimaryStateCode", '')) = 'PROCESS_ISSUED')
   AND wpi."PersonID" IS NOT NULL
   AND wpi."ExpirationDate" IS NOT NULL
   AND (wpi."ExpirationDate")::date >= CURRENT_DATE;

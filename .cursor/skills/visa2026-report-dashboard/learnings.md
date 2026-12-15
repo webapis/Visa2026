@@ -2882,3 +2882,11 @@ but not executed (repo is Postgres-only at runtime). Not yet confirmed in a runn
 - **Officer**: Changing one of the duplicate lines removes that invitation number from ready for that person.
 - **Prevent**: Prefer one invitation header/item per number; keep SQL closed rules on number+person as well as item id.
 - **Verify**: Prod recreate; Kara CO335657 absent from ready; ASGH336399 row may remain if not changed.
+
+### 2026-05-15 — Cancel/check-out leave reports until PROCESS_ISSUED
+- **Symptom**: Ahmet Alkaya, Hasan Küşne, Levent Yıldırım (cancel_visa_wp at `1_REVIEW_STARTED`) missing from aktiv personeller while visas still valid.
+- **Cause**: `vw_rd_visa_aktiv_personeller` (and work-permit active/base) treated Cancellation or Registration+CheckOut as closed on **link alone**.
+- **Fix**: Those exclusions require `LatestPrimaryStateCode = PROCESS_ISSUED`. In-review cancel/check-out stay on aktiv / çalışma panels. Invitation Change exclusion stays at PROCESS_STARTED|ISSUED (change cases sit on CO).
+- **Officer**: People under cancellation review still appear on aktiv until the cancel case is issued.
+- **Prevent**: Do not use link-enough for cancel/check-out on dashboard SQL; align with PROCESS_ISSUED. Do not weaken Change@CO on invitation ready without a change-profile Issued step.
+- **Verify**: Prod recreate aktiv + work_permit(+_active); three named visas present; aktiv emp ~265 with days>0.
