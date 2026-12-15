@@ -5083,15 +5083,30 @@ body:has(#visa-preview-slot.visa-preview-slot--excel-overlay) .dxbl-popup.xafPop
   color: var(--os-muted, inherit);
 }
 
-/* Application Result: claim free height in the case main so issued lists can grow. */
-.cw-layout.cw-layout--section > .cw-main:has(.cw-hybrid--section-result),
+/* Application Result (Section): flex-fill; list height from fitWorkPermitItems.
+   Avoid 100dvh min-height — in the Case popup that forces a useless outer scrollbar. */
+.cw-layout.cw-layout--section > .cw-main:has(.cw-hybrid--section-result) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+/* Combined issued pane under People still grows via flex + JS fit. */
 .cw-layout > .cw-main:has(.cw-hybrid-issued),
 .cw-layout--no-nav > .cw-main:has(.cw-hybrid-issued) {
   display: flex;
   flex-direction: column;
-  min-height: calc(100dvh - 11rem);
+  min-height: 0;
 }
-.cw-hybrid--section-result,
+.cw-hybrid--section-result {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
 .cw-overview.cw-hybrid-issued {
   flex: 1 1 auto;
   display: flex;
@@ -5111,6 +5126,8 @@ body:has(#visa-preview-slot.visa-preview-slot--excel-overlay) .dxbl-popup.xafPop
   flex-direction: column;
   min-height: 0;
   min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 .cw-overview.cw-hybrid-issued > .cw-issued-panel {
   margin-top: 0;

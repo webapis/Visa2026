@@ -124,13 +124,20 @@
   align-items: flex-end;
   gap: 4px;
   box-sizing: border-box;
-  margin: 16px 0;
+  margin: 16px 0 0;
   padding: 0 8px;
   border-bottom: 1px solid var(--os-line);
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
   -ms-overflow-style: none;
+}
+
+/* Application Result: strip sits under the section title; no extra bottom gap
+   (the tabpanel connects to the baseline). Keeps the fitted list inside the dialog. */
+.officer-case-workspace .cw-hybrid--section-result > .cw-hybrid__level2 {
+  margin-top: 8px;
+  margin-bottom: 0;
 }
 
 .officer-case-workspace .cw-hybrid__level2::-webkit-scrollbar {

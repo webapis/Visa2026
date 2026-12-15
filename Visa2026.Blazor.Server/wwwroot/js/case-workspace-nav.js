@@ -104,6 +104,13 @@ window.visaCaseWorkspaceNav = window.visaCaseWorkspaceNav || (function () {
                 bottom += parseFloat(mainStyle.paddingBottom) || 0;
                 bottom += parseFloat(mainStyle.borderBottomWidth) || 0;
             }
+            // Shared tab strip panel chrome (padding + border under the list).
+            var tabPanel = list.closest("[role='tabpanel']");
+            if (tabPanel) {
+                var tabPanelStyle = window.getComputedStyle(tabPanel);
+                bottom += parseFloat(tabPanelStyle.paddingBottom) || 0;
+                bottom += parseFloat(tabPanelStyle.borderBottomWidth) || 0;
+            }
             var section = list.closest(".wp-split-items");
             if (section) {
                 var sectionStyle = window.getComputedStyle(section);

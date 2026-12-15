@@ -1,3 +1,11 @@
+## 2026-12-15 — Application Result outer scrollbar
+
+- **Need**: Section Application Result showed a vertical scrollbar with empty space under the issued list.
+- **Cause**: `min-height: calc(100dvh - 11rem)` on the Result main plus new tabpanel `padding: 16px` — `fitWorkPermitItems` sized the list to the viewport bottom and ignored panel padding, so content spilled past the dialog.
+- **Fix**: Drop the 100dvh min-height for section-result (overflow hidden + flex); subtract `[role=tabpanel]` padding/border in fit JS; no bottom margin under the Result tab strip.
+- **Officer**: Hard-refresh Case → Application result; list should fill without an outer scrollbar.
+- **Prevent**: Do not put viewport `min-height` on Result main inside the Case popup.
+- **Cross-skill**: application-profile
 ## 2026-12-15 — Shared Application / result tab strip chrome
 
 - **Need**: Invitation / Rejection / Issued visa (and Combined People) tabs were tiny, low-contrast, thin underline only.
