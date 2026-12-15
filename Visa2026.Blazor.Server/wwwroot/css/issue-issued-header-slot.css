@@ -918,7 +918,8 @@
   gap: 0.85rem;
   height: 100%;
   min-height: 0;
-  overflow: auto;
+  /* List (.cw-issued-list-fill) scrolls — not this stack cage. */
+  overflow: hidden;
   padding: 0.75rem 0.85rem 1rem;
 }
 

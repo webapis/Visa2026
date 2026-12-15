@@ -5007,20 +5007,9 @@ body:has(.officer-case-workspace) .dxbl-modal:has(.officer-work-permit-header-po
   cursor: pointer;
 }
 
-/* Case dialog: large viewport size, flush left (room for preview on the right). */
-.dxbl-modal:has(.officer-case-workspace) {
-  justify-content: flex-start !important;
-}
-.dxbl-popup.xafPopup:has(.officer-case-workspace) {
-  width: 70vw !important;
-  max-width: 70vw !important;
-  height: 95vh !important;
-  max-height: 100vh !important;
-  margin-left: 0 !important;
-  margin-right: auto !important;
-}
-
-/* Case dialog: the custom workspace fills the popup. Native OK/Cancel stay hidden. */
+/* Case dialog: the custom workspace fills the popup. Native OK/Cancel stay hidden.
+   Default size / drag / resize come from ApplicationWorkspaceDialogSizeController
+   (IPopupWindowTemplateSize + IPopupWindowTemplateMoveable) — do not lock width/height here. */
 .dxbl-popup.xafPopup:has(.officer-case-workspace) .dxbl-popup-footer {
   display: none;
 }
@@ -5135,6 +5124,45 @@ body:has(#visa-preview-slot.visa-preview-slot--excel-overlay) .dxbl-popup.xafPop
   text-transform: uppercase;
   font-weight: 650;
   color: var(--os-muted, inherit);
+}
+
+/* Application Result: claim free height in the case main so issued lists can grow. */
+.cw-layout.cw-layout--section > .cw-main:has(.cw-hybrid--section-result),
+.cw-layout > .cw-main:has(.cw-hybrid-issued),
+.cw-layout--no-nav > .cw-main:has(.cw-hybrid-issued) {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 11rem);
+}
+.cw-hybrid--section-result,
+.cw-overview.cw-hybrid-issued {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.cw-hybrid--section-result > .cw-hybrid__level2 {
+  flex: 0 0 auto;
+}
+.cw-hybrid--section-result > .cw-overview.cw-hybrid-issued,
+.cw-overview.cw-hybrid-issued > .cw-issued-panel {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.cw-overview.cw-hybrid-issued > .cw-issued-panel {
+  margin-top: 0;
+}
+.cw-hybrid-issued .cw-wp-tab,
+.cw-hybrid--section-result .cw-wp-tab,
+.cw-hybrid-issued .cw-issued-section {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Work permit split sits in the Work permit tab, under the application form.

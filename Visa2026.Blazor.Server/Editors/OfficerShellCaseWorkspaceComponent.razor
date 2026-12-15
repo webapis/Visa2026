@@ -4198,33 +4198,6 @@
                     }
                     </div>
                 </section>
-                <section class="cw-card">
-                    <h2 class="cw-card__title">@Msg("ApplicationProfileInstance.Workspace.LinkedRecords")</h2>
-                    @if (view.Chrome.ResolvedLinksLocked)
-                    {
-                        <p class="cw-linked-lock">🔒 @Msg("ApplicationProfileInstance.Workspace.LinksLockedProcess")</p>
-                    }
-                    @if (view.LinkedRecordTiles.Count == 0)
-                    {
-                        <p class="cw-linked-empty">@Msg("ApplicationProfileInstance.Workspace.NoLinkedRecords")</p>
-                    }
-                    else
-                    {
-                        <div class="cw-link-row">
-                            @foreach (var tile in view.LinkedRecordTiles)
-                            {
-                                <button type="button"
-                                        class="cw-link-tile cw-link-tile--@tile.Tone @(ApplicationWorkspacePeopleLinksCompleteness.IsCountShort(tile.Count, tile.ExpectedCount, view.Chrome.ResolvedLinksLocked) ? "is-empty" : null)"
-                                        @onclick="() => OpenLinkedRecordTile(tile.TabKey)">
-                                    <span class="cw-link-tile__icon">@tile.Glyph</span>
-                                    <span class="cw-link-tile__label">@ApplicationProfileLocalization.LinkedRecordLabel(tile.Label)</span>
-                                    <strong class="cw-link-tile__count">@FormatLinkedCount(tile.Count, tile.ExpectedCount)</strong>
-                                    <span class="cw-link-tile__chev">›</span>
-                                </button>
-                            }
-                        </div>
-                    }
-                </section>
             }
         </div>;
     };
@@ -4298,7 +4271,7 @@
                             <span class="app-section__count">@tile.Rows.Count</span>
                         </div>
                     @IssuedDeleteConfirmBar(tile.Key)
-                    <ul class="cw-issued-list app-list @(tile.ColumnKeys.Count > 0 ? "cw-issued-list--table" : null) @IssuedLeadListClass(tile.Key) @(IsIssuedVisaKey(tile.Key) ? "cw-issued-list-fill" : null)"
+                    <ul class="cw-issued-list cw-issued-list-fill app-list @(tile.ColumnKeys.Count > 0 ? "cw-issued-list--table" : null) @IssuedLeadListClass(tile.Key)"
                         style="@(tile.ColumnKeys.Count > 0 ? $"--issued-cols:{tile.ColumnKeys.Count}" : null)">
                         @if (tile.ColumnKeys.Count > 0)
                         {

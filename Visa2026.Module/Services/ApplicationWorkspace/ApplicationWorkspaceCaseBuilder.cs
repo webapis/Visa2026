@@ -263,6 +263,11 @@ internal static class ApplicationWorkspaceCaseBuilder
                 if (!ApplicationWorkspaceLinkedRecordsCatalog.IsConfigured(application, def.Kind))
                     continue;
 
+                // Invitation stay is Case Address 1/2 — omit Address from overview tiles (People & links keep it).
+                if (def.Kind == ApplicationProfileInstancePersonLinkKind.AddressOfResidence
+                    && ApplicationProfileInvitationAddressPolicy.CollectsInvitationStay(application.ApplicationProfile))
+                    continue;
+
                 var addressSlots = def.Kind == ApplicationProfileInstancePersonLinkKind.AddressOfResidence
                     && ApplicationProfilePersonAddressMaxCount.For(application) >= 2;
                 var expected = people.Sum(p =>
@@ -315,7 +320,7 @@ internal static class ApplicationWorkspaceCaseBuilder
             
 
                 if (def.Kind == ApplicationProfileInstancePersonLinkKind.WorkPermitItem
-                    && CaseWorkPermitLocationCopy.ShowInLinkReview(application))
+                    && ShowWorkPermitLocationOverviewTile(application))
                 {
                     var locExpected = people.Sum(p =>
                     {
@@ -372,7 +377,7 @@ internal static class ApplicationWorkspaceCaseBuilder
                 }
             }
 
-            if (CaseWorkPermitLocationCopy.ShowInLinkReview(application)
+            if (ShowWorkPermitLocationOverviewTile(application)
                 && !tiles.Any(t => string.Equals(t.TabKey, "wp-location", StringComparison.OrdinalIgnoreCase)))
             {
                 var locExpected = people.Sum(p =>
@@ -447,6 +452,18 @@ internal static class ApplicationWorkspaceCaseBuilder
         }
 
         return fallback;
+    }
+
+    /// <summary>
+    /// Overview Linked Records: WP location tile only when the case produces a work permit or work location.
+    /// Invitation-only profiles may still show the Case field / People row via ShowInLinkReview.
+    /// </summary>
+    private static bool ShowWorkPermitLocationOverviewTile(ApplicationProfileInstance? application)
+    {
+        var profile = application?.ApplicationProfile;
+        if (profile == null || !CaseWorkPermitLocationCopy.ShowInLinkReview(application))
+            return false;
+        return profile.ProduceWorkPermit || profile.ProduceWorkLocation;
     }
 
     private static IReadOnlyList<ApplicationWorkspaceCaseIssuedTile> BuildIssuedTiles(

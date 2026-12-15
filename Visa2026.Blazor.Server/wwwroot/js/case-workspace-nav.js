@@ -31,10 +31,15 @@ window.visaCaseWorkspaceNav = window.visaCaseWorkspaceNav || (function () {
 
     // Bottom edge of the visible case, so the list's horizontal bar stays on screen
     // when the case's own vertical scroller is at the top.
-    function visibleBottom(el) {
+    // skipMatch: ignore nested issued overflow hosts (height:100% + overflow:auto cages).
+    function visibleBottom(el, skipMatch) {
         var limit = window.innerHeight;
         var node = el.parentElement;
         while (node && node !== document.documentElement) {
+            if (skipMatch && node.matches && node.matches(skipMatch)) {
+                node = node.parentElement;
+                continue;
+            }
             var style = window.getComputedStyle(node);
             var overflowY = style.overflowY;
             var bounded = overflowY === "auto" || overflowY === "scroll";
@@ -55,11 +60,11 @@ window.visaCaseWorkspaceNav = window.visaCaseWorkspaceNav || (function () {
         return limit;
     }
 
-    function fitScrollBox(el, extraBottom) {
+    function fitScrollBox(el, extraBottom, skipMatch) {
         if (!el.getClientRects().length)
             return;
         var top = el.getBoundingClientRect().top;
-        var height = Math.floor(visibleBottom(el) - top - extraBottom);
+        var height = Math.floor(visibleBottom(el, skipMatch) - top - extraBottom);
         if (height < 120)
             height = 120;
         var px = height + "px";
@@ -116,7 +121,11 @@ window.visaCaseWorkspaceNav = window.visaCaseWorkspaceNav || (function () {
                 bottom += parseFloat(cardStyle.paddingBottom) || 0;
                 bottom += parseFloat(cardStyle.borderBottomWidth) || 0;
             }
-            fitScrollBox(list, bottom);
+            // Skip issued stack cages so the list grows into free Application Result height.
+            fitScrollBox(list, bottom,
+                ".cw-wp-tab, .cw-issued-panel, .cw-hybrid-issued, .cw-hybrid--section-result, " +
+                ".issue-issued-header-slot, .issue-issued-header-slot-panel, " +
+                ".resminamalar-slot-panel__body, .resminamalar-slot-panel__catalog, .wp-split-items");
         }
     }
 
@@ -301,7 +310,7 @@ window.visaCaseWorkspaceNav = window.visaCaseWorkspaceNav || (function () {
 
     if (window.MutationObserver) {
         var observer = new MutationObserver(function () {
-            if (holds > 0)
+            if (holds > 0 || caseVisible())
                 apply();
         });
         observer.observe(document.documentElement, { childList: true, subtree: true });

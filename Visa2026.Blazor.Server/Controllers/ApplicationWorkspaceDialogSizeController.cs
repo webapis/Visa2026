@@ -7,10 +7,13 @@ using Visa2026.Module.BusinessObjects.PersonIntake;
 namespace Visa2026.Blazor.Server.Controllers;
 
 /// <summary>
-/// Sizes the case dialog and the person intake wizard dialog to the viewport.
+/// Default size for the case dialog and person intake wizard; keeps the popup
+/// resizable and movable (drag by header) like a normal XAF popup.
 /// </summary>
 public sealed class ApplicationWorkspaceDialogSizeController : WindowController
 {
+    private bool _defaultSizeApplied;
+
     public ApplicationWorkspaceDialogSizeController()
     {
         TargetWindowType = WindowType.Any;
@@ -19,6 +22,7 @@ public sealed class ApplicationWorkspaceDialogSizeController : WindowController
     protected override void OnActivated()
     {
         base.OnActivated();
+        _defaultSizeApplied = false;
         Window.TemplateChanged += OnTemplateChanged;
         Frame.ViewChanged += OnViewChanged;
         ApplySize();
@@ -28,6 +32,7 @@ public sealed class ApplicationWorkspaceDialogSizeController : WindowController
     {
         Window.TemplateChanged -= OnTemplateChanged;
         Frame.ViewChanged -= OnViewChanged;
+        _defaultSizeApplied = false;
         base.OnDeactivated();
     }
 
@@ -42,12 +47,22 @@ public sealed class ApplicationWorkspaceDialogSizeController : WindowController
             && viewId != PersonIntakeWizardViewIds.DetailView)
             return;
 
+        if (Window.Template is IPopupWindowTemplateMoveable moveable)
+        {
+            moveable.AllowDrag = true;
+            moveable.AllowResize = true;
+        }
+
+        if (_defaultSizeApplied)
+            return;
+
         if (Window.Template is not IPopupWindowTemplateSize size)
             return;
 
-        size.MaxWidth = "70vw";
-        size.Width = "70vw";
+        size.MaxWidth = "100vw";
+        size.Width = "60vw";
         size.MaxHeight = "100vh";
-        size.Height = "95vh";
+        size.Height = "90vh";
+        _defaultSizeApplied = true;
     }
 }

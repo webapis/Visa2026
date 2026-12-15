@@ -1,3 +1,17 @@
+## 2026-12-15 — Overview drops Linked Records tiles; dialog 60×90
+
+- **Need**: Case dialog match screenshot margins; Overview still showed Linked records tiles (Address / WP location / etc.).
+- **Fix**: Default popup `60vw` × `90vh` (still drag/resize). Removed the Overview Linked Records card in Section layout — use People & links.
+- **Officer**: Reopen the case for the new default size. Overview ends after the progress stepper.
+- **Prevent**: Do not put Linked Records tiles back on Overview without an officer ask.
+- **Cross-skill**: responsive-ui
+## 2026-12-15 — Overview hides Address + WP location on invitation stay
+
+- **Need**: Çakylyk Almak Overview Linked Records showed Address 0/1 and Requested work permit location 0/1; officers want those gone from Overview (keep Requested border zone location).
+- **Fix**: `BuildLinkedTiles` skips Address when `CollectsInvitationStay`; WP location overview tile only when `ProduceWorkPermit` or `ProduceWorkLocation`. People & links / Case fields unchanged.
+- **Officer**: Hard-refresh, open Çakylyk Almak Overview — no Address or Requested work permit location tiles; border zone stays.
+- **Prevent**: Do not turn off person Address for invitation stay profiles; do not remove WP location from People when overview-only hide is enough.
+- **Cross-skill**: —
 ## 2026-12-15 — Section Application result uses Combined issued UI
 
 - **Need**: Section layout Application result must look like Combined (per-type Invitation/WP/Rejection/Visa tabs + header/people), not the coverage overview board.

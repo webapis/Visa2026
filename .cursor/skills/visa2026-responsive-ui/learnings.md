@@ -1,3 +1,11 @@
+## 2026-12-15 — Application Result lists fill free height
+
+- **Symptom**: Work permit / Invitation / Issued visa people lists stayed short with an inner scrollbar while Application Result left empty space under them (Section layout).
+- **Cause**: `.issue-issued-header-slot--wp-stack` used `overflow:auto` + `height:100%`; `fitWorkPermitItems` treated that cage as the visible bottom and capped the list.
+- **Fix**: `visibleBottom(..., skipMatch)` ignores issued stack hosts; stack `overflow:hidden`; Application Result flex chain fills `.cw-main`; all issued lists use `cw-issued-list-fill`.
+- **Officer**: Hard-refresh, open Application result — people/visa lists grow into the free height; only the list scrolls when rows overflow.
+- **Prevent**: Do not put overflow:auto on the issued stack around a list that `fitWorkPermitItems` sizes.
+- **Cross-skill**: application-profile
 # Learnings (append-only): Responsive UI
 
 **Read before every responsive-ui task.** Newest first.
