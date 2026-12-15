@@ -4965,41 +4965,6 @@ body:has(.officer-case-workspace) .dxbl-modal:has(.person-intake-wizard) {
   cursor: pointer;
 }
 
-/* Case dialog window chrome (maximize / minimize / restore) — same pattern as document preview. */
-.visa-case-popup-header {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  gap: 0.5rem;
-  min-width: 0;
-}
-.visa-case-popup-header__caption {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-}
-.visa-case-popup-header__chrome {
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-  margin-left: auto;
-}
-.dxbl-popup.visa-case-workspace-popup .dxbl-popup-header {
-  cursor: move;
-}
-.dxbl-popup.visa-case-workspace-popup .dxbl-popup-header .dxbl-btn,
-.dxbl-popup.visa-case-workspace-popup .dxbl-popup-header .dxbl-btn-link,
-.dxbl-popup.visa-case-workspace-popup .visa-case-popup-header__chrome {
-  cursor: pointer;
-}
-.dxbl-popup.visa-case-workspace-popup--minimized .dxbl-popup-body,
-.dxbl-popup.visa-case-workspace-popup--minimized .dxbl-popup-body-content,
-.dxbl-popup.visa-case-workspace-popup--minimized .dxbl-popup-footer {
-  display: none !important;
-}
-.dxbl-popup.visa-case-workspace-popup--minimized {
-  margin: 0.75rem;
-}
 /* Case dialog: the custom workspace fills the popup. Native OK/Cancel stay hidden.
    Default size / drag / resize come from ApplicationWorkspaceDialogSizeController
    (IPopupWindowTemplateSize + IPopupWindowTemplateMoveable) — do not lock width/height here. */

@@ -1,3 +1,17 @@
+## 2026-12-15 — Remove Case dialog window chrome buttons
+
+- **Need**: Officer asked to remove maximize/minimize/restore from the Case dialog for now.
+- **Fix**: Removed `visaCaseWorkspaceWindowChrome.js`, Host script tag, component mount/JSInvokable wiring, and related CSS. Case dialog size defaults unchanged (60vw×90vh).
+- **Officer**: Hard-refresh — Case header is Close (×) only again.
+- **Prevent**: Do not re-add chrome without an officer ask.
+- **Cross-skill**: —
+## 2026-12-15 — Case window chrome via custom component + JS
+
+- **Need**: Maximize/minimize/restore left of Case dialog × were not visible; Case DetailView is a custom Blazor workspace, and XAF overwrites `HeaderContentTemplate`.
+- **Fix**: `OfficerShellCaseWorkspaceComponent` owns `DocumentPreviewPopupWindowState` and mounts `visaCaseWorkspaceWindowChrome.js` into the parent `.dxbl-popup-header` before Close. Size/CSS applied in JS. Dialog size controller only sets default 60×90.
+- **Officer**: Stop F5, rebuild Blazor, hard-refresh, open a case — − / □ appear left of ×.
+- **Prevent**: Do not rely on XAF `HeaderContentTemplate` for Case chrome; keep inject-before-close + MutationObserver remount.
+- **Cross-skill**: preview-slot, responsive-ui
 ## 2026-12-15 — Case dialog maximize / minimize / restore
 
 - **Need**: Application Profile instance detail popup header had only Close (×); officers want the same window chrome as document preview.
