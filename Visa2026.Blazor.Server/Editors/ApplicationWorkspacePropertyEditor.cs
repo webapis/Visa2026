@@ -70,6 +70,8 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         OpenProfileConfigRequested = EventCallback.Factory.Create<Guid>(this, OpenProfileConfigAsync),
         CaseTab = "overview",
         CaseTabChanged = EventCallback.Factory.Create<string>(this, OnCaseTabChanged),
+        CaseWorkspaceLayout = CaseWorkspaceLayoutPreference.Section,
+        CaseWorkspaceLayoutChanged = EventCallback.Factory.Create<string>(this, OnCaseWorkspaceLayoutChanged),
         LinkedRecordTileClicked = EventCallback.Factory.Create<string>(this, OnLinkedRecordTileClicked),
         IssuedHeaderNewRequested = EventCallback.Factory.Create<string>(this, OnIssuedHeaderNewRequested),
         IssuedHeaderOpenRequested = EventCallback.Factory.Create<ApplicationWorkspaceIssuedHeaderOpenRequest>(this, OnIssuedHeaderOpenRequested),
@@ -143,6 +145,8 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
     private async Task LoadAsync(bool showLoading)
     {
         var model = ComponentModel;
+        if (model != null && _application != null)
+            model.CaseWorkspaceLayout = UserCaseWorkspaceLayoutHelper.LoadForCurrentUser(_application);
         if (model == null)
             return;
 
@@ -518,6 +522,15 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
             profileId,
             _application.MainWindow);
 
+        return Task.CompletedTask;
+    }
+
+        private Task OnCaseWorkspaceLayoutChanged(string layout)
+    {
+        var normalized = CaseWorkspaceLayoutPreference.Normalize(layout);
+        if (ComponentModel != null)
+            ComponentModel.CaseWorkspaceLayout = normalized;
+        UserCaseWorkspaceLayoutHelper.PersistForCurrentUser(_application, normalized);
         return Task.CompletedTask;
     }
 

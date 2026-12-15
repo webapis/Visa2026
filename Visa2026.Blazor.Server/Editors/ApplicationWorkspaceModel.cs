@@ -127,6 +127,12 @@ public sealed class ApplicationWorkspaceModel : ComponentModelBase
         set => SetPropertyValue(value);
     }
 
+    public string CaseWorkspaceLayout
+    {
+        get => GetPropertyValue<string>() ?? Visa2026.Module.Services.OfficerShell.CaseWorkspaceLayoutPreference.Section;
+        set => SetPropertyValue(value);
+    }
+
     public string? PeopleLinkedRecordFocusKey
     {
         get => GetPropertyValue<string?>();
@@ -134,6 +140,12 @@ public sealed class ApplicationWorkspaceModel : ComponentModelBase
     }
 
     public EventCallback<string> CaseTabChanged
+    {
+        get => GetPropertyValue<EventCallback<string>>();
+        set => SetPropertyValue(value);
+    }
+
+    public EventCallback<string> CaseWorkspaceLayoutChanged
     {
         get => GetPropertyValue<EventCallback<string>>();
         set => SetPropertyValue(value);

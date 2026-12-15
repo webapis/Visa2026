@@ -150,6 +150,22 @@
                                @onchange="ToggleSpecialFollowUpAsync" />
                         <span>@Msg("ApplicationProfileInstance.SpecialFollowUp")</span>
                     </label>
+                    <div class="cw-head__layout" role="group" aria-label="@Msg("ApplicationProfileInstance.Workspace.LayoutToggleAria")">
+                        <button type="button"
+                                class="cw-head__layout-btn @(IsSectionLayout ? "is-active" : null)"
+                                aria-pressed="@IsSectionLayout"
+                                title="@Msg("ApplicationProfileInstance.Workspace.LayoutSection")"
+                                @onclick="() => SetCaseWorkspaceLayoutAsync(CaseWorkspaceLayoutPreference.Section)">
+                            @Msg("ApplicationProfileInstance.Workspace.LayoutSection")
+                        </button>
+                        <button type="button"
+                                class="cw-head__layout-btn @(!IsSectionLayout ? "is-active" : null)"
+                                aria-pressed="@(!IsSectionLayout)"
+                                title="@Msg("ApplicationProfileInstance.Workspace.LayoutHybrid")"
+                                @onclick="() => SetCaseWorkspaceLayoutAsync(CaseWorkspaceLayoutPreference.Hybrid)">
+                            @Msg("ApplicationProfileInstance.Workspace.LayoutHybrid")
+                        </button>
+                    </div>
                 </div>
             </div>
             @if (!string.IsNullOrWhiteSpace(DeleteCaseErrorMessage))
@@ -173,8 +189,15 @@
                             DiscardRequested="DiscardSummaryFromRibbon"
                             DeleteRequested="DeleteFromRibbonAsync" />
 
-        <div class="cw-layout cw-layout--no-nav @(HasRightCasePanel ? "cw-layout--right-case" : null)">
-            @RenderCaseLevel1Tabs(view)
+        <div class="cw-layout @(IsSectionLayout ? "cw-layout--section cw-layout--no-rail" : "cw-layout--no-nav") @(HasRightCasePanel ? "cw-layout--right-case" : null)">
+            @if (IsSectionLayout)
+            {
+                @RenderSectionNav(view)
+            }
+            else
+            {
+                @RenderCaseLevel1Tabs(view)
+            }
 
             <div class="cw-main @(_tabSwitching ? "cw-main--switching" : null)">
                 @if (_tabSwitching)
@@ -194,7 +217,67 @@
                 }
                 @if (_tabContentReady)
                 {
-                    @if (IsHybridWorkspaceTab(ActiveTab) || IsRightCaseTab(ActiveTab))
+                    @if (IsSectionLayout)
+                    {
+                        @switch (ActiveTab)
+                        {
+                            case "people":
+                                @RenderPeople(view)
+                                break;
+                            case "progress":
+                                <OfficerShellCaseProgressTab @ref="_progressTab"
+                                                             ApplicationProfileInstanceId="Snapshot.ApplicationProfileInstanceId"
+                                                             View="view"
+                                                             StatusMessage="@ProgressStatusMessage"
+                                                             IsStatusError="@ProgressStatusIsError"
+                                                             CorrectionSavedRevision="@ProgressCorrectionRevision"
+                                                             SaveNotesRequested="@SaveProgressNotesRequested"
+                                                             UploadMinistryLetterRequested="@UploadMinistryLetterRequested"
+                                                             AdvanceProgressRequested="OnAdvanceProgressRequested"
+                                                             SaveMigrationSubmissionRequested="@SaveMigrationSubmissionRequested"
+                                                             RevertProgressRequested="@RevertProgressRequested"
+                                                             SaveStepRequested="@SaveStepRequested"
+                                                             StepDraftDirtyChanged="OnProgressStepDraftDirty"
+                                                             ChangeFileRequested="@ChangeFileRequested"
+                                                             ShowRevertToHere="@ShowRevertToHere"
+                                                             PreviewSlotOwnerViewId="@PreviewSlotOwnerViewId" />
+                                break;
+                            case "result":
+                                @RenderSectionIssuedResult(view)
+                                break;
+                            case "documents":
+                                <OfficerShellCaseDocumentsTab ApplicationProfileInstanceId="Snapshot.ApplicationProfileInstanceId"
+                                                             Snapshot="Snapshot"
+                                                             SelectedPersonIds="SelectedDocumentPersonIds"
+                                                             PreviewSlotOwnerViewId="@PreviewSlotOwnerViewId"
+                                                             CatalogReloaded="OnDocumentCopiesCatalogReloaded" />
+                                break;
+                            case "resminamalar":
+                                <OfficerShellCaseResminamalarTab ApplicationProfileInstanceId="Snapshot.ApplicationProfileInstanceId"
+                                                                Snapshot="Snapshot"
+                                                                SelectedPersonIds="SelectedDocumentPersonIds"
+                                                                InitialCatalogSettled="OnResminamalarCatalogSettled" />
+                                break;
+                            case "prompts":
+                                <OfficerShellCaseTemplatePromptsTab ApplicationProfileInstanceId="Snapshot.ApplicationProfileInstanceId" />
+                                break;
+                            case "sla":
+                                @RenderSla(view)
+                                break;
+                            case "organization":
+                                @RenderOrganization(view)
+                                break;
+                            case "seretmezlik":
+                                <OfficerShellCaseSeretmezlikTab ApplicationProfileInstanceId="Snapshot.ApplicationProfileInstanceId"
+                                                               Snapshot="Snapshot"
+                                                               PreviewSlotOwnerViewId="@PreviewSlotOwnerViewId" />
+                                break;
+                            default:
+                                @RenderOverview(view)
+                                break;
+                        }
+                    }
+                    else if (IsHybridWorkspaceTab(ActiveTab) || IsRightCaseTab(ActiveTab))
                     {
                         @RenderHybrid(view)
                     }
@@ -557,6 +640,19 @@
         ("organization", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Organization"), "🏢"),
     ];
 
+    private static (string Key, string Label, string Glyph)[] SectionNavTabs =>
+    [
+        ("overview", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Overview"), "⌂"),
+        ("people", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.PeopleLinks"), "👥"),
+        ("progress", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Progress"), "▤"),
+        ("result", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.ApplicationResult"), "⚑"),
+        ("documents", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Documents"), "📄"),
+        ("resminamalar", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Resminamalar"), "📦"),
+        ("prompts", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.TemplatePrompts"), "✎"),
+        ("sla", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Sla"), "⏱"),
+        ("organization", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Organization"), "🏢"),
+    ];
+
     private static (string Key, string Label)[] FarRightCaseTabs =>
     [
         ("resminamalar", VisaUiMessages.Get("ApplicationProfileInstance.Workspace.Resminamalar")),
@@ -618,6 +714,8 @@
     [Parameter] public int LoadingProgressPercent { get; set; } = -1;
     [Parameter] public int IssuedDetailRevision { get; set; }
     [Parameter] public string ActiveTab { get; set; } = "overview";
+    [Parameter] public string CaseWorkspaceLayout { get; set; } = CaseWorkspaceLayoutPreference.Section;
+    [Parameter] public EventCallback<string> CaseWorkspaceLayoutChanged { get; set; }
     [Parameter] public int SelectedPersonRowIndex { get; set; } = -1;
     [Parameter] public string? PeopleLinkedRecordFocusKey { get; set; }
     [Parameter] public bool CanLinkPerson { get; set; }
@@ -735,6 +833,8 @@
     private bool HasRightCasePanel => IsRightCaseTab(_rightCaseTab);
 
     private string RightCasePanelTitle => SectionLabel(_rightCaseTab);
+
+    private bool IsSectionLayout => CaseWorkspaceLayoutPreference.IsSection(CaseWorkspaceLayout);
 
     private bool IsHybridProgressPane =>
         string.Equals(ActiveTab, "progress", StringComparison.OrdinalIgnoreCase);
@@ -1340,11 +1440,17 @@
         if (!ApplicationWorkspaceCaseSummaryCompletenessGate.BlocksProcessNavigation(Snapshot?.CaseView))
             _blockedSectionLabel = null;
 
-        if (IsRightCaseTab(ActiveTab) && CaseTabChanged.HasDelegate && !_tabSwitching)
+        if (!IsSectionLayout && IsRightCaseTab(ActiveTab) && CaseTabChanged.HasDelegate && !_tabSwitching)
         {
             _rightCaseTab = ActiveTab;
             _resminamalarCatalogPending = string.Equals(ActiveTab, "resminamalar", StringComparison.OrdinalIgnoreCase);
             _ = CaseTabChanged.InvokeAsync("overview");
+        }
+        else if (IsSectionLayout && IsRightCaseTab(_rightCaseTab))
+        {
+            // Section mode uses the left nav for these pages — close hybrid right panel.
+            _rightCaseTab = null;
+            _resminamalarCatalogPending = false;
         }
         else if (ApplicationWorkspaceCaseSummaryCompletenessGate.BlocksTab(Snapshot?.CaseView, ActiveTab)
             && CaseTabChanged.HasDelegate
@@ -3504,6 +3610,179 @@
         </div>
     };
 
+    private async Task SetCaseWorkspaceLayoutAsync(string layout)
+    {
+        var normalized = CaseWorkspaceLayoutPreference.Normalize(layout);
+        if (string.Equals(CaseWorkspaceLayoutPreference.Normalize(CaseWorkspaceLayout), normalized, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        CaseWorkspaceLayout = normalized;
+        if (CaseWorkspaceLayoutChanged.HasDelegate)
+            await CaseWorkspaceLayoutChanged.InvokeAsync(normalized);
+
+        var tab = ActiveTab ?? "overview";
+        if (CaseWorkspaceLayoutPreference.IsSection(normalized))
+        {
+            // Keep current page when it is a section-nav key; close hybrid right panel.
+            _rightCaseTab = null;
+            _resminamalarCatalogPending = false;
+            if (tab is not ("overview" or "people" or "progress" or "result"
+                or "documents" or "resminamalar" or "prompts" or "sla" or "organization" or "seretmezlik"))
+                tab = "overview";
+        }
+
+        if (!string.Equals(ActiveTab, tab, StringComparison.OrdinalIgnoreCase) && CaseTabChanged.HasDelegate)
+            await CaseTabChanged.InvokeAsync(tab);
+    }
+
+    private RenderFragment RenderSectionUtilityTabs(ApplicationWorkspaceCaseView _) => __builder =>
+    {
+        <div class="cw-case-level1 cw-case-level1--section-utils" role="tablist" aria-label="@Msg("ApplicationProfileInstance.Workspace.Documents")">
+            <div class="cw-case-level1__right">
+                @foreach (var tab in FarRightCaseTabs)
+                {
+                    var rightKey = tab.Key;
+                    var rightActive = string.Equals(_rightCaseTab, rightKey, StringComparison.OrdinalIgnoreCase);
+                    <button type="button"
+                            class="cw-hybrid__tab cw-hybrid__tab--right @(rightActive ? "is-active" : null)"
+                            role="tab"
+                            aria-selected="@rightActive"
+                            disabled="@(_tabSwitching || _rightPanelBusy)"
+                            title="@TabBlockedTitle(rightKey)"
+                            @onclick="() => SelectRightCaseTabAsync(rightKey)">
+                        @tab.Label
+                    </button>
+                }
+            </div>
+            <div class="cw-case-level1__bottom">
+                @foreach (var tab in BottomCaseTabs)
+                {
+                    var bottomKey = tab.Key;
+                    var bottomActive = string.Equals(_rightCaseTab, bottomKey, StringComparison.OrdinalIgnoreCase);
+                    <button type="button"
+                            class="cw-hybrid__tab @(bottomActive ? "is-active" : null)"
+                            role="tab"
+                            aria-selected="@bottomActive"
+                            disabled="@_tabSwitching"
+                            title="@TabBlockedTitle(bottomKey)"
+                            @onclick="() => SelectRightCaseTabAsync(bottomKey)">
+                        @tab.Label
+                    </button>
+                }
+            </div>
+        </div>;
+    };
+
+    private RenderFragment RenderSectionNav(ApplicationWorkspaceCaseView view) => __builder =>
+    {
+        var peopleNav = ApplicationWorkspacePeopleLinksCompleteness.Resolve(view);
+        var peopleGaps = ApplicationWorkspacePeopleLinksCompleteness.PeopleWithGaps(view);
+        var overviewNav = ApplicationWorkspaceCaseSummaryCompletenessGate.ResolveOverviewNav(view);
+        var overviewMissing = ApplicationWorkspaceCaseSummaryCompletenessGate.MissingRequiredCount(view);
+        var progressLetterMissing = ApplicationWorkspaceProgressLetterCompleteness.MissingCount(view);
+        var resultTotals = ApplicationWorkspaceIssuedResultOverview.Sum(view.IssuedRecordTiles);
+        <nav class="cw-nav" aria-label="@Msg("ApplicationProfileInstance.Workspace.SectionsAria")">
+            @foreach (var tab in SectionNavTabs)
+            {
+                <button type="button"
+                        class="cw-nav__item @(DisplayedTab == tab.Key ? "is-active" : null)"
+                        disabled="@_tabSwitching"
+                        title="@TabBlockedTitle(tab.Key)"
+                        @onclick="() => SelectTab(tab.Key)">
+                    <span aria-hidden="true">@tab.Glyph</span>
+                    <span>@tab.Label</span>
+                    @if (tab.Key == "overview")
+                    {
+                        @if (overviewNav == ApplicationWorkspaceCaseSummaryCompletenessGate.OverviewNavStatus.Incomplete)
+                        {
+                            <span class="cw-nav__badge cw-nav__badge--missing"
+                                  title="@(overviewMissing == 1 ? "1 required Case summary field is empty" : overviewMissing + " required Case summary fields are empty")"
+                                  aria-label="@(overviewMissing == 1 ? "1 required Case summary field is empty" : overviewMissing + " required Case summary fields are empty")">@overviewMissing</span>
+                        }
+                        else
+                        {
+                            <span class="cw-nav__badge cw-nav__badge--ok"
+                                  title="@Msg("ApplicationProfileInstance.Workspace.CompleteCaseSummary")"
+                                  aria-label="@Msg("ApplicationProfileInstance.Workspace.CompleteCaseSummary")">✓</span>
+                        }
+                    }
+                    else if (tab.Key == "people")
+                    {
+                        @switch (peopleNav)
+                        {
+                            case ApplicationWorkspacePeopleLinksCompleteness.NavStatus.EmptyRoster:
+                                <span class="cw-nav__badge cw-nav__badge--missing"
+                                      title="@Msg("ApplicationProfileInstance.Workspace.NoPeople")"
+                                      aria-label="@Msg("ApplicationProfileInstance.Workspace.NoPeople")"></span>
+                                break;
+                            case ApplicationWorkspacePeopleLinksCompleteness.NavStatus.Incomplete:
+                                <span class="cw-nav__badge cw-nav__badge--missing"
+                                      title="@(peopleGaps == 1 ? "1 person missing required linked records" : peopleGaps + " people missing required linked records")"
+                                      aria-label="@(peopleGaps == 1 ? "1 person missing required linked records" : peopleGaps + " people missing required linked records")">@peopleGaps</span>
+                                break;
+                            default:
+                                <span class="cw-nav__badge cw-nav__badge--ok"
+                                      title="@Msg("ApplicationProfileInstance.Workspace.CompletePeople")"
+                                      aria-label="@Msg("ApplicationProfileInstance.Workspace.CompletePeople")">✓</span>
+                                break;
+                        }
+                    }
+                    else if (tab.Key == "result" && view.IssuedRecordTiles.Count > 0)
+                    {
+                        @if (resultTotals.Missing > 0)
+                        {
+                            <span class="cw-nav__badge cw-nav__badge--missing"
+                                  title="@VisaUiMessages.Format("ApplicationProfileInstance.Workspace.ApplicationResultIssuedMissing", resultTotals.Issued, resultTotals.Missing)"
+                                  aria-label="@VisaUiMessages.Format("ApplicationProfileInstance.Workspace.ApplicationResultIssuedMissing", resultTotals.Issued, resultTotals.Missing)">@resultTotals.Missing</span>
+                        }
+                        else
+                        {
+                            <span class="cw-nav__badge cw-nav__badge--ok"
+                                  title="@Msg("ApplicationProfileInstance.Workspace.CompleteApplicationResult")"
+                                  aria-label="@Msg("ApplicationProfileInstance.Workspace.CompleteApplicationResult")">✓</span>
+                        }
+                    }
+                    else if (tab.Key == "progress" && progressLetterMissing > 0)
+                    {
+                        <span class="cw-nav__badge cw-nav__badge--warn"
+                              title="@(progressLetterMissing == 1 ? "1 approval letter is missing" : progressLetterMissing + " approval letters are missing")"
+                              aria-label="@(progressLetterMissing == 1 ? "1 approval letter is missing" : progressLetterMissing + " approval letters are missing")">@progressLetterMissing</span>
+                    }
+                    else if (tab.Key == "documents" && _documentCopiesNavReady)
+                    {
+                        var documentsNav = _documentCopiesNav;
+                        var documentsMissing = _documentCopiesMissing;
+                        @switch (documentsNav)
+                        {
+                            case ApplicationWorkspaceDocumentCopiesCompleteness.NavStatus.EmptyRoster:
+                                <span class="cw-nav__badge cw-nav__badge--warn"
+                                      title="@Msg("ApplicationProfileInstance.Workspace.NoPeople")"
+                                      aria-label="@Msg("ApplicationProfileInstance.Workspace.NoPeople")"></span>
+                                break;
+                            case ApplicationWorkspaceDocumentCopiesCompleteness.NavStatus.Incomplete:
+                                <span class="cw-nav__badge cw-nav__badge--warn"
+                                      title="@(documentsMissing == 1 ? "1 required document copy is missing" : documentsMissing + " required document copies are missing")"
+                                      aria-label="@(documentsMissing == 1 ? "1 required document copy is missing" : documentsMissing + " required document copies are missing")">@documentsMissing</span>
+                                break;
+                            default:
+                                <span class="cw-nav__badge cw-nav__badge--ok"
+                                      title="@Msg("ApplicationProfileInstance.Workspace.CompleteDocuments")"
+                                      aria-label="@Msg("ApplicationProfileInstance.Workspace.CompleteDocuments")">✓</span>
+                                break;
+                        }
+                    }
+                </button>
+            }
+        </nav>;
+    };
+
+    private static string FormatLinkedCount(int count, int expected) =>
+        expected > 0 ? $"{count}/{expected}" : count.ToString();
+
+    private Task OpenLinkedRecordTile(string tabKey) =>
+        LinkedRecordTileClicked.HasDelegate
+            ? LinkedRecordTileClicked.InvokeAsync(tabKey)
+            : SelectTab("people");
     private RenderFragment RenderCaseLevel1Tabs(ApplicationWorkspaceCaseView _) => __builder =>
     {
         <div class="cw-case-level1" role="tablist" aria-label="@Msg("ApplicationProfileInstance.Workspace.Overview")">
@@ -3590,6 +3869,40 @@
         }
     };
 
+    private RenderFragment RenderSectionIssuedResult(ApplicationWorkspaceCaseView view) => __builder =>
+    {
+        EnsureHybridIssuedKey(view);
+        <div class="cw-hybrid cw-hybrid--section-result">
+            <div class="cw-hybrid__level2" role="tablist" aria-label="@Msg("ApplicationProfileInstance.Workspace.ApplicationResult")">
+                @foreach (var tile in view.IssuedRecordTiles)
+                {
+                    var issuedKey = tile.Key;
+                    var issuedActive = string.Equals(issuedKey, _selectedIssuedKey, StringComparison.OrdinalIgnoreCase);
+                    <button type="button"
+                            class="cw-hybrid__tab cw-hybrid__tab--sub @(issuedActive ? "is-active" : null)"
+                            role="tab"
+                            aria-selected="@issuedActive"
+                            disabled="@_tabSwitching"
+                            @onclick="() => SelectHybridIssuedAsync(issuedKey)">
+                        <span>@ApplicationProfileLocalization.IssuedRecordLabel(tile.Label)</span>
+                        <span class="cw-hybrid__tab-count">@HybridIssuedTabCount(tile)</span>
+                    </button>
+                }
+            </div>
+            @if (view.IssuedRecordTiles.Count == 0)
+            {
+                <div class="cw-overview">
+                    <section class="cw-card">
+                        <p class="cw-summary-empty">@Msg("ApplicationProfileInstance.Workspace.ApplicationResultEmpty")</p>
+                    </section>
+                </div>
+            }
+            else
+            {
+                @RenderHybridIssued(view)
+            }
+        </div>;
+    };
     private RenderFragment RenderHybrid(ApplicationWorkspaceCaseView view) => __builder =>
     {
         <div class="cw-hybrid">
@@ -3794,7 +4107,14 @@
                                 <div class="cw-summary-grid">
                                     @foreach (var field in mainTiles)
                                     {
-                                        @RenderSummaryTilePlain(field)
+                                        @if (IsSectionLayout)
+                                        {
+                                            @RenderSummaryTile(field)
+                                        }
+                                        else
+                                        {
+                                            @RenderSummaryTilePlain(field)
+                                        }
                                     }
                                 </div>
                             </div>
@@ -3805,7 +4125,14 @@
                                 <div class="cw-summary-grid cw-summary-grid--stack">
                                     @foreach (var field in identityTiles)
                                     {
-                                        @RenderSummaryTilePlain(field)
+                                        @if (IsSectionLayout)
+                                        {
+                                            @RenderSummaryTile(field)
+                                        }
+                                        else
+                                        {
+                                            @RenderSummaryTilePlain(field)
+                                        }
                                     }
                                 </div>
                             </aside>
@@ -3813,6 +4140,92 @@
                     </div>
                 }
             </section>
+            @if (IsSectionLayout)
+            {
+                <section class="cw-card">
+                    <h2 class="cw-card__title">@Msg("ApplicationProfileInstance.Workspace.ProgressTitle")</h2>
+                    <div class="cw-prog-stepper">
+                    @for (var i = 0; i < view.ProgressSteps.Count; i++)
+                    {
+                        var step = view.ProgressSteps[i];
+                        var currentIdx = view.ProgressSteps.ToList().FindIndex(s => s.State == "current");
+                        var badge = !string.IsNullOrWhiteSpace(step.CurrentStateLabel)
+                            ? ApplicationProfileLocalization.ProgressStepLabel(step.CurrentStateLabel)
+                            : step.State == "done" && !string.Equals(step.Key, "office", StringComparison.OrdinalIgnoreCase)
+                                ? Msg("ApplicationProfileInstance.Workspace.Completed")
+                                : step.State == "current" ? Msg("ApplicationProfileInstance.Workspace.InProgress")
+                                : step.State == "pending" ? Msg("ApplicationProfileInstance.Workspace.Pending")
+                                : string.Empty;
+                        var badgeCls = step.OutcomeKind switch
+                        {
+                            "issued" => "issued",
+                            "rejected" => "rejected",
+                            "cancelled" => "cancelled",
+                            "current" => "active",
+                            "pending" => "muted",
+                            _ => "ok",
+                        };
+                        var lineCls = i < view.ProgressSteps.Count - 1
+                            ? i < currentIdx ? "done" : i == currentIdx ? "current" : "pending"
+                            : null;
+                        var dotGlyph = step.OutcomeKind switch
+                        {
+                            "rejected" => "✕",
+                            "cancelled" => "–",
+                            "issued" or "ok" => "✓",
+                            _ => step.State == "done" ? "✓" : (i + 1).ToString(),
+                        };
+                        <div class="cw-prog-step cw-prog-step--@step.State cw-prog-step--tone-@step.OutcomeKind">
+                            <div class="cw-prog-step__track">
+                                <span class="cw-prog-step__dot">@dotGlyph</span>
+                                @if (lineCls != null)
+                                {
+                                    <span class="cw-prog-step__line cw-prog-step__line--@lineCls"></span>
+                                }
+                            </div>
+                            <div class="cw-prog-step__body">
+                                <strong>@ApplicationProfileLocalization.ProgressStepLabel(step.Label)</strong>
+                                @if (!string.IsNullOrWhiteSpace(badge))
+                                {
+                                    <span class="cw-prog-step__badge cw-prog-step__badge--@badgeCls">@badge</span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(step.Date))
+                                {
+                                    <span class="cw-prog-step__date">@step.Date</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                    </div>
+                </section>
+                <section class="cw-card">
+                    <h2 class="cw-card__title">@Msg("ApplicationProfileInstance.Workspace.LinkedRecords")</h2>
+                    @if (view.Chrome.ResolvedLinksLocked)
+                    {
+                        <p class="cw-linked-lock">🔒 @Msg("ApplicationProfileInstance.Workspace.LinksLockedProcess")</p>
+                    }
+                    @if (view.LinkedRecordTiles.Count == 0)
+                    {
+                        <p class="cw-linked-empty">@Msg("ApplicationProfileInstance.Workspace.NoLinkedRecords")</p>
+                    }
+                    else
+                    {
+                        <div class="cw-link-row">
+                            @foreach (var tile in view.LinkedRecordTiles)
+                            {
+                                <button type="button"
+                                        class="cw-link-tile cw-link-tile--@tile.Tone @(ApplicationWorkspacePeopleLinksCompleteness.IsCountShort(tile.Count, tile.ExpectedCount, view.Chrome.ResolvedLinksLocked) ? "is-empty" : null)"
+                                        @onclick="() => OpenLinkedRecordTile(tile.TabKey)">
+                                    <span class="cw-link-tile__icon">@tile.Glyph</span>
+                                    <span class="cw-link-tile__label">@ApplicationProfileLocalization.LinkedRecordLabel(tile.Label)</span>
+                                    <strong class="cw-link-tile__count">@FormatLinkedCount(tile.Count, tile.ExpectedCount)</strong>
+                                    <span class="cw-link-tile__chev">›</span>
+                                </button>
+                            }
+                        </div>
+                    }
+                </section>
+            }
         </div>;
     };
 
@@ -5124,10 +5537,15 @@
     {
         if (string.IsNullOrWhiteSpace(key) || _tabSwitching || _summarySaving)
             return;
-        if (IsRightCaseTab(key))
+        if (!IsSectionLayout && IsRightCaseTab(key))
         {
             await SelectRightCaseTabAsync(key);
             return;
+        }
+        if (IsSectionLayout && IsRightCaseTab(_rightCaseTab))
+        {
+            _rightCaseTab = null;
+            _resminamalarCatalogPending = false;
         }
         if (ApplicationWorkspaceCaseSummaryCompletenessGate.BlocksTab(Snapshot?.CaseView, key))
         {

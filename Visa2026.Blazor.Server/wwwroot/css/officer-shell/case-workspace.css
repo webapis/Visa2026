@@ -124,6 +124,67 @@ button.cw-person:focus-visible {
 .cw-layout--no-rail {
   grid-template-columns: 300px minmax(0, 1fr);
 }
+/* Section layout: left case section nav + main (staging Overview style) */
+.cw-layout.cw-layout--section {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-rows: auto;
+  gap: 14px;
+  align-items: start;
+}
+.cw-layout.cw-layout--section.cw-layout--right-case {
+  grid-template-columns: 300px minmax(0, 1fr) var(--cw-case-right-width, 560px);
+}
+.cw-layout.cw-layout--section > .cw-nav {
+  grid-column: 1;
+  grid-row: 1;
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  max-height: calc(100dvh - 8rem);
+  overflow: auto;
+}
+.cw-layout.cw-layout--section > .cw-main {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+.cw-layout.cw-layout--section.cw-layout--right-case > .cw-case-right {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: start;
+  position: sticky;
+  top: 12px;
+  height: calc(100dvh - 11rem);
+  min-height: calc(100dvh - 11rem);
+  max-height: calc(100dvh - 11rem);
+  min-width: 0;
+}
+.cw-head__layout {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 8px;
+  padding: 2px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--os-border, #334155) 55%, transparent);
+}
+.cw-head__layout-btn {
+  border: 0;
+  background: transparent;
+  color: var(--os-muted, #94a3b8);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.cw-head__layout-btn.is-active {
+  background: color-mix(in srgb, var(--os-accent, #7c3aed) 28%, transparent);
+  color: var(--os-text, #f8fafc);
+}
+.cw-head__layout-btn:hover:not(.is-active) {
+  color: var(--os-text, #e2e8f0);
+}
 .cw-layout--no-nav {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -422,6 +483,20 @@ button.cw-person:focus-visible {
 
 @media (max-width: 1100px) {
   .cw-layout { grid-template-columns: 1fr; }
+  .cw-layout.cw-layout--section {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  .cw-layout.cw-layout--section.cw-layout--right-case {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  .cw-layout.cw-layout--section.cw-layout--right-case > .cw-case-right {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    position: static;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
   .cw-layout--no-nav.cw-layout--right-case {
     grid-template-columns: minmax(0, 1fr);
   }

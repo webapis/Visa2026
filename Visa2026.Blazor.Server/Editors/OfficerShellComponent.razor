@@ -78,6 +78,8 @@
                                                                 LoadingMessage="@WorkspaceLoadingMessage"
                                                                 LoadingProgressPercent="@WorkspaceLoadingProgressPercent"
                                                                 ActiveTab="@CaseTab"
+                                                                CaseWorkspaceLayout="@CaseWorkspaceLayout"
+                                                                CaseWorkspaceLayoutChanged="@CaseWorkspaceLayoutChanged"
                                                                 SelectedPersonRowIndex="@SelectedPersonRowIndex"
                                                                 PeopleLinkedRecordFocusKey="@PeopleLinkedRecordFocusKey"
                                                                 CanLinkPerson="@CanLinkPerson"
@@ -191,6 +193,8 @@
     [Parameter] public int TemplatesPageSize { get; set; } = 25;
     [Parameter] public bool TemplatesDetailOpen { get; set; }
     [Parameter] public string CaseTab { get; set; } = "overview";
+    [Parameter] public string CaseWorkspaceLayout { get; set; } = Visa2026.Module.Services.OfficerShell.CaseWorkspaceLayoutPreference.Section;
+    [Parameter] public EventCallback<string> CaseWorkspaceLayoutChanged { get; set; }
     [Parameter] public int SelectedPersonRowIndex { get; set; } = -1;
     [Parameter] public string? PeopleLinkedRecordFocusKey { get; set; }
     [Parameter] public bool CanLinkPerson { get; set; }

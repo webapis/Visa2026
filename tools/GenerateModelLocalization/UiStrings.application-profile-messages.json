@@ -1737,6 +1737,24 @@
     "tk-TM": " ({0} ýetmezçilik)",
     "ru-RU": " (не хватает {0})"
   },
+  "ApplicationProfileInstance.Workspace.LayoutSection": {
+    "en-US": "Section layout",
+    "tr-TR": "Bölüm düzeni",
+    "tk-TM": "Bölüm görnüşi",
+    "ru-RU": "Разделы"
+  },
+  "ApplicationProfileInstance.Workspace.LayoutHybrid": {
+    "en-US": "Combined layout",
+    "tr-TR": "Birleşik düzen",
+    "tk-TM": "Birleşdirilen görnüş",
+    "ru-RU": "Совмещённый вид"
+  },
+  "ApplicationProfileInstance.Workspace.LayoutToggleAria": {
+    "en-US": "Case workspace layout",
+    "tr-TR": "Dava çalışma alanı düzeni",
+    "tk-TM": "Ýüztutma meýdançasynyň görnüşi",
+    "ru-RU": "Макет рабочего места дела"
+  },
   "ApplicationProfileInstance.Workspace.Overview": {
     "en-US": "Overview",
     "tr-TR": "Özet",

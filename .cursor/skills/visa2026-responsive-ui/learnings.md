@@ -20,6 +20,15 @@
 
 ## Entries
 
+### 2026-12-15 — Section layout restores 300px case nav beside main
+
+- **Symptom**: Hybrid-only used `cw-layout--no-nav`; officers wanting staging Overview need left case section nav again without dropping the hybrid option.
+- **Try**: Dual preference; Section uses `cw-layout--section` (300px nav + main, optional right panel).
+- **Test**: Isolated Blazor build; switch toggle in case header.
+- **Root cause**: Nav was removed 2026-11-10 for hybrid; preference restores it as an alternate mode.
+- **Fix**: CSS `.cw-layout--section` grid + sticky right panel; header layout toggle chrome.
+- **Prevent**: Do not force `--no-nav` when Section preference is active.
+- **Cross-skill**: application-profile
 ### 2026-12-15 — Shared app-list spacing for issued Case tabs
 
 - **Symptom**: Invitation / Work permit / Rejection / Issued visa tables had almost no column gap; headers and cells ran together; row height was tight; record strips cramped; action icons hugged PERSON.

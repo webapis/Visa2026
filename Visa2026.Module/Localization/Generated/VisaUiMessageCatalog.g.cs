@@ -6557,6 +6557,27 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Möhleti geçen",
             ["ru-RU"] = "Просрочено",
         },
+        ["ApplicationProfileInstance.Workspace.LayoutSection"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Section layout",
+            ["tr-TR"] = "Bölüm düzeni",
+            ["tk-TM"] = "Bölüm görnüşi",
+            ["ru-RU"] = "Разделы",
+        },
+        ["ApplicationProfileInstance.Workspace.LayoutHybrid"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Combined layout",
+            ["tr-TR"] = "Birleşik düzen",
+            ["tk-TM"] = "Birleşdirilen görnüş",
+            ["ru-RU"] = "Совмещённый вид",
+        },
+        ["ApplicationProfileInstance.Workspace.LayoutToggleAria"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Case workspace layout",
+            ["tr-TR"] = "Dava çalışma alanı düzeni",
+            ["tk-TM"] = "Ýüztutma meýdançasynyň görnüşi",
+            ["ru-RU"] = "Макет рабочего места дела",
+        },
         ["ApplicationProfileInstance.Workspace.Overview"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Overview",

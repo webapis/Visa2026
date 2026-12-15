@@ -53,6 +53,7 @@ namespace Visa2026.Module.DatabaseUpdate
             var visaOfficeRole = CreateVisaOfficeRole();
             EnsurePreferredCultureSelfWritePermission(defaultRole);
             ApplicationUserThemePreferencePermissions.EnsureSelfWrite(defaultRole);
+            ApplicationUserCaseWorkspaceLayoutPermissions.EnsureSelfWrite(defaultRole);
 
             ObjectSpace.CommitChanges();
 
@@ -1162,6 +1163,7 @@ IF @sql IS NOT NULL AND LEN(@sql) > 0
                 defaultRole.AddMemberPermissionFromLambda<ApplicationUser>(SecurityOperations.Write, "StoredPassword", cm => cm.ID == (Guid)CurrentUserIdOperator.CurrentUserId(), SecurityPermissionState.Allow);
                 defaultRole.AddMemberPermissionFromLambda<ApplicationUser>(SecurityOperations.Write, "PreferredCulture", cm => cm.ID == (Guid)CurrentUserIdOperator.CurrentUserId(), SecurityPermissionState.Allow);
                 ApplicationUserThemePreferencePermissions.EnsureSelfWrite(defaultRole);
+            ApplicationUserCaseWorkspaceLayoutPermissions.EnsureSelfWrite(defaultRole);
                 defaultRole.AddTypePermissionsRecursively<PermissionPolicyRole>(SecurityOperations.Read, SecurityPermissionState.Deny);
                 defaultRole.AddObjectPermission<ModelDifference>(SecurityOperations.ReadWriteAccess, "UserId = ToStr(CurrentUserId())", SecurityPermissionState.Allow);
                 defaultRole.AddObjectPermission<ModelDifferenceAspect>(SecurityOperations.ReadWriteAccess, "Owner.UserId = ToStr(CurrentUserId())", SecurityPermissionState.Allow);

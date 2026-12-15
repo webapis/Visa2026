@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using DevExpress.ExpressApp;
@@ -37,6 +37,11 @@ namespace Visa2026.Module.BusinessObjects
         [Browsable(false)]
         [MaxLength(16)]
         public virtual string PreferredSizeMode { get; set; }
+
+        /// <summary>Case workspace layout: Section (left nav pages) or Hybrid (combined tabs). Null/empty means Section.</summary>
+        [Browsable(false)]
+        [MaxLength(16)]
+        public virtual string PreferredCaseWorkspaceLayout { get; set; }
 
         /// <summary>Officer's own address: Reply-To and Bcc copy when document copies are emailed from the shared SMTP account.</summary>
         [MaxLength(320)]

@@ -1,3 +1,34 @@
+## 2026-12-15 — Section Application result uses Combined issued UI
+
+- **Need**: Section layout Application result must look like Combined (per-type Invitation/WP/Rejection/Visa tabs + header/people), not the coverage overview board.
+- **Fix**: `case "result"` → `RenderSectionIssuedResult` (issued sub-tabs + `RenderHybridIssued`). Overview board (`RenderApplicationResult`) unused on that page.
+- **Officer**: Section layout → Application result — same issued tabs/detail as Combined.
+- **Prevent**: Do not wire Section result to `RenderApplicationResult` without an officer ask.
+- **Cross-skill**: —
+## 2026-12-15 — Section nav sat in center (CSS missing)
+
+- **Symptom**: Section layout put Forms/Templates on the left and Overview/People as a center list; not like staging left rail.
+- **Cause**: `.cw-layout--section` CSS never landed; `--no-rail` 2-col grid placed utility tabs in col1 and `cw-nav` in col2. SelectTab also routed documents/etc to the hybrid right panel.
+- **Fix**: Added section grid CSS (nav col1, main col2); full left `SectionNavTabs` including Documents/Resminamalar/SLA/Organization; section SelectTab keeps those as main pages; removed utility-tabs strip from section mode.
+- **Officer**: Hard-refresh (CSS versioned). Section layout — left case nav like staging; Overview content on the right.
+- **Prevent**: Do not ship section mode without verifying `.cw-layout--section` in case-workspace.css.
+- **Cross-skill**: responsive-ui
+## 2026-12-15 — PreferredCaseWorkspaceLayout missing blocked login
+
+- **Symptom**: Login page showed `Login failed for ''` after adding layout preference; log had `column p.PreferredCaseWorkspaceLayout does not exist`.
+- **Cause**: ModuleUpdater did not run on an already-current DB; EF still selected the new column on Authenticate.
+- **Fix**: Added column on local `visa2026` via psql; wired `ApplicationUserCaseWorkspaceLayoutSchemaSql.ApplyIfMissing` into `Startup.cs` host heals (both paths).
+- **Officer**: Retry Admin login — should succeed. Restart F5 picks up Startup heal for other DBs.
+- **Prevent**: Any new `ApplicationUser` column needs Startup `ApplyIfMissing` (not only ModuleUpdater) or login breaks when ModuleInfo is already current.
+- **Cross-skill**: —
+## 2026-12-15 — Case workspace Section vs Hybrid layout preference
+
+- **Need**: Officers on staging liked left section nav Overview; others prefer current hybrid Case tabs. Preference should stick per user.
+- **Fix**: `ApplicationUser.PreferredCaseWorkspaceLayout` (`Section` default / `Hybrid`). Case header toggle. Section restores `cw-nav` + per-page Overview/People/Progress/Result (Overview colored tiles + progress stepper + linked tiles); Hybrid keeps level-1 + `RenderHybrid`. Documents/Resminamalar/SLA/Organization stay on the right panel in both modes. Persist via `UserCaseWorkspaceLayoutHelper`.
+- **Officer**: Open an instance — Section layout by default. Use header **Section layout** / **Combined layout**. Refresh — choice sticks for that user.
+- **Prevent**: Do not remove hybrid path; do not put Documents back on left nav without an officer ask. Null preference must remain Section.
+- **Verify**: Isolated Module + Blazor build (session cwlayoutef24d2).
+- **Cross-skill**: responsive-ui
 ## 2026-12-15 — Application result lists compact left
 
 - **Need**: Issued work permit / items / invitation / rejection / visa lists stretched full width.

@@ -101,6 +101,8 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         BackToTemplateCatalogRequested = EventCallback.Factory.Create(this, BackToTemplateCatalogAsync),
         ConfigureTemplateRequested = EventCallback.Factory.Create<Guid>(this, ConfigureTemplateAsync),
         CaseTabChanged = EventCallback.Factory.Create<string>(this, OnCaseTabChanged),
+        CaseWorkspaceLayout = CaseWorkspaceLayoutPreference.Section,
+        CaseWorkspaceLayoutChanged = EventCallback.Factory.Create<string>(this, OnCaseWorkspaceLayoutChanged),
         LinkedRecordTileClicked = EventCallback.Factory.Create<string>(this, OnLinkedRecordTileClicked),
         IssuedHeaderNewRequested = EventCallback.Factory.Create<string>(this, OnIssuedHeaderNewRequested),
         IssuedHeaderOpenRequested = EventCallback.Factory.Create<ApplicationWorkspaceIssuedHeaderOpenRequest>(this, OnIssuedHeaderOpenRequested),
@@ -167,6 +169,8 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
 
     private async Task LoadAsync()
     {
+        if (ComponentModel != null && _application != null)
+            ComponentModel.CaseWorkspaceLayout = UserCaseWorkspaceLayoutHelper.LoadForCurrentUser(_application);
         var model = ComponentModel;
         if (model == null || _application == null)
             return;
@@ -335,6 +339,15 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         model.LastLinkedPersonId = Guid.Empty;
         model.ShowProgressRevertToHere = false;
         await LoadWorkspaceAsync(model, applicationId, showLoading: !IsCaseOnScreen(model, applicationId));
+    }
+
+    private Task OnCaseWorkspaceLayoutChanged(string layout)
+    {
+        var normalized = CaseWorkspaceLayoutPreference.Normalize(layout);
+        if (ComponentModel != null)
+            ComponentModel.CaseWorkspaceLayout = normalized;
+        UserCaseWorkspaceLayoutHelper.PersistForCurrentUser(_application, normalized);
+        return Task.CompletedTask;
     }
 
     private Task OnCaseTabChanged(string tab)

@@ -13,6 +13,8 @@
                                         LoadingProgressPercent="@LoadingProgressPercent"
                                         IssuedDetailRevision="@IssuedDetailRevision"
                                         ActiveTab="@CaseTab"
+                                        CaseWorkspaceLayout="@CaseWorkspaceLayout"
+                                        CaseWorkspaceLayoutChanged="@CaseWorkspaceLayoutChanged"
                                         SelectedPersonRowIndex="@SelectedPersonRowIndex"
                                         PeopleLinkedRecordFocusKey="@PeopleLinkedRecordFocusKey"
                                         CanLinkPerson="@CanLinkPerson"
@@ -108,6 +110,8 @@
     [Parameter] public EventCallback<int> SelectPersonRowRequested { get; set; }
     [Parameter] public EventCallback<Guid> NewApplicationFromProfileRequested { get; set; }
     [Parameter] public EventCallback<Guid> OpenProfileConfigRequested { get; set; }
+    [Parameter] public string CaseWorkspaceLayout { get; set; } = Visa2026.Module.Services.OfficerShell.CaseWorkspaceLayoutPreference.Section;
+    [Parameter] public EventCallback<string> CaseWorkspaceLayoutChanged { get; set; }
     [Parameter] public EventCallback<string> CaseTabChanged { get; set; }
     [Parameter] public EventCallback<string> LinkedRecordTileClicked { get; set; }
     [Parameter] public EventCallback<string> IssuedHeaderNewRequested { get; set; }
