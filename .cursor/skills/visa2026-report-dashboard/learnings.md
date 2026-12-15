@@ -2890,3 +2890,9 @@ but not executed (repo is Postgres-only at runtime). Not yet confirmed in a runn
 - **Officer**: People under cancellation review still appear on aktiv until the cancel case is issued.
 - **Prevent**: Do not use link-enough for cancel/check-out on dashboard SQL; align with PROCESS_ISSUED. Do not weaken Change@CO on invitation ready without a change-profile Issued step.
 - **Verify**: Prod recreate aktiv + work_permit(+_active); three named visas present; aktiv emp ~265 with days>0.
+
+### 2026-05-15 — Ready drops change source only after result invitation
+- **Rule**: Source invitation linked on `change_invitation` stays on hazır kullanılabilecek davetiye until a **new result invitation** exists on that case (`Invitations.ApplicationProfileInstanceID` = change instance — Ýüztutmanyň netijesi → Çakylyk). Cancelled change with no result → source stays. Only that source (incl. same-number duplicates) leaves ready.
+- **Fix**: Change branch of ready/expired/valid_until NOT EXISTS uses EXISTS result `Invitations` on the change API — not PROCESS_STARTED. Cancellation still PROCESS_ISSUED.
+- **Prevent**: Do not treat CO/PROCESS_STARTED alone as closing the source for ready. Keep `IssuedDocumentLifecycle.IsChanged` at PROCESS_STARTED for stamps/dropdown.
+- **Verify**: Prod recreate; Baglan CO338467 off ready when result ASGH340045 exists on 11/-2225.

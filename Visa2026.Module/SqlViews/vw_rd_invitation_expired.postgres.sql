@@ -285,8 +285,11 @@ WHERE COALESCE(ii."GCRecord", 0) = 0
             (ap."ActionFamily" = 1
              AND BTRIM(COALESCE(api."LatestPrimaryStateCode", '')) = 'PROCESS_ISSUED')
             OR (ap."ActionFamily" = 4
-                AND BTRIM(COALESCE(api."LatestPrimaryStateCode", '')) IN (
-                    'PROCESS_STARTED', 'PROCESS_ISSUED'))
+                AND EXISTS (
+                    SELECT 1
+                    FROM "Invitations" inv_result
+                    WHERE inv_result."ApplicationProfileInstanceID" = api."ID"
+                      AND COALESCE(inv_result."GCRecord", 0) = 0))
         ))
   AND ii."PersonID" IS NOT NULL
   AND inv."ExpirationDate" IS NOT NULL

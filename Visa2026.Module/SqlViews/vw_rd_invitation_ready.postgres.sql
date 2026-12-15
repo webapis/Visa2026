@@ -1,6 +1,6 @@
 -- Report Dashboard: Active Invitation (P)/(V) — PostgreSQL.
 -- Population: issued invitation lines that are unused, not yet expired,
--- not cancelled (PROCESS_ISSUED) or changed (Change family at PROCESS_STARTED/ISSUED),
+-- not cancelled (PROCESS_ISSUED) or changed (Change family after a result invitation exists),
 -- including duplicate invitation lines for the same person + invitation number,
 -- and linked to an Application Profile Instance.
 -- One row per person on the invitation.
@@ -287,8 +287,11 @@ WHERE COALESCE(ii."GCRecord", 0) = 0
             (ap."ActionFamily" = 1
              AND BTRIM(COALESCE(api."LatestPrimaryStateCode", '')) = 'PROCESS_ISSUED')
             OR (ap."ActionFamily" = 4
-                AND BTRIM(COALESCE(api."LatestPrimaryStateCode", '')) IN (
-                    'PROCESS_STARTED', 'PROCESS_ISSUED'))
+                AND EXISTS (
+                    SELECT 1
+                    FROM "Invitations" inv_result
+                    WHERE inv_result."ApplicationProfileInstanceID" = api."ID"
+                      AND COALESCE(inv_result."GCRecord", 0) = 0))
         ))
   AND ii."PersonID" IS NOT NULL
   AND inv."ExpirationDate" IS NOT NULL
