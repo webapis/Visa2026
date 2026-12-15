@@ -5007,6 +5007,19 @@ body:has(.officer-case-workspace) .dxbl-modal:has(.officer-work-permit-header-po
   cursor: pointer;
 }
 
+/* Case dialog: large viewport size, flush left (room for preview on the right). */
+.dxbl-modal:has(.officer-case-workspace) {
+  justify-content: flex-start !important;
+}
+.dxbl-popup.xafPopup:has(.officer-case-workspace) {
+  width: 70vw !important;
+  max-width: 70vw !important;
+  height: 95vh !important;
+  max-height: 100vh !important;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
+
 /* Case dialog: the custom workspace fills the popup. Native OK/Cancel stay hidden. */
 .dxbl-popup.xafPopup:has(.officer-case-workspace) .dxbl-popup-footer {
   display: none;

@@ -45,9 +45,9 @@ public sealed class ApplicationWorkspaceDialogSizeController : WindowController
         if (Window.Template is not IPopupWindowTemplateSize size)
             return;
 
-        size.MaxWidth = "100vw";
-        size.Width = "96vw";
+        size.MaxWidth = "70vw";
+        size.Width = "70vw";
         size.MaxHeight = "100vh";
-        size.Height = "92vh";
+        size.Height = "95vh";
     }
 }
