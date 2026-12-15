@@ -205,6 +205,104 @@ public class ApplicationWorkspaceIssuedResultOverviewTests
     }
 
     [Fact]
+    public void RequiredResultRoster_removes_rejected_people_but_rejection_coverage_keeps_them()
+    {
+        var invited = new Person { ID = Guid.NewGuid() };
+        var rejected = new Person { ID = Guid.NewGuid() };
+        var application = new ApplicationProfileInstance
+        {
+            People = new ObservableCollection<Person> { invited, rejected },
+            Invitations = new ObservableCollection<Invitation>
+            {
+                new()
+                {
+                    InvitationItems = new ObservableCollection<InvitationItem>
+                    {
+                        new() { Person = invited },
+                    },
+                },
+            },
+            Rejections = new ObservableCollection<Rejection>
+            {
+                new()
+                {
+                    RejectionItems = new ObservableCollection<RejectionItem>
+                    {
+                        new() { Person = rejected },
+                    },
+                },
+            },
+        };
+
+        var required = ApplicationWorkspaceIssuedResultOverview.RequiredResultRosterPersonIds(application, null);
+        Assert.Single(required);
+        Assert.Contains(invited.ID, required);
+        Assert.DoesNotContain(rejected.ID, required);
+
+        Assert.Equal(1, ApplicationWorkspaceIssuedResultOverview.CountCoveredPeople(
+            ApplicationWorkspaceIssuedRecordsCatalog.Invitation, application, null, 2));
+        Assert.Equal(1, ApplicationWorkspaceIssuedResultOverview.CountCoveredPeople(
+            ApplicationWorkspaceIssuedRecordsCatalog.Rejection, application, null, 1));
+        Assert.Equal(1, ApplicationWorkspaceIssuedResultOverview.ExpectedFor(false, required.Count));
+    }
+
+    [Fact]
+    public void RequiredResultRoster_excludes_rejected_from_visa_work_permit_and_border_zone_coverage()
+    {
+        var kept = new Person { ID = Guid.NewGuid() };
+        var rejected = new Person { ID = Guid.NewGuid() };
+        var application = new ApplicationProfileInstance
+        {
+            People = new ObservableCollection<Person> { kept, rejected },
+            WorkPermits = new ObservableCollection<WorkPermit>
+            {
+                new()
+                {
+                    WorkPermitItems = new ObservableCollection<WorkPermitItem>
+                    {
+                        new() { Person = kept },
+                        new() { Person = rejected },
+                    },
+                },
+            },
+            IssuedVisas = new ObservableCollection<Visa>
+            {
+                new() { Passport = new Passport { Person = kept } },
+                new() { Passport = new Passport { Person = rejected } },
+            },
+            BorderZones = new ObservableCollection<BorderZone>
+            {
+                new()
+                {
+                    BorderZoneItems = new ObservableCollection<BorderZoneItem>
+                    {
+                        new() { Person = kept },
+                        new() { Person = rejected },
+                    },
+                },
+            },
+            Rejections = new ObservableCollection<Rejection>
+            {
+                new()
+                {
+                    RejectionItems = new ObservableCollection<RejectionItem>
+                    {
+                        new() { Person = rejected },
+                    },
+                },
+            },
+        };
+
+        Assert.Equal(1, ApplicationWorkspaceIssuedResultOverview.CountCoveredPeople(
+            ApplicationWorkspaceIssuedRecordsCatalog.WorkPermit, application, null, 2));
+        Assert.Equal(1, ApplicationWorkspaceIssuedResultOverview.CountCoveredPeople(
+            ApplicationWorkspaceIssuedRecordsCatalog.IssuedVisa, application, null, 2));
+        Assert.Equal(1, ApplicationWorkspaceIssuedResultOverview.CountCoveredPeople(
+            ApplicationWorkspaceIssuedRecordsCatalog.BorderZone, application, null, 2));
+        Assert.Equal(1, ApplicationWorkspaceIssuedResultOverview.RequiredResultRosterPersonIds(application, null).Count);
+    }
+
+    [Fact]
     public void CountCoveredPeople_ignores_issued_docs_for_excluded_people()
     {
         var active = new Person { ID = Guid.NewGuid() };

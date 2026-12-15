@@ -10,7 +10,10 @@ namespace Visa2026.Module.Services.ApplicationWorkspace;
 /// hand-in routes) that paints the row green.
 /// Otherwise: Direct routes that end at hand-in score the two steps alone.
 /// Routes that continue to the CO / AS step use Phase 1 (max 40) then Phase 2 coverage (max 60).
-/// Rejection chips are excluded from Phase 2. Empty roster (0/0) earns no Phase 2 points.
+/// Phase 2 scores only the produce-flag chips the green gate requires (invitation apps omit
+/// visa). Rejection chips stay out of Phase 2. On every profile, people already on a Rejection
+/// are omitted from all required produce chips (invitation / visa / work permit / border zone /
+/// location …) when chips are built. Empty roster (0/0) earns no Phase 2.
 /// </summary>
 public static class ApplicationProfileInstanceCompletionPercentage
 {
@@ -44,7 +47,8 @@ public static class ApplicationProfileInstanceCompletionPercentage
         return Calculate(
             application.ListViewProgressSteps,
             application.ListViewResultCoverageChips,
-            HasPassedAsGate(application));
+            HasPassedAsGate(application),
+            ApplicationWorkspaceViaMinistryIssuanceGreenGate.RequiredChipKeys(application));
     }
 
     /// <summary>
@@ -82,7 +86,8 @@ public static class ApplicationProfileInstanceCompletionPercentage
     public static int Calculate(
         IReadOnlyList<ApplicationWorkspaceListProgressSteps.Step>? steps,
         IReadOnlyList<ApplicationWorkspaceIssuedResultListCoverage.Chip>? chips,
-        bool asGatePassed)
+        bool asGatePassed,
+        IReadOnlyList<string>? requiredChipKeys = null)
     {
         // Direct hand-in is the last step: no CO node and no issued-document result.
         if (EndsAtHandIn(steps))
@@ -94,7 +99,7 @@ public static class ApplicationProfileInstanceCompletionPercentage
         if (!asGatePassed)
             return Math.Clamp(phase1, 0, Phase1Weight);
 
-        var phase2 = CalculatePhase2Points(chips);
+        var phase2 = CalculatePhase2Points(chips, requiredChipKeys);
         return Math.Clamp(phase1 + phase2, 0, 100);
     }
 
@@ -171,20 +176,27 @@ public static class ApplicationProfileInstanceCompletionPercentage
     }
 
     /// <summary>
-    /// Phase 2 points (0–60): sum(coverage) / sum(expected) over required chips.
+    /// Phase 2 points (0–60): sum(coverage) / sum(expected) over produce-flag chips.
+    /// When <paramref name="requiredChipKeys"/> is set (same as the green gate), only those
+    /// keys score — invitation profiles omit visa. Otherwise every non-optional chip scores.
     /// No required expected (empty roster / 0/0 chips) → 0 Phase 2 points (not complete).
     /// </summary>
-    public static int CalculatePhase2Points(IReadOnlyList<ApplicationWorkspaceIssuedResultListCoverage.Chip>? chips)
+    public static int CalculatePhase2Points(
+        IReadOnlyList<ApplicationWorkspaceIssuedResultListCoverage.Chip>? chips,
+        IReadOnlyList<string>? requiredChipKeys = null)
     {
         if (chips == null || chips.Count == 0)
             return 0;
 
+        var filterKeys = requiredChipKeys is { Count: > 0 };
         var issued = 0;
         var expected = 0;
         for (var i = 0; i < chips.Count; i++)
         {
             var chip = chips[i];
             if (chip.IsOptional)
+                continue;
+            if (filterKeys && !ContainsKey(requiredChipKeys!, chip.Key))
                 continue;
 
             issued += Math.Max(0, chip.CoverageCount);
@@ -196,6 +208,17 @@ public static class ApplicationProfileInstanceCompletionPercentage
             return 0;
 
         return Math.Clamp((int)Math.Round(Phase2Weight * (double)issued / expected), 0, Phase2Weight);
+    }
+
+    private static bool ContainsKey(IReadOnlyList<string> keys, string key)
+    {
+        for (var i = 0; i < keys.Count; i++)
+        {
+            if (string.Equals(keys[i], key, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
     }
 
     public static void ApplyTo(ApplicationProfileInstance application)

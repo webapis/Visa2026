@@ -104,9 +104,9 @@ internal static class ApplicationWorkspaceCaseBuilder
             ? ApplicationWorkspaceCaseHeaderFieldsHelper.Build(application, profile, objectSpace)
             : Array.Empty<ApplicationWorkspaceCaseHeaderField>();
 
-        // Application Result expected = active roster (Seretmezlik excluded) — same set as coverage.
+        // Required issued-result expected = active roster minus Seretmezlik and Rejection people.
         var activeRosterCount = application != null
-            ? ApplicationWorkspaceIssuedResultOverview.RosterPersonIds(application, objectSpace).Count
+            ? ApplicationWorkspaceIssuedResultOverview.RequiredResultRosterPersonIds(application, objectSpace).Count
             : people.Count(p => !p.IsExcluded);
 
         return new ApplicationWorkspaceCaseView

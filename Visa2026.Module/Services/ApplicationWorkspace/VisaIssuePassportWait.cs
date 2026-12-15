@@ -70,7 +70,8 @@ public sealed class VisaIssuePassportWait
 
     private static IReadOnlyList<string> LoadWaitingNames(IObjectSpace objectSpace, ApplicationProfileInstance application)
     {
-        var roster = ApplicationWorkspaceIssuedResultOverview.RosterPersonIds(application, objectSpace);
+        // Rejected people will not get a visa — same required-result roster as completion %.
+        var roster = ApplicationWorkspaceIssuedResultOverview.RequiredResultRosterPersonIds(application, objectSpace);
         var workPermits = new HashSet<Guid>(objectSpace.GetObjectsQuery<WorkPermitItem>()
             .Where(item => item.WorkPermit != null
                 && item.WorkPermit.ApplicationProfileInstance != null

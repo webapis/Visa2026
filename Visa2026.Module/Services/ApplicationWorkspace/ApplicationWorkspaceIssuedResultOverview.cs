@@ -12,6 +12,9 @@ namespace Visa2026.Module.Services.ApplicationWorkspace;
 /// Invitation / work permit / rejection count distinct people on items (not headers).
 /// Visa is one per linked person. Rejection is optional — zero is not missing.
 /// Seretmezlik-excluded people are not required and do not count toward coverage.
+/// On every profile template: people on a Rejection for this case are excluded from
+/// required-result expected / coverage (invitation, visa, work permit, border zone,
+/// work-permit location, …) — no further produce document will be issued for them.
 /// </summary>
 public static class ApplicationWorkspaceIssuedResultOverview
 {
@@ -91,13 +94,16 @@ public static class ApplicationWorkspaceIssuedResultOverview
         if (application == null)
             return headerFallback;
 
-        var rosterIds = RosterPersonIds(application, objectSpace);
+        // Rejection coverage uses the Seretmezlik-active roster (rejected people still count).
+        // Required produce types use the required-result roster (rejected people excluded).
+        if (string.Equals(catalogKey, ApplicationWorkspaceIssuedRecordsCatalog.Rejection, StringComparison.OrdinalIgnoreCase))
+            return CountDistinct(RejectionPersonIds(application, objectSpace), RosterPersonIds(application, objectSpace));
+
+        var rosterIds = RequiredResultRosterPersonIds(application, objectSpace);
         if (string.Equals(catalogKey, ApplicationWorkspaceIssuedRecordsCatalog.Invitation, StringComparison.OrdinalIgnoreCase))
             return CountDistinct(InvitationPersonIds(application, objectSpace), rosterIds);
         if (string.Equals(catalogKey, ApplicationWorkspaceIssuedRecordsCatalog.WorkPermit, StringComparison.OrdinalIgnoreCase))
             return CountDistinct(WorkPermitPersonIds(application, objectSpace), rosterIds);
-        if (string.Equals(catalogKey, ApplicationWorkspaceIssuedRecordsCatalog.Rejection, StringComparison.OrdinalIgnoreCase))
-            return CountDistinct(RejectionPersonIds(application, objectSpace), rosterIds);
         if (string.Equals(catalogKey, ApplicationWorkspaceIssuedRecordsCatalog.IssuedVisa, StringComparison.OrdinalIgnoreCase))
             return CountDistinct(VisaPersonIds(application, objectSpace), rosterIds);
         if (string.Equals(catalogKey, ApplicationWorkspaceIssuedRecordsCatalog.BorderZone, StringComparison.OrdinalIgnoreCase))
@@ -145,6 +151,34 @@ public static class ApplicationWorkspaceIssuedResultOverview
 
         foreach (var excludedId in ApplicationProfileInstanceExclusionQueries.GetExcludedPersonIds(application, objectSpace))
             ids.Remove(excludedId);
+
+        return ids;
+    }
+
+    /// <summary>
+    /// Roster for required issued results — Seretmezlik exclusions and people on a Rejection removed.
+    /// </summary>
+    public static HashSet<Guid> RequiredResultRosterPersonIds(
+        ApplicationProfileInstance application,
+        IObjectSpace? objectSpace)
+    {
+        var ids = RosterPersonIds(application, objectSpace);
+        foreach (var rejectedId in RejectedPersonIds(application, objectSpace))
+            ids.Remove(rejectedId);
+        return ids;
+    }
+
+    /// <summary>Distinct people on Rejection items for this case (Seretmezlik filter not applied).</summary>
+    public static HashSet<Guid> RejectedPersonIds(
+        ApplicationProfileInstance application,
+        IObjectSpace? objectSpace)
+    {
+        var ids = new HashSet<Guid>();
+        foreach (var personId in RejectionPersonIds(application, objectSpace))
+        {
+            if (personId != Guid.Empty)
+                ids.Add(personId);
+        }
 
         return ids;
     }

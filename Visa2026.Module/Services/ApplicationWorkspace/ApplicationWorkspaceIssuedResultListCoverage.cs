@@ -12,6 +12,8 @@ namespace Visa2026.Module.Services.ApplicationWorkspace;
 /// <summary>
 /// ListView chips for the same people-coverage ratios as Result-tab Netije syny.
 /// Seretmezlik-excluded people are omitted from expected and coverage (same as the Result tab).
+/// People on a Rejection are omitted from required produce chips (invitation / visa / …)
+/// expected and coverage; the Rejection chip still counts them.
 /// </summary>
 public static class ApplicationWorkspaceIssuedResultListCoverage
 {
@@ -161,17 +163,25 @@ public static class ApplicationWorkspaceIssuedResultListCoverage
                 ? new HashSet<Guid>(exclusions.Keys)
                 : null;
             var activeRoster = ActiveRosterIds(rosterIds, excludedIds);
+            var rejectedOnCase = Holders(rejection, application.ID);
+            var rejectedIds = rejectedOnCase.Count > 0 ? new HashSet<Guid>(rejectedOnCase) : null;
+            var requiredRoster = ActiveRosterIds(activeRoster, rejectedIds);
             var rosterCount = rosterIds is { Count: > 0 }
-                ? activeRoster?.Count ?? 0
-                : Math.Max(0, application.TotalPersonCount - (excludedIds?.Count ?? 0));
+                ? requiredRoster?.Count ?? 0
+                : Math.Max(
+                    0,
+                    application.TotalPersonCount
+                    - (excludedIds?.Count ?? 0)
+                    - (rejectedIds?.Count ?? 0));
             var coverage = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
             {
-                [ApplicationWorkspaceIssuedRecordsCatalog.Invitation] = CountOnRoster(invitation, application.ID, activeRoster),
-                [ApplicationWorkspaceIssuedRecordsCatalog.WorkPermit] = CountOnRoster(workPermit, application.ID, activeRoster),
+                [ApplicationWorkspaceIssuedRecordsCatalog.Invitation] = CountOnRoster(invitation, application.ID, requiredRoster),
+                [ApplicationWorkspaceIssuedRecordsCatalog.WorkPermit] = CountOnRoster(workPermit, application.ID, requiredRoster),
+                // Rejection still counts people on the Seretmezlik-active roster (not required-result).
                 [ApplicationWorkspaceIssuedRecordsCatalog.Rejection] = CountOnRoster(rejection, application.ID, activeRoster),
-                [ApplicationWorkspaceIssuedRecordsCatalog.IssuedVisa] = CountOnRoster(visa, application.ID, activeRoster),
-                [ApplicationWorkspaceIssuedRecordsCatalog.BorderZone] = CountOnRoster(borderZone, application.ID, activeRoster),
-                [ApplicationWorkspaceIssuedRecordsCatalog.WorkPermitLocationGrant] = CountOnRoster(locationGrant, application.ID, activeRoster),
+                [ApplicationWorkspaceIssuedRecordsCatalog.IssuedVisa] = CountOnRoster(visa, application.ID, requiredRoster),
+                [ApplicationWorkspaceIssuedRecordsCatalog.BorderZone] = CountOnRoster(borderZone, application.ID, requiredRoster),
+                [ApplicationWorkspaceIssuedRecordsCatalog.WorkPermitLocationGrant] = CountOnRoster(locationGrant, application.ID, requiredRoster),
             };
             var chips = Build(application, rosterCount, coverage);
             application.SetListViewResultCoverage(chips);

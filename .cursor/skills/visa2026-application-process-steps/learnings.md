@@ -13,6 +13,14 @@ Neighbor logs when the fix landed there:
 ## Entries
 
 
+### 2026-12-15 — Invitation % ignores visa; Rejection people excluded from required results
+
+- **Symptom / ask**: Case `9/-1814` (Çakylyk Almak) showed ~55% after CO with invitation 1/2, rejection 1, visa 0/2. Officer: invitation apps must not score visa in the percent; a person on Rejection must not keep invitation/visa expected open. Follow-up: same Rejection exclusion on **every** profile for visa / WP / border zone / location (not invitation-only).
+- **Fix**: Phase 2 completion % uses `RequiredChipKeys` (same as green gate — invitation omits visa). `RequiredResultRosterPersonIds` / ListView chips / Result tiles / `FillIssuedDetails` / passport-wait exclude Rejection people from all required produce types; Rejection chip still counts them.
+- **Test**: `After_gate_invitation_profile_ignores_visa_in_phase2`, `Invitation_application_percent_ignores_visa_and_scores_rejection_shrunk_invitation`, `Visa_and_work_permit_percent_excludes_rejected_people_from_required_chips`, `Border_zone_percent_excludes_rejected_people_from_required_chips`, `RequiredResultRoster_removes_rejected_people_but_rejection_coverage_keeps_them`, `RequiredResultRoster_excludes_rejected_from_visa_work_permit_and_border_zone_coverage`.
+- **Prevent**: Do not score all non-optional chips for % when the green gate already drops visa on invitation profiles. Do not use Seretmezlik-only `RosterPersonIds` for required-result expected. Do not shrink Rejection coverage when excluding rejected people from required chips.
+- **Cross-skill**: visa2026-application-profile, visa2026-bo-state-colors
+
 ### 2026-12-14 — Registration Issued-only (Office off) + Office auto-advance
 
 - **Symptom / ask**: Registration profiles should show only Issued; Office off; complete/green at PROCESS_ISSUED; existing Office registration instances auto-treated as Issued.

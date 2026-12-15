@@ -158,7 +158,15 @@ public class ApplicationProfileInstanceCompletionPercentageTests
             Chip("issuedVisa", 0, 1),
         };
 
+        // Without required-key filter both chips score → 70. Invitation apps pass keys and omit visa.
         Assert.Equal(70, ApplicationProfileInstanceCompletionPercentage.Calculate(steps, chips, asGatePassed: true));
+        Assert.Equal(
+            100,
+            ApplicationProfileInstanceCompletionPercentage.Calculate(
+                steps,
+                chips,
+                asGatePassed: true,
+                new[] { ApplicationWorkspaceIssuedRecordsCatalog.Invitation }));
     }
 
     [Fact]
@@ -187,9 +195,112 @@ public class ApplicationProfileInstanceCompletionPercentageTests
             Chip("issuedVisa", 0, 3),
         };
 
+        // Raw chip math (no required-key filter): both non-optional chips score.
         var percent = ApplicationProfileInstanceCompletionPercentage.Calculate(AllDoneSteps(), chips, asGatePassed: true);
 
         Assert.Equal(70, percent); // 40 + round(3/6 * 60)
+    }
+
+    [Fact]
+    public void After_gate_invitation_profile_ignores_visa_in_phase2()
+    {
+        var chips = new[]
+        {
+            Chip(ApplicationWorkspaceIssuedRecordsCatalog.Invitation, 2, 2),
+            Chip(ApplicationWorkspaceIssuedRecordsCatalog.IssuedVisa, 0, 2),
+        };
+        var required = new[] { ApplicationWorkspaceIssuedRecordsCatalog.Invitation };
+
+        var percent = ApplicationProfileInstanceCompletionPercentage.Calculate(
+            AllDoneSteps(),
+            chips,
+            asGatePassed: true,
+            required);
+
+        Assert.Equal(100, percent); // 40 + 60 from invitation only
+    }
+
+    [Fact]
+    public void Invitation_application_percent_ignores_visa_and_scores_rejection_shrunk_invitation()
+    {
+        // Like 9/-1814: one invitation issued, one person on Rejection, visas still 0/n.
+        var application = new ApplicationProfileInstance
+        {
+            ProcessNumber = "CO336322",
+            LatestPrimaryStateCode = ApplicationProfileInstanceProgressStateCodes.ProcessStarted,
+            ApplicationProfile = new ApplicationProfile
+            {
+                ProgressRoute = ApplicationProfileInstanceProgressRouteKind.ViaMinistries,
+                ProduceInvitation = true,
+                ProduceVisa = true,
+                ProduceWorkPermit = false,
+                ProduceRejection = true,
+            },
+        };
+        application.SetListViewProgressSteps(AllDoneSteps());
+        application.SetListViewResultCoverage(
+        [
+            Chip(ApplicationWorkspaceIssuedRecordsCatalog.Invitation, 1, 1),
+            Chip(ApplicationWorkspaceIssuedRecordsCatalog.Rejection, 1, 0, optional: true),
+            Chip(ApplicationWorkspaceIssuedRecordsCatalog.IssuedVisa, 0, 1),
+        ]);
+
+        Assert.Equal(100, ApplicationProfileInstanceCompletionPercentage.Calculate(application));
+        Assert.True(ApplicationProfileInstanceCompletionPercentage.IsProcessComplete(application));
+    }
+
+    [Fact]
+    public void Visa_and_work_permit_percent_excludes_rejected_people_from_required_chips()
+    {
+        // Any produce template: Rejection shrinks expected; remaining people N/N → 100%.
+        var application = new ApplicationProfileInstance
+        {
+            ProcessNumber = "AS1",
+            LatestPrimaryStateCode = ApplicationProfileInstanceProgressStateCodes.ProcessStarted,
+            ApplicationProfile = new ApplicationProfile
+            {
+                ProgressRoute = ApplicationProfileInstanceProgressRouteKind.ViaMinistries,
+                ProduceInvitation = false,
+                ProduceVisa = true,
+                ProduceWorkPermit = true,
+                ProduceRejection = true,
+            },
+        };
+        application.SetListViewProgressSteps(AllDoneSteps());
+        application.SetListViewResultCoverage(
+        [
+            Chip(ApplicationWorkspaceIssuedRecordsCatalog.WorkPermit, 1, 1),
+            Chip(ApplicationWorkspaceIssuedRecordsCatalog.IssuedVisa, 1, 1),
+            Chip(ApplicationWorkspaceIssuedRecordsCatalog.Rejection, 1, 0, optional: true),
+        ]);
+
+        Assert.Equal(100, ApplicationProfileInstanceCompletionPercentage.Calculate(application));
+        Assert.True(ApplicationProfileInstanceCompletionPercentage.IsProcessComplete(application));
+    }
+
+    [Fact]
+    public void Border_zone_percent_excludes_rejected_people_from_required_chips()
+    {
+        var application = new ApplicationProfileInstance
+        {
+            ProcessNumber = "BZ1",
+            LatestPrimaryStateCode = ApplicationProfileInstanceProgressStateCodes.ProcessStarted,
+            ApplicationProfile = new ApplicationProfile
+            {
+                ProgressRoute = ApplicationProfileInstanceProgressRouteKind.ViaMinistries,
+                ProduceBorderZone = true,
+                ProduceRejection = true,
+            },
+        };
+        application.SetListViewProgressSteps(AllDoneSteps());
+        application.SetListViewResultCoverage(
+        [
+            Chip(ApplicationWorkspaceIssuedRecordsCatalog.BorderZone, 2, 2),
+            Chip(ApplicationWorkspaceIssuedRecordsCatalog.Rejection, 1, 0, optional: true),
+        ]);
+
+        Assert.Equal(100, ApplicationProfileInstanceCompletionPercentage.Calculate(application));
+        Assert.True(ApplicationProfileInstanceCompletionPercentage.IsProcessComplete(application));
     }
 
     [Fact]

@@ -31,7 +31,8 @@ public sealed class ApplicationWorkspaceQueryService : IApplicationWorkspaceQuer
         if (application == null)
             return;
 
-        var rosterCount = ApplicationWorkspaceIssuedResultOverview.RosterPersonIds(application, objectSpace).Count;
+        var rosterCount = ApplicationWorkspaceIssuedResultOverview
+            .RequiredResultRosterPersonIds(application, objectSpace).Count;
         snapshot.CaseView.IssuedRecordTiles = ApplicationWorkspaceCaseBuilder.LoadIssuedTiles(
             application,
             objectSpace,

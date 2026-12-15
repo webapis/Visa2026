@@ -39,7 +39,7 @@ disable-model-invocation: false
 
 A case is **complete**, and the **list row** and the **case workspace** turn **green**, when one of these is true:
 
-1. **Produces a result** — profile may produce invitation, work permit, visa, border zone, or a work-permit location. The last **visible** process step is reached, and every required result is filled for every person on the case. When the profile produces an invitation, the visa result does not block completion.
+1. **Produces a result** — profile may produce invitation, work permit, visa, border zone, or a work-permit location. The last **visible** process step is reached, and every required result is filled for every person still expected on the case. When the profile produces an invitation, the visa result does not block completion **and is omitted from the completion percentage**. On **every** profile template, a person on a **Rejection** for the case is excluded from invitation / visa / work permit / border zone / location expected, coverage, and completion % (no further produce document will be issued for them).
 2. **Produces none of those** — the last visible process step is reached. Registration finishes at Issued. Cancellation and business trip finish at Issued. Seretmezlik finishes at Submitted.
 3. **Wiza we Iş Rugsatnamasyny Uzaltmak** (`extend_visa_wp`) — also complete when every work permit is in and the visa window is 0 days, even while visas are still missing.
 4. **Rejected or cancelled** — complete once that outcome is the latest step. Paint green on the list and in the workspace.
