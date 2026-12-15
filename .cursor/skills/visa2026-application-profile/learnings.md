@@ -5460,3 +5460,10 @@ Read **before** Application Profile work; **append** after verified fixes and sl
 - **Fix**: A Change-family link counts at `PROCESS_STARTED` or `PROCESS_ISSUED`. Cancellation still requires `PROCESS_ISSUED`. Office prep (`IS_BEING_PREPARED`) does not mark the document changed.
 - **Verify**: `IssuedDocumentLifecycleTests` 9 passed (isolated `invchg08`). Production rows were read only.
 - **Prevent**: Do not require `PROCESS_ISSUED` for `change_invitation`, `visa_category_change`, or `pasport_change`. Keep the same predicate in state preview, list stamps, and `Where*NotChanged`.
+### 2026-05-15 — Change-invitation source stays selectable after PROCESS_STARTED
+- **Symptom**: Akın Baglan CO338467 (and similar) vanished from the invitation Active dropdown on `change_invitation` once the change case hit PROCESS_STARTED / CO, even though that invitation is the intended source to change.
+- **Cause**: `IssuedDocumentLifecycle.IsChanged` becomes true at PROCESS_STARTED for Change-family links; PersonLinkReview Active used `CanLinkInvitationItem`, which hides changed invitations on every profile.
+- **Fix**: `AllowsChangedInvitationAsLinkSource` (`ChangeInvitations` / `change_invitation` code/type). `CanLinkInvitationItem(..., allowChangedAsSource)`, Resolve / CanAutoLink / InvitationChoices / PersonLinkReview Last-N pass the flag only for those cases. Cancelled/used/expired still blocked.
+- **Officer**: On Çakylygy üýtgetmek, leave Active on — the changed source invitation stays in the list. Other profiles still hide changed invitations under Active.
+- **Prevent**: Do not treat “linked on this case” alone as Active for all profiles; the exception is change-invitation source only.
+- **Verify**: `CanLinkInvitationItem_AllowChangedAsSource_*`, `AllowsChangedInvitationAsLinkSource_*`, `InvitationChoices_ChangedStaysActiveWhenAllowChangedAsSource`; isolated Module.Tests.

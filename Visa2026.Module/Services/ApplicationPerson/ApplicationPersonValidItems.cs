@@ -79,17 +79,47 @@ public static class ApplicationProfileInstancePersonValidItems
                 return CanLinkVisa(visa, includeExpired: true);
         }
 
+        if (kind == ApplicationProfileInstancePersonLinkKind.InvitationItem
+            && entity is InvitationItem invitationItem
+            && AllowsChangedInvitationAsLinkSource(application))
+        {
+            return CanLinkInvitationItem(invitationItem, allowChangedAsSource: true);
+        }
+
         return CanLinkEntity(entity);
     }
 
     public static bool CanLinkMedicalRecord(MedicalRecord? record, DateTime? asOf = null) =>
         record != null && !IsExpiredAsOf(record.ExpirationDate, asOf);
 
-    public static bool CanLinkInvitationItem(InvitationItem? item, DateTime? asOf = null)
+    /// <summary>
+    /// Çakylygy üýtgetmek keeps a source invitation selectable after the change case
+    /// reaches PROCESS_STARTED (otherwise <see cref="IssuedDocumentLifecycle.IsChanged"/>
+    /// hides it under Active only).
+    /// </summary>
+    public static bool AllowsChangedInvitationAsLinkSource(ApplicationProfileInstance? application)
+    {
+        if (application?.ApplicationProfile is { } profile && profile.ChangeInvitations)
+            return true;
+
+        return ApplicationProfileInvitationAddressPolicy.IsChangeInvitation(
+                   profileCatalogKey: null,
+                   application?.ApplicationProfile?.Code)
+               || ApplicationProfileInvitationAddressPolicy.IsChangeInvitationType(application?.ApplicationType);
+    }
+
+    public static bool CanLinkInvitationItem(
+        InvitationItem? item,
+        DateTime? asOf = null,
+        bool allowChangedAsSource = false)
     {
         if (item == null || item.Invitation == null)
             return false;
-        if (IssuedDocumentLifecycle.IsClosedOrUsed(item))
+        if (IssuedDocumentLifecycle.IsCancelled(item))
+            return false;
+        if (IssuedDocumentLifecycle.IsUsed(item))
+            return false;
+        if (!allowChangedAsSource && IssuedDocumentLifecycle.IsChanged(item))
             return false;
 
         return !IsExpiredAsOf(item.Invitation.ExpirationDate, asOf);
@@ -222,7 +252,8 @@ public static class ApplicationProfileInstancePersonValidItems
         IObjectSpace? objectSpace,
         Person? person,
         int lastCount,
-        DateTime? asOf = null)
+        DateTime? asOf = null,
+        bool allowChangedAsSource = false)
     {
         lastCount = ApplicationProfilePersonLastCount.Clamp(lastCount);
         if (person == null)
@@ -242,7 +273,7 @@ public static class ApplicationProfileInstancePersonValidItems
             var usedIds = IssuedDocumentLifecycle.LoadUsedInvitationItemIds(objectSpace);
             if (usedIds.Count > 0)
                 query = query.Where(i => !usedIds.Contains(i.ID));
-            query = query.Where(i => CanLinkInvitationItem(i, asOf));
+            query = query.Where(i => CanLinkInvitationItem(i, asOf, allowChangedAsSource));
         }
 
         return query

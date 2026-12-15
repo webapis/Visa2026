@@ -157,7 +157,7 @@ public static partial class PersonLinkReview
             }
             else
             {
-                lines.Add(Line(objectSpace, definition.Kind, definition.Label, person));
+                lines.Add(Line(objectSpace, application, definition.Kind, definition.Label, person));
             }
 
             if (definition.Kind == ApplicationProfileInstancePersonLinkKind.WorkPermitItem
@@ -282,12 +282,12 @@ public static partial class PersonLinkReview
         }
         else
         {
-            choices = ChoicesFor(objectSpace, line.Kind, person.ID).ToList();
+            choices = ChoicesFor(objectSpace, line.Kind, person.ID, application).ToList();
         }
 
         if (choices.All(choice => choice.ObjectId != savedId))
         {
-            var extra = ChoiceForObject(objectSpace, line.Kind, line.Label, savedId);
+            var extra = ChoiceForObject(objectSpace, line.Kind, line.Label, savedId, application);
             if (extra != null)
             {
                 var mutable = choices.ToList();
@@ -795,10 +795,17 @@ public static partial class PersonLinkReview
 
     private static PersonLinkReviewLine Line(
         IObjectSpace objectSpace,
+        ApplicationProfileInstance? application,
         ApplicationProfileInstancePersonLinkKind kind,
         string label,
         Person person)
     {
+        var allowChangedInvitation =
+            ApplicationProfileInstancePersonValidItems.AllowsChangedInvitationAsLinkSource(application);
+        var invitationPin = kind == ApplicationProfileInstancePersonLinkKind.InvitationItem
+            ? ApplicationProfileInstancePersonValidItems.ResolveInvitationItems(
+                objectSpace, person, 1, allowChangedAsSource: allowChangedInvitation).FirstOrDefault()
+            : null;
         var (summary, id) = kind switch
         {
             ApplicationProfileInstancePersonLinkKind.Passport => PassportSummary(ApplicationProfileInstancePersonValidItems.ResolvePassport(person)),
@@ -806,7 +813,7 @@ public static partial class PersonLinkReview
             ApplicationProfileInstancePersonLinkKind.Position => PositionSummary(ApplicationProfileInstancePersonValidItems.ResolvePosition(person)),
             ApplicationProfileInstancePersonLinkKind.WorkDuty => TextId(ApplicationProfileInstancePersonValidItems.ResolveWorkDuty(person)?.Description, ApplicationProfileInstancePersonValidItems.ResolveWorkDuty(person)?.ID),
             ApplicationProfileInstancePersonLinkKind.Visa => VisaSummary(ApplicationProfileInstancePersonValidItems.ResolveVisa(person)),
-            ApplicationProfileInstancePersonLinkKind.InvitationItem => TextId(ApplicationProfileInstancePersonValidItems.ResolveInvitationItem(person)?.InvitationItemName, ApplicationProfileInstancePersonValidItems.ResolveInvitationItem(person)?.ID),
+            ApplicationProfileInstancePersonLinkKind.InvitationItem => TextId(invitationPin?.InvitationItemName, invitationPin?.ID),
             ApplicationProfileInstancePersonLinkKind.WorkPermitItem => TextId(ApplicationProfileInstancePersonValidItems.ResolveWorkPermitItem(person)?.WorkPermitNumber, ApplicationProfileInstancePersonValidItems.ResolveWorkPermitItem(person)?.ID),
             ApplicationProfileInstancePersonLinkKind.BorderZoneItem => TextId(ApplicationProfileInstancePersonValidItems.ResolveBorderZoneItem(objectSpace, person)?.Passport?.PassportNumber, ApplicationProfileInstancePersonValidItems.ResolveBorderZoneItem(objectSpace, person)?.ID),
             ApplicationProfileInstancePersonLinkKind.Salary => TextId(ApplicationProfileInstancePersonValidItems.ResolveSalary(person)?.Amount, ApplicationProfileInstancePersonValidItems.ResolveSalary(person)?.ID),
@@ -823,7 +830,7 @@ public static partial class PersonLinkReview
             Summary = string.IsNullOrWhiteSpace(summary) ? "—" : summary,
             ObjectId = id ?? Guid.Empty,
         };
-        Attach(line, ChoicesFor(objectSpace, kind, person.ID));
+        Attach(line, ChoicesFor(objectSpace, kind, person.ID, application));
         return line;
     }
 
@@ -850,7 +857,8 @@ public static partial class PersonLinkReview
     private static IReadOnlyList<PersonLinkReviewChoice> ChoicesFor(
         IObjectSpace objectSpace,
         ApplicationProfileInstancePersonLinkKind kind,
-        Guid personId) => kind switch
+        Guid personId,
+        ApplicationProfileInstance? application = null) => kind switch
     {
         ApplicationProfileInstancePersonLinkKind.Passport => PassportChoices(
             objectSpace.GetObjectsQuery<Passport>()
@@ -881,7 +889,8 @@ public static partial class PersonLinkReview
         ApplicationProfileInstancePersonLinkKind.InvitationItem => InvitationChoices(
             objectSpace.GetObjectsQuery<InvitationItem>()
                 .Where(row => row.Person != null && row.Person.ID == personId)
-                .ToList()),
+                .ToList(),
+            allowChangedAsSource: ApplicationProfileInstancePersonValidItems.AllowsChangedInvitationAsLinkSource(application)),
         ApplicationProfileInstancePersonLinkKind.WorkPermitItem => WorkPermitChoices(
             objectSpace.GetObjectsQuery<WorkPermitItem>()
                 .Where(row => row.Person != null && row.Person.ID == personId)
@@ -929,9 +938,13 @@ public static partial class PersonLinkReview
 
     /// <summary>
     /// Every invitation line for the manual dropdown.
-    /// Active means still linkable: not cancelled, not changed, not used, and not expired.
+    /// Active means still linkable: not cancelled, not used, and not expired.
+    /// Changed invitations stay active when <paramref name="allowChangedAsSource"/> is true
+    /// (Çakylygy üýtgetmek source pin after PROCESS_STARTED).
     /// </summary>
-    public static IReadOnlyList<PersonLinkReviewChoice> InvitationChoices(IEnumerable<InvitationItem>? items) =>
+    public static IReadOnlyList<PersonLinkReviewChoice> InvitationChoices(
+        IEnumerable<InvitationItem>? items,
+        bool allowChangedAsSource = false) =>
         (items ?? Array.Empty<InvitationItem>())
             .OrderByDescending(row => row.Invitation?.IssuedDate ?? default)
             .ThenByDescending(row => row.ID)
@@ -939,7 +952,7 @@ public static partial class PersonLinkReview
                 row.ID,
                 InvitationSummary(row).Summary,
                 TextFields(ApplicationProfileLocalization.LinkedRecordLabel("Invitation"), InvitationSummary(row).Summary),
-                ApplicationProfileInstancePersonValidItems.CanLinkInvitationItem(row)))
+                ApplicationProfileInstancePersonValidItems.CanLinkInvitationItem(row, allowChangedAsSource: allowChangedAsSource)))
             .ToList();
 
     /// <summary>
@@ -1075,8 +1088,11 @@ public static partial class PersonLinkReview
         IObjectSpace objectSpace,
         ApplicationProfileInstancePersonLinkKind kind,
         string label,
-        Guid objectId)
+        Guid objectId,
+        ApplicationProfileInstance? application = null)
     {
+        _ = label;
+        _ = application;
         switch (kind)
         {
             case ApplicationProfileInstancePersonLinkKind.Passport:
@@ -1093,7 +1109,9 @@ public static partial class PersonLinkReview
                 return visa == null ? null : VisaChoices(new[] { visa }).FirstOrDefault();
             case ApplicationProfileInstancePersonLinkKind.InvitationItem:
                 var invitation = objectSpace.GetObjectByKey<InvitationItem>(objectId);
-                return invitation == null ? null : InvitationChoices(new[] { invitation }).FirstOrDefault();
+                return invitation == null
+                    ? null
+                    : InvitationChoices(new[] { invitation }, allowChangedAsSource: true).FirstOrDefault();
             case ApplicationProfileInstancePersonLinkKind.WorkPermitItem:
                 var workPermit = objectSpace.GetObjectByKey<WorkPermitItem>(objectId);
                 return workPermit == null ? null : WorkPermitChoices(new[] { workPermit }).FirstOrDefault();

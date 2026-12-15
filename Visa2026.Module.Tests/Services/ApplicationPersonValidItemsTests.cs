@@ -240,6 +240,81 @@ public class ApplicationProfileInstancePersonValidItemsTests
             new InvitationItem { Invitation = live }));
     }
 
+
+    [Fact]
+    public void CanLinkInvitationItem_AllowChangedAsSource_TrueWhenChangedNotCancelledOrUsed()
+    {
+        var live = new Invitation
+        {
+            IssuedDate = Today.AddMonths(-1),
+            ExpirationDate = Today.AddMonths(1),
+        };
+        var changed = WithCompletedFamily(new InvitationItem { Invitation = live }, ApplicationProfileActionFamily.Change);
+        Assert.True(IssuedDocumentLifecycle.IsChanged(changed));
+        Assert.False(ApplicationProfileInstancePersonValidItems.CanLinkInvitationItem(changed));
+        Assert.True(ApplicationProfileInstancePersonValidItems.CanLinkInvitationItem(
+            changed, allowChangedAsSource: true));
+    }
+
+    [Fact]
+    public void AllowsChangedInvitationAsLinkSource_TrueForChangeInvitationProfile()
+    {
+        Assert.True(ApplicationProfileInstancePersonValidItems.AllowsChangedInvitationAsLinkSource(
+            new ApplicationProfileInstance
+            {
+                ApplicationProfile = new ApplicationProfile { Code = "change_invitation" },
+            }));
+        Assert.True(ApplicationProfileInstancePersonValidItems.AllowsChangedInvitationAsLinkSource(
+            new ApplicationProfileInstance
+            {
+                ApplicationProfile = new ApplicationProfile { ChangeInvitations = true, Code = "other" },
+            }));
+        Assert.False(ApplicationProfileInstancePersonValidItems.AllowsChangedInvitationAsLinkSource(
+            new ApplicationProfileInstance
+            {
+                ApplicationProfile = new ApplicationProfile { Code = "get_invitation" },
+            }));
+    }
+
+    [Fact]
+    public void InvitationChoices_ChangedStaysActiveWhenAllowChangedAsSource()
+    {
+        var live = new Invitation
+        {
+            IssuedDate = Today.AddMonths(-1),
+            ExpirationDate = Today.AddMonths(1),
+        };
+        var changed = WithCompletedFamily(
+            new InvitationItem
+            {
+                ID = Guid.Parse("eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"),
+                InvitationItemName = "Changed source",
+                Invitation = live,
+            },
+            ApplicationProfileActionFamily.Change);
+
+        var hidden = PersonLinkReview.InvitationChoices(new[] { changed });
+        Assert.False(hidden.Single().Active);
+
+        var shown = PersonLinkReview.InvitationChoices(new[] { changed }, allowChangedAsSource: true);
+        Assert.True(shown.Single().Active);
+
+        var changeCase = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile { Code = "change_invitation" },
+        };
+        Assert.True(ApplicationProfileInstancePersonValidItems.CanAutoLink(
+            changeCase,
+            ApplicationProfileInstancePersonLinkKind.InvitationItem,
+            changed));
+        Assert.False(ApplicationProfileInstancePersonValidItems.CanAutoLink(
+            new ApplicationProfileInstance
+            {
+                ApplicationProfile = new ApplicationProfile { Code = "get_invitation" },
+            },
+            ApplicationProfileInstancePersonLinkKind.InvitationItem,
+            changed));
+    }
     [Fact]
     public void CanLinkWorkPermitItem_FalseWhenExpiredOrCancelled()
     {

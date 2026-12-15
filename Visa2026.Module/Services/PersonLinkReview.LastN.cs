@@ -22,7 +22,7 @@ public static partial class PersonLinkReview
             return Array.Empty<PersonLinkReviewLine>();
 
         var entities = ResolveLastNEntities(objectSpace, application, person, kind, lastCount);
-        var choices = ChoicesFor(objectSpace, kind, person.ID);
+        var choices = ChoicesFor(objectSpace, kind, person.ID, application);
 
         // Active Last-N may be empty while history (expired / inactive) still exists in Choices.
         // Keep pick rows so Active-only-off can pin those records. Extra empty slots (up to Last-N)
@@ -32,7 +32,7 @@ public static partial class PersonLinkReview
         {
             if (choices.Count == 0)
             {
-                var empty = Line(objectSpace, kind, label, person);
+                var empty = Line(objectSpace, application, kind, label, person);
                 empty.SlotIndex = 0;
                 empty.SlotCount = 0;
                 return new[] { empty };
@@ -55,7 +55,7 @@ public static partial class PersonLinkReview
             PersonLinkReviewLine line;
             if (i < entities.Count)
             {
-                line = LineFromEntity(objectSpace, kind, label, person, entities[i]);
+                line = LineFromEntity(objectSpace, application, kind, label, person, entities[i]);
             }
             else
             {
@@ -102,7 +102,11 @@ public static partial class PersonLinkReview
                 lastCount,
                 includeExpired: ApplicationProfileInstancePersonValidItems.LinksLastIssuedVisaIncludingExpired(application)).Cast<object>().ToList(),
         ApplicationProfileInstancePersonLinkKind.InvitationItem =>
-            ApplicationProfileInstancePersonValidItems.ResolveInvitationItems(objectSpace, person, lastCount).Cast<object>().ToList(),
+            ApplicationProfileInstancePersonValidItems.ResolveInvitationItems(
+                objectSpace,
+                person,
+                lastCount,
+                allowChangedAsSource: ApplicationProfileInstancePersonValidItems.AllowsChangedInvitationAsLinkSource(application)).Cast<object>().ToList(),
         ApplicationProfileInstancePersonLinkKind.WorkPermitItem =>
             ApplicationProfileInstancePersonValidItems.ResolveWorkPermitItems(objectSpace, person, lastCount).Cast<object>().ToList(),
         ApplicationProfileInstancePersonLinkKind.BorderZoneItem =>
@@ -112,6 +116,7 @@ public static partial class PersonLinkReview
 
     private static PersonLinkReviewLine LineFromEntity(
         IObjectSpace objectSpace,
+        ApplicationProfileInstance application,
         ApplicationProfileInstancePersonLinkKind kind,
         string label,
         Person person,
@@ -134,7 +139,7 @@ public static partial class PersonLinkReview
             Summary = string.IsNullOrWhiteSpace(summary) ? "—" : summary,
             ObjectId = id ?? Guid.Empty,
         };
-        Attach(line, ChoicesFor(objectSpace, kind, person.ID));
+        Attach(line, ChoicesFor(objectSpace, kind, person.ID, application));
         return line;
     }
 
