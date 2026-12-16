@@ -3710,6 +3710,32 @@ body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
   height: 1.25rem;
 }
 .os-link-review__value { min-width: 0; word-break: break-word; }
+.os-link-review__cancel-warn { margin: 0 0 12px; }
+.os-link-review__row.is-invalid .os-link-review__label.is-invalid {
+  color: #dc2626;
+  font-weight: 600;
+}
+.os-link-review__value--multiselect.is-invalid .cw-loc-ms__box,
+.cw-entity-ms.is-invalid .cw-loc-ms__box,
+.cw-loc-ms__box.is-invalid {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 1px #dc2626;
+}
+.os-link-review__field-error {
+  margin: 6px 0 0;
+  color: #dc2626;
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+/* Cancel Inv/WP/Visa multi-select: Active = green, inactive/history = warning. */
+.cw-entity-ms .cw-loc-ms__chip.is-valid .cw-loc-ms__chip-lbl,
+.cw-entity-ms .cw-addr-ac__option.is-valid .cw-addr-ac__option-main {
+  color: var(--os-ok, #0f9d58);
+}
+.cw-entity-ms .cw-loc-ms__chip.is-warn .cw-loc-ms__chip-lbl,
+.cw-entity-ms .cw-addr-ac__option.is-warn .cw-addr-ac__option-main {
+  color: var(--os-warn, #b45309);
+}
 .os-link-review__actions { display: flex; justify-content: flex-start; gap: 8px; width: 100%; }
 .os-link-review-popup .os-btn:not(.os-btn--primary) {
   background: var(--os-panel);

@@ -1344,6 +1344,13 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         if (model == null || _application == null || applicationId == Guid.Empty || personId == Guid.Empty)
             return;
 
+        if (!PersonLinkReview.TryValidateRequiredCancelDocuments(model.PersonLinkReviewLines, out var cancelRequiredError))
+        {
+            model.PersonLinkStatusMessage = cancelRequiredError;
+            model.PersonLinkStatusIsError = true;
+            return;
+        }
+
         model.PersonLinkIsLinking = true;
         await Task.Delay(16);
         try

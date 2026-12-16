@@ -355,6 +355,9 @@ namespace Visa2026.Module.BusinessObjects
                 CurrentEducation = null;
                 CurrentInvitationItem = null;
                 PreviousInvitationItem = null;
+                LinkedInvitationItems = Array.Empty<InvitationItem>();
+                LinkedVisas = Array.Empty<Visa>();
+                LinkedWorkPermitItems = Array.Empty<WorkPermitItem>();
                 CurrentPositionHistory = null;
                 CurrentSalary = null;
                 CurrentWorkDuty = null;
@@ -799,23 +802,35 @@ namespace Visa2026.Module.BusinessObjects
         }
 
         /// <summary>
-        /// Stacked visa numbers for <c>wiza_yatyrylmak_sanaw.docx</c>: <see cref="CurrentVisa"/> line first, then <see cref="NextVisa"/> when set (same table row).
+        /// Stacked visa numbers for cancel letters: all sticky LinkedVisas in chip order
+        /// (falls back to CurrentVisa + NextVisa).
         /// </summary>
         [NotMapped, VisibleInDetailView(false), VisibleInListView(false)]
         public string CancelVisa_NumberBlock =>
-            JoinVisaFieldLines(CurrentVisa?.VisaNumber, NextVisa?.VisaNumber);
+            JoinVisaFieldLines(CancelVisaRows().Select(v => v.VisaNumber).ToArray());
 
-        /// <summary>Stacked visa validity start dates (CurrentVisa then NextVisa).</summary>
+        /// <summary>Stacked visa validity start dates (chip order).</summary>
         [NotMapped, VisibleInDetailView(false), VisibleInListView(false)]
         public string CancelVisa_StartDateBlock =>
-            JoinVisaFieldLines(FormatVisaDateText(CurrentVisa?.StartDate), FormatVisaDateText(NextVisa?.StartDate));
+            JoinVisaFieldLines(CancelVisaRows().Select(v => FormatVisaDateText(v.StartDate)).ToArray());
 
-        /// <summary>Stacked visa validity end dates (CurrentVisa then NextVisa).</summary>
+        /// <summary>Stacked visa validity end dates (chip order).</summary>
         [NotMapped, VisibleInDetailView(false), VisibleInListView(false)]
         public string CancelVisa_ExpirationDateBlock =>
-            JoinVisaFieldLines(
-                FormatVisaDateText(CurrentVisa?.ExpirationDate),
-                FormatVisaDateText(NextVisa?.ExpirationDate));
+            JoinVisaFieldLines(CancelVisaRows().Select(v => FormatVisaDateText(v.ExpirationDate)).ToArray());
+
+        private IReadOnlyList<Visa> CancelVisaRows()
+        {
+            if (LinkedVisas is { Count: > 0 })
+                return LinkedVisas.Where(v => v != null).ToList()!;
+
+            var rows = new List<Visa>();
+            if (CurrentVisa != null)
+                rows.Add(CurrentVisa);
+            if (NextVisa != null && (CurrentVisa == null || NextVisa.ID != CurrentVisa.ID))
+                rows.Add(NextVisa);
+            return rows;
+        }
 
         private static string FormatVisaDateText(DateTime? date) =>
             date is DateTime d && d != default ? $"{d:dd.MM.yyyy}" : string.Empty;
@@ -1236,39 +1251,55 @@ namespace Visa2026.Module.BusinessObjects
 
         [NotMapped, VisibleInDetailView(false), VisibleInListView(false)]
         public string CancelWorkPermit_NumberBlock =>
-            JoinVisaFieldLines(CurrentWorkPermitItem?.WorkPermitNumber, PreviousWorkPermitItem?.WorkPermitNumber);
+            JoinVisaFieldLines(CancelWorkPermitRows().Select(w => w.WorkPermitNumber).ToArray());
 
         [NotMapped, VisibleInDetailView(false), VisibleInListView(false)]
         public string CancelWorkPermit_ASNumberBlock =>
-            JoinVisaFieldLines(CurrentWorkPermitItem?.ASNumber, PreviousWorkPermitItem?.ASNumber);
+            JoinVisaFieldLines(CancelWorkPermitRows().Select(w => w.ASNumber).ToArray());
 
         [NotMapped, VisibleInDetailView(false), VisibleInListView(false)]
         public string CancelWorkPermit_StartDateBlock =>
-            JoinVisaFieldLines(
-                FormatVisaDateText(CurrentWorkPermitItem?.StartDate),
-                FormatVisaDateText(PreviousWorkPermitItem?.StartDate));
+            JoinVisaFieldLines(CancelWorkPermitRows().Select(w => FormatVisaDateText(w.StartDate)).ToArray());
 
         [NotMapped, VisibleInDetailView(false), VisibleInListView(false)]
         public string CancelWorkPermit_ExpirationDateBlock =>
-            JoinVisaFieldLines(
-                FormatVisaDateText(CurrentWorkPermitItem?.ExpirationDate),
-                FormatVisaDateText(PreviousWorkPermitItem?.ExpirationDate));
+            JoinVisaFieldLines(CancelWorkPermitRows().Select(w => FormatVisaDateText(w.ExpirationDate)).ToArray());
 
         [NotMapped, VisibleInDetailView(false), VisibleInListView(false)]
         public string CancelWorkPermit_LocationsBlock =>
             JoinVisaFieldLines(
                 numberLines: false,
-                CurrentWorkPermitItem?.WorkPermittedLocations,
-                SameWorkPermitLocation(CurrentWorkPermitItem, PreviousWorkPermitItem)
-                    ? null
-                    : PreviousWorkPermitItem?.WorkPermittedLocations);
+                DistinctWorkPermitLocations(CancelWorkPermitRows()).ToArray());
 
-        private static bool SameWorkPermitLocation(WorkPermitItem? current, WorkPermitItem? previous) =>
-            !string.IsNullOrWhiteSpace(current?.WorkPermittedLocations)
-            && string.Equals(
-                current.WorkPermittedLocations,
-                previous?.WorkPermittedLocations,
-                StringComparison.OrdinalIgnoreCase);
+        private IReadOnlyList<WorkPermitItem> CancelWorkPermitRows()
+        {
+            if (LinkedWorkPermitItems is { Count: > 0 })
+                return LinkedWorkPermitItems.Where(w => w != null).ToList()!;
+
+            var rows = new List<WorkPermitItem>();
+            if (CurrentWorkPermitItem != null)
+                rows.Add(CurrentWorkPermitItem);
+            if (PreviousWorkPermitItem != null
+                && (CurrentWorkPermitItem == null || PreviousWorkPermitItem.ID != CurrentWorkPermitItem.ID))
+                rows.Add(PreviousWorkPermitItem);
+            return rows;
+        }
+
+        private static IEnumerable<string?> DistinctWorkPermitLocations(IReadOnlyList<WorkPermitItem> rows)
+        {
+            string? previous = null;
+            foreach (var row in rows)
+            {
+                var loc = row.WorkPermittedLocations;
+                if (string.IsNullOrWhiteSpace(loc))
+                    continue;
+                if (previous != null
+                    && string.Equals(previous, loc, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                previous = loc;
+                yield return loc;
+            }
+        }
         #endregion
 
         #region Invitation
@@ -1308,7 +1339,10 @@ namespace Visa2026.Module.BusinessObjects
         {
             var rows = new List<Invitation>();
             var seen = new HashSet<Guid>();
-            foreach (var item in new[] { CurrentInvitationItem, PreviousInvitationItem })
+            IEnumerable<InvitationItem?> items = LinkedInvitationItems is { Count: > 0 }
+                ? LinkedInvitationItems
+                : new InvitationItem?[] { CurrentInvitationItem, PreviousInvitationItem };
+            foreach (var item in items)
             {
                 var invitation = item?.Invitation;
                 if (invitation == null)
@@ -1826,6 +1860,18 @@ namespace Visa2026.Module.BusinessObjects
         [RuleRequiredField(TargetCriteria = ShowPreviousPassportRequiredCriteria)]
         [DataSourceProperty(nameof(AvailablePassports))]
         public virtual Passport PreviousPassport { get; set; }
+
+        /// <summary>Sticky Visa pins in chip / LinkSlotIndex order (cancel multi-select).</summary>
+        [NotMapped, VisibleInDetailView(false), VisibleInListView(false), VisibleInLookupListView(false)]
+        public IList<Visa> LinkedVisas { get; set; } = new List<Visa>();
+
+        /// <summary>Sticky InvitationItem pins in chip order (cancel multi-select).</summary>
+        [NotMapped, VisibleInDetailView(false), VisibleInListView(false), VisibleInLookupListView(false)]
+        public IList<InvitationItem> LinkedInvitationItems { get; set; } = new List<InvitationItem>();
+
+        /// <summary>Sticky WorkPermitItem pins in chip order (cancel multi-select).</summary>
+        [NotMapped, VisibleInDetailView(false), VisibleInListView(false), VisibleInLookupListView(false)]
+        public IList<WorkPermitItem> LinkedWorkPermitItems { get; set; } = new List<WorkPermitItem>();
 
         [Appearance("NextVisaIdVisible", Visibility = ViewItemVisibility.Hide, Criteria =
             "ApplicationProfileInstance is null or !ApplicationProfileInstance.CfgShowNextVisa",

@@ -153,7 +153,7 @@ public static class ApplicationProfileInstancePersonValidItems
         int lastCount,
         DateTime? asOf = null)
     {
-        lastCount = ApplicationProfilePersonLastCount.Clamp(lastCount);
+        lastCount = ApplicationProfilePersonLastCount.NormalizeSelectable(lastCount);
         if (person == null)
             return [];
 
@@ -163,14 +163,15 @@ public static class ApplicationProfileInstancePersonValidItems
             return current == null ? [] : [current];
         }
 
-        return UnionDistinctById(
+        var query = UnionDistinctById(
                 QueryPassportsForPerson(objectSpace, person.ID),
                 person.Passports)
             .Where(p => CanLinkPassport(p, asOf))
             .OrderByDescending(p => p.IssueDate ?? DateTime.MinValue)
-            .ThenByDescending(p => p.ID)
-            .Take(lastCount)
-            .ToList();
+            .ThenByDescending(p => p.ID);
+        return ApplicationProfilePersonLastCount.IsUnlimited(lastCount)
+            ? query.ToList()
+            : query.Take(lastCount).ToList();
     }
 
     public static Visa? ResolveVisa(Person? person, DateTime? asOf = null) =>
@@ -192,7 +193,7 @@ public static class ApplicationProfileInstancePersonValidItems
         bool includeExpired = false,
         bool includeNotYetStarted = true)
     {
-        lastCount = ApplicationProfilePersonLastCount.Clamp(lastCount);
+        lastCount = ApplicationProfilePersonLastCount.NormalizeSelectable(lastCount);
         if (person == null)
             return [];
 
@@ -210,12 +211,13 @@ public static class ApplicationProfileInstancePersonValidItems
         else
             _ = includeNotYetStarted;
 
-        return query
+        query = query
             .OrderByDescending(v => v.StartDate)
             .ThenByDescending(v => v.IssueDate)
-            .ThenByDescending(v => v.ID)
-            .Take(lastCount)
-            .ToList();
+            .ThenByDescending(v => v.ID);
+        return ApplicationProfilePersonLastCount.IsUnlimited(lastCount)
+            ? query.ToList()
+            : query.Take(lastCount).ToList();
     }
 
     public static Education? ResolveEducation(Person? person) =>
@@ -255,7 +257,7 @@ public static class ApplicationProfileInstancePersonValidItems
         DateTime? asOf = null,
         bool allowChangedAsSource = false)
     {
-        lastCount = ApplicationProfilePersonLastCount.Clamp(lastCount);
+        lastCount = ApplicationProfilePersonLastCount.NormalizeSelectable(lastCount);
         if (person == null)
             return [];
 
@@ -276,11 +278,12 @@ public static class ApplicationProfileInstancePersonValidItems
             query = query.Where(i => CanLinkInvitationItem(i, asOf, allowChangedAsSource));
         }
 
-        return query
+        query = query
             .OrderByDescending(i => i.Invitation?.IssuedDate ?? default)
-            .ThenByDescending(i => i.ID)
-            .Take(lastCount)
-            .ToList();
+            .ThenByDescending(i => i.ID);
+        return ApplicationProfilePersonLastCount.IsUnlimited(lastCount)
+            ? query.ToList()
+            : query.Take(lastCount).ToList();
     }
 
     public static WorkPermitItem? ResolveWorkPermitItem(Person? person, DateTime? asOf = null) =>
@@ -295,7 +298,7 @@ public static class ApplicationProfileInstancePersonValidItems
         int lastCount,
         DateTime? asOf = null)
     {
-        lastCount = ApplicationProfilePersonLastCount.Clamp(lastCount);
+        lastCount = ApplicationProfilePersonLastCount.NormalizeSelectable(lastCount);
         if (person == null)
             return [];
 
@@ -311,11 +314,12 @@ public static class ApplicationProfileInstancePersonValidItems
         if (EnforceOfficerLinkValidity)
             query = query.Where(w => CanLinkWorkPermitItem(w, asOf));
 
-        return query
+        query = query
             .OrderByDescending(w => w.StartDate)
-            .ThenByDescending(w => w.ID)
-            .Take(lastCount)
-            .ToList();
+            .ThenByDescending(w => w.ID);
+        return ApplicationProfilePersonLastCount.IsUnlimited(lastCount)
+            ? query.ToList()
+            : query.Take(lastCount).ToList();
     }
 
     public static RejectionItem? ResolveRejectionItem(Person? person) =>
@@ -330,7 +334,7 @@ public static class ApplicationProfileInstancePersonValidItems
         int lastCount,
         DateTime? asOf = null)
     {
-        lastCount = ApplicationProfilePersonLastCount.Clamp(lastCount);
+        lastCount = ApplicationProfilePersonLastCount.NormalizeSelectable(lastCount);
         if (objectSpace == null || person == null || person.ID == Guid.Empty)
             return [];
 
@@ -341,16 +345,16 @@ public static class ApplicationProfileInstancePersonValidItems
 
         if (!EnforceOfficerLinkValidity)
         {
-            return rows
-                .Where(b => !b.IsCancelled)
-                .Take(lastCount)
-                .ToList();
+            var active = rows.Where(b => !b.IsCancelled);
+            return ApplicationProfilePersonLastCount.IsUnlimited(lastCount)
+                ? active.ToList()
+                : active.Take(lastCount).ToList();
         }
 
-        return rows
-            .Where(b => CanLinkBorderZoneItem(b, asOf))
-            .Take(lastCount)
-            .ToList();
+        var linkable = rows.Where(b => CanLinkBorderZoneItem(b, asOf));
+        return ApplicationProfilePersonLastCount.IsUnlimited(lastCount)
+            ? linkable.ToList()
+            : linkable.Take(lastCount).ToList();
     }
 
     public static TravelHistory? ResolveTravelHistory(Person? person)

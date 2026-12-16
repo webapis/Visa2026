@@ -46,7 +46,10 @@ public static class ApplicationProfileInstancePersonPdfPackageLineHydrator
 
         var idsByKind = new Dictionary<ApplicationProfileInstancePersonLinkKind, List<Guid>>();
         var addressBySlot = new Dictionary<int, Guid>();
-        foreach (var link in links)
+        // LinkSlotIndex = chip / Join order for Cancel* merge blocks.
+        foreach (var link in links
+            .OrderBy(l => l.LinkSlotIndex <= 0 ? int.MaxValue : l.LinkSlotIndex)
+            .ThenBy(l => l.ID))
         {
             if (link?.LinkKind is not { } kind || link.LinkedObjectId is not Guid linkedId || linkedId == Guid.Empty)
                 continue;
@@ -155,11 +158,9 @@ public static class ApplicationProfileInstancePersonPdfPackageLineHydrator
         ApplicationRosterMergeLine item,
         Dictionary<ApplicationProfileInstancePersonLinkKind, List<Guid>> idsByKind)
     {
-        var visas = LoadMany<Visa>(objectSpace, idsByKind, ApplicationProfileInstancePersonLinkKind.Visa)
-            .OrderByDescending(v => v.StartDate)
-            .ThenByDescending(v => v.IssueDate)
-            .ThenByDescending(v => v.ID)
-            .ToList();
+        // Sticky / chip order (LinkSlotIndex), not date re-sort — CancelVisa_* joins all.
+        var visas = LoadMany<Visa>(objectSpace, idsByKind, ApplicationProfileInstancePersonLinkKind.Visa).ToList();
+        item.LinkedVisas = visas;
         item.CurrentVisa = visas.ElementAtOrDefault(0);
         item.NextVisa = visas.ElementAtOrDefault(1);
     }
@@ -170,9 +171,8 @@ public static class ApplicationProfileInstancePersonPdfPackageLineHydrator
         Dictionary<ApplicationProfileInstancePersonLinkKind, List<Guid>> idsByKind)
     {
         var invitations = LoadMany<InvitationItem>(objectSpace, idsByKind, ApplicationProfileInstancePersonLinkKind.InvitationItem)
-            .OrderByDescending(i => i.Invitation?.IssuedDate ?? default)
-            .ThenByDescending(i => i.ID)
             .ToList();
+        item.LinkedInvitationItems = invitations;
         item.CurrentInvitationItem = invitations.ElementAtOrDefault(0);
         item.PreviousInvitationItem = invitations.ElementAtOrDefault(1);
     }
@@ -183,9 +183,8 @@ public static class ApplicationProfileInstancePersonPdfPackageLineHydrator
         Dictionary<ApplicationProfileInstancePersonLinkKind, List<Guid>> idsByKind)
     {
         var permits = LoadMany<WorkPermitItem>(objectSpace, idsByKind, ApplicationProfileInstancePersonLinkKind.WorkPermitItem)
-            .OrderByDescending(w => w.StartDate)
-            .ThenByDescending(w => w.ID)
             .ToList();
+        item.LinkedWorkPermitItems = permits;
         item.CurrentWorkPermitItem = permits.ElementAtOrDefault(0);
         item.PreviousWorkPermitItem = permits.ElementAtOrDefault(1);
     }

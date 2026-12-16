@@ -383,7 +383,7 @@ public static class ApplicationProfileInstancePersonResolver
         if (linkedObjectId == Guid.Empty)
             return EnsureResolvedLinkDecision.None;
 
-        lastCount = ApplicationProfilePersonLastCount.Clamp(lastCount);
+        lastCount = ApplicationProfilePersonLastCount.NormalizeSelectable(lastCount);
         var nonEmpty = 0;
         foreach (var link in existingLinks ?? [])
         {
@@ -408,8 +408,9 @@ public static class ApplicationProfileInstancePersonResolver
     }
 
     /// <summary>
-    /// Pin exactly <paramref name="desiredLinkedObjectIds"/> for a Last-N kind (Join / Relink review).
-    /// Removes extras of that kind when links are unlocked; never exceeds profile Last-N.
+    /// Pin exactly <paramref name="desiredLinkedObjectIds"/> for a Last-N or cancel multi-select kind
+    /// (Join / Relink review). Removes extras of that kind when links are unlocked.
+    /// Last-N kinds never exceed profile Last-N; cancel Inv/WP/Visa are unlimited.
     /// </summary>
     public static void SyncResolvedLinksForKind(
         IObjectSpace objectSpace,
@@ -434,11 +435,12 @@ public static class ApplicationProfileInstancePersonResolver
         if (lastCount <= 0)
             return;
 
-        var desired = (desiredLinkedObjectIds ?? Array.Empty<Guid>())
+        IEnumerable<Guid> desiredQuery = (desiredLinkedObjectIds ?? Array.Empty<Guid>())
             .Where(id => id != Guid.Empty)
-            .Distinct()
-            .Take(lastCount)
-            .ToList();
+            .Distinct();
+        if (!ApplicationProfilePersonLastCount.IsUnlimited(lastCount))
+            desiredQuery = desiredQuery.Take(lastCount);
+        var desired = desiredQuery.ToList();
 
         var existing = LoadLinks(objectSpace, trackedApplication, trackedPerson.ID)
             .Where(link => link?.LinkKind == kind)
@@ -459,8 +461,20 @@ public static class ApplicationProfileInstancePersonResolver
             }
         }
 
-        foreach (var id in desired)
-            EnsureResolvedLink(objectSpace, trackedApplication, trackedPerson, kind, id);
+        // Slot index = chip / Join order (1-based) so merge Cancel* blocks stay stable.
+        for (var i = 0; i < desired.Count; i++)
+        {
+            var id = desired[i];
+            var slot = i + 1;
+            var match = existing.FirstOrDefault(link => link.LinkedObjectId == id);
+            if (match != null)
+            {
+                match.LinkSlotIndex = slot;
+                continue;
+            }
+
+            EnsureResolvedLink(objectSpace, trackedApplication, trackedPerson, kind, id, slot);
+        }
     }
     public static void EnsureResolvedLink(
         IObjectSpace objectSpace,

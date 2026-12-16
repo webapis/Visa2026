@@ -43,6 +43,15 @@ public sealed class PersonLinkReviewLine
     /// <summary>How many slots of this kind are shown (0/1 = no "n of m" caption).</summary>
     public int SlotCount { get; set; }
 
+    /// <summary>
+    /// Cancellation Inv/WP/Visa: one chip multi-select instead of Last-N slots.
+    /// Selected ids are in chip order for sticky Sync / Cancel* merge blocks.
+    /// </summary>
+    public bool UsesEntityMultiSelect { get; set; }
+
+    /// <summary>Selected linked object ids when <see cref="UsesEntityMultiSelect"/>.</summary>
+    public List<Guid> SelectedObjectIds { get; set; } = new();
+
     /// <summary>People Address 1/2 free-text notes (not catalog AddressOfResidence).</summary>
     public bool UsesMultilineText { get; set; }
 
@@ -151,6 +160,10 @@ public static partial class PersonLinkReview
             {
                 lines.AddRange(AddressSlotLines(objectSpace, application, person, definition.Label));
             }
+            else if (ApplicationProfilePersonLastCount.IsCancelDocumentMultiSelect(application, definition.Kind))
+            {
+                lines.Add(CancelMultiSelectLine(objectSpace, application, person, definition.Kind, definition.Label));
+            }
             else if (ApplicationProfilePersonLastCount.SupportsLastCount(definition.Kind))
             {
                 lines.AddRange(LastNLines(objectSpace, application, person, definition.Kind, definition.Label));
@@ -225,6 +238,15 @@ public static partial class PersonLinkReview
         if (line == null)
             return;
 
+        if (line.UsesEntityMultiSelect)
+        {
+            ApplyMultiSelect(
+                line,
+                objectId == Guid.Empty ? Array.Empty<Guid>() : new[] { objectId },
+                objectSpace);
+            return;
+        }
+
         if (objectId == Guid.Empty)
         {
             line.ObjectId = Guid.Empty;
@@ -253,6 +275,61 @@ public static partial class PersonLinkReview
         line.Fields = choice.Fields;
         if (objectSpace != null)
             PersonLinkReviewDocumentCopy.Refresh(objectSpace, line);
+    }
+
+    /// <summary>Chip multi-select for cancel Inv/WP/Visa (order preserved).</summary>
+    public static void ApplyMultiSelect(
+        PersonLinkReviewLine line,
+        IReadOnlyList<Guid> selectedIds,
+        IObjectSpace? objectSpace = null)
+    {
+        if (line == null)
+            return;
+
+        var ids = (selectedIds ?? Array.Empty<Guid>())
+            .Where(id => id != Guid.Empty)
+            .Distinct()
+            .ToList();
+
+        if (objectSpace != null)
+        {
+            var choices = line.Choices.ToList();
+            foreach (var id in ids)
+            {
+                if (choices.Any(choice => choice.ObjectId == id))
+                    continue;
+                if (ChoiceForObject(objectSpace, line.Kind, line.Label, id) is { } extra)
+                    choices.Add(extra);
+            }
+
+            line.Choices = choices;
+        }
+
+        line.SelectedObjectIds = ids;
+        line.ObjectId = ids.Count > 0 ? ids[0] : Guid.Empty;
+        line.Summary = MultiSelectSummary(line, ids);
+        line.Fields = ids.Count == 1
+            ? (line.Choices.FirstOrDefault(choice => choice.ObjectId == ids[0])?.Fields
+                ?? Array.Empty<PersonLinkReviewField>())
+            : Array.Empty<PersonLinkReviewField>();
+        if (objectSpace != null)
+            PersonLinkReviewDocumentCopy.Refresh(objectSpace, line);
+    }
+
+    private static string MultiSelectSummary(PersonLinkReviewLine line, IReadOnlyList<Guid> ids)
+    {
+        if (ids == null || ids.Count == 0)
+            return "—";
+
+        var labels = new List<string>(ids.Count);
+        foreach (var id in ids)
+        {
+            var choice = line.Choices.FirstOrDefault(item => item.ObjectId == id);
+            var label = choice?.Label?.Trim();
+            labels.Add(string.IsNullOrWhiteSpace(label) ? "—" : label!);
+        }
+
+        return string.Join("; ", labels);
     }
 
     /// <summary>
@@ -301,6 +378,15 @@ public static partial class PersonLinkReview
         }
 
         line.Choices = choices;
+        if (line.UsesEntityMultiSelect)
+        {
+            var selected = (line.SelectedObjectIds ?? new List<Guid>()).ToList();
+            if (!selected.Contains(savedId))
+                selected.Add(savedId);
+            ApplyMultiSelect(line, selected, objectSpace);
+            return;
+        }
+
         ApplyChoice(line, savedId, objectSpace);
     }
 
@@ -388,6 +474,7 @@ public static partial class PersonLinkReview
 
             var pinnedIds = pinned
                 .Where(link => link.LinkKind == kind && link.LinkedObjectId is Guid id && id != Guid.Empty)
+                .OrderBy(link => link.LinkSlotIndex)
                 .Select(link => link.LinkedObjectId!.Value)
                 .Distinct()
                 .ToList();
@@ -395,6 +482,12 @@ public static partial class PersonLinkReview
                 continue;
 
             var orderedIds = OrderPinnedLikeResolve(objectSpace, application, person, kind, pinnedIds);
+            if (kindLines.Count == 1 && kindLines[0].UsesEntityMultiSelect)
+            {
+                ApplyMultiSelect(kindLines[0], orderedIds, objectSpace);
+                continue;
+            }
+
             for (var i = 0; i < kindLines.Count && i < orderedIds.Count; i++)
             {
                 var objectId = orderedIds[i];
@@ -410,6 +503,51 @@ public static partial class PersonLinkReview
         }
     }
 
+    /// <summary>
+    /// Cancel Inv/WP/Visa chip rows must have at least one selection before Join/Save.
+    /// </summary>
+    public static bool TryValidateRequiredCancelDocuments(
+        IReadOnlyList<PersonLinkReviewLine>? lines,
+        out string? error)
+    {
+        error = null;
+        var missing = MissingRequiredCancelDocumentLines(lines);
+        if (missing.Count == 0)
+            return true;
+
+        var label = ApplicationProfileLocalization.LinkedRecordLabel(missing[0].Label);
+        error = VisaUiMessages.Format("ApplicationProfileInstance.LinkReview.Required", label);
+        return false;
+    }
+
+    /// <summary>Cancel multi-select rows that still need ≥1 chip.</summary>
+    public static IReadOnlyList<PersonLinkReviewLine> MissingRequiredCancelDocumentLines(
+        IReadOnlyList<PersonLinkReviewLine>? lines)
+    {
+        var missing = new List<PersonLinkReviewLine>();
+        foreach (var line in lines ?? Array.Empty<PersonLinkReviewLine>())
+        {
+            if (line.OmitFromJoin || !line.UsesEntityMultiSelect)
+                continue;
+
+            var hasSelection = line.SelectedObjectIds != null
+                && line.SelectedObjectIds.Any(id => id != Guid.Empty);
+            if (!hasSelection)
+                missing.Add(line);
+        }
+
+        return missing;
+    }
+
+    public static string RequiredCancelDocumentMessage(PersonLinkReviewLine line)
+    {
+        var label = ApplicationProfileLocalization.LinkedRecordLabel(line?.Label ?? string.Empty);
+        return VisaUiMessages.Format("ApplicationProfileInstance.LinkReview.Required", label);
+    }
+
+    /// <summary>True when every cancel multi-select row has ≥1 chip (Save/Join may proceed).</summary>
+    public static bool HasRequiredCancelDocuments(IReadOnlyList<PersonLinkReviewLine>? lines) =>
+        MissingRequiredCancelDocumentLines(lines).Count == 0;
     public static void ApplyJoinLinks(
         IObjectSpace objectSpace,
         ApplicationProfileInstance application,
@@ -421,6 +559,18 @@ public static partial class PersonLinkReview
             if (group.Key == ApplicationProfileInstancePersonLinkKind.AddressOfResidence)
             {
                 ApplyJoinAddressLinks(objectSpace, application, person, group);
+                continue;
+            }
+
+            var multi = group.FirstOrDefault(line => line.UsesEntityMultiSelect);
+            if (multi != null)
+            {
+                var multiIds = (multi.SelectedObjectIds ?? [])
+                    .Where(id => id != Guid.Empty)
+                    .Distinct()
+                    .ToList();
+                ApplicationProfileInstancePersonResolver.SyncResolvedLinksForKind(
+                    objectSpace, application, person, group.Key, multiIds);
                 continue;
             }
 
@@ -1041,7 +1191,12 @@ public static partial class PersonLinkReview
             return line.Choices;
 
         return line.Choices
-            .Where(choice => choice.Active || choice.ObjectId == line.ObjectId)
+            .Where(choice =>
+                choice.Active
+                || choice.ObjectId == line.ObjectId
+                || (line.UsesEntityMultiSelect
+                    && line.SelectedObjectIds != null
+                    && line.SelectedObjectIds.Contains(choice.ObjectId)))
             .ToList();
     }
 

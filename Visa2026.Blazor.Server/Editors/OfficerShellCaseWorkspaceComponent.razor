@@ -1422,6 +1422,8 @@
             _reviewTab = "overview";
             _reviewCreating = false;
             _workDutyDialogOpen = false;
+            _cancelMultiSelectInvalidKinds.Clear();
+            _cancelMultiSelectShowWarning = false;
             _linkReviewUserPositioned = false;
             _linkReviewPosX = null;
             _linkReviewPosY = null;
@@ -4889,11 +4891,16 @@
                     @if (_reviewTab == "overview")
                     {
                         <div class="os-link-review" role="tabpanel" aria-label="@Msg("ApplicationProfileInstance.Workspace.Overview")">
-                            
+                            @if (_cancelMultiSelectShowWarning)
+                            {
+                                <div class="os-banner os-banner--warn os-link-review__cancel-warn" role="alert">
+                                    @Msg("ApplicationProfileInstance.LinkReview.FillRequiredFields")
+                                </div>
+                            }
                             @foreach (var line in PersonLinkReviewLines)
                             {
-                                <div class="os-link-review__row">
-                                    <span class="os-link-review__label">
+                                <div class="os-link-review__row @(IsCancelMultiSelectInvalid(line) ? "is-invalid" : null)">
+                                    <span class="os-link-review__label @(IsCancelMultiSelectInvalid(line) ? "is-invalid" : null)">
                                         @ApplicationProfileLocalization.LinkedRecordLabel(line.Label)
                                         @if (line.SlotCount > 1)
                                         {
@@ -4970,6 +4977,28 @@
                                                                       ValueChanged="value => SetRequestedLocations(line, value)"
                                                                       AddSaved="text => OnCaseLocationAddAsync(lrField, text)"
                                                                       RenameSaved="pair => OnCaseLocationRenameAsync(lrField, pair)" />
+                                        </div>
+                                    }
+                                    else if (line.UsesEntityMultiSelect)
+                                    {
+                                        var entityChoices = PersonLinkReview.ChoicesForManualPick(line, _reviewActiveOnly);
+                                        var cancelInvalid = IsCancelMultiSelectInvalid(line);
+                                        <div class="os-link-review__value os-link-review__value--multiselect @(cancelInvalid ? "is-invalid" : null)">
+                                            <EntityLinkMultiSelectField @key="@($"{PersonLinkReviewPersonId:N}:{line.ResolveTabKey()}:ents")"
+                                                                        Choices="@entityChoices"
+                                                                        SelectedIds="@line.SelectedObjectIds"
+                                                                        ActiveOnly="@_reviewActiveOnly"
+                                                                        Enabled="@(!LinksLocked)"
+                                                                        ReadOnly="@LinksLocked"
+                                                                        BrowseOnFocus="@(!LinksLocked)"
+                                                                        AriaLabel="@ApplicationProfileLocalization.LinkedRecordLabel(line.Label)"
+                                                                        Placeholder="Start typing to search"
+                                                                        Invalid="@cancelInvalid"
+                                                                        SelectedIdsChanged="ids => OnEntityMultiSelectChanged(line, ids)" />
+                                            @if (cancelInvalid)
+                                            {
+                                                <p class="os-link-review__field-error" role="alert">@PersonLinkReview.RequiredCancelDocumentMessage(line)</p>
+                                            }
                                         </div>
                                     }
                                     else if (_reviewGearOn
@@ -6993,8 +7022,33 @@
             ownerViewId: null,
             stackWithCurrent: true);
     }
-    private Task JoinPersonLinkReviewAsync() =>
-        LinksLocked ? Task.CompletedTask : JoinPersonLinkReviewRequested.InvokeAsync();
+    private Task JoinPersonLinkReviewAsync()
+    {
+        if (LinksLocked)
+            return Task.CompletedTask;
+
+        var missing = PersonLinkReview.MissingRequiredCancelDocumentLines(PersonLinkReviewLines);
+        if (missing.Count > 0)
+        {
+            _cancelMultiSelectInvalidKinds.Clear();
+            foreach (var line in missing)
+                _cancelMultiSelectInvalidKinds.Add(line.Kind);
+            _cancelMultiSelectShowWarning = true;
+            if (_reviewTab != "overview")
+                _reviewTab = "overview";
+            return InvokeAsync(StateHasChanged);
+        }
+
+        _cancelMultiSelectInvalidKinds.Clear();
+        _cancelMultiSelectShowWarning = false;
+        return JoinPersonLinkReviewRequested.InvokeAsync();
+    }
+
+    private readonly HashSet<ApplicationProfileInstancePersonLinkKind> _cancelMultiSelectInvalidKinds = new();
+    private bool _cancelMultiSelectShowWarning;
+
+    private bool IsCancelMultiSelectInvalid(PersonLinkReviewLine line) =>
+        line.UsesEntityMultiSelect && _cancelMultiSelectInvalidKinds.Contains(line.Kind);
 
     private bool _reviewWasOpen;
     private bool _reviewGearOn;
@@ -7154,6 +7208,18 @@
         if (line.Kind == ApplicationProfileInstancePersonLinkKind.Position)
             _positionWorkDutySuggestionCache = null;
         return SelectPersonLinkReviewRequested.InvokeAsync(new PersonLinkReviewChoiceRequest(line.Kind, objectId, line.SlotIndex));
+    }
+
+    private Task OnEntityMultiSelectChanged(PersonLinkReviewLine line, IReadOnlyList<Guid> ids)
+    {
+        if (LinksLocked || line == null)
+            return Task.CompletedTask;
+
+        PersonLinkReview.ApplyMultiSelect(line, ids ?? Array.Empty<Guid>());
+        if (_cancelMultiSelectInvalidKinds.Remove(line.Kind)
+            && _cancelMultiSelectInvalidKinds.Count == 0)
+            _cancelMultiSelectShowWarning = false;
+        return InvokeAsync(StateHasChanged);
     }
 
     private Guid _positionWorkDutySuggestionPersonId;

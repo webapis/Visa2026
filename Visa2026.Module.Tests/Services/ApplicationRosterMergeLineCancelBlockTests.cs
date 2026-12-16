@@ -110,4 +110,61 @@ public class ApplicationRosterMergeLineCancelBlockTests
         Assert.Equal("12.10.2025", line.CancelInvitation_IssuedDateBlock);
         Assert.Equal("11.04.2026", line.CancelInvitation_ExpirationDateBlock);
     }
+
+    [Fact]
+    public void Cancel_visa_block_uses_LinkedVisas_chip_order_beyond_two()
+    {
+        var line = new ApplicationRosterMergeLine
+        {
+            LinkedVisas =
+            [
+                new Visa { VisaNumber = "V1" },
+                new Visa { VisaNumber = "V2" },
+                new Visa { VisaNumber = "V3" },
+            ],
+            CurrentVisa = new Visa { VisaNumber = "ignored-current" },
+            NextVisa = new Visa { VisaNumber = "ignored-next" },
+        };
+
+        var nl = Environment.NewLine;
+        Assert.Equal($"1) V1{nl}2) V2{nl}3) V3", line.CancelVisa_NumberBlock);
+    }
+
+    [Fact]
+    public void Cancel_invitation_block_uses_LinkedInvitationItems_beyond_two()
+    {
+        var line = new ApplicationRosterMergeLine
+        {
+            LinkedInvitationItems =
+            [
+                new InvitationItem
+                {
+                    Invitation = new Invitation
+                    {
+                        ID = Guid.Parse("11111111-1111-1111-1111-111111111111"),
+                        InvitationNumber = "INV1",
+                    },
+                },
+                new InvitationItem
+                {
+                    Invitation = new Invitation
+                    {
+                        ID = Guid.Parse("22222222-2222-2222-2222-222222222222"),
+                        InvitationNumber = "INV2",
+                    },
+                },
+                new InvitationItem
+                {
+                    Invitation = new Invitation
+                    {
+                        ID = Guid.Parse("33333333-3333-3333-3333-333333333333"),
+                        InvitationNumber = "INV3",
+                    },
+                },
+            ],
+        };
+
+        var nl = Environment.NewLine;
+        Assert.Equal($"1) INV1{nl}2) INV2{nl}3) INV3", line.CancelInvitation_NumberBlock);
+    }
 }

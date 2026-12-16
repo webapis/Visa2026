@@ -1,0 +1,300 @@
+@using Microsoft.JSInterop
+@using Visa2026.Module.Services
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+<div class="cw-loc-ms cw-entity-ms @(Invalid ? "is-invalid" : null)" data-entity-count="@_selected.Count">
+    <div class="cw-loc-ms__row">
+        <div class="cw-loc-ms__field" @onfocusin="OnFocusIn" @onfocusout="OnFocusOut">
+            <div class="cw-loc-ms__box @(Invalid ? "is-invalid" : null)" @onclick="FocusInput">
+                @foreach (var chip in _selected)
+                {
+                    var chipItem = chip;
+                    <span class="cw-loc-ms__chip @(chipItem.Active ? "is-valid" : "is-warn")" title="@chipItem.Label">
+                        <span class="cw-loc-ms__chip-lbl">@chipItem.Label</span>
+                        @if (Enabled && !ReadOnly)
+                        {
+                            <button type="button"
+                                    class="cw-loc-ms__chip-x"
+                                    tabindex="-1"
+                                    title="@("Remove " + chipItem.Label)"
+                                    aria-label="@("Remove " + chipItem.Label)"
+                                    @onmousedown:preventDefault="true"
+                                    @onclick="() => RemoveChipAsync(chipItem)"
+                                    @onclick:stopPropagation="true">×</button>
+                        }
+                    </span>
+                }
+                <input id="@_inputId"
+                       class="cw-loc-ms__input"
+                       type="text"
+                       disabled="@(!Enabled || ReadOnly)"
+                       readonly="@ReadOnly"
+                       placeholder="@(_selected.Count == 0 ? EffectivePlaceholder : string.Empty)"
+                       role="combobox"
+                       aria-expanded="@(_listOpen ? "true" : "false")"
+                       aria-controls="@_listId"
+                       aria-autocomplete="list"
+                       aria-multiselectable="true"
+                       aria-activedescendant="@(_activeIndex >= 0 && _activeIndex < _hits.Count ? OptionId(_activeIndex) : null)"
+                       aria-label="@AriaLabel"
+                       value="@_draft"
+                       @ref="_inputRef"
+                       @oninput="OnInput"
+                       @onkeydown="OnKeyDown" />
+                @if (Enabled && !ReadOnly && _selected.Count > 0)
+                {
+                    <button type="button"
+                            class="cw-loc-ms__clear"
+                            title="Clear all"
+                            tabindex="-1"
+                            @onmousedown:preventDefault="true"
+                            @onclick="ClearAllAsync"
+                            @onclick:stopPropagation="true">×</button>
+                }
+            </div>
+            @if (_listOpen && _hits.Count > 0)
+            {
+                <ul id="@_listId" class="cw-loc-ms__list cw-addr-ac__list is-popup" role="listbox" aria-multiselectable="true">
+                    @for (var i = 0; i < _hits.Count; i++)
+                    {
+                        var index = i;
+                        var item = _hits[index];
+                        var validityClass = item.Active ? "is-valid" : "is-warn";
+                        <li id="@OptionId(index)"
+                            class="@(_activeIndex == index ? $"cw-addr-ac__option is-active {validityClass}" : $"cw-addr-ac__option {validityClass}")"
+                            role="option"
+                            aria-selected="@(_activeIndex == index)"
+                            @onmousedown:preventDefault="true"
+                            @onmousedown="() => PickAsync(item)">
+                            <span class="cw-addr-ac__option-main">@item.Label</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<PersonLinkReviewChoice> Choices { get; set; } =
+        Array.Empty<PersonLinkReviewChoice>();
+    [Parameter] public IReadOnlyList<Guid> SelectedIds { get; set; } = Array.Empty<Guid>();
+    [Parameter] public EventCallback<IReadOnlyList<Guid>> SelectedIdsChanged { get; set; }
+    [Parameter] public bool Enabled { get; set; } = true;
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public bool ActiveOnly { get; set; } = true;
+    [Parameter] public string Placeholder { get; set; } = "Start typing to search";
+    [Parameter] public bool BrowseOnFocus { get; set; } = true;
+    [Parameter] public string AriaLabel { get; set; } = "Select records";
+    [Parameter] public bool Invalid { get; set; }
+
+    private string EffectivePlaceholder =>
+        BrowseOnFocus ? "Click or type to search" : Placeholder;
+
+    private readonly string _inputId = "cw-ent-ms-" + Guid.NewGuid().ToString("N")[..8];
+    private readonly string _listId = "cw-ent-ms-list-" + Guid.NewGuid().ToString("N")[..8];
+
+    private ElementReference _inputRef;
+    private readonly List<PersonLinkReviewChoice> _selected = new();
+    private string _draft = string.Empty;
+    private string? _lastExternalKey;
+    private bool _listOpen;
+    private bool _focused;
+    private int _activeIndex = -1;
+    private IReadOnlyList<PersonLinkReviewChoice> _hits = Array.Empty<PersonLinkReviewChoice>();
+
+    protected override void OnParametersSet()
+    {
+        var key = string.Join(",", (SelectedIds ?? Array.Empty<Guid>()).Select(id => id.ToString("N")))
+            + "|" + (ActiveOnly ? "1" : "0")
+            + "|" + (Choices?.Count ?? 0);
+        if (string.Equals(key, _lastExternalKey, StringComparison.Ordinal))
+            return;
+
+        _lastExternalKey = key;
+        _selected.Clear();
+        foreach (var id in SelectedIds ?? Array.Empty<Guid>())
+        {
+            if (id == Guid.Empty)
+                continue;
+            var choice = Choices?.FirstOrDefault(c => c.ObjectId == id);
+            if (choice != null)
+                _selected.Add(choice);
+            else
+                _selected.Add(new PersonLinkReviewChoice { ObjectId = id, Label = "—", Active = true });
+        }
+
+        RefreshHits();
+        if (_listOpen && _hits.Count == 0)
+            _listOpen = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_listOpen && _hits.Count > 0)
+        {
+            try { await Js.InvokeVoidAsync("visaLocPopup.place", _listId, _inputId); }
+            catch { /* Script missing during a partial render. */ }
+        }
+        else
+        {
+            try { await Js.InvokeVoidAsync("visaLocPopup.clear", _listId); }
+            catch { /* Script missing during a partial render. */ }
+        }
+    }
+
+    private IEnumerable<PersonLinkReviewChoice> VisibleChoices()
+    {
+        var choices = Choices ?? Array.Empty<PersonLinkReviewChoice>();
+        if (!ActiveOnly)
+            return choices;
+
+        var selected = new HashSet<Guid>(_selected.Select(c => c.ObjectId));
+        return choices.Where(c => c.Active || selected.Contains(c.ObjectId));
+    }
+
+    private void RefreshHits()
+    {
+        var selected = new HashSet<Guid>(_selected.Select(c => c.ObjectId));
+        var q = (_draft ?? string.Empty).Trim();
+        IEnumerable<PersonLinkReviewChoice> source = VisibleChoices()
+            .Where(c => !selected.Contains(c.ObjectId));
+        if (!string.IsNullOrEmpty(q))
+        {
+            source = source.Where(c =>
+                (c.Label ?? string.Empty).Contains(q, StringComparison.OrdinalIgnoreCase));
+        }
+
+        _hits = source.Take(40).ToList();
+        if (_activeIndex >= _hits.Count)
+            _activeIndex = _hits.Count > 0 ? 0 : -1;
+    }
+
+    private string OptionId(int index) => _listId + "-" + index;
+
+    private async Task FocusInput()
+    {
+        if (!Enabled || ReadOnly)
+            return;
+        try
+        {
+            await _inputRef.FocusAsync();
+        }
+        catch
+        {
+            // ignore
+        }
+    }
+
+    private void OnFocusIn()
+    {
+        _focused = true;
+        if (BrowseOnFocus && Enabled && !ReadOnly)
+        {
+            RefreshHits();
+            _listOpen = _hits.Count > 0;
+            if (_hits.Count > 0)
+                _activeIndex = 0;
+        }
+    }
+
+    private async Task OnFocusOut()
+    {
+        _focused = false;
+        await Task.Delay(120);
+        if (!_focused)
+            _listOpen = false;
+    }
+
+    private void OnInput(ChangeEventArgs e)
+    {
+        _draft = e.Value?.ToString() ?? string.Empty;
+        RefreshHits();
+        _listOpen = _hits.Count > 0;
+        _activeIndex = _hits.Count > 0 ? 0 : -1;
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (!Enabled || ReadOnly)
+            return;
+
+        if (e.Key == "ArrowDown")
+        {
+            if (!_listOpen)
+            {
+                RefreshHits();
+                _listOpen = _hits.Count > 0;
+            }
+            if (_hits.Count > 0)
+                _activeIndex = Math.Min(_hits.Count - 1, Math.Max(0, _activeIndex) + 1);
+            return;
+        }
+
+        if (e.Key == "ArrowUp")
+        {
+            if (_hits.Count > 0)
+                _activeIndex = Math.Max(0, _activeIndex - 1);
+            return;
+        }
+
+        if (e.Key == "Enter" && _listOpen && _activeIndex >= 0 && _activeIndex < _hits.Count)
+        {
+            await PickAsync(_hits[_activeIndex]);
+            return;
+        }
+
+        if (e.Key == "Backspace" && string.IsNullOrEmpty(_draft) && _selected.Count > 0)
+        {
+            await RemoveChipAsync(_selected[^1]);
+            return;
+        }
+
+        if (e.Key == "Escape")
+            _listOpen = false;
+    }
+
+    private async Task PickAsync(PersonLinkReviewChoice item)
+    {
+        if (item == null || item.ObjectId == Guid.Empty)
+            return;
+        if (_selected.Any(c => c.ObjectId == item.ObjectId))
+            return;
+
+        _selected.Add(item);
+        _draft = string.Empty;
+        RefreshHits();
+        _listOpen = _hits.Count > 0;
+        await PushAsync();
+    }
+
+    private async Task RemoveChipAsync(PersonLinkReviewChoice chip)
+    {
+        _selected.RemoveAll(c => c.ObjectId == chip.ObjectId);
+        RefreshHits();
+        await PushAsync();
+    }
+
+    private async Task ClearAllAsync()
+    {
+        _selected.Clear();
+        RefreshHits();
+        await PushAsync();
+    }
+
+    private async Task PushAsync()
+    {
+        var ids = _selected.Select(c => c.ObjectId).ToList();
+        _lastExternalKey = string.Join(",", ids.Select(id => id.ToString("N")))
+            + "|" + (ActiveOnly ? "1" : "0")
+            + "|" + (Choices?.Count ?? 0);
+        await SelectedIdsChanged.InvokeAsync(ids);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try { await Js.InvokeVoidAsync("visaLocPopup.clear", _listId); }
+        catch { /* Circuit already gone. */ }
+    }
+}

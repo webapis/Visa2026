@@ -3946,6 +3946,13 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Bu birikdirmeden aýyr",
             ["ru-RU"] = "Убрать для этого присоединения",
         },
+        ["ApplicationProfileInstance.LinkReview.FillRequiredFields"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Fill the required fields highlighted below.",
+            ["tr-TR"] = "Aşağıda vurgulanan zorunlu alanları doldurun.",
+            ["tk-TM"] = "Aşakda belgilenen hökmany meýdançalary dolduryň.",
+            ["ru-RU"] = "Заполните обязательные поля, выделенные ниже.",
+        },
         ["ApplicationProfileInstance.LinkReview.Required"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "{0} is required.",

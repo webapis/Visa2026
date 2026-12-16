@@ -765,6 +765,13 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         if (model == null || _application == null || model.CaseApplicationProfileInstanceId == Guid.Empty || personId == Guid.Empty)
             return;
 
+        if (!PersonLinkReview.TryValidateRequiredCancelDocuments(model.PersonLinkReviewLines, out var cancelRequiredError))
+        {
+            model.PersonLinkStatusMessage = cancelRequiredError;
+            model.PersonLinkStatusIsError = true;
+            return;
+        }
+
         model.PersonLinkIsLinking = true;
         await Task.Delay(16);
         try
