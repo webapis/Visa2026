@@ -6,6 +6,15 @@ Read **before** progress/approval work; **append** after verified fixes. Promoti
 
 ## Entries
 
+### 2026-12-16 — List row color after progress without Refresh
+
+- **Symptom**: Advancing or reverting progress in Case Workspace left the Applications via ministry ListView row on the previous progress tint until the officer clicked Refresh.
+- **Cause**: Progress saves use a fresh ObjectSpace; the ListView ObjectSpace never saw Commit, so `ListRowCssClass` stayed cached.
+- **Fix**: `NotifyProgressChanged` after Advance / Revert / SaveMigrationSubmission / SaveStepDraft in both workspace property editors; list deleted-refresh controller refreshes the ListView ObjectSpace; color-tab strip rebuilds counts.
+- **Officer**: Rebuild and hard-refresh. Keep the list open, open a case, advance progress, switch back to the list tab — the row background should match the new step without Refresh.
+- **Prevent**: Do not assume ListView ObjectChanged covers Case Workspace progress writes.
+- **Verify**: Isolated build 0 errors (session proglist7c4a). Not clicked in the running app.
+
 ### 2026-12-11 — Save stayed off until the officer left the field
 
 - **Symptom**: On a case, Save stayed disabled while the caret was still in a date or a case-summary box. A partial date such as `20. 2026` and a finished date such as `20.10.2026` both waited for tab.

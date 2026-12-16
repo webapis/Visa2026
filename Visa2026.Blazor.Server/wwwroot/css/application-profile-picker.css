@@ -82,6 +82,48 @@
     justify-content: space-between;
     gap: 12px;
 }
+/* Case summary create step: title · profile · crumb on one line. */
+.ap-picker__header--case-summary {
+    align-items: center;
+    margin-bottom: 10px;
+}
+.ap-picker__case-head {
+    margin: 0;
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.45rem;
+    font-size: 1.05rem;
+    font-weight: 650;
+    line-height: 1.35;
+    color: var(--ap-ink);
+}
+.ap-picker__case-head-title { color: var(--ap-ink); }
+.ap-picker__case-head-profile {
+    color: var(--ap-accent-deep);
+    max-width: 28rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.ap-picker__case-head-sep {
+    color: var(--ap-muted);
+    font-weight: 500;
+}
+.ap-picker__case-head-crumb {
+    color: var(--ap-muted);
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+.ap-picker__case-head-crumb strong {
+    color: var(--ap-ink);
+    font-weight: 650;
+}
+.ap-picker__header--case-summary .cs-multi-select-popup__gear-btn {
+    margin-top: 0;
+}
 .ap-picker__header--with-gear .cs-multi-select-popup__gear-btn {
     margin-top: 4px;
     border-color: var(--ap-line);
@@ -1569,7 +1611,8 @@
   right: 0;
   margin-top: 4px;
 }
-.cw-loc-ms__list.cw-addr-ac__list.is-popup {
+.cw-loc-ms__list.cw-addr-ac__list.is-popup,
+.cw-addr-ac__list.is-popup {
   position: fixed !important;
   z-index: 100000;
   right: auto;

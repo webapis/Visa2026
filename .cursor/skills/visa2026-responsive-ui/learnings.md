@@ -1,3 +1,31 @@
+## 2026-12-16 — Overview Case summary label-left + wizard fill colors
+
+- **Need**: Overview still had labels above inputs and no blue/red row fills like create.
+- **Fix**: `plain: false` on Overview main fields; wizard CSS keeps row layout and create-wizard fill borders.
+- **Officer**: Hard-refresh Overview — labels left; empty red, default blue, officer green.
+- **Cross-skill**: application-profile
+## 2026-12-16 — Overview Case summary matches create-wizard vertical stack
+
+- **Need**: Overview used CSS multi-column Case summary and a bottom progress stepper officers did not need there.
+- **Fix**: Drop Overview progress card; main fields use `--stack --wizard` (34rem column). Progress stays on the Progress section.
+- **Officer**: Hard-refresh Overview — vertical field list; no bottom progress strip.
+- **Prevent**: Do not restore 3-column Overview Case summary without an officer request.
+- **Cross-skill**: application-profile
+## 2026-12-16 — Persistent case number and date in cw-head
+
+- **Need**: Application number and date were only on Overview identity; left-nav switches hid them.
+- **Fix**: `.cw-head__meta` under the case title (labels + tabular values). Lives outside `.cw-layout`, so every section sees it.
+- **Officer**: Hard-refresh; open People / Progress / Application result — number and date remain under the profile name.
+- **Prevent**: Do not move identity meta into a tab body.
+- **Cross-skill**: application-profile
+## 2026-12-16 — Case summary Department / catalog search layout shift
+
+- **Symptom**: Focusing Department (or Project / Address search) on Case Overview moved other Case properties; the field jumped back after a value was picked.
+- **Cause**: Case summary uses CSS `column-count` + `column-fill: balance`. Catalog list was `position: absolute` inside the column cell; opening it still rebalanced columns (same class of bug as WP location).
+- **Fix**: Reuse `visaLocPopup` fixed placement for `PersonIntakeSearchableLookup` and `AddressAutocompleteField` (`is-popup` + place/clear). Raise z-index on focused `.pi-ac` / `.cw-addr-ac` summary fields.
+- **Officer**: Hard-refresh Case Overview. Focus Department — fields stay put; list overlays Progress. Same for Project and Address.
+- **Prevent**: Do not open in-flow suggestion lists inside `.cw-summary-form` multi-column cells; use fixed popup (`visaLocPopup`) like location chips.
+- **Cross-skill**: application-profile
 ## 2026-12-15 — Application Result outer scrollbar
 
 - **Need**: Section Application Result showed a vertical scrollbar with empty space under the issued list.

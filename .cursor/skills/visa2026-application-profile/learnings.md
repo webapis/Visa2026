@@ -4,6 +4,60 @@
 - **Fix**: New `PositionPurpose` child of catalog `Position` (`PositionPurposeCatalog`, Postgres `PositionPurposeSchemaSql`). Autofill employee WorkDuty when present. When none, overview uses the purpose suggest box for that Position; + dialog can pick a suggestion or type free text. Save / select Remembers on the Position. Clear keeps the employee WorkDuty and the Position list. Scope: every profile that already shows Gelmeginiň maksady.
 - **Prevent**: Drive suggestions from visa-report `Position` only (not ActualPosition). Do not delete Position purposes from Linked Records clear.
 - **Verify**: Isolated Blazor build and `PositionPurposeCatalogTests` / WorkDuty create tests. Not clicked on the running host.
+## 2026-12-16 — Create Case summary header on one line
+
+- **Need**: Title, profile name, and crumb stacked and ate vertical space on create Step 4.
+- **Fix**: One `.ap-picker__case-head` line: `Application · {profile} · Profile · … · Application` (middot separators; profile keeps accent color).
+- **Officer**: Hard-refresh create last step — single header row beside the gear.
+- **Prevent**: Do not restore a 3-line Case summary header without an officer request.
+- **Verify**: Isolated Blazor-only build (session cwpickh3c2d).
+
+## 2026-12-16 — Create Case summary step: drop spare instructional copy
+
+- **Need**: Free vertical space on Application Profile instance create (Case summary / Application step).
+- **Fix**: Removed CaseSummarySub intro, CreateOpensPeople callout, and FootNoteLast from Step 4 in `ApplicationProfilePickerComponent`. Title, profile name, crumb, form, Recently used, and actions stay.
+- **Officer**: Hard-refresh create wizard last step — more room for fields; no intro/callout/footer lines.
+- **Prevent**: Do not reintroduce long instructional blocks on this step without an officer request.
+- **Verify**: Isolated Blazor-only build (session cwpickv7a1b).
+
+## 2026-12-16 — Overview Case summary matches create wizard labels + fill colors
+
+- **Need**: Overview stacked fields but labels sat above inputs and rows lacked create-wizard fill colors (blue/red/green).
+- **Cause**: Overview used `plain: true` + `.officer-case-workspace .cw-summary-main .cw-summary-field--plain { flex-direction: column }`.
+- **Fix**: Main Overview fields `plain: false` (fill classes + required `*`); wizard form CSS forces label-left row and create-wizard fill/border colors.
+- **Officer**: Hard-refresh Overview — label left of each control; empty = red, default = blue, officer = green.
+- **Prevent**: Do not render Overview Case summary with `plain: true` if appearance must match create.
+- **Verify**: Isolated Blazor-only build (session cwovapp9e2f).
+- **Cross-skill**: responsive-ui
+
+## 2026-12-16 — Overview: hide progress stepper; Case summary vertical like create wizard
+
+- **Need**: Overview showed a duplicate Application Profile instance progress strip; Case summary fields sat in a 3-column flow unlike create Case summary.
+- **Fix**: Removed the Overview `cw-prog-stepper` card (Progress tab remains). Main Case summary uses `cw-summary-form--stack cw-summary-form--wizard` (flex column, max-width 34rem) like `ap-picker__summary-form`.
+- **Officer**: Hard-refresh Overview — no bottom progress strip; Visa type / Department / Address stack top-to-bottom. Use Progress section for the timeline.
+- **Prevent**: Do not put the horizontal progress stepper back on Overview.
+- **Verify**: Isolated Blazor-only build (session cwovwiz4d1a).
+- **Cross-skill**: responsive-ui
+
+## 2026-12-16 — Case chrome shows application number and date on every section
+
+- **Need**: Officers lose the application number and date when leaving Overview for People, Progress, Application result, etc.
+- **Fix**: Persistent `.cw-head__meta` under the profile title (Application number + Application date). Values prefer live header fields so Overview edits stay visible; chrome is the fallback.
+- **Officer**: Hard-refresh a case. Switch left-nav sections — number and date stay under the title above Save.
+- **Prevent**: Do not put case identity only inside Overview’s right identity aside.
+- **Verify**: Isolated Blazor-only build (session cwmeta8b2c).
+- **Cross-skill**: responsive-ui
+
+## 2026-12-16 — Case Department dropdown shifted Case properties
+
+- **Symptom**: Opening Department (catalog search) on Case Overview moved neighboring fields; they snapped back after selection.
+- **Cause**: Multi-column Case summary rebalanced when the absolute suggestion list opened inside a column cell.
+- **Fix**: `PersonIntakeSearchableLookup` + `AddressAutocompleteField` use `visaLocPopup` fixed overlay (`is-popup`), same pattern as location multi-select. Case CSS raises z-index while focused.
+- **Officer**: Stop F5 if needed, rebuild Blazor, hard-refresh. Focus Department — layout stays; list floats over Progress.
+- **Prevent**: Do not rely on `position: absolute` alone for case-summary catalog lists.
+- **Verify**: Isolated Blazor-only build (session cwshift9a3f).
+- **Cross-skill**: responsive-ui
+
 ## 2026-12-15 — Visa end is the invitation work-permit end
 
 - **Need**: On Çakylyk we Iş Rugsatnamasyny Almak, a new visa counted its end from the visa start (15.12.2026 and 6 months became 12.06.2027). The end on the invitation is the work-permit end date.

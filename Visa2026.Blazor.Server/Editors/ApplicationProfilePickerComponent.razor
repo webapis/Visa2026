@@ -181,19 +181,23 @@
     }
     else if (Step == 4)
     {
-        <header class="ap-picker__header ap-picker__header--with-gear">
-            <div>
-                <h1 class="ap-picker__title">@Msg("ApplicationProfileInstance.Picker.CaseSummary")</h1>
-                <p class="ap-picker__profile-name" title="@SelectedProfileName">@SelectedProfileName</p>
-                <p class="ap-picker__sub">@Msg("ApplicationProfileInstance.Picker.CaseSummarySub")</p>
-                <p class="ap-picker__crumb">
+        <header class="ap-picker__header ap-picker__header--with-gear ap-picker__header--case-summary">
+            <h1 class="ap-picker__case-head" title="@SelectedProfileName">
+                <span class="ap-picker__case-head-title">@Msg("ApplicationProfileInstance.Picker.CaseSummary")</span>
+                @if (!string.IsNullOrWhiteSpace(SelectedProfileName))
+                {
+                    <span class="ap-picker__case-head-sep" aria-hidden="true">·</span>
+                    <span class="ap-picker__case-head-profile">@SelectedProfileName</span>
+                }
+                <span class="ap-picker__case-head-sep" aria-hidden="true">·</span>
+                <span class="ap-picker__case-head-crumb">
                     @Msg("ApplicationProfileInstance.Picker.CrumbProfile") ·
                     @(SelectedRow?.RequiresSubmitToOrganization == true ? Msg("ApplicationProfileInstance.Picker.CrumbSubmitToOrganization") + " · "
                         : SelectedRow?.RequiresApprovalLegVersion == true ? Msg("ApplicationProfileInstance.Picker.CrumbLegs") + " · "
                         : null)
                     <strong>@Msg("ApplicationProfileInstance.Picker.CaseSummary")</strong>
-                </p>
-            </div>
+                </span>
+            </h1>
             @if (CaseSummaryShowsCatalogGear)
             {
                 <button type="button"
@@ -214,9 +218,6 @@
         @if (CaseSummaryFields.Count == 0)
         {
             <p class="ap-picker__hint">@Msg("ApplicationProfileInstance.Picker.NoRequiredProps")</p>
-            <div class="ap-picker__callout" role="note">
-                @Msg("ApplicationProfileInstance.Picker.CreateOpensPeople")
-            </div>
             <div class="ap-picker__actions">
                 @RenderAdvance()
                 <button type="button" class="ap-picker__btn" disabled="@IsAdvancing" @onclick="BackStepAsync">@Msg("ApplicationProfileInstance.Picker.Back")</button>
@@ -227,7 +228,6 @@
                     @Msg("ApplicationProfileInstance.Picker.Create")
                 </button>
             </div>
-            <p class="ap-picker__foot-note">@VisaUiMessages.Format("ApplicationProfileInstance.Picker.FootNoteLast", SelectedProfileName)</p>
         }
         else
         {
@@ -254,9 +254,6 @@
                             }
                         </div>
                     }
-                    <div class="ap-picker__callout" role="note">
-                        @Msg("ApplicationProfileInstance.Picker.CreateOpensPeople")
-                    </div>
                     <div class="ap-picker__actions">
                         @RenderAdvance()
                         <button type="button" class="ap-picker__btn" disabled="@IsAdvancing" @onclick="BackStepAsync">@Msg("ApplicationProfileInstance.Picker.Back")</button>
@@ -267,7 +264,6 @@
                             @Msg("ApplicationProfileInstance.Picker.Create")
                         </button>
                     </div>
-                    <p class="ap-picker__foot-note">@VisaUiMessages.Format("ApplicationProfileInstance.Picker.FootNoteLast", SelectedProfileName)</p>
                 </div>
                 <aside class="ap-picker__recent" aria-label="@Msg("ApplicationProfileInstance.Picker.Recent.Title")">
                     <div class="ap-picker__recent-head">

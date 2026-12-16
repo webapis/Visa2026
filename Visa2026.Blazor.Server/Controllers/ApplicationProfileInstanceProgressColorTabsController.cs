@@ -75,7 +75,11 @@ public sealed class ApplicationProfileInstanceProgressColorTabsController : View
         View.CollectionSource.CollectionReloaded += CollectionSource_CollectionReloaded;
         _followUpNotifier = Application?.ServiceProvider?.GetService<IApplicationProfileInstanceDeletedNotifier>();
         if (_followUpNotifier != null)
+        {
             _followUpNotifier.SpecialFollowUpChanged += OnSpecialFollowUpChanged;
+            _followUpNotifier.ProgressChanged += OnProgressChanged;
+        }
+
         _ = InitializeAsync();
     }
 
@@ -93,6 +97,7 @@ public sealed class ApplicationProfileInstanceProgressColorTabsController : View
         if (_followUpNotifier != null)
         {
             _followUpNotifier.SpecialFollowUpChanged -= OnSpecialFollowUpChanged;
+            _followUpNotifier.ProgressChanged -= OnProgressChanged;
             _followUpNotifier = null;
         }
 
@@ -121,6 +126,29 @@ public sealed class ApplicationProfileInstanceProgressColorTabsController : View
             catch
             {
                 // Reload is best-effort; live follow-up query still corrects the tab count.
+            }
+        }
+
+        RebuildCountCacheAndApply(reloadToolbar: true);
+    }
+
+    private void OnProgressChanged(Guid instanceId)
+    {
+        if (View is not { IsDisposed: false } || ObjectSpace == null || ObjectSpace.IsDisposed)
+            return;
+
+        var local = ObjectSpace.GetObjectByKey<ApplicationProfileInstance>(instanceId);
+        if (local != null)
+        {
+            try
+            {
+                ObjectSpace.ReloadObject(local);
+                local.InvalidateListViewDisplayCache();
+                local.WarmListViewDisplayCache();
+            }
+            catch
+            {
+                // List ObjectSpace refresh still rebuilds counts via CollectionReloaded.
             }
         }
 

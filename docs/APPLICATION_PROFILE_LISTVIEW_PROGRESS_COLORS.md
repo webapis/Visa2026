@@ -70,6 +70,7 @@ All reject outcomes share one red (`#fca5a5`). Cancelled stays the lighter coral
 | 2026-11-16 | `extend_visa_wp`: list row turns green at visa-window day 0 with visas still missing. Controls stay amber. Stored step stays CO belgisi alyndy |
 | 2026-11-26 | Seretmezlik list row turns green when the latest step is Migrasiýa gullugyna tabşyryldy (hand-in is the last visible step). Stored step unchanged |
 | 2026-12-01 | Produce-flag green (the invitation-application rule) also applies on a direct route. CO belgisi alyndy stays yellow until the wizard’s produce chips are N/N |
+| 2026-12-16 | Case Workspace progress commit notifies open instance ListViews (`ProgressChanged`) so row tint updates without Refresh |
 
 ## 6. Color filter tabs (ListView)
 

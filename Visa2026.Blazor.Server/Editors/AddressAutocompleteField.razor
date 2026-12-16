@@ -1,5 +1,6 @@
 @using Microsoft.JSInterop
 @using Visa2026.Module.Services
+@implements IAsyncDisposable
 @inject IJSRuntime Js
 
 <div class="cw-addr-ac @(SingleLine ? "cw-addr-ac--line" : null)">
@@ -59,7 +60,7 @@
                        @onkeydown:preventDefault="@_preventEnter" />
                 @if (_listOpen && _hits.Count > 0)
                 {
-                    <ul id="@_listId" class="cw-addr-ac__list" role="listbox">
+                    <ul id="@_listId" class="cw-addr-ac__list is-popup" role="listbox">
                         @for (var i = 0; i < _hits.Count; i++)
                         {
                             var index = i;
@@ -99,7 +100,7 @@
                           @onkeydown:preventDefault="@_preventEnter"></textarea>
                 @if (_listOpen && _hits.Count > 0)
                 {
-                    <ul id="@_listId" class="cw-addr-ac__list" role="listbox">
+                    <ul id="@_listId" class="cw-addr-ac__list is-popup" role="listbox">
                         @for (var i = 0; i < _hits.Count; i++)
                         {
                             var index = i;
@@ -247,6 +248,18 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // Case summary uses CSS multi-column; fixed popup avoids rebalancing when the list opens.
+        if (_listOpen && _hits.Count > 0)
+        {
+            try { await Js.InvokeVoidAsync("visaLocPopup.place", _listId, _inputId); }
+            catch { /* page script missing during a partial render */ }
+        }
+        else
+        {
+            try { await Js.InvokeVoidAsync("visaLocPopup.clear", _listId); }
+            catch { /* page script missing during a partial render */ }
+        }
+
         if (!_focusEditAfterSelect)
             return;
         _focusEditAfterSelect = false;
@@ -274,7 +287,14 @@
         // Spec: unpicked search text is discarded on blur.
         _search = string.Empty;
         RefreshStatus(keepList: false);
-        await Task.CompletedTask;
+        try { await Js.InvokeVoidAsync("visaLocPopup.clear", _listId); }
+        catch { /* page script missing during a partial render */ }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try { await Js.InvokeVoidAsync("visaLocPopup.clear", _listId); }
+        catch { /* circuit already gone */ }
     }
 
     private void OnSearchInput(ChangeEventArgs e)

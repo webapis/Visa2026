@@ -36,6 +36,15 @@ Keep **`SKILL.md`** stable; **promote** repeated lessons into **`SKILL.md`** or 
 
 ## Entries
 
+### 2026-12-16 — [+] ListView row color updates after Case Workspace progress
+
+- **Outcome**: positive
+- **Context**: Case Workspace Progress advance/revert/correct commits in a separate ObjectSpace; open Application Profile Instance ListViews stayed on the old `visa-progress-row` tint until Refresh.
+- **What we tried**: Rely on `ApplicationProfileInstanceProgressRowStateRefreshController` (same ObjectSpace only).
+- **What worked / failed**: Same-OS ObjectChanged never fires for workspace saves. Extended `IApplicationProfileInstanceDeletedNotifier` with `ProgressChanged`; workspace editors notify after CommitChanges; `ApplicationProfileInstanceListDeletedRefreshController` calls `ObjectSpace.Refresh()`; color tabs reload + rebuild counts.
+- **Reuse next time**: Cross-tab list paint after workspace progress = notify on the scoped list notifier, not AppearanceController alone.
+- **Promote**: pending
+
 ### 2026-11-26 — [+] Seretmezlik hand-in uses Issued green
 
 - **Outcome**: positive

@@ -7,9 +7,45 @@
 }
 .cw-head__top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
 .cw-head__title-block { display: flex; gap: 12px; align-items: flex-start; }
+.cw-head__title-copy { min-width: 0; }
 .cw-head__accent { width: 4px; border-radius: 4px; background: #f59e0b; align-self: stretch; min-height: 48px; }
 .cw-head h1 { margin: 0; font-size: 1.55rem; font-weight: 650; letter-spacing: -0.015em; line-height: 1.25; color: var(--os-ink); }
 .cw-head__sub { margin: 4px 0 0; color: var(--os-muted); font-size: 0.88rem; }
+/* Persistent identity under the profile title — stays while left-nav sections change. */
+.cw-head__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 20px;
+  margin: 8px 0 0;
+}
+.cw-head__meta-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cw-head__meta-pair dt {
+  margin: 0;
+  font-size: 0.66rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--os-muted);
+  line-height: 1.2;
+}
+.cw-head__meta-pair dd {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--os-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  max-width: 18rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .cw-head__badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .cw-head-badge {
   display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 650;
@@ -1103,6 +1139,17 @@ button.cw-person:focus-visible {
 .cw-summary-form > .cw-summary-field:has(.cw-loc-ms:focus-within) {
   z-index: 8;
 }
+/* Department / Project catalog search + Address: keep column stack stable while the list is open. */
+.cw-summary-form > .cw-summary-field:has(.pi-ac),
+.cw-summary-form > .cw-summary-field:has(.cw-addr-ac) {
+  overflow: visible;
+  position: relative;
+  z-index: 0;
+}
+.cw-summary-form > .cw-summary-field:has(.pi-ac:focus-within),
+.cw-summary-form > .cw-summary-field:has(.cw-addr-ac:focus-within) {
+  z-index: 8;
+}
 /* Keep Address 1/2 in the multi-column flow (no column-span) so Case properties stay 3-col. */
 .cw-summary-form > .cw-summary-field[data-summary-kind="AddressObject"] {
   max-width: none;
@@ -1111,8 +1158,85 @@ button.cw-person:focus-visible {
 .cw-summary-identity .cw-summary-form {
   column-count: 1;
 }
+/* Overview Case summary: one vertical column like create-wizard Case summary. */
+.cw-overview .cw-summary-form--stack.cw-summary-form--wizard,
+.cw-overview .cw-summary-grid--stack.cw-summary-form--wizard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  column-count: unset;
+  column-fill: unset;
+  max-width: 34rem;
+  width: 100%;
+}
+.cw-overview .cw-summary-form--stack.cw-summary-form--wizard > .cw-summary-field {
+  margin: 0;
+  break-inside: auto;
+  /* Match create wizard: label left of control (never stacked). */
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 10px;
+}
+.cw-overview .cw-summary-form--wizard > .cw-summary-field:has(textarea),
+.cw-overview .cw-summary-form--wizard > .cw-summary-field:has(.cw-summary-field__textarea),
+.cw-overview .cw-summary-form--wizard > .cw-summary-field:has(.cw-addr-ac),
+.cw-overview .cw-summary-form--wizard > .cw-summary-field:has(.cw-loc-ms) {
+  align-items: flex-start;
+}
+.cw-overview .cw-summary-form--wizard > .cw-summary-field .cw-summary-field__label {
+  flex: 0 0 7.5rem;
+  width: 7.5rem;
+  max-width: 42%;
+  padding-top: 0;
+}
+.cw-overview .cw-summary-form--wizard > .cw-summary-field:has(textarea) .cw-summary-field__label,
+.cw-overview .cw-summary-form--wizard > .cw-summary-field:has(.cw-summary-field__textarea) .cw-summary-field__label,
+.cw-overview .cw-summary-form--wizard > .cw-summary-field:has(.cw-addr-ac) .cw-summary-field__label,
+.cw-overview .cw-summary-form--wizard > .cw-summary-field:has(.cw-loc-ms) .cw-summary-field__label {
+  padding-top: 8px;
+}
+.cw-overview .cw-summary-form--wizard .cw-summary-field__req {
+  color: var(--os-bad, #dc2626);
+}
+/* Fill colors aligned with create-wizard (ap-picker) Case summary. */
+.cw-overview .cw-summary-form--wizard > .cw-summary-field--fill-empty {
+  background: color-mix(in srgb, #dc2626 16%, var(--os-panel));
+}
+.cw-overview .cw-summary-form--wizard > .cw-summary-field--fill-default {
+  background: color-mix(in srgb, #2563eb 14%, var(--os-panel));
+}
+.cw-overview .cw-summary-form--wizard > .cw-summary-field--fill-officer {
+  background: color-mix(in srgb, #059669 14%, var(--os-panel));
+}
+.cw-overview .cw-summary-form--wizard > .cw-summary-field--fill-empty :is(
+  .cw-summary-field__input, .pi-ac__box, .cw-loc-ms__box, .cw-addr-ac__ta, .cw-addr-ac__selected,
+  .cs-multi-select-inline .dxbl-text-edit, .cw-summary-date .dxbl-text-edit
+) {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #dc2626 28%, transparent);
+}
+.cw-overview .cw-summary-form--wizard > .cw-summary-field--fill-default :is(
+  .cw-summary-field__input, .pi-ac__box, .cw-loc-ms__box, .cw-addr-ac__ta, .cw-addr-ac__selected,
+  .cs-multi-select-inline .dxbl-text-edit, .cw-summary-date .dxbl-text-edit
+) {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #2563eb 28%, transparent);
+}
+.cw-overview .cw-summary-form--wizard > .cw-summary-field--fill-officer :is(
+  .cw-summary-field__input, .pi-ac__box, .cw-loc-ms__box, .cw-addr-ac__ta, .cw-addr-ac__selected,
+  .cs-multi-select-inline .dxbl-text-edit, .cw-summary-date .dxbl-text-edit
+) {
+  border-color: #059669;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #059669 28%, transparent);
+}
 @media (max-width: 900px) {
   .cw-summary-form { column-count: 2; }
+  .cw-overview .cw-summary-form--stack.cw-summary-form--wizard {
+    column-count: unset;
+    max-width: none;
+  }
 }
 @media (max-width: 700px) {
   .cw-summary-form { column-count: 1; }
@@ -1244,6 +1368,23 @@ button.cw-person:focus-visible {
     width: auto;
     max-width: none;
     padding-top: 0 !important;
+  }
+  /* Keep create-wizard row layout on Overview even on a narrow window. */
+  .cw-overview .cw-summary-form--wizard > .cw-summary-field {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+  .cw-overview .cw-summary-form--wizard > .cw-summary-field .cw-summary-field__label {
+    flex: 0 0 7.5rem;
+    width: 7.5rem;
+    max-width: 42%;
+  }
+  .cw-overview .cw-summary-form--wizard > .cw-summary-field:has(textarea),
+  .cw-overview .cw-summary-form--wizard > .cw-summary-field:has(.cw-summary-field__textarea),
+  .cw-overview .cw-summary-form--wizard > .cw-summary-field:has(.cw-addr-ac),
+  .cw-overview .cw-summary-form--wizard > .cw-summary-field:has(.cw-loc-ms) {
+    align-items: flex-start;
   }
 }
 .cw-summary-lookup-row {
@@ -1511,6 +1652,14 @@ select.cw-summary-field__input option {
   .cw-summary-form {
     column-count: 2;
   }
+  .cw-overview .cw-summary-form--stack.cw-summary-form--wizard,
+  .cw-overview .cw-summary-grid--stack.cw-summary-form--wizard {
+    display: flex;
+    flex-direction: column;
+    column-count: unset;
+    grid-template-columns: none;
+    max-width: 34rem;
+  }
 }
 @container cw-overview (max-width: 420px) {
   .cw-summary-grid,
@@ -1520,6 +1669,11 @@ select.cw-summary-field__input option {
   .cw-summary-form,
   .cw-summary-identity .cw-summary-form {
     column-count: 1;
+  }
+  .cw-overview .cw-summary-form--stack.cw-summary-form--wizard,
+  .cw-overview .cw-summary-grid--stack.cw-summary-form--wizard {
+    column-count: unset;
+    max-width: none;
   }
 }
 .cw-sum-tile {
@@ -4273,7 +4427,8 @@ body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
   margin-top: 4px;
 }
 /* Floated over the case columns so the suggestion list does not reflow the form. */
-.cw-loc-ms__list.cw-addr-ac__list.is-popup {
+.cw-loc-ms__list.cw-addr-ac__list.is-popup,
+.cw-addr-ac__list.is-popup {
   position: fixed !important;
   z-index: 100000;
   right: auto;
@@ -4474,6 +4629,16 @@ body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
   font-size: 1.35rem;
   font-weight: 650;
 }
+.officer-case-workspace .cw-head__meta {
+  margin-top: 4px;
+  gap: 8px 16px;
+}
+.officer-case-workspace .cw-head__meta-pair dt {
+  font-size: 0.6rem;
+}
+.officer-case-workspace .cw-head__meta-pair dd {
+  font-size: 0.88rem;
+}
 .officer-case-workspace .cw-head__badges {
   gap: 6px;
 }
@@ -4523,17 +4688,22 @@ body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
   background: var(--os-surface);
   color: var(--os-ink);
 }
-.officer-case-workspace .cw-summary-main .cw-summary-field--plain {
+/* Plain stack (legacy): label above. Wizard Overview uses filled rows with label on the left. */
+.officer-case-workspace .cw-summary-main .cw-summary-field--plain:not(.cw-summary-field--fill-empty):not(.cw-summary-field--fill-default):not(.cw-summary-field--fill-officer) {
   flex-direction: column;
   align-items: stretch;
   gap: 4px;
   padding: 0 0 8px;
 }
-.officer-case-workspace .cw-summary-main .cw-summary-field--plain .cw-summary-field__label {
+.officer-case-workspace .cw-summary-main .cw-summary-field--plain:not(.cw-summary-field--fill-empty):not(.cw-summary-field--fill-default):not(.cw-summary-field--fill-officer) .cw-summary-field__label {
   flex: none;
   width: auto;
   max-width: none;
   padding-top: 0;
+}
+.officer-case-workspace .cw-overview .cw-summary-form--wizard > .cw-summary-field {
+  flex-direction: row;
+  align-items: center;
 }
 .officer-case-workspace .cw-summary-identity {
   width: 16.5rem;

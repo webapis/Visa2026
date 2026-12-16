@@ -21,7 +21,9 @@ window.visaLocPopup = (function () {
     var list = document.getElementById(listId);
     var input = document.getElementById(inputId);
     if (!list || !input) return;
-    var box = input.closest(".cw-loc-ms__box") || input;
+    var box = input.closest(".cw-loc-ms__box")
+      || input.closest(".pi-ac__box")
+      || input;
     var rect = box.getBoundingClientRect();
     var origin = containingOrigin(list);
     var gap = 4;

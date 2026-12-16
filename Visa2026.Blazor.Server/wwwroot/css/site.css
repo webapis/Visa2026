@@ -8004,6 +8004,13 @@ button.state-preview-doc {
     background: #2a2e38;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
 }
+/* Floated over multi-column Case summary so the list never rebalances fields. */
+.pi-ac__list.is-popup {
+    position: fixed !important;
+    z-index: 100000;
+    right: auto;
+    margin: 0;
+}
 .pi-ac__option {
     display: flex;
     justify-content: space-between;

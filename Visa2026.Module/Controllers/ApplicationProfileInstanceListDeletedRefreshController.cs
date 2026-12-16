@@ -9,8 +9,9 @@ using Visa2026.Module.Services.ApplicationWorkspace;
 namespace Visa2026.Module.Controllers;
 
 /// <summary>
-/// Refreshes open ApplicationProfileInstance ListViews after a case is deleted or its
-/// special-follow-up flag changes from a workspace tab, so list rows and color-tab counts stay current.
+/// Refreshes open ApplicationProfileInstance ListViews after a case is deleted, its
+/// special-follow-up flag changes, or Case Workspace progress is saved in another ObjectSpace,
+/// so list rows and color-tab counts stay current without a manual Refresh click.
 /// </summary>
 public sealed class ApplicationProfileInstanceListDeletedRefreshController : ViewController<ListView>
 {
@@ -31,6 +32,7 @@ public sealed class ApplicationProfileInstanceListDeletedRefreshController : Vie
 
         _notifier.Deleted += OnInstanceDeleted;
         _notifier.SpecialFollowUpChanged += OnSpecialFollowUpChanged;
+        _notifier.ProgressChanged += OnProgressChanged;
     }
 
     protected override void OnDeactivated()
@@ -39,6 +41,7 @@ public sealed class ApplicationProfileInstanceListDeletedRefreshController : Vie
         {
             _notifier.Deleted -= OnInstanceDeleted;
             _notifier.SpecialFollowUpChanged -= OnSpecialFollowUpChanged;
+            _notifier.ProgressChanged -= OnProgressChanged;
             _notifier = null;
         }
 
@@ -48,6 +51,8 @@ public sealed class ApplicationProfileInstanceListDeletedRefreshController : Vie
     private void OnInstanceDeleted(Guid instanceId) => RefreshList();
 
     private void OnSpecialFollowUpChanged(Guid instanceId, bool enabled) => RefreshList();
+
+    private void OnProgressChanged(Guid instanceId) => RefreshList();
 
     private void RefreshList()
     {

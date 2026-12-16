@@ -2,8 +2,11 @@
 @using DevExpress.ExpressApp.Security
 @using DevExpress.Persistent.BaseImpl.EF
 @using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
 @using Visa2026.Module.Services
 @using Visa2026.Module.Services.PersonIntake
+@implements IAsyncDisposable
+@inject IJSRuntime Js
 
 <div class="pi-ac @(Interactive ? null : "is-disabled") @(PendingCss)" @onfocusin="OnFocusIn" @onfocusout="OnFocusOut">
     <div class="pi-ac__row">
@@ -67,7 +70,7 @@
                 }
                 @if (_listOpen && _hits.Count > 0)
                 {
-                    <ul id="@_listId" class="pi-ac__list" role="listbox">
+                    <ul id="@_listId" class="pi-ac__list is-popup" role="listbox">
                         @for (var i = 0; i < _hits.Count; i++)
                         {
                             var index = i;
@@ -262,6 +265,18 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // Case summary uses CSS multi-column; keep the list fixed so opening it does not rebalance fields.
+        if (_listOpen && _hits.Count > 0)
+        {
+            try { await Js.InvokeVoidAsync("visaLocPopup.place", _listId, _inputId); }
+            catch { /* page script missing during a partial render */ }
+        }
+        else
+        {
+            try { await Js.InvokeVoidAsync("visaLocPopup.clear", _listId); }
+            catch { /* page script missing during a partial render */ }
+        }
+
         if (_focusEditAfterRender)
         {
             _focusEditAfterRender = false;
@@ -328,7 +343,15 @@
         _search = string.Empty;
         _statusText = string.Empty;
         _statusState = string.Empty;
+        try { await Js.InvokeVoidAsync("visaLocPopup.clear", _listId); }
+        catch { /* page script missing during a partial render */ }
         await InvokeAsync(StateHasChanged);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try { await Js.InvokeVoidAsync("visaLocPopup.clear", _listId); }
+        catch { /* circuit already gone */ }
     }
 
     private void OnInputClick()

@@ -62,6 +62,7 @@ Cuts inside Overview (the pane's own width, not the monitor name):
 | Resminamalar or Document copies titles stack one letter per line when Preview is open | `.ct-resmi-split` and `.dc-split` must be one column. The old second column is empty. Under an 820px case pane, section buttons wrap in a row so the catalog keeps the width. |
 | Application result is squeezed when New Rejection is open | Same 820px case-pane rule, on `.cw-layout:has(.cw-result-board)`. Reset `grid-column` from the overview rule or the cards stay in a second column. |
 | Templates pane shrinks or grows with People / Invitation / Rejection / Issued visa | Right pane used `height:0; min-height:100%` to match the case column. Use sticky viewport height + `fitCaseRight` instead. |
+| Department / Project / Address search jumps when focused | Case summary `column-fill: balance` rebalances if the suggestion list stays in-flow/absolute. Use `visaLocPopup` fixed `is-popup` (same as location chips). |
 
 ## Scope
 
