@@ -1061,9 +1061,20 @@ public static partial class PersonLinkReview
 
         var invitationNumber = item.Invitation?.InvitationNumber?.Trim();
         var processNumber = item.Invitation?.ApplicationProfileInstance?.ProcessNumber?.Trim();
-        // Prefer live invitation + CO (process) numbers over the stored display name
-        // ("Person - InvitationNumber"), which omits CO when InvitationNumber is not the process number.
-        var summary = JoinParts(invitationNumber, processNumber);
+        // Invitation № and CO (process) — skip CO when it duplicates the invitation number
+        // (legacy rows often store the same CO value in both fields).
+        var parts = new List<string?>();
+        if (!string.IsNullOrWhiteSpace(invitationNumber))
+            parts.Add(invitationNumber);
+        if (!string.IsNullOrWhiteSpace(processNumber)
+            && !string.Equals(processNumber, invitationNumber, StringComparison.OrdinalIgnoreCase))
+            parts.Add(processNumber);
+
+        var issued = DateText(item.Invitation?.IssuedDate);
+        if (!string.IsNullOrWhiteSpace(issued))
+            parts.Add(issued);
+
+        var summary = JoinParts(parts.ToArray());
         if (summary == "—" && !string.IsNullOrWhiteSpace(item.InvitationItemName))
             summary = item.InvitationItemName.Trim();
 

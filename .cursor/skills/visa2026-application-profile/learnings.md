@@ -1,3 +1,11 @@
+## 2026-12-16 — Invitation link labels: no duplicate CO
+
+- **Need**: Linked Records Çakylyk choices showed the same CO twice (e.g. `CO337324, CO337324`) when invitation number and process number matched.
+- **Cause**: `InvitationSummary` joined both fields with no dedupe; legacy data often stores the same CO in `InvitationNumber` and `ProcessNumber`.
+- **Fix**: Skip process number when it equals invitation number (ignore case); append issued date so otherwise-similar invitations stay distinguishable.
+- **Officer**: Reopen Linked Records — each invitation line shows invitation № once, plus CO only when different, plus issued date.
+- **Prevent**: Do not JoinParts invitation + process without equality check.
+- **Verify**: Isolated Module build (session invdedupe01).
 ## 2026-12-16 — Unlock-links confirm uses opaque modal
 
 - **Need**: Confirm after clicking Baglanyşyklar gulply overlapped the case title with no solid panel, so text looked like gibberish.
