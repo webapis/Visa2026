@@ -11305,94 +11305,129 @@ public static partial class VisaUiMessageCatalog
         },
         ["EmployeeSearch.Group.Address"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "12. Where they lived",
-            ["tr-TR"] = "12. Nerede yaşadılar",
-            ["tk-TM"] = "12. Nirede ýaşadylar",
-            ["ru-RU"] = "12. Где жили",
+            ["en-US"] = "Where they lived",
+            ["tr-TR"] = "Nerede yaşadılar",
+            ["tk-TM"] = "Nirede ýaşadylar",
+            ["ru-RU"] = "Где жили",
         },
         ["EmployeeSearch.Group.Age"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "2. Age, sex, family",
-            ["tr-TR"] = "2. Yaş, cinsiyet, aile",
-            ["tk-TM"] = "2. Ýaş, jyns, maşgala",
-            ["ru-RU"] = "2. Возраст, пол, семья",
+            ["en-US"] = "Family members",
+            ["tr-TR"] = "Aile üyeleri",
+            ["tk-TM"] = "Maşgala agzalary",
+            ["ru-RU"] = "Члены семьи",
         },
         ["EmployeeSearch.Group.Border"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "13. Border zone, rejection, medical",
-            ["tr-TR"] = "13. Sınır bölgesi, ret, sağlık",
-            ["tk-TM"] = "13. Serhet sebiti, ret, saglyk",
-            ["ru-RU"] = "13. Пограничная зона, отказ, медицина",
+            ["en-US"] = "Border zone, rejection, medical",
+            ["tr-TR"] = "Sınır bölgesi, ret, sağlık",
+            ["tk-TM"] = "Serhet sebiti, ret, saglyk",
+            ["ru-RU"] = "Пограничная зона, отказ, медицина",
         },
         ["EmployeeSearch.Group.Citizenship"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "3. Citizenship and home",
-            ["tr-TR"] = "3. Vatandaşlık ve memleket",
-            ["tk-TM"] = "3. Raýatlyk we öý",
-            ["ru-RU"] = "3. Гражданство и родина",
+            ["en-US"] = "Citizenship and home",
+            ["tr-TR"] = "Vatandaşlık ve memleket",
+            ["tk-TM"] = "Raýatlyk we öý",
+            ["ru-RU"] = "Гражданство и родина",
         },
         ["EmployeeSearch.Group.Education"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "7. Education",
-            ["tr-TR"] = "7. Eğitim",
-            ["tk-TM"] = "7. Bilim",
-            ["ru-RU"] = "7. Образование",
+            ["en-US"] = "Education",
+            ["tr-TR"] = "Eğitim",
+            ["tk-TM"] = "Bilim",
+            ["ru-RU"] = "Образование",
         },
         ["EmployeeSearch.Group.Invitation"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "10. Invitation",
-            ["tr-TR"] = "10. Davet",
-            ["tk-TM"] = "10. Çakylyk",
-            ["ru-RU"] = "10. Приглашение",
+            ["en-US"] = "Invitation",
+            ["tr-TR"] = "Davet",
+            ["tk-TM"] = "Çakylyk",
+            ["ru-RU"] = "Приглашение",
+        },
+        ["EmployeeSearch.Group.Files"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Files and copies",
+            ["tr-TR"] = "Dosyalar ve kopyalar",
+            ["tk-TM"] = "Faýllar we nusgalar",
+            ["ru-RU"] = "Дела и копии",
         },
         ["EmployeeSearch.Group.Name"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "1. Name and identity",
-            ["tr-TR"] = "1. Ad ve kimlik",
-            ["tk-TM"] = "1. Ad we şahsyýet",
-            ["ru-RU"] = "1. Имя и личность",
+            ["en-US"] = "Personal information",
+            ["tr-TR"] = "Kişisel bilgiler",
+            ["tk-TM"] = "Şahsy maglumat",
+            ["ru-RU"] = "Личные данные",
         },
         ["EmployeeSearch.Group.Passport"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "9. Passport",
-            ["tr-TR"] = "9. Pasaport",
-            ["tk-TM"] = "9. Pasport",
-            ["ru-RU"] = "9. Паспорт",
+            ["en-US"] = "Passport",
+            ["tr-TR"] = "Pasaport",
+            ["tk-TM"] = "Pasport",
+            ["ru-RU"] = "Паспорт",
         },
         ["EmployeeSearch.Group.Pay"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "6. Pay",
-            ["tr-TR"] = "6. Ücret",
-            ["tk-TM"] = "6. Aýlyk",
-            ["ru-RU"] = "6. Оплата",
+            ["en-US"] = "Pay",
+            ["tr-TR"] = "Ücret",
+            ["tk-TM"] = "Aýlyk",
+            ["ru-RU"] = "Оплата",
         },
         ["EmployeeSearch.Group.Permit"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "11. Work permit",
-            ["tr-TR"] = "11. Çalışma izni",
-            ["tk-TM"] = "11. Iş rugsady",
-            ["ru-RU"] = "11. Разрешение на работу",
+            ["en-US"] = "Work permit",
+            ["tr-TR"] = "Çalışma izni",
+            ["tk-TM"] = "Iş rugsady",
+            ["ru-RU"] = "Разрешение на работу",
         },
         ["EmployeeSearch.Group.Position"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "4. Position and department",
-            ["tr-TR"] = "4. Pozisyon ve departman",
-            ["tk-TM"] = "4. Wezipe we bölüm",
-            ["ru-RU"] = "4. Должность и отдел",
+            ["en-US"] = "Position and department",
+            ["tr-TR"] = "Pozisyon ve departman",
+            ["tk-TM"] = "Wezipe we bölüm",
+            ["ru-RU"] = "Должность и отдел",
         },
         ["EmployeeSearch.Group.Project"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "5. Project and company",
-            ["tr-TR"] = "5. Proje ve şirket",
-            ["tk-TM"] = "5. Taslama we kompaniýa",
-            ["ru-RU"] = "5. Проект и компания",
+            ["en-US"] = "Project and company",
+            ["tr-TR"] = "Proje ve şirket",
+            ["tk-TM"] = "Taslama we kompaniýa",
+            ["ru-RU"] = "Проект и компания",
         },
         ["EmployeeSearch.Group.Visas"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "8. Visas",
-            ["tr-TR"] = "8. Vizeler",
-            ["tk-TM"] = "8. Wizalar",
-            ["ru-RU"] = "8. Визы",
+            ["en-US"] = "Visas",
+            ["tr-TR"] = "Vizeler",
+            ["tk-TM"] = "Wizalar",
+            ["ru-RU"] = "Визы",
+        },
+        ["EmployeeSearch.Section.Birth"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Birth and age",
+            ["tr-TR"] = "Doğum ve yaş",
+            ["tk-TM"] = "Dogluş we ýaş",
+            ["ru-RU"] = "Рождение и возраст",
+        },
+        ["EmployeeSearch.Section.File"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "File",
+            ["tr-TR"] = "Dosya",
+            ["tk-TM"] = "Faýl",
+            ["ru-RU"] = "Дело",
+        },
+        ["EmployeeSearch.Section.Home"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Citizenship and home",
+            ["tr-TR"] = "Vatandaşlık ve memleket",
+            ["tk-TM"] = "Raýatlyk we öý",
+            ["ru-RU"] = "Гражданство и родина",
+        },
+        ["EmployeeSearch.Section.Identity"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Name",
+            ["tr-TR"] = "Ad",
+            ["tk-TM"] = "Ad",
+            ["ru-RU"] = "Имя",
         },
         ["EmployeeSearch.HadGap"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -12194,10 +12229,10 @@ public static partial class VisaUiMessageCatalog
         },
         ["EmployeeSearch.Tab.Age"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "2. Age and family",
-            ["tr-TR"] = "2. Yaş ve aile",
-            ["tk-TM"] = "2. Ýaş we maşgala",
-            ["ru-RU"] = "2. Возраст и семья",
+            ["en-US"] = "2. Family members",
+            ["tr-TR"] = "2. Aile üyeleri",
+            ["tk-TM"] = "2. Maşgala agzalary",
+            ["ru-RU"] = "2. Члены семьи",
         },
         ["EmployeeSearch.Tab.Border"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -12208,10 +12243,10 @@ public static partial class VisaUiMessageCatalog
         },
         ["EmployeeSearch.Tab.Citizenship"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "3. Citizenship",
-            ["tr-TR"] = "3. Vatandaşlık",
-            ["tk-TM"] = "3. Raýatlyk",
-            ["ru-RU"] = "3. Гражданство",
+            ["en-US"] = "Citizenship",
+            ["tr-TR"] = "Vatandaşlık",
+            ["tk-TM"] = "Raýatlyk",
+            ["ru-RU"] = "Гражданство",
         },
         ["EmployeeSearch.Tab.Education"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -12227,12 +12262,54 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "10. Çakylyk",
             ["ru-RU"] = "10. Приглашение",
         },
+        ["EmployeeSearch.Favorite.Add"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Add to favorites",
+            ["tr-TR"] = "Favorilere ekle",
+            ["tk-TM"] = "Halananlara goş",
+            ["ru-RU"] = "В избранное",
+        },
+        ["EmployeeSearch.Favorite.Empty"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Star a criterion on any tab to keep it here. A from and to pair shares one star.",
+            ["tr-TR"] = "Bir ölçütü yıldızlayın; burada kalsın. Başlangıç ve bitiş tek yıldız paylaşır.",
+            ["tk-TM"] = "Islendik sahypadaky ölçegi ýyldyzlaň. Başy we soňy bir ýyldyz paýlaşýar.",
+            ["ru-RU"] = "Отметьте критерий звездой на любой вкладке. Пара «с» и «по» — одна звезда.",
+        },
+        ["EmployeeSearch.Favorite.Hint"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Drag a row to change the order. The same list is used by every officer.",
+            ["tr-TR"] = "Sırayı değiştirmek için satırı sürükleyin. Liste tüm görevliler için ortaktır.",
+            ["tk-TM"] = "Tertibi üýtgetmek üçin setiri süýräň. Sanaw ähli işgärler üçin umumy.",
+            ["ru-RU"] = "Перетащите строку, чтобы изменить порядок. Список общий для всех сотрудников.",
+        },
+        ["EmployeeSearch.Favorite.Remove"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Remove from favorites",
+            ["tr-TR"] = "Favorilerden çıkar",
+            ["tk-TM"] = "Halananlardan aýyr",
+            ["ru-RU"] = "Убрать из избранного",
+        },
+        ["EmployeeSearch.Tab.Favorites"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Favorites",
+            ["tr-TR"] = "Favoriler",
+            ["tk-TM"] = "Halananlar",
+            ["ru-RU"] = "Избранное",
+        },
+        ["EmployeeSearch.Tab.Files"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "3. Files",
+            ["tr-TR"] = "3. Dosyalar",
+            ["tk-TM"] = "3. Faýllar",
+            ["ru-RU"] = "3. Дела",
+        },
         ["EmployeeSearch.Tab.Name"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "1. Name",
-            ["tr-TR"] = "1. Ad",
-            ["tk-TM"] = "1. Ad",
-            ["ru-RU"] = "1. Имя",
+            ["en-US"] = "1. Personal information",
+            ["tr-TR"] = "1. Kişisel bilgiler",
+            ["tk-TM"] = "1. Şahsy maglumat",
+            ["ru-RU"] = "1. Личные данные",
         },
         ["EmployeeSearch.Tab.Passport"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

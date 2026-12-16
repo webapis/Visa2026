@@ -7,7 +7,7 @@
 @using Visa2026.Module.BusinessObjects
 @using Visa2026.Module.Services.EmployeeSearch
 
-<div class="esearch">
+<div class="esearch @(_openGroup == 0 ? "is-favorites" : null)">
     @if (IsLoading && !ShowResults)
     {
         <div class="esearch__loading" role="status">@L("Loading")</div>
@@ -58,385 +58,385 @@
                 </div>
             </div>
 
+            <CascadingValue Value="this">
             <div class="esearch__cards">
-                @if (_openGroup == 1)
+                @if (_openGroup == 0)
                 {
-                <section class="esearch__card">
+                    <p class="esearch__hint">@(_favorites.Count == 0 ? L("Favorite.Empty") : L("Favorite.Hint"))</p>
+                    @if (!string.IsNullOrWhiteSpace(_favoritesError))
+                    {
+                        <p class="esearch__error" role="status">@_favoritesError</p>
+                    }
+                }
+                <section class="esearch__card @(_openGroup == 1 ? "is-open" : null)">
                     <h2>@L("Group.Name")</h2>
-                    <label>@L("FirstName")<input @bind="_firstName" @bind:event="oninput" /></label>
-                    <label>@L("MiddleName")<input @bind="_middleName" @bind:event="oninput" /></label>
-                    <label>@L("LastName")<input @bind="_lastName" @bind:event="oninput" /></label>
-                    <label>@L("FullName")<input @bind="_fullName" @bind:event="oninput" /></label>
-                    <label>@L("PersonalNumber")<input @bind="_personalNumber" /></label>
-                    <label>@L("Email")<input @bind="_email" /></label>
-                    <label>@L("PhotoOnFile")<EmployeeSearchYesNo @bind-Value="_hasPhoto" Label="@L("PhotoOnFile")" /></label>
-                    <div class="esearch__switch esearch__switch--3" role="group" aria-label="@L("Aria.Archive")">
+                    <div class="esearch__split">
+                        <div class="esearch__box">
+                            <h3>@L("Section.Identity")</h3>
+                            <EmployeeSearchUnit Key="first"><label>@L("FirstName")<input @bind="_firstName" @bind:event="oninput" /></label></EmployeeSearchUnit>
+                            <EmployeeSearchUnit Key="last"><label>@L("LastName")<input @bind="_lastName" @bind:event="oninput" /></label></EmployeeSearchUnit>
+                            <EmployeeSearchUnit Key="middle"><label>@L("MiddleName")<input @bind="_middleName" @bind:event="oninput" /></label></EmployeeSearchUnit>
+                            <EmployeeSearchUnit Key="full"><label>@L("FullName")<input @bind="_fullName" @bind:event="oninput" /></label></EmployeeSearchUnit>
+                        </div>
+                        <div>
+                    <EmployeeSearchUnit Key="personal"><label>@L("PersonalNumber")<input @bind="_personalNumber" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="email"><label>@L("Email")<input @bind="_email" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="gender"><label>@L("Gender")
+                        <EmployeeSearchMultiSelect Options="Genders" @bind-Value="_gender" FieldName="gender" ResetKey="@PickerKey("gender")" />
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="marital"><label>@L("MaritalStatus")
+                        <EmployeeSearchMultiSelect Options="MaritalStatuses" @bind-Value="_marital" FieldName="marital status" ResetKey="@PickerKey("marital")" />
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="archive"><div class="esearch__switch esearch__switch--3" role="group" aria-label="@L("Aria.Archive")">
                         <button type="button" class="@SwitchClass(_archive == "active")" @onclick='() => _archive = "active"'>@L("Active")</button>
                         <button type="button" class="@SwitchClass(_archive == "archived")" @onclick='() => _archive = "archived"'>@L("Archived")</button>
                         <button type="button" class="@SwitchClass(_archive == "both")" @onclick='() => _archive = "both"'>@L("Both")</button>
+                    </div></EmployeeSearchUnit>
+                        </div>
                     </div>
-                    <label>@L("IncompleteFile")<EmployeeSearchYesNo @bind-Value="_incomplete" Label="@L("IncompleteFile")" /></label>
-                    <label>@L("MissingArea")
-                        <EmployeeSearchMultiSelect Options="GapOptions" @bind-Value="_gaps" FieldName="missing area" ResetKey="@PickerKey("gaps")" />
-                    </label>
+                    <div class="esearch__split">
+                        <div class="esearch__box">
+                            <h3>@L("Section.Birth")</h3>
+                            <EmployeeSearchUnit Key="birth"><div class="esearch__pair">
+                                <label>@L("BirthFrom")<OfficerDateEdit @bind-Date="_birthFrom" CssClass="esearch__date" /></label>
+                                <label>@L("BirthTo")<OfficerDateEdit @bind-Date="_birthTo" CssClass="esearch__date" /></label>
+                            </div></EmployeeSearchUnit>
+                            <EmployeeSearchUnit Key="birthYear"><div class="esearch__pair">
+                                <label>@L("BirthYearFrom")<input type="number" min="1900" max="2100" @bind="_birthYearFrom" /></label>
+                                <label>@L("BirthYearTo")<input type="number" min="1900" max="2100" @bind="_birthYearTo" /></label>
+                            </div></EmployeeSearchUnit>
+                            <EmployeeSearchUnit Key="age"><div class="esearch__pair">
+                                <label>@L("AgeFrom")<input type="number" min="0" max="120" @bind="_ageFrom" /></label>
+                                <label>@L("AgeTo")<input type="number" min="0" max="120" @bind="_ageTo" /></label>
+                            </div></EmployeeSearchUnit>
+                            <EmployeeSearchUnit Key="ageAsOf"><label>@L("AgeAsOfYear")<input type="number" min="1900" max="2100" @bind="_ageAsOf" /></label></EmployeeSearchUnit>
+                            <EmployeeSearchUnit Key="birthCountry"><label>@L("CountryOfBirth")
+                                <EmployeeSearchMultiSelect Options="Countries" @bind-Value="_birthCountry" FieldName="country of birth" ResetKey="@PickerKey("birthCountry")" />
+                            </label></EmployeeSearchUnit>
+                            <EmployeeSearchUnit Key="birthPlace"><label>@L("PlaceOfBirth")<input @bind="_birthPlace" /></label></EmployeeSearchUnit>
+                        </div>
+                        <div>
+                            <h3>@L("Section.Home")</h3>
+                            <EmployeeSearchUnit Key="nationality"><label>@L("Citizenship")
+                                <EmployeeSearchMultiSelect Options="Countries" @bind-Value="_nationality" FieldName="citizenship" ResetKey="@PickerKey("nationality")" />
+                            </label></EmployeeSearchUnit>
+                            <EmployeeSearchUnit Key="differs"><label>@L("CitizenshipDiffers")<EmployeeSearchYesNo @bind-Value="_citizenshipDiffers" Label="@L("CitizenshipDiffers")" /></label></EmployeeSearchUnit>
+                            <EmployeeSearchUnit Key="otherPassport"><label>@L("PassportOtherCountry")<EmployeeSearchYesNo @bind-Value="_otherPassport" Label="@L("PassportOtherCountry")" /></label></EmployeeSearchUnit>
+                            <EmployeeSearchUnit Key="foreignCountry"><label>@L("ForeignCountry")
+                                <EmployeeSearchMultiSelect Options="Countries" @bind-Value="_foreignCountry" FieldName="foreign country" ResetKey="@PickerKey("foreignCountry")" />
+                            </label></EmployeeSearchUnit>
+                            <EmployeeSearchUnit Key="foreignAddress"><label>@L("ForeignAddress")<input @bind="_foreignAddress" /></label></EmployeeSearchUnit>
+                        </div>
+                    </div>
                 </section>
-                }
 
-                @if (_openGroup == 2)
-                {
-                <section class="esearch__card">
+                <section class="esearch__card @(_openGroup == 2 ? "is-open" : null)">
                     <h2>@L("Group.Age")</h2>
-                    <label>@L("Gender")
-                        <EmployeeSearchMultiSelect Options="Genders" @bind-Value="_gender" FieldName="gender" ResetKey="@PickerKey("gender")" />
-                    </label>
-                    <div class="esearch__pair">
-                        <label>@L("AgeFrom")<input type="number" min="0" max="120" @bind="_ageFrom" /></label>
-                        <label>@L("AgeTo")<input type="number" min="0" max="120" @bind="_ageTo" /></label>
-                    </div>
-                    <label>@L("AgeAsOfYear")<input type="number" min="1900" max="2100" @bind="_ageAsOf" /></label>
-                    <div class="esearch__pair">
-                        <label>@L("BirthFrom")<OfficerDateEdit @bind-Date="_birthFrom" CssClass="esearch__date" /></label>
-                        <label>@L("BirthTo")<OfficerDateEdit @bind-Date="_birthTo" CssClass="esearch__date" /></label>
-                    </div>
-                    <div class="esearch__pair">
-                        <label>@L("BirthYearFrom")<input type="number" min="1900" max="2100" @bind="_birthYearFrom" /></label>
-                        <label>@L("BirthYearTo")<input type="number" min="1900" max="2100" @bind="_birthYearTo" /></label>
-                    </div>
-                    <label>@L("MaritalStatus")
-                        <EmployeeSearchMultiSelect Options="MaritalStatuses" @bind-Value="_marital" FieldName="marital status" ResetKey="@PickerKey("marital")" />
-                    </label>
-                    <label>@L("HasFamily")<EmployeeSearchYesNo @bind-Value="_family" Label="@L("HasFamily")" /></label>
-                    <label>@L("FamilyRelationship")
+                    <EmployeeSearchUnit Key="family"><label>@L("HasFamily")<EmployeeSearchYesNo @bind-Value="_family" Label="@L("HasFamily")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="relationship"><label>@L("FamilyRelationship")
                         <EmployeeSearchMultiSelect Options="Relationships" @bind-Value="_relationship" FieldName="relationship" ResetKey="@PickerKey("relationship")" />
-                    </label>
-                    <div class="esearch__pair">
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="familyCount"><div class="esearch__pair">
                         <label>@L("FamilyAtLeast")<input type="number" min="0" max="40" @bind="_familyFrom" /></label>
                         <label>@L("FamilyAtMost")<input type="number" min="0" max="40" @bind="_familyTo" /></label>
-                    </div>
-                    <label>@L("FamilyVisaYear")<EmployeeSearchYesNo @bind-Value="_familyVisa" Label="@L("FamilyVisaYear")" /></label>
-                    <label>@L("ThatYear")<input type="number" min="1990" max="2100" @bind="_familyVisaYear" /></label>
-                    <label>@L("VisaFamilyText")<input @bind="_familyText" /></label>
-                    <label>@L("FamilyTextEmpty")<EmployeeSearchYesNo @bind-Value="_familyTextEmpty" Label="@L("FamilyTextEmpty")" /></label>
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="familyVisa"><div>
+                        <label>@L("FamilyVisaYear")<EmployeeSearchYesNo @bind-Value="_familyVisa" Label="@L("FamilyVisaYear")" /></label>
+                        <label>@L("ThatYear")<input type="number" min="1990" max="2100" @bind="_familyVisaYear" /></label>
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="familyText"><label>@L("VisaFamilyText")<input @bind="_familyText" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="familyEmpty"><label>@L("FamilyTextEmpty")<EmployeeSearchYesNo @bind-Value="_familyTextEmpty" Label="@L("FamilyTextEmpty")" /></label></EmployeeSearchUnit>
                 </section>
-                }
 
-                @if (_openGroup == 3)
-                {
-                <section class="esearch__card">
-                    <h2>@L("Group.Citizenship")</h2>
-                    <label>@L("Citizenship")
-                        <EmployeeSearchMultiSelect Options="Countries" @bind-Value="_nationality" FieldName="citizenship" ResetKey="@PickerKey("nationality")" />
-                    </label>
-                    <label>@L("CountryOfBirth")
-                        <EmployeeSearchMultiSelect Options="Countries" @bind-Value="_birthCountry" FieldName="country of birth" ResetKey="@PickerKey("birthCountry")" />
-                    </label>
-                    <label>@L("PlaceOfBirth")<input @bind="_birthPlace" /></label>
-                    <label>@L("CitizenshipDiffers")<EmployeeSearchYesNo @bind-Value="_citizenshipDiffers" Label="@L("CitizenshipDiffers")" /></label>
-                    <label>@L("PassportOtherCountry")<EmployeeSearchYesNo @bind-Value="_otherPassport" Label="@L("PassportOtherCountry")" /></label>
-                    <label>@L("ForeignCountry")
-                        <EmployeeSearchMultiSelect Options="Countries" @bind-Value="_foreignCountry" FieldName="foreign country" ResetKey="@PickerKey("foreignCountry")" />
-                    </label>
-                    <label>@L("ForeignAddress")<input @bind="_foreignAddress" /></label>
+                <section class="esearch__card @(_openGroup == 3 ? "is-open" : null)">
+                    <h2>@L("Group.Files")</h2>
+                    <EmployeeSearchUnit Key="photo"><label>@L("PhotoOnFile")<EmployeeSearchYesNo @bind-Value="_hasPhoto" Label="@L("PhotoOnFile")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="incomplete"><label>@L("IncompleteFile")<EmployeeSearchYesNo @bind-Value="_incomplete" Label="@L("IncompleteFile")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="gaps"><label>@L("MissingArea")
+                        <EmployeeSearchMultiSelect Options="GapOptions" @bind-Value="_gaps" FieldName="missing area" ResetKey="@PickerKey("gaps")" />
+                    </label></EmployeeSearchUnit>
                 </section>
-                }
 
-                @if (_openGroup == 4)
-                {
-                <section class="esearch__card">
+                <section class="esearch__card @(_openGroup == 4 ? "is-open" : null)">
                     <h2>@L("Group.Position")</h2>
-                    <label>@L("Department")
+                    <EmployeeSearchUnit Key="department"><label>@L("Department")
                         <EmployeeSearchMultiSelect Options="Departments" @bind-Value="_department" FieldName="department" ResetKey="@PickerKey("department")" />
-                    </label>
-                    <label>@L("Position")
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="position"><label>@L("Position")
                         <EmployeeSearchMultiSelect Options="Positions" @bind-Value="_position" FieldName="position" ResetKey="@PickerKey("position")" />
-                    </label>
-                    <label>@L("ActualPosition")
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="actual"><label>@L("ActualPosition")
                         <EmployeeSearchMultiSelect Options="ActualPositions" @bind-Value="_actualPosition" FieldName="actual position" ResetKey="@PickerKey("actual")" />
-                    </label>
-                    <div class="esearch__switch esearch__switch--3" role="group" aria-label="@L("Aria.Position")">
-                        <button type="button" class="@SwitchClass(!_positionAnyTime && !_positionLeft)" @onclick="SetPositionCurrent">@L("Current")</button>
-                        <button type="button" class="@SwitchClass(_positionAnyTime)" @onclick="SetPositionAny">@L("AnyTime")</button>
-                        <button type="button" class="@SwitchClass(_positionLeft)" @onclick="SetPositionLeft">@L("Left")</button>
-                    </div>
-                    <label>@L("LeftInYear")<input type="number" min="1990" max="2100" @bind="_leftYear" /></label>
-                    <div class="esearch__pair">
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="period"><div>
+                        <div class="esearch__switch esearch__switch--3" role="group" aria-label="@L("Aria.Position")">
+                            <button type="button" class="@SwitchClass(!_positionAnyTime && !_positionLeft)" @onclick="SetPositionCurrent">@L("Current")</button>
+                            <button type="button" class="@SwitchClass(_positionAnyTime)" @onclick="SetPositionAny">@L("AnyTime")</button>
+                            <button type="button" class="@SwitchClass(_positionLeft)" @onclick="SetPositionLeft">@L("Left")</button>
+                        </div>
+                        <label>@L("LeftInYear")<input type="number" min="1990" max="2100" @bind="_leftYear" /></label>
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="positionYear"><div class="esearch__pair">
                         <label>@L("PositionYearFrom")<input type="number" min="1990" max="2100" @bind="_positionYearFrom" /></label>
                         <label>@L("PositionYearTo")<input type="number" min="1990" max="2100" @bind="_positionYearTo" /></label>
-                    </div>
-                    <div class="esearch__pair">
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="hire"><div class="esearch__pair">
                         <label>@L("HiredFrom")<OfficerDateEdit @bind-Date="_hireFrom" CssClass="esearch__date" /></label>
                         <label>@L("HiredTo")<OfficerDateEdit @bind-Date="_hireTo" CssClass="esearch__date" /></label>
-                    </div>
-                    <div class="esearch__pair">
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="years"><div class="esearch__pair">
                         <label>@L("YearsFrom")<input type="number" min="0" max="80" @bind="_yearsFrom" /></label>
                         <label>@L("YearsTo")<input type="number" min="0" max="80" @bind="_yearsTo" /></label>
-                    </div>
-                    <div class="esearch__pair">
-                        <label>@L("ChangedDepartment")<input type="number" min="1990" max="2100" @bind="_changedDepartmentYear" /></label>
-                        <label>@L("ChangedPosition")<input type="number" min="1990" max="2100" @bind="_changedPositionYear" /></label>
-                    </div>
-                    <label>@L("SeveralPositions")<EmployeeSearchYesNo @bind-Value="_severalPositions" Label="@L("SeveralPositions")" /></label>
-                    <label>@L("InYear")<input type="number" min="1990" max="2100" @bind="_severalPositionsYear" /></label>
-                    <label>@L("PreviousWork")<input @bind="_previousWork" /></label>
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="changedDepartment"><label>@L("ChangedDepartment")<input type="number" min="1990" max="2100" @bind="_changedDepartmentYear" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="changedPosition"><label>@L("ChangedPosition")<input type="number" min="1990" max="2100" @bind="_changedPositionYear" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="severalPositions"><div>
+                        <label>@L("SeveralPositions")<EmployeeSearchYesNo @bind-Value="_severalPositions" Label="@L("SeveralPositions")" /></label>
+                        <label>@L("InYear")<input type="number" min="1990" max="2100" @bind="_severalPositionsYear" /></label>
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="previous"><label>@L("PreviousWork")<input @bind="_previousWork" /></label></EmployeeSearchUnit>
                 </section>
-                }
 
-                @if (_openGroup == 5)
-                {
-                <section class="esearch__card">
+                <section class="esearch__card @(_openGroup == 5 ? "is-open" : null)">
                     <h2>@L("Group.Project")</h2>
-                    <label>@L("ProjectContract")
+                    <EmployeeSearchUnit Key="contract"><label>@L("ProjectContract")
                         <EmployeeSearchMultiSelect Options="Contracts" @bind-Value="_contract" FieldName="project contract" ResetKey="@PickerKey("contract")" />
-                    </label>
-                    <div class="esearch__pair">
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="contractYear"><div class="esearch__pair">
                         <label>@L("ContractYearFrom")<input type="number" min="1990" max="2100" @bind="_contractYearFrom" /></label>
                         <label>@L("YearTo")<input type="number" min="1990" max="2100" @bind="_contractYearTo" /></label>
-                    </div>
-                    <label>@L("ContractActive")<EmployeeSearchYesNo @bind-Value="_contractActive" Label="@L("ContractActive")" /></label>
-                    <label>@L("ContractDescription")<input @bind="_contractDescription" /></label>
-                    <label>@L("SeveralContracts")<EmployeeSearchYesNo @bind-Value="_severalContracts" Label="@L("SeveralContracts")" /></label>
-                    <label>@L("Subcontractor")
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="contractActive"><label>@L("ContractActive")<EmployeeSearchYesNo @bind-Value="_contractActive" Label="@L("ContractActive")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="contractText"><label>@L("ContractDescription")<input @bind="_contractDescription" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="severalContracts"><label>@L("SeveralContracts")<EmployeeSearchYesNo @bind-Value="_severalContracts" Label="@L("SeveralContracts")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="subcontractor"><label>@L("Subcontractor")
                         <EmployeeSearchMultiSelect Options="Subcontractors" @bind-Value="_subcontractor" FieldName="subcontractor" ResetKey="@PickerKey("subcontractor")" />
-                    </label>
+                    </label></EmployeeSearchUnit>
                 </section>
-                }
 
-                @if (_openGroup == 6)
-                {
-                <section class="esearch__card">
+                <section class="esearch__card @(_openGroup == 6 ? "is-open" : null)">
                     <h2>@L("Group.Pay")</h2>
-                    <div class="esearch__pair">
+                    <EmployeeSearchUnit Key="salary"><div class="esearch__pair">
                         <label>@L("SalaryFrom")<input type="number" step="0.01" @bind="_salaryFrom" /></label>
                         <label>@L("SalaryTo")<input type="number" step="0.01" @bind="_salaryTo" /></label>
-                    </div>
-                    <div class="esearch__pair">
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="salaryYear"><div class="esearch__pair">
                         <label>@L("SalaryYearFrom")<input type="number" min="1990" max="2100" @bind="_salaryYearFrom" /></label>
                         <label>@L("SalaryYearTo")<input type="number" min="1990" max="2100" @bind="_salaryYearTo" /></label>
-                    </div>
-                    <label>@L("SalaryChanged")<EmployeeSearchYesNo @bind-Value="_salaryChanged" Label="@L("SalaryChanged")" /></label>
-                    <label>@L("ChangedInYear")<input type="number" min="1990" max="2100" @bind="_salaryChangedYear" /></label>
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="salaryChanged"><div>
+                        <label>@L("SalaryChanged")<EmployeeSearchYesNo @bind-Value="_salaryChanged" Label="@L("SalaryChanged")" /></label>
+                        <label>@L("ChangedInYear")<input type="number" min="1990" max="2100" @bind="_salaryChangedYear" /></label>
+                    </div></EmployeeSearchUnit>
                 </section>
-                }
 
-                @if (_openGroup == 7)
-                {
-                <section class="esearch__card">
+                <section class="esearch__card @(_openGroup == 7 ? "is-open" : null)">
                     <h2>@L("Group.Education")</h2>
-                    <label>@L("Specialty")
+                    <EmployeeSearchUnit Key="specialty"><label>@L("Specialty")
                         <EmployeeSearchMultiSelect Options="Specialties" @bind-Value="_specialty" FieldName="specialty" ResetKey="@PickerKey("specialty")" />
-                    </label>
-                    <label>@L("EducationCountry")
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="eduCountry"><label>@L("EducationCountry")
                         <EmployeeSearchMultiSelect Options="Countries" @bind-Value="_educationCountry" FieldName="education country" ResetKey="@PickerKey("eduCountry")" />
-                    </label>
-                    <label>@L("EducationLevel")
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="level"><label>@L("EducationLevel")
                         <EmployeeSearchMultiSelect Options="EducationLevels" @bind-Value="_educationLevel" FieldName="education level" ResetKey="@PickerKey("level")" />
-                    </label>
-                    <label>@L("Institution")
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="institution"><label>@L("Institution")
                         <EmployeeSearchMultiSelect Options="Institutions" @bind-Value="_institution" FieldName="institution" ResetKey="@PickerKey("institution")" />
-                    </label>
-                    <div class="esearch__pair">
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="grad"><div class="esearch__pair">
                         <label>@L("GraduationFrom")<input type="number" min="1950" max="2100" @bind="_gradFrom" /></label>
                         <label>@L("GraduationTo")<input type="number" min="1950" max="2100" @bind="_gradTo" /></label>
-                    </div>
-                    <label>@L("HasEducation")<EmployeeSearchYesNo @bind-Value="_hasEducation" Label="@L("HasEducation")" /></label>
-                    <label>@L("EducatedOutside")<EmployeeSearchYesNo @bind-Value="_educatedOutside" Label="@L("EducatedOutside")" /></label>
-                    <label>@L("SpecialtyDiffers")<EmployeeSearchYesNo @bind-Value="_specialtyDiffers" Label="@L("SpecialtyDiffers")" /></label>
-                    <label>@L("Diploma")<EmployeeSearchYesNo @bind-Value="_diploma" Label="@L("Diploma")" /></label>
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="hasEducation"><label>@L("HasEducation")<EmployeeSearchYesNo @bind-Value="_hasEducation" Label="@L("HasEducation")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="outside"><label>@L("EducatedOutside")<EmployeeSearchYesNo @bind-Value="_educatedOutside" Label="@L("EducatedOutside")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="differsSpecialty"><label>@L("SpecialtyDiffers")<EmployeeSearchYesNo @bind-Value="_specialtyDiffers" Label="@L("SpecialtyDiffers")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="diploma"><label>@L("Diploma")<EmployeeSearchYesNo @bind-Value="_diploma" Label="@L("Diploma")" /></label></EmployeeSearchUnit>
                 </section>
-                }
 
-                @if (_openGroup == 8)
-                {
-                <section class="esearch__card">
+                <section class="esearch__card @(_openGroup == 8 ? "is-open" : null)">
                     <h2>@L("Group.Visas")</h2>
-                    <div class="esearch__pair">
+                    <EmployeeSearchUnit Key="visaYear"><div class="esearch__pair">
                         <label>@L("VisaYearFrom")<input type="number" min="1990" max="2100" @bind="_visaYearFrom" /></label>
                         <label>@L("YearTo")<input type="number" min="1990" max="2100" @bind="_visaYearTo" /></label>
-                    </div>
-                    <div class="esearch__pair">
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="visaDates"><div class="esearch__pair">
                         <label>@L("ValidFrom")<OfficerDateEdit @bind-Date="_visaFrom" CssClass="esearch__date" /></label>
                         <label>@L("ValidTo")<OfficerDateEdit @bind-Date="_visaTo" CssClass="esearch__date" /></label>
-                    </div>
-                    <label>@L("ValidOn")<OfficerDateEdit @bind-Date="_visaOn" CssClass="esearch__date" /></label>
-                    <label class="esearch__check"><input type="checkbox" @bind="_stillValid" /> @L("ValidToday")</label>
-                    <label>@L("ExpiringDays")<input type="number" min="1" max="3650" @bind="_expiringDays" /></label>
-                    <label>@L("VisaExpired")<EmployeeSearchYesNo @bind-Value="_visaExpired" Label="@L("VisaExpired")" /></label>
-                    <label>@L("ExpiredInYear")<input type="number" min="1990" max="2100" @bind="_visaExpiredYear" /></label>
-                    <label>@L("NeverVisa")<EmployeeSearchYesNo @bind-Value="_neverVisa" Label="@L("NeverVisa")" /></label>
-                    <div class="esearch__pair">
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="visaOn"><label>@L("ValidOn")<OfficerDateEdit @bind-Date="_visaOn" CssClass="esearch__date" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="valid"><label class="esearch__check"><input type="checkbox" @bind="_stillValid" /> @L("ValidToday")</label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="expiring"><label>@L("ExpiringDays")<input type="number" min="1" max="3650" @bind="_expiringDays" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="visaExpired"><div>
+                        <label>@L("VisaExpired")<EmployeeSearchYesNo @bind-Value="_visaExpired" Label="@L("VisaExpired")" /></label>
+                        <label>@L("ExpiredInYear")<input type="number" min="1990" max="2100" @bind="_visaExpiredYear" /></label>
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="neverVisa"><label>@L("NeverVisa")<EmployeeSearchYesNo @bind-Value="_neverVisa" Label="@L("NeverVisa")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="firstVisa"><div class="esearch__pair">
                         <label>@L("FirstVisaFrom")<input type="number" min="1990" max="2100" @bind="_firstVisaFrom" /></label>
                         <label>@L("FirstVisaTo")<input type="number" min="1990" max="2100" @bind="_firstVisaTo" /></label>
-                    </div>
-                    <div class="esearch__pair">
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="lastVisa"><div class="esearch__pair">
                         <label>@L("LastVisaFrom")<input type="number" min="1990" max="2100" @bind="_lastVisaFrom" /></label>
                         <label>@L("LastVisaTo")<input type="number" min="1990" max="2100" @bind="_lastVisaTo" /></label>
-                    </div>
-                    <div class="esearch__pair">
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="covered"><div class="esearch__pair">
                         <label>@L("CoveredFrom")<input type="number" min="1990" max="2100" @bind="_coveredFrom" /></label>
                         <label>@L("CoveredTo")<input type="number" min="1990" max="2100" @bind="_coveredTo" /></label>
-                    </div>
-                    <label>@L("AllowedGap")<input type="number" min="0" max="3650" @bind="_allowedGap" /></label>
-                    <label>@L("HadGap")<EmployeeSearchYesNo @bind-Value="_hadGap" Label="@L("HadGap")" /></label>
-                    <label>@L("GapDays")<input type="number" min="0" max="3650" @bind="_gapDays" /></label>
-                    <label>@L("VisaNumber")<input @bind="_visaNumber" /></label>
-                    <label>@L("VisaType")
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="allowedGap"><label>@L("AllowedGap")<input type="number" min="0" max="3650" @bind="_allowedGap" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="hadGap"><div>
+                        <label>@L("HadGap")<EmployeeSearchYesNo @bind-Value="_hadGap" Label="@L("HadGap")" /></label>
+                        <label>@L("GapDays")<input type="number" min="0" max="3650" @bind="_gapDays" /></label>
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="visaNumber"><label>@L("VisaNumber")<input @bind="_visaNumber" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="visaType"><label>@L("VisaType")
                         <EmployeeSearchMultiSelect Options="VisaTypes" @bind-Value="_visaType" FieldName="visa type" ResetKey="@PickerKey("visaType")" />
-                    </label>
-                    <label>@L("VisaCategory")
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="visaCategory"><label>@L("VisaCategory")
                         <EmployeeSearchMultiSelect Options="VisaCategories" @bind-Value="_visaCategory" FieldName="visa category" ResetKey="@PickerKey("visaCategory")" />
-                    </label>
-                    <label>@L("IssuedPlace")
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="visaPlace"><label>@L("IssuedPlace")
                         <EmployeeSearchMultiSelect Options="VisaPlaces" @bind-Value="_visaPlace" FieldName="issued place" ResetKey="@PickerKey("visaPlace")" />
-                    </label>
-                    <label>@L("Extended")<EmployeeSearchYesNo @bind-Value="_visaExtended" Label="@L("Extended")" /></label>
-                    <label>@L("ExtensionRequired")<EmployeeSearchYesNo @bind-Value="_extensionRequired" Label="@L("ExtensionRequired")" /></label>
-                    <label>@L("Registration")<input @bind="_registration" /></label>
-                    <label>@L("VisaBorder")<input @bind="_visaBorder" /></label>
-                    <div class="esearch__pair">
-                        <label>@L("StayFrom")<input type="number" min="0" max="3660" @bind="_stayFrom" /></label>
-                        <label>@L("StayTo")<input type="number" min="0" max="3660" @bind="_stayTo" /></label>
-                    </div>
-                    <label>@L("StayYear")<input type="number" min="1990" max="2100" @bind="_stayYear" /></label>
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="extended"><label>@L("Extended")<EmployeeSearchYesNo @bind-Value="_visaExtended" Label="@L("Extended")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="extensionRequired"><label>@L("ExtensionRequired")<EmployeeSearchYesNo @bind-Value="_extensionRequired" Label="@L("ExtensionRequired")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="registration"><label>@L("Registration")<input @bind="_registration" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="visaBorder"><label>@L("VisaBorder")<input @bind="_visaBorder" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="stay"><div>
+                        <div class="esearch__pair">
+                            <label>@L("StayFrom")<input type="number" min="0" max="3660" @bind="_stayFrom" /></label>
+                            <label>@L("StayTo")<input type="number" min="0" max="3660" @bind="_stayTo" /></label>
+                        </div>
+                        <label>@L("StayYear")<input type="number" min="1990" max="2100" @bind="_stayYear" /></label>
+                    </div></EmployeeSearchUnit>
                 </section>
-                }
 
-                @if (_openGroup == 9)
-                {
-                <section class="esearch__card">
+                <section class="esearch__card @(_openGroup == 9 ? "is-open" : null)">
                     <h2>@L("Group.Passport")</h2>
-                    <label>@L("PassportNumber")<input @bind="_passport" /></label>
-                    <label class="esearch__check"><input type="checkbox" @bind="_passportCurrent" /> @L("CurrentPassport")</label>
-                    <label>@L("PassportType")
+                    <EmployeeSearchUnit Key="passport"><label>@L("PassportNumber")<input @bind="_passport" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="passportCurrent"><label class="esearch__check"><input type="checkbox" @bind="_passportCurrent" /> @L("CurrentPassport")</label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="passportType"><label>@L("PassportType")
                         <EmployeeSearchMultiSelect Options="PassportTypes" @bind-Value="_passportType" FieldName="passport type" ResetKey="@PickerKey("passportType")" />
-                    </label>
-                    <label>@L("IssuedCountry")
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="passportCountry"><label>@L("IssuedCountry")
                         <EmployeeSearchMultiSelect Options="Countries" @bind-Value="_passportCountry" FieldName="issued country" ResetKey="@PickerKey("passportCountry")" />
-                    </label>
-                    <div class="esearch__pair">
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="passportIssued"><div class="esearch__pair">
                         <label>@L("IssuedFrom")<OfficerDateEdit @bind-Date="_passportIssuedFrom" CssClass="esearch__date" /></label>
                         <label>@L("IssuedTo")<OfficerDateEdit @bind-Date="_passportIssuedTo" CssClass="esearch__date" /></label>
-                    </div>
-                    <div class="esearch__pair">
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="passportExpires"><div class="esearch__pair">
                         <label>@L("ExpiresFrom")<OfficerDateEdit @bind-Date="_passportExpiresFrom" CssClass="esearch__date" /></label>
                         <label>@L("ExpiresTo")<OfficerDateEdit @bind-Date="_passportExpiresTo" CssClass="esearch__date" /></label>
-                    </div>
-                    <label>@L("Expired")<EmployeeSearchYesNo @bind-Value="_passportExpired" Label="@L("Expired")" /></label>
-                    <label>@L("ExpiringDays")<input type="number" min="1" max="3650" @bind="_passportExpiringDays" /></label>
-                    <label>@L("Cancelled")<EmployeeSearchYesNo @bind-Value="_passportCancelled" Label="@L("Cancelled")" /></label>
-                    <label>@L("SeveralPassports")<EmployeeSearchYesNo @bind-Value="_severalPassports" Label="@L("SeveralPassports")" /></label>
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="passportExpired"><label>@L("Expired")<EmployeeSearchYesNo @bind-Value="_passportExpired" Label="@L("Expired")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="passportExpiring"><label>@L("ExpiringDays")<input type="number" min="1" max="3650" @bind="_passportExpiringDays" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="passportCancelled"><label>@L("Cancelled")<EmployeeSearchYesNo @bind-Value="_passportCancelled" Label="@L("Cancelled")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="severalPassports"><label>@L("SeveralPassports")<EmployeeSearchYesNo @bind-Value="_severalPassports" Label="@L("SeveralPassports")" /></label></EmployeeSearchUnit>
                 </section>
-                }
 
-                @if (_openGroup == 10)
-                {
-                <section class="esearch__card">
+                <section class="esearch__card @(_openGroup == 10 ? "is-open" : null)">
                     <h2>@L("Group.Invitation")</h2>
-                    <div class="esearch__switch esearch__switch--4" role="group" aria-label="@L("Aria.Invitation")">
+                    <EmployeeSearchUnit Key="invitationMode"><div class="esearch__switch esearch__switch--4" role="group" aria-label="@L("Aria.Invitation")">
                         <button type="button" class="@SwitchClass(_invitationMode == "")" @onclick='() => _invitationMode = ""'>@L("Any")</button>
                         <button type="button" class="@SwitchClass(_invitationMode == "ever")" @onclick='() => _invitationMode = "ever"'>@L("Ever")</button>
                         <button type="button" class="@SwitchClass(_invitationMode == "unused")" @onclick='() => _invitationMode = "unused"'>@L("Unused")</button>
                         <button type="button" class="@SwitchClass(_invitationMode == "used")" @onclick='() => _invitationMode = "used"'>@L("Used")</button>
-                    </div>
-                    <label>@L("InvitationNumber")<input @bind="_invitation" /></label>
-                    <div class="esearch__pair">
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="invitation"><label>@L("InvitationNumber")<input @bind="_invitation" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="invitationYear"><div class="esearch__pair">
                         <label>@L("IssuedYearFrom")<input type="number" min="1990" max="2100" @bind="_invitationYearFrom" /></label>
                         <label>@L("IssuedYearTo")<input type="number" min="1990" max="2100" @bind="_invitationYearTo" /></label>
-                    </div>
-                    <label>@L("VisaCategory")
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="invitationCategory"><label>@L("VisaCategory")
                         <EmployeeSearchMultiSelect Options="VisaCategories" @bind-Value="_invitationCategory" FieldName="invitation category" ResetKey="@PickerKey("invitationCategory")" />
-                    </label>
-                    <label>@L("VisaPeriod")
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="invitationPeriod"><label>@L("VisaPeriod")
                         <EmployeeSearchMultiSelect Options="VisaPeriods" @bind-Value="_invitationPeriod" FieldName="visa period" ResetKey="@PickerKey("invitationPeriod")" />
-                    </label>
-                    <label>@L("StillValidOn")<OfficerDateEdit @bind-Date="_invitationValidOn" CssClass="esearch__date" /></label>
-                    <label>@L("InvitationExpired")<EmployeeSearchYesNo @bind-Value="_invitationExpiredNoVisa" Label="@L("InvitationExpired")" /></label>
-                    <label>@L("Cancelled")<EmployeeSearchYesNo @bind-Value="_invitationCancelled" Label="@L("Cancelled")" /></label>
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="invitationOn"><label>@L("StillValidOn")<OfficerDateEdit @bind-Date="_invitationValidOn" CssClass="esearch__date" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="invitationExpired"><label>@L("InvitationExpired")<EmployeeSearchYesNo @bind-Value="_invitationExpiredNoVisa" Label="@L("InvitationExpired")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="invitationCancelled"><label>@L("Cancelled")<EmployeeSearchYesNo @bind-Value="_invitationCancelled" Label="@L("Cancelled")" /></label></EmployeeSearchUnit>
                 </section>
-                }
 
-                @if (_openGroup == 11)
-                {
-                <section class="esearch__card">
+                <section class="esearch__card @(_openGroup == 11 ? "is-open" : null)">
                     <h2>@L("Group.Permit")</h2>
-                    <div class="esearch__switch esearch__switch--3" role="group" aria-label="@L("Aria.Permit")">
+                    <EmployeeSearchUnit Key="permitMode"><div class="esearch__switch esearch__switch--3" role="group" aria-label="@L("Aria.Permit")">
                         <button type="button" class="@SwitchClass(_permitMode == "")" @onclick='() => _permitMode = ""'>@L("Any")</button>
                         <button type="button" class="@SwitchClass(_permitMode == "ever")" @onclick='() => _permitMode = "ever"'>@L("Ever")</button>
                         <button type="button" class="@SwitchClass(_permitMode == "current")" @onclick='() => _permitMode = "current"'>@L("Current")</button>
-                    </div>
-                    <label>@L("PermitNumber")<input @bind="_permit" /></label>
-                    <label>@L("AsNumber")<input @bind="_asNumber" /></label>
-                    <div class="esearch__pair">
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="permit"><label>@L("PermitNumber")<input @bind="_permit" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="asNumber"><label>@L("AsNumber")<input @bind="_asNumber" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="permitYear"><div class="esearch__pair">
                         <label>@L("VisaYearFrom")<input type="number" min="1990" max="2100" @bind="_permitYearFrom" /></label>
                         <label>@L("YearTo")<input type="number" min="1990" max="2100" @bind="_permitYearTo" /></label>
-                    </div>
-                    <label>@L("PermitLocations")
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="permitLocation"><label>@L("PermitLocations")
                         <EmployeeSearchMultiSelect Options="WorkLocations" @bind-Value="_permitLocations" FieldName="work location" ResetKey="@PickerKey("permitLocation")" />
-                    </label>
-                    <label>@L("PermitPosition")
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="permitPosition"><label>@L("PermitPosition")
                         <EmployeeSearchMultiSelect Options="Positions" @bind-Value="_permitPosition" FieldName="permit position" ResetKey="@PickerKey("permitPosition")" />
-                    </label>
-                    <label>@L("Extended")<EmployeeSearchYesNo @bind-Value="_permitExtended" Label="@L("Extended")" /></label>
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="permitExtended"><label>@L("Extended")<EmployeeSearchYesNo @bind-Value="_permitExtended" Label="@L("Extended")" /></label></EmployeeSearchUnit>
                 </section>
-                }
 
-                @if (_openGroup == 12)
-                {
-                <section class="esearch__card">
+                <section class="esearch__card @(_openGroup == 12 ? "is-open" : null)">
                     <h2>@L("Group.Address")</h2>
-                    <label>@L("ResidenceType")
+                    <EmployeeSearchUnit Key="residence"><label>@L("ResidenceType")
                         <EmployeeSearchMultiSelect Options="ResidenceOptions" @bind-Value="_residence" FieldName="residence type" ResetKey="@PickerKey("residence")" />
-                    </label>
-                    <label>@L("Region")
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="region"><label>@L("Region")
                         <EmployeeSearchMultiSelect Options="Regions" @bind-Value="_region" FieldName="region" ResetKey="@PickerKey("region")" />
-                    </label>
-                    <label>@L("City")
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="city"><label>@L("City")
                         <EmployeeSearchMultiSelect Options="Cities" @bind-Value="_city" FieldName="city" ResetKey="@PickerKey("city")" />
-                    </label>
-                    <label>@L("Lodging")
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="lodging"><label>@L("Lodging")
                         <EmployeeSearchMultiSelect Options="Lodgings" @bind-Value="_lodging" FieldName="lodging" ResetKey="@PickerKey("lodging")" />
-                    </label>
-                    <label>@L("Hotel")
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="hotel"><label>@L("Hotel")
                         <EmployeeSearchMultiSelect Options="Hotels" @bind-Value="_hotel" FieldName="hotel" ResetKey="@PickerKey("hotel")" />
-                    </label>
-                    <label>@L("Hospital")
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="hospital"><label>@L("Hospital")
                         <EmployeeSearchMultiSelect Options="Hospitals" @bind-Value="_hospital" FieldName="hospital" ResetKey="@PickerKey("hospital")" />
-                    </label>
-                    <label>@L("OtherSite")
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="otherSite"><label>@L("OtherSite")
                         <EmployeeSearchMultiSelect Options="OtherSites" @bind-Value="_otherSite" FieldName="other site" ResetKey="@PickerKey("otherSite")" />
-                    </label>
-                    <label>@L("AddressText")<input @bind="_addressText" /></label>
-                    <label>@L("AddressExpired")<EmployeeSearchYesNo @bind-Value="_addressExpiredDuringVisa" Label="@L("AddressExpired")" /></label>
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="address"><label>@L("AddressText")<input @bind="_addressText" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="addressExpired"><label>@L("AddressExpired")<EmployeeSearchYesNo @bind-Value="_addressExpiredDuringVisa" Label="@L("AddressExpired")" /></label></EmployeeSearchUnit>
                 </section>
-                }
 
-                @if (_openGroup == 13)
-                {
-                <section class="esearch__card">
+                <section class="esearch__card @(_openGroup == 13 ? "is-open" : null)">
                     <h2>@L("Group.Border")</h2>
-                    <div class="esearch__switch esearch__switch--3" role="group" aria-label="@L("Aria.Border")">
+                    <EmployeeSearchUnit Key="borderMode"><div class="esearch__switch esearch__switch--3" role="group" aria-label="@L("Aria.Border")">
                         <button type="button" class="@SwitchClass(_borderMode == "")" @onclick='() => _borderMode = ""'>@L("Any")</button>
                         <button type="button" class="@SwitchClass(_borderMode == "ever")" @onclick='() => _borderMode = "ever"'>@L("Ever")</button>
                         <button type="button" class="@SwitchClass(_borderMode == "current")" @onclick='() => _borderMode = "current"'>@L("Current")</button>
-                    </div>
-                    <div class="esearch__pair">
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="borderYear"><div class="esearch__pair">
                         <label>@L("BorderYearFrom")<input type="number" min="1990" max="2100" @bind="_borderYearFrom" /></label>
                         <label>@L("YearTo")<input type="number" min="1990" max="2100" @bind="_borderYearTo" /></label>
-                    </div>
-                    <label>@L("BorderNumber")<input @bind="_borderNumber" /></label>
-                    <label>@L("BorderPlace")<input @bind="_borderPlace" /></label>
-                    <label>@L("Rejected")<EmployeeSearchYesNo @bind-Value="_rejected" Label="@L("Rejected")" /></label>
-                    <label>@L("RejectedYear")<input type="number" min="1990" max="2100" @bind="_rejectedYear" /></label>
-                    <label>@L("MedicalOnFile")<EmployeeSearchYesNo @bind-Value="_medical" Label="@L("MedicalOnFile")" /></label>
-                    <label>@L("MedicalNumber")<input @bind="_medicalNumber" /></label>
-                    <div class="esearch__pair">
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="borderNumber"><label>@L("BorderNumber")<input @bind="_borderNumber" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="borderPlace"><label>@L("BorderPlace")<input @bind="_borderPlace" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="rejected"><div>
+                        <label>@L("Rejected")<EmployeeSearchYesNo @bind-Value="_rejected" Label="@L("Rejected")" /></label>
+                        <label>@L("RejectedYear")<input type="number" min="1990" max="2100" @bind="_rejectedYear" /></label>
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="medical"><label>@L("MedicalOnFile")<EmployeeSearchYesNo @bind-Value="_medical" Label="@L("MedicalOnFile")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="medicalNumber"><label>@L("MedicalNumber")<input @bind="_medicalNumber" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="medicalYear"><div class="esearch__pair">
                         <label>@L("MedicalYearFrom")<input type="number" min="1990" max="2100" @bind="_medicalYearFrom" /></label>
                         <label>@L("MedicalYearTo")<input type="number" min="1990" max="2100" @bind="_medicalYearTo" /></label>
-                    </div>
-                    <label>@L("MedicalOn")<OfficerDateEdit @bind-Date="_medicalOn" CssClass="esearch__date" /></label>
-                    <label>@L("MedicalExpired")<EmployeeSearchYesNo @bind-Value="_medicalExpiredDuringVisa" Label="@L("MedicalExpired")" /></label>
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="medicalOn"><label>@L("MedicalOn")<OfficerDateEdit @bind-Date="_medicalOn" CssClass="esearch__date" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="medicalExpired"><label>@L("MedicalExpired")<EmployeeSearchYesNo @bind-Value="_medicalExpiredDuringVisa" Label="@L("MedicalExpired")" /></label></EmployeeSearchUnit>
                 </section>
-                }
             </div>
+            </CascadingValue>
         </form>
     }
     else
@@ -820,6 +820,8 @@
     {
         if (ShowResults && !_wasShowingResults)
             ReloadColumns();
+        if (!ShowResults && _wasShowingResults)
+            ReloadFavorites();
         _wasShowingResults = ShowResults;
     }
 
@@ -988,6 +990,7 @@
 
     protected override void OnInitialized()
     {
+        ReloadFavorites();
         _ = InitialLoadRequested.InvokeAsync();
     }
 
@@ -1323,15 +1326,16 @@
         MedicalExpiredDuringVisa = _medicalExpiredDuringVisa,
     };
 
-    private int _openGroup = 1;
+    private int _openGroup;
 
     private readonly record struct SetChip(int Group, string GroupLabel, string Label);
 
     private static readonly (int Id, string Label)[] SearchTabs =
     {
+        (0, "Tab.Favorites"),
         (1, "Tab.Name"),
         (2, "Tab.Age"),
-        (3, "Tab.Citizenship"),
+        (3, "Tab.Files"),
         (4, "Tab.Position"),
         (5, "Tab.Project"),
         (6, "Tab.Pay"),
@@ -1347,11 +1351,11 @@
     private static readonly Dictionary<string, int> ChipGroups = new(StringComparer.Ordinal)
     {
         ["first"] = 1, ["middle"] = 1, ["last"] = 1, ["full"] = 1, ["personal"] = 1, ["email"] = 1,
-        ["photo"] = 1, ["archive"] = 1, ["incomplete"] = 1, ["gaps"] = 1,
-        ["gender"] = 2, ["age"] = 2, ["birth"] = 2, ["birthYear"] = 2, ["marital"] = 2, ["family"] = 2,
-        ["relationship"] = 2, ["familyCount"] = 2, ["familyVisa"] = 2, ["familyText"] = 2, ["familyEmpty"] = 2,
-        ["nationality"] = 3, ["birthCountry"] = 3, ["birthPlace"] = 3, ["differs"] = 3, ["otherPassport"] = 3,
-        ["foreignCountry"] = 3, ["foreignAddress"] = 3,
+        ["archive"] = 1, ["gender"] = 1, ["age"] = 1, ["birth"] = 1, ["birthYear"] = 1, ["marital"] = 1,
+        ["nationality"] = 1, ["birthCountry"] = 1, ["birthPlace"] = 1, ["differs"] = 1, ["otherPassport"] = 1,
+        ["foreignCountry"] = 1, ["foreignAddress"] = 1,
+        ["family"] = 2, ["relationship"] = 2, ["familyCount"] = 2, ["familyVisa"] = 2, ["familyText"] = 2, ["familyEmpty"] = 2,
+        ["photo"] = 3, ["incomplete"] = 3, ["gaps"] = 3,
         ["department"] = 4, ["position"] = 4, ["actual"] = 4, ["period"] = 4, ["positionYear"] = 4, ["hire"] = 4,
         ["years"] = 4, ["changedDepartment"] = 4, ["changedPosition"] = 4, ["severalPositions"] = 4, ["previous"] = 4,
         ["contract"] = 5, ["contractYear"] = 5, ["contractActive"] = 5, ["contractText"] = 5, ["severalContracts"] = 5, ["subcontractor"] = 5,
@@ -1591,6 +1595,115 @@
     }
 
     private void Select(Guid personId) => _selectedId = _selectedId == personId ? null : personId;
+
+    private readonly List<string> _favorites = new();
+    private string _favoritesError;
+    private string _favDragKey;
+    private string _favOverKey;
+
+    public bool IsFavorite(string key) => _favorites.Contains(key);
+
+    public string FavoriteClass(string key)
+    {
+        var on = IsFavorite(key) ? "is-on" : string.Empty;
+        var over = _favOverKey == key ? "is-over" : string.Empty;
+        return $"{on} {over}".Trim();
+    }
+
+    public string FavoriteStyle(string key)
+    {
+        if (_openGroup != 0)
+            return null;
+        var index = _favorites.IndexOf(key);
+        return index < 0 ? null : $"order:{index + 1}";
+    }
+
+    public string FavoriteStarLabel(string key) =>
+        L(IsFavorite(key) ? "Favorite.Remove" : "Favorite.Add");
+
+    public void ToggleFavorite(string key)
+    {
+        if (!_favorites.Remove(key))
+            _favorites.Add(key);
+        SaveFavorites();
+    }
+
+    public void FavoriteStart(string key)
+    {
+        _favDragKey = key;
+        _favOverKey = null;
+    }
+
+    public void FavoriteEnter(string key)
+    {
+        if (!string.IsNullOrEmpty(_favDragKey) && _favDragKey != key && IsFavorite(key))
+            _favOverKey = key;
+    }
+
+    public void FavoriteEnd()
+    {
+        _favOverKey = null;
+        var dragged = _favDragKey;
+        _ = InvokeAsync(async () =>
+        {
+            await Task.Delay(100);
+            if (_favDragKey == dragged)
+                _favDragKey = null;
+            StateHasChanged();
+        });
+    }
+
+    public void FavoriteDrop(string targetKey)
+    {
+        var fromKey = _favDragKey;
+        _favDragKey = null;
+        _favOverKey = null;
+        var from = string.IsNullOrEmpty(fromKey) ? -1 : _favorites.IndexOf(fromKey);
+        if (from < 0 || !_favorites.Contains(targetKey) || fromKey == targetKey)
+            return;
+
+        _favorites.RemoveAt(from);
+        _favorites.Insert(_favorites.IndexOf(targetKey), fromKey);
+        SaveFavorites();
+    }
+
+    private void ReloadFavorites()
+    {
+        _favoritesError = null;
+        try
+        {
+            if (ObjectSpaceFactory == null)
+                return;
+
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<EmployeeSearchFavoriteSettings>();
+            _favorites.Clear();
+            _favorites.AddRange(EmployeeSearchFavorites.Resolve(objectSpace));
+        }
+        catch (Exception ex)
+        {
+            _favoritesError = ex.Message;
+        }
+    }
+
+    private void SaveFavorites()
+    {
+        _favoritesError = null;
+        try
+        {
+            if (ObjectSpaceFactory == null)
+            {
+                _favoritesError = "Favorites could not be saved.";
+                return;
+            }
+
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<EmployeeSearchFavoriteSettings>();
+            EmployeeSearchFavorites.Save(objectSpace, _favorites);
+        }
+        catch (Exception ex)
+        {
+            _favoritesError = ex.Message;
+        }
+    }
 
     private sealed record Chip(string Key, string Label);
 }

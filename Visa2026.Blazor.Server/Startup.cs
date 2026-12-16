@@ -193,6 +193,7 @@ namespace Visa2026.Blazor.Server
                         VisaIssueWindowSettingsSchemaSql.ApplyIfMissing(connectionString);
                 ReportDashboardExcelBundleSettingsSchemaSql.ApplyIfMissing(connectionString);
                 EmployeeSearchColumnSettingsSchemaSql.ApplyIfMissing(connectionString);
+                EmployeeSearchFavoriteSettingsSchemaSql.ApplyIfMissing(connectionString);
                         ReportDashboardRosterSnapshotSchemaSql.ApplyIfMissing(connectionString);
                         ReportDashboardPostgresViewsHealSql.ApplyIfMissing(connectionString);
                     }
@@ -421,6 +422,7 @@ namespace Visa2026.Blazor.Server
                 VisaIssueWindowSettingsSchemaSql.ApplyIfMissing(connectionString);
                 ReportDashboardExcelBundleSettingsSchemaSql.ApplyIfMissing(connectionString);
                 EmployeeSearchColumnSettingsSchemaSql.ApplyIfMissing(connectionString);
+                EmployeeSearchFavoriteSettingsSchemaSql.ApplyIfMissing(connectionString);
                 ReportDashboardRosterSnapshotSchemaSql.ApplyIfMissing(connectionString);
                 ReportDashboardPostgresViewsHealSql.ApplyIfMissing(connectionString);
             }

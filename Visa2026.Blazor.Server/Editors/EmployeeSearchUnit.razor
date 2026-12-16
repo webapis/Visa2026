@@ -1,0 +1,28 @@
+@using Visa2026.Module.Localization
+
+<div class="esearch__unit @Host.FavoriteClass(Key)" style="@Host.FavoriteStyle(Key)"
+     @ondragenter="() => Host.FavoriteEnter(Key)"
+     @ondragover:preventDefault
+     @ondrop="() => Host.FavoriteDrop(Key)"
+     @ondrop:preventDefault>
+    <span class="esearch__drag"
+          draggable="true"
+          aria-hidden="true"
+          @ondragstart="() => Host.FavoriteStart(Key)"
+          @ondragend="() => Host.FavoriteEnd()">::</span>
+    <button type="button"
+            class="esearch__star @(Host.IsFavorite(Key) ? "is-on" : null)"
+            aria-pressed="@Host.IsFavorite(Key)"
+            aria-label="@Host.FavoriteStarLabel(Key)"
+            @onclick="() => Host.ToggleFavorite(Key)"
+            @onclick:stopPropagation="true">★</button>
+    <div class="esearch__unit-body">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Key { get; set; }
+    [Parameter] public RenderFragment ChildContent { get; set; }
+    [CascadingParameter] public EmployeeSearchComponent Host { get; set; }
+}

@@ -41,13 +41,13 @@ Lookup chips store **display captions**, then the page maps each caption back to
 
 ## 3. Criteria
 
-The form has thirteen groups. Filters still combine with AND across fields and OR inside one list. A yes/no control left on **Any** is off.
+The form has thirteen groups. Person facts sit on Personal information. Family-member facts sit on Family members. Photo, an incomplete file, and a missing document area sit on Files. Filters still combine with AND across fields and OR inside one list. A yes/no control left on **Any** is off.
 
 | Group | What it filters |
 |-------|-----------------|
-| 1. Name and identity | First, middle, last, and full name in any order; personal number; email; photo on file; active, archived, or both; incomplete file and a specific missing area |
-| 2. Age, sex, family | Gender; age today or as of 31 December of a year; birth dates and birth years; marital status; family present, relationship, and count; a family member's visa in a year; the visa-family text, including empty or Ýok |
-| 3. Citizenship and home | Citizenship, country and place of birth, citizenship different from birth country, a passport issued by another country, foreign home country and address |
+| 1. Personal information | Name in any order; personal number; email; gender and marital status; active, archived, or both; birth dates, birth years, and age today or as of 31 December of a year; citizenship, country and place of birth, citizenship different from birth country, a passport issued by another country, foreign home country and address |
+| 2. Family members | Family present, relationship, and count; a family member's visa in a year; the visa-family text, including empty or Ýok |
+| 3. Files and copies | Photo on file; incomplete file; a specific missing area (personal data, passport, CV, photo, education, medical, address, family documents, or other) |
 | 4. Position and department | Department, visa-report position, and actual position on one history row. **Current** is an open row, **Any time** is every row, **Left** is a closed row, optionally in a year. Also position-year overlap, hire dates, years with the company, a department or position change in a year, more than one position, and previous workplaces |
 | 5. Project and company | Contracts, a year in which the person also has position history, whether a linked contract is active, contract description, more than one contract, and subcontractor |
 | 6. Pay | Salary amount on a period, a salary period overlapping a year, and a salary change |
@@ -71,7 +71,7 @@ Left navigation item **Find employees** (`FindEmployees`), index 2, icon `Action
 
 The page is a full DetailView. Save, New, and Delete stay hidden.
 
-**Search** and **Clear** stay in the header. Thirteen tabs sit under the title, and only the selected group's fields are open. Values already chosen appear in a strip above the tabs; choosing one opens that group's fields. Search still applies every group together.
+**Search** and **Clear** stay in the header. **Favorites** is the first tab. Thirteen more tabs sit under the title, and only the selected group's fields are open. A star on a criterion adds it to Favorites for every officer. A from/to pair, and a field that only applies with its neighbor, share one star. The criterion stays on its own tab as well. Drag a favorite row to change the order. The order is stored in `EmployeeSearchFavoriteSettings` and loaded when the form opens. Values already chosen appear in a strip above the tabs; choosing one opens that group's fields. Search still applies every group together.
 
 Labels, tabs, buttons, and result headings follow the officer UI language (English, Turkish, Turkmen, Russian) through `EmployeeSearch.*` in the UI string catalog. Lookup names use `LocalizedDisplayName`. Missing-area and residence-type chips keep a stable English key so the filter still matches after the caption is translated.
 
