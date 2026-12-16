@@ -78,6 +78,7 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         BackToListRequested = EventCallback.Factory.Create(this, BackToListAsync),
         DeleteCaseRequested = EventCallback.Factory.Create(this, DeleteCaseAsync),
         SpecialFollowUpChanged = EventCallback.Factory.Create<bool>(this, SetSpecialFollowUpAsync),
+        LinksLockBypassedChanged = EventCallback.Factory.Create<bool>(this, SetLinksLockBypassedAsync),
         OpenResminamalarRequested = EventCallback.Factory.Create(this, OpenResminamalarAsync),
         OpenPersonDetailByIndexRequested = EventCallback.Factory.Create<int>(this, OpenPersonDetailByIndexAsync),
         RelinkPersonRequested = EventCallback.Factory.Create<Guid>(this, RelinkPersonAsync),
@@ -226,7 +227,7 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
     private void UpdateActionState(ApplicationWorkspaceModel model)
     {
         var applicationId = ResolveApplicationProfileInstanceId();
-        var rosterLocked = model.Snapshot?.CaseChrome.ResolvedLinksLocked == true;
+        var rosterLocked = IsRosterEffectivelyLocked(model);
         var canLink = applicationId != Guid.Empty && _application?.MainWindow != null && !rosterLocked;
         model.CanLinkPerson = canLink;
         model.CanUnlinkPerson = canLink;
@@ -259,6 +260,10 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         if (model == null || _application == null || applicationId == Guid.Empty || personId == Guid.Empty)
             return;
 
+        if (IsRosterEffectivelyLocked(model))
+            return;
+
+        using var rosterBypass = BeginRosterLockBypassIfNeeded(model);
         using var objectSpace = _application.CreateObjectSpace(typeof(ApplicationProfileInstance));
         var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(applicationId);
         var person = objectSpace.GetObjectByKey<Person>(personId);
@@ -626,10 +631,34 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
 
     private Task BackToListAsync()
     {
+        var model = ComponentModel;
+        if (model != null)
+            model.LinksLockBypassed = false;
+
         PermitClose();
         View?.Close();
         return Task.CompletedTask;
     }
+
+    private Task SetLinksLockBypassedAsync(bool bypassed)
+    {
+        var model = ComponentModel;
+        if (model == null)
+            return Task.CompletedTask;
+
+        model.LinksLockBypassed = bypassed;
+        UpdateActionState(model);
+        return Task.CompletedTask;
+    }
+
+    private static bool IsRosterEffectivelyLocked(ApplicationWorkspaceModel model) =>
+        model.Snapshot?.CaseChrome.ResolvedLinksLocked == true
+        && !model.LinksLockBypassed;
+
+    private static IDisposable? BeginRosterLockBypassIfNeeded(ApplicationWorkspaceModel model) =>
+        model.LinksLockBypassed
+            ? ApplicationProfileInstancePersonRosterLockHelper.SuppressForCurrentAsyncFlow()
+            : null;
 
     private void SyncCloseGuard(bool dirty)
     {
@@ -755,6 +784,10 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         if (model == null || _application == null || applicationId == Guid.Empty || personId == Guid.Empty)
             return;
 
+        if (IsRosterEffectivelyLocked(model))
+            return;
+
+        using var rosterBypass = BeginRosterLockBypassIfNeeded(model);
         using var objectSpace = _application.CreateObjectSpace(typeof(ApplicationProfileInstance));
         var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(applicationId);
         var person = objectSpace.GetObjectByKey<Person>(personId);
@@ -1190,7 +1223,7 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
                 return;
             }
 
-            if (ApplicationProfileInstancePersonRosterLockHelper.AreResolvedLinksLocked(application))
+            if (IsRosterEffectivelyLocked(model))
             {
                 model.PersonLinkStatusMessage = VisaUiMessages.Get("ApplicationProfileInstancePerson.RosterLockedWhenWorkflowTerminal");
                 model.PersonLinkStatusIsError = true;
@@ -1325,13 +1358,14 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
                 return;
             }
 
-            if (ApplicationProfileInstancePersonRosterLockHelper.AreResolvedLinksLocked(application))
+            if (IsRosterEffectivelyLocked(model))
             {
                 model.PersonLinkStatusMessage = VisaUiMessages.Get("ApplicationProfileInstancePerson.RosterLockedWhenWorkflowTerminal");
                 model.PersonLinkStatusIsError = true;
                 return;
             }
 
+            using var rosterBypass = BeginRosterLockBypassIfNeeded(model);
             var existing = model.PersonLinkReviewExisting;
             if (!existing)
             {
@@ -1387,9 +1421,10 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         var model = ComponentModel;
         if (model == null || request == null)
             return Task.CompletedTask;
-        if (model.Snapshot?.CaseChrome.ResolvedLinksLocked == true)
+        if (IsRosterEffectivelyLocked(model))
             return Task.CompletedTask;
 
+        using var rosterBypass = BeginRosterLockBypassIfNeeded(model);
         var line = PersonLinkReview.FindChoiceLine(model.PersonLinkReviewLines, request);
         if (line == null)
             return Task.CompletedTask;
@@ -1438,7 +1473,7 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         var model = ComponentModel;
         if (model == null || _application == null || model.PersonLinkReviewPersonId == Guid.Empty)
             return Task.CompletedTask;
-        if (model.Snapshot?.CaseChrome.ResolvedLinksLocked == true)
+        if (IsRosterEffectivelyLocked(model))
             return Task.CompletedTask;
 
         using var objectSpace = _application.CreateObjectSpace(typeof(Person));
@@ -1459,11 +1494,12 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         var applicationId = ResolveApplicationProfileInstanceId();
         if (model == null || _application == null || form == null || applicationId == Guid.Empty || model.PersonLinkReviewPersonId == Guid.Empty)
             return Task.CompletedTask;
-        if (model.Snapshot?.CaseChrome.ResolvedLinksLocked == true)
+        if (IsRosterEffectivelyLocked(model))
             return Task.CompletedTask;
 
         try
         {
+            using var rosterBypass = BeginRosterLockBypassIfNeeded(model);
             using var objectSpace = _application.CreateObjectSpace(typeof(ApplicationProfileInstance));
             var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(applicationId);
             var person = objectSpace.GetObjectByKey<Person>(model.PersonLinkReviewPersonId);
@@ -1548,7 +1584,7 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         var applicationId = ResolveApplicationProfileInstanceId();
         if (model == null || _application == null || line == null || applicationId == Guid.Empty || model.PersonLinkReviewPersonId == Guid.Empty)
             return Task.CompletedTask;
-        if (model.Snapshot?.CaseChrome.ResolvedLinksLocked == true)
+        if (IsRosterEffectivelyLocked(model))
             return Task.CompletedTask;
 
         using var objectSpace = _application.CreateObjectSpace(typeof(ApplicationProfileInstance));
@@ -1565,9 +1601,10 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         var applicationId = ResolveApplicationProfileInstanceId();
         if (model == null || _application == null || applicationId == Guid.Empty || model.PersonLinkReviewPersonId == Guid.Empty)
             return Task.CompletedTask;
-        if (model.Snapshot?.CaseChrome.ResolvedLinksLocked == true)
+        if (IsRosterEffectivelyLocked(model))
             return Task.CompletedTask;
 
+        using var rosterBypass = BeginRosterLockBypassIfNeeded(model);
         var line = model.PersonLinkReviewLines
             .FirstOrDefault(item => item.Kind == ApplicationProfileInstancePersonLinkKind.WorkDuty);
         if (line == null)

@@ -149,9 +149,41 @@
                     {
                         <span class="cw-head-badge cw-head-badge--cancelled">@Msg("ApplicationProfileInstance.Workspace.Cancelled")</span>
                     }
-                    @if (view.Chrome.ResolvedLinksLocked)
+                    @if (WorkflowLinksLocked)
                     {
-                        <span class="cw-head-badge cw-head-badge--locked" title="@Msg("ApplicationProfileInstance.Workspace.LinksLockedTitle")">🔒 @Msg("ApplicationProfileInstance.Workspace.LinksLocked")</span>
+                        @if (_linksUnlockConfirmVisible)
+                        {
+                            <div class="wp-split-confirm cw-links-unlock-confirm" role="dialog" aria-labelledby="links-unlock-confirm-title">
+                                <h4 id="links-unlock-confirm-title">@Msg("ApplicationProfileInstance.Workspace.UnlockLinksTitle")</h4>
+                                <p>@Msg("ApplicationProfileInstance.Workspace.UnlockLinksConfirm")</p>
+                                <div class="wp-split-confirm__actions">
+                                    <button type="button" class="issue-issued-header-slot__btn" @onclick="CancelUnlockLinks">
+                                        @Msg("ApplicationProfileInstance.Issued.Cancel")
+                                    </button>
+                                    <button type="button" class="issue-issued-header-slot__btn" @onclick="ConfirmUnlockLinksAsync">
+                                        @Msg("ApplicationProfileInstance.Workspace.UnlockLinks")
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                        else if (LinksLockBypassed)
+                        {
+                            <button type="button"
+                                    class="cw-head-badge cw-head-badge--locked cw-head-badge--unlocked cw-head-badge--action"
+                                    title="@Msg("ApplicationProfileInstance.Workspace.LinksUnlockedTitle")"
+                                    @onclick="RelockLinksAsync">
+                                🔓 @Msg("ApplicationProfileInstance.Workspace.LinksUnlocked")
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="cw-head-badge cw-head-badge--locked cw-head-badge--action"
+                                    title="@Msg("ApplicationProfileInstance.Workspace.UnlockLinksTitle")"
+                                    @onclick="AskUnlockLinks">
+                                🔒 @Msg("ApplicationProfileInstance.Workspace.LinksLocked")
+                            </button>
+                        }
                     }
                     @{
                         var followOn = _specialFollowUpOverride ?? chrome.IsSpecialFollowUp;
@@ -733,6 +765,8 @@
     [Parameter] public int SelectedPersonRowIndex { get; set; } = -1;
     [Parameter] public string? PeopleLinkedRecordFocusKey { get; set; }
     [Parameter] public bool CanLinkPerson { get; set; }
+    [Parameter] public bool LinksLockBypassed { get; set; }
+    [Parameter] public EventCallback<bool> LinksLockBypassedChanged { get; set; }
     [Parameter] public bool CanUnlinkPerson { get; set; }
     [Parameter] public bool CanOpenPersonDetail { get; set; }
     [Parameter] public bool CanOpenDocumentCopies { get; set; }
@@ -5234,7 +5268,7 @@
                                         }
                                     </button>
                                 </th>
-                                <th class="os-people-icon-col" scope="col" aria-label="@(view.Chrome.ResolvedLinksLocked ? Msg("ApplicationProfileInstance.Workspace.ViewLinkedRecords") : Msg("ApplicationProfileInstance.Workspace.Edit"))"></th>
+                                <th class="os-people-icon-col" scope="col" aria-label="@(LinksLocked ? Msg("ApplicationProfileInstance.Workspace.ViewLinkedRecords") : Msg("ApplicationProfileInstance.Workspace.Edit"))"></th>
                                 <th class="os-people-icon-col" scope="col" aria-label="Unlink"></th>
                                 <th></th>
                                 <th></th>
@@ -5257,7 +5291,7 @@
                                         }
                                     </td>
                                     <td class="os-people-actions os-people-icon-col" @onclick:stopPropagation="true">
-                                        @if (view.Chrome.ResolvedLinksLocked)
+                                        @if (LinksLocked)
                                         {
                                             <button type="button"
                                                     class="app-toolbar__action app-toolbar__action--icon @(person.PersonId == _openingLinkPersonId ? "is-opening" : null)"
@@ -6817,11 +6851,40 @@
     }
     private Task LinkPersonAsync() => LinkPersonRequested.InvokeAsync();
 
-    private bool LinksLocked =>
+    private bool WorkflowLinksLocked =>
         Snapshot?.CaseView?.Chrome.ResolvedLinksLocked == true
         || Snapshot?.CaseChrome.ResolvedLinksLocked == true;
 
+    private bool LinksLocked => WorkflowLinksLocked && !LinksLockBypassed;
+
     private bool CanOpenLinkedRecords => CanLinkPerson || LinksLocked;
+
+    private bool _linksUnlockConfirmVisible;
+
+    private void AskUnlockLinks()
+    {
+        if (!WorkflowLinksLocked || LinksLockBypassed)
+            return;
+        _linksUnlockConfirmVisible = true;
+    }
+
+    private void CancelUnlockLinks() => _linksUnlockConfirmVisible = false;
+
+    private async Task ConfirmUnlockLinksAsync()
+    {
+        _linksUnlockConfirmVisible = false;
+        if (!LinksLockBypassedChanged.HasDelegate)
+            return;
+        await LinksLockBypassedChanged.InvokeAsync(true);
+    }
+
+    private async Task RelockLinksAsync()
+    {
+        _linksUnlockConfirmVisible = false;
+        if (!LinksLockBypassedChanged.HasDelegate)
+            return;
+        await LinksLockBypassedChanged.InvokeAsync(false);
+    }
 
     private Task OpenExistingPersonLinkReviewAsync(Guid personId) =>
         personId == Guid.Empty || !CanOpenLinkedRecords

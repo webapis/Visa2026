@@ -1,4 +1,6 @@
+using System;
 using System.Linq;
+using System.Threading;
 using DevExpress.ExpressApp;
 using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.Localization;
@@ -10,16 +12,29 @@ namespace Visa2026.Module.Services.ApplicationPersonRoster;
 /// <summary>
 /// Locks ApplicationProfileInstance roster + sticky <see cref="ApplicationProfileInstancePersonResolvedLink"/> rows when the instance
 /// process is terminal (plan §10.1 #13, §10.5).
+/// Temporary session unlock (officer badge) uses <see cref="SuppressForCurrentAsyncFlow"/>.
 /// </summary>
 public static class ApplicationProfileInstancePersonRosterLockHelper
 {
+    private static readonly AsyncLocal<int> SuppressDepth = new();
+
     /// <summary>
     /// Same trigger as <see cref="Application.IsWorkflowTerminal"/>:
     /// latest progress <c>PROCESS_ISSUED</c>, <c>PROCESS_REJECTED</c>, or <c>PROCESS_CANCELLED</c>.
     /// </summary>
     public static bool AreResolvedLinksLocked(ApplicationProfileInstance? application) =>
-        !MigrationImportContext.IsDataImport
+        SuppressDepth.Value <= 0
+        && !MigrationImportContext.IsDataImport
         && ApplicationProfileInstanceProgressProfileResolver.IsWorkflowTerminal(application);
+
+    /// <summary>
+    /// Session unlock for a processed case: nestable; dispose to restore lock checks on this async flow.
+    /// </summary>
+    public static IDisposable SuppressForCurrentAsyncFlow()
+    {
+        SuppressDepth.Value++;
+        return new SuppressScope();
+    }
 
     public static bool TryValidateRosterEditableWhenWorkflowTerminal(
         IObjectSpace objectSpace,
@@ -66,5 +81,19 @@ public static class ApplicationProfileInstancePersonRosterLockHelper
 
         errorMessage = VisaUiMessages.Get("ApplicationProfileInstancePerson.RosterLockedWhenWorkflowTerminal");
         return false;
+    }
+
+    private sealed class SuppressScope : IDisposable
+    {
+        private bool _disposed;
+
+        public void Dispose()
+        {
+            if (_disposed)
+                return;
+            _disposed = true;
+            if (SuppressDepth.Value > 0)
+                SuppressDepth.Value--;
+        }
     }
 }

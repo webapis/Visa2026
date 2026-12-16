@@ -1,3 +1,10 @@
+## 2026-12-16 — Session unlock via Baglanyşyklar gulply badge
+
+- **Need**: Temporary way to edit people/links on a processed (terminal) case until lasting protection is designed.
+- **Fix**: Clicking the locked badge asks to confirm, then sets session `LinksLockBypassed` (pen / Link / Relink / Unlink / Join-Save work again). Badge becomes **Baglanyşyklar açyk**; click re-locks. Cleared when leaving or switching the case. `SuppressForCurrentAsyncFlow` on the roster lock helper so commits succeed while unlocked.
+- **Officer**: Processed case → click Baglanyşyklar gulply → Unlock → edit people/links → click unlocked badge to lock again (or leave the case).
+- **Prevent**: Do not persist unlock to the database. Do not treat badge unlock as permanent protection design.
+- **Verify**: Isolated Module+Blazor build (session unlock01). Not clicked on the running host.
 ## 2026-12-16 — Locked people list: eye opens Linked records read-only
 
 - **Need**: On a completed/locked Application Profile instance (Baglanyşyklar gulply), the people-row pen could not open Linked records, so officers had no way to inspect pinned links.

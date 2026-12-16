@@ -202,6 +202,22 @@ public sealed class OfficerShellModel : ComponentModelBase
         set => SetPropertyValue(value);
     }
 
+    /// <summary>
+    /// Session-only unlock for a terminal (processed) case: officer clicked Baglanyşyklar gulply.
+    /// Cleared when leaving or switching the case.
+    /// </summary>
+    public bool LinksLockBypassed
+    {
+        get => GetPropertyValue<bool>();
+        set => SetPropertyValue(value);
+    }
+
+    public EventCallback<bool> LinksLockBypassedChanged
+    {
+        get => GetPropertyValue<EventCallback<bool>>();
+        set => SetPropertyValue(value);
+    }
+
     public bool CanUnlinkPerson
     {
         get => GetPropertyValue<bool>();

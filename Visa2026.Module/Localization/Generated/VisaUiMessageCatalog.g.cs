@@ -6333,6 +6333,41 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Adamlar we baglanan ýazgylar üýtgedilip bolmaýar",
             ["ru-RU"] = "Людей и связанные записи менять нельзя",
         },
+        ["ApplicationProfileInstance.Workspace.UnlockLinksTitle"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Unlock linked records",
+            ["tr-TR"] = "Bağlı kayıtların kilidini aç",
+            ["tk-TM"] = "Baglanan ýazgylaryň gulpuny aç",
+            ["ru-RU"] = "Разблокировать связанные записи",
+        },
+        ["ApplicationProfileInstance.Workspace.UnlockLinksConfirm"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Unlock linked people and records on this processed case for this session? You can lock them again with the badge.",
+            ["tr-TR"] = "Bu tamamlanmış davada bağlı kişi ve kayıtların kilidi bu oturum için açılsın mı? Rozetle yeniden kilitleyebilirsiniz.",
+            ["tk-TM"] = "Bu tamamlanan ýüztutmada baglanan adamlar we ýazgylaryň gulpy şu sessiýa üçin açylsynmy? Belligi bilen gaýtadan gulplap bilersiňiz.",
+            ["ru-RU"] = "Разблокировать связанных людей и записи в этом завершённом деле на эту сессию? Можно снова заблокировать значком.",
+        },
+        ["ApplicationProfileInstance.Workspace.UnlockLinks"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Unlock",
+            ["tr-TR"] = "Kilidi aç",
+            ["tk-TM"] = "Gulpuny aç",
+            ["ru-RU"] = "Разблокировать",
+        },
+        ["ApplicationProfileInstance.Workspace.LinksUnlocked"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Links unlocked",
+            ["tr-TR"] = "Bağlantılar açık",
+            ["tk-TM"] = "Baglanyşyklar açyk",
+            ["ru-RU"] = "Связи разблокированы",
+        },
+        ["ApplicationProfileInstance.Workspace.LinksUnlockedTitle"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Click to lock linked records again",
+            ["tr-TR"] = "Bağlı kayıtları yeniden kilitlemek için tıklayın",
+            ["tk-TM"] = "Baglanan ýazgylary gaýtadan gulplamak üçin basyň",
+            ["ru-RU"] = "Нажмите, чтобы снова заблокировать связанные записи",
+        },
         ["ApplicationProfileInstance.Workspace.MergedFrom"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Merged from {0} staged profiles",

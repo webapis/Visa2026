@@ -111,6 +111,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         DeleteCaseRequested = EventCallback.Factory.Create(this, DeleteCaseAsync),
         SpecialFollowUpChanged = EventCallback.Factory.Create<bool>(this, SetSpecialFollowUpAsync),
         LinkPersonRequested = EventCallback.Factory.Create(this, LinkPersonAsync),
+        LinksLockBypassedChanged = EventCallback.Factory.Create<bool>(this, SetLinksLockBypassedAsync),
         UnlinkPersonRequested = EventCallback.Factory.Create<Guid>(this, UnlinkPersonAsync),
         OpenPersonDetailRequested = EventCallback.Factory.Create(this, OpenPersonDetailAsync),
         OpenDocumentCopiesRequested = EventCallback.Factory.Create(this, OpenDocumentCopiesAsync),
@@ -275,7 +276,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
     private void UpdateCaseActionState(OfficerShellModel model)
     {
         var applicationId = model.CaseApplicationProfileInstanceId;
-        var rosterLocked = model.WorkspaceSnapshot?.CaseChrome.ResolvedLinksLocked == true;
+        var rosterLocked = IsRosterEffectivelyLocked(model);
         var canLink = applicationId != Guid.Empty && _application?.MainWindow != null && !rosterLocked;
         model.CanLinkPerson = canLink;
         model.CanUnlinkPerson = canLink;
@@ -332,6 +333,9 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         var model = ComponentModel;
         if (model == null)
             return;
+
+        if (model.CaseApplicationProfileInstanceId != applicationId)
+            model.LinksLockBypassed = false;
 
         model.CaseApplicationProfileInstanceId = applicationId;
         model.CurrentPage = OfficerShellPage.Case;
@@ -471,8 +475,29 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         model.PeopleLinkedRecordFocusKey = null;
         model.ShowProgressRevertToHere = false;
         model.DeleteCaseErrorMessage = null;
+        model.LinksLockBypassed = false;
         await LoadAsync();
     }
+
+    private Task SetLinksLockBypassedAsync(bool bypassed)
+    {
+        var model = ComponentModel;
+        if (model == null)
+            return Task.CompletedTask;
+
+        model.LinksLockBypassed = bypassed;
+        UpdateCaseActionState(model);
+        return Task.CompletedTask;
+    }
+
+    private static bool IsRosterEffectivelyLocked(OfficerShellModel model) =>
+        model.WorkspaceSnapshot?.CaseChrome.ResolvedLinksLocked == true
+        && !model.LinksLockBypassed;
+
+    private static IDisposable? BeginRosterLockBypassIfNeeded(OfficerShellModel model) =>
+        model.LinksLockBypassed
+            ? ApplicationProfileInstancePersonRosterLockHelper.SuppressForCurrentAsyncFlow()
+            : null;
 
     private async Task DeleteCaseAsync()
     {
@@ -500,6 +525,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         _application.ServiceProvider?.GetService<IApplicationProfileInstanceDeletedNotifier>()?.NotifyDeleted(applicationId);
         model.CaseApplicationProfileInstanceId = Guid.Empty;
         model.WorkspaceSnapshot = null;
+        model.LinksLockBypassed = false;
         await BackToInProcessAsync();
     }
 
@@ -610,7 +636,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
                 return;
             }
 
-            if (ApplicationProfileInstancePersonRosterLockHelper.AreResolvedLinksLocked(application))
+            if (IsRosterEffectivelyLocked(model))
             {
                 model.PersonLinkStatusMessage = VisaUiMessages.Get("ApplicationProfileInstancePerson.RosterLockedWhenWorkflowTerminal");
                 model.PersonLinkStatusIsError = true;
@@ -753,13 +779,14 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
                 return;
             }
 
-            if (ApplicationProfileInstancePersonRosterLockHelper.AreResolvedLinksLocked(application))
+            if (IsRosterEffectivelyLocked(model))
             {
                 model.PersonLinkStatusMessage = VisaUiMessages.Get("ApplicationProfileInstancePerson.RosterLockedWhenWorkflowTerminal");
                 model.PersonLinkStatusIsError = true;
                 return;
             }
 
+            using var rosterBypass = BeginRosterLockBypassIfNeeded(model);
             var existing = model.PersonLinkReviewExisting;
             if (!existing)
             {
@@ -815,9 +842,10 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         var model = ComponentModel;
         if (model == null || request == null)
             return Task.CompletedTask;
-        if (model.WorkspaceSnapshot?.CaseChrome.ResolvedLinksLocked == true)
+        if (IsRosterEffectivelyLocked(model))
             return Task.CompletedTask;
 
+        using var rosterBypass = BeginRosterLockBypassIfNeeded(model);
         var line = PersonLinkReview.FindChoiceLine(model.PersonLinkReviewLines, request);
         if (line == null)
             return Task.CompletedTask;
@@ -865,7 +893,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         var model = ComponentModel;
         if (model == null || _application == null || model.PersonLinkReviewPersonId == Guid.Empty)
             return Task.CompletedTask;
-        if (model.WorkspaceSnapshot?.CaseChrome.ResolvedLinksLocked == true)
+        if (IsRosterEffectivelyLocked(model))
             return Task.CompletedTask;
 
         using var objectSpace = _application.CreateObjectSpace(typeof(Person));
@@ -885,11 +913,12 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         var model = ComponentModel;
         if (model == null || _application == null || form == null || model.PersonLinkReviewPersonId == Guid.Empty)
             return Task.CompletedTask;
-        if (model.WorkspaceSnapshot?.CaseChrome.ResolvedLinksLocked == true)
+        if (IsRosterEffectivelyLocked(model))
             return Task.CompletedTask;
 
         try
         {
+            using var rosterBypass = BeginRosterLockBypassIfNeeded(model);
             using var objectSpace = _application.CreateObjectSpace(typeof(ApplicationProfileInstance));
             var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(model.CaseApplicationProfileInstanceId);
             var person = objectSpace.GetObjectByKey<Person>(model.PersonLinkReviewPersonId);
@@ -972,7 +1001,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         var model = ComponentModel;
         if (model == null || _application == null || line == null || model.PersonLinkReviewPersonId == Guid.Empty)
             return Task.CompletedTask;
-        if (model.WorkspaceSnapshot?.CaseChrome.ResolvedLinksLocked == true)
+        if (IsRosterEffectivelyLocked(model))
             return Task.CompletedTask;
 
         using var objectSpace = _application.CreateObjectSpace(typeof(ApplicationProfileInstance));
@@ -988,9 +1017,10 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         var model = ComponentModel;
         if (model == null || _application == null || model.PersonLinkReviewPersonId == Guid.Empty)
             return Task.CompletedTask;
-        if (model.WorkspaceSnapshot?.CaseChrome.ResolvedLinksLocked == true)
+        if (IsRosterEffectivelyLocked(model))
             return Task.CompletedTask;
 
+        using var rosterBypass = BeginRosterLockBypassIfNeeded(model);
         var line = model.PersonLinkReviewLines
             .FirstOrDefault(item => item.Kind == ApplicationProfileInstancePersonLinkKind.WorkDuty);
         if (line == null)
@@ -1252,6 +1282,10 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
             return;
         }
 
+        if (IsRosterEffectivelyLocked(model))
+            return;
+
+        using var rosterBypass = BeginRosterLockBypassIfNeeded(model);
         using var objectSpace = _application.CreateObjectSpace(typeof(ApplicationProfileInstance));
         var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(model.CaseApplicationProfileInstanceId);
         var person = objectSpace.GetObjectByKey<Person>(personId);
@@ -1307,6 +1341,10 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
             return;
         }
 
+        if (IsRosterEffectivelyLocked(model))
+            return;
+
+        using var rosterBypass = BeginRosterLockBypassIfNeeded(model);
         using var objectSpace = _application.CreateObjectSpace(typeof(ApplicationProfileInstance));
         var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(model.CaseApplicationProfileInstanceId);
         var person = objectSpace.GetObjectByKey<Person>(personId);

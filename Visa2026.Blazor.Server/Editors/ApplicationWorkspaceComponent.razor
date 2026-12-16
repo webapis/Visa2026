@@ -18,6 +18,8 @@
                                         SelectedPersonRowIndex="@SelectedPersonRowIndex"
                                         PeopleLinkedRecordFocusKey="@PeopleLinkedRecordFocusKey"
                                         CanLinkPerson="@CanLinkPerson"
+                                        LinksLockBypassed="@LinksLockBypassed"
+                                        LinksLockBypassedChanged="@LinksLockBypassedChanged"
                                         CanUnlinkPerson="@CanUnlinkPerson"
                                         CanOpenPersonDetail="@CanOpenPersonDetail"
                                         CanOpenDocumentCopies="@CanOpenDocumentCopies"
@@ -99,6 +101,8 @@
     [Parameter] public string CaseTab { get; set; } = "overview";
     [Parameter] public string? PeopleLinkedRecordFocusKey { get; set; }
     [Parameter] public bool CanLinkPerson { get; set; }
+    [Parameter] public bool LinksLockBypassed { get; set; }
+    [Parameter] public EventCallback<bool> LinksLockBypassedChanged { get; set; }
     [Parameter] public bool CanUnlinkPerson { get; set; }
     [Parameter] public bool CanOpenPersonDetail { get; set; }
     [Parameter] public bool CanOpenDocumentCopies { get; set; }
