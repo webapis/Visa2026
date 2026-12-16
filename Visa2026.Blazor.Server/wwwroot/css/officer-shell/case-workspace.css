@@ -2267,13 +2267,13 @@ select.cw-summary-field__input option {
   border-color: color-mix(in srgb, #22c55e 50%, var(--os-line));
   color: #15803d;
 }
-.cw-links-unlock-confirm {
-  position: absolute;
-  z-index: 40;
-  right: 0;
-  top: calc(100% + 6px);
-  min-width: 18rem;
-  max-width: min(24rem, 92vw);
+.cw-links-unlock-dlg {
+  width: min(26rem, calc(100vw - 2rem));
+}
+.cw-links-unlock-dlg .pi-dlg__hint {
+  margin: 0;
+  line-height: 1.45;
+  color: inherit;
 }
 .dxbl-theme-fluent-mode-dark .officer-case-workspace .cw-head-badge--locked {
   border-color: color-mix(in srgb, #fbbf24 45%, var(--os-line));

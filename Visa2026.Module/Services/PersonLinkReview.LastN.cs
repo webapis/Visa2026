@@ -126,7 +126,7 @@ public static partial class PersonLinkReview
         {
             Passport passport => PassportSummary(passport),
             Visa visa => VisaSummary(visa),
-            InvitationItem invitation => TextId(invitation.InvitationItemName, invitation.ID),
+            InvitationItem invitation => InvitationSummary(invitation),
             WorkPermitItem workPermit => WorkPermitSummary(workPermit),
             BorderZoneItem borderZone => TextId(borderZone.Passport?.PassportNumber, borderZone.ID),
             _ => ("—", (Guid?)Guid.Empty),

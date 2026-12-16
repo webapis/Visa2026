@@ -33,6 +33,23 @@
 @inject ApplicationWordReportPackageCatalogService WordReportCatalogService
 
 <div class="officer-case-workspace @(IsLoading || Snapshot == null ? "officer-case-workspace--loading" : null)">
+    @if (_linksUnlockConfirmVisible)
+    {
+        <div class="pi-dlg-backdrop" @onclick="CancelUnlockLinks"></div>
+        <div class="pi-dlg cw-links-unlock-dlg" role="dialog" aria-modal="true" aria-labelledby="links-unlock-confirm-title" @onclick:stopPropagation="true">
+            <header class="pi-dlg__head">
+                <h2 id="links-unlock-confirm-title" class="pi-dlg__title">@Msg("ApplicationProfileInstance.Workspace.UnlockLinksTitle")</h2>
+                <button type="button" class="pi-dlg__x" aria-label="@Msg("ApplicationProfileInstance.Workspace.Close")" @onclick="CancelUnlockLinks">×</button>
+            </header>
+            <div class="pi-dlg__body">
+                <p class="pi-dlg__hint">@Msg("ApplicationProfileInstance.Workspace.UnlockLinksConfirm")</p>
+            </div>
+            <footer class="pi-dlg__foot">
+                <button type="button" class="pi-dlg__btn" @onclick="CancelUnlockLinks">@Msg("ApplicationProfileInstance.Issued.Cancel")</button>
+                <button type="button" class="pi-dlg__btn pi-dlg__btn--primary" @onclick="ConfirmUnlockLinksAsync">@Msg("ApplicationProfileInstance.Workspace.UnlockLinks")</button>
+            </footer>
+        </div>
+    }
     @if (IsLoading || Snapshot == null)
     {
         var loadingLabel = string.IsNullOrWhiteSpace(LoadingMessage)
@@ -151,22 +168,7 @@
                     }
                     @if (WorkflowLinksLocked)
                     {
-                        @if (_linksUnlockConfirmVisible)
-                        {
-                            <div class="wp-split-confirm cw-links-unlock-confirm" role="dialog" aria-labelledby="links-unlock-confirm-title">
-                                <h4 id="links-unlock-confirm-title">@Msg("ApplicationProfileInstance.Workspace.UnlockLinksTitle")</h4>
-                                <p>@Msg("ApplicationProfileInstance.Workspace.UnlockLinksConfirm")</p>
-                                <div class="wp-split-confirm__actions">
-                                    <button type="button" class="issue-issued-header-slot__btn" @onclick="CancelUnlockLinks">
-                                        @Msg("ApplicationProfileInstance.Issued.Cancel")
-                                    </button>
-                                    <button type="button" class="issue-issued-header-slot__btn" @onclick="ConfirmUnlockLinksAsync">
-                                        @Msg("ApplicationProfileInstance.Workspace.UnlockLinks")
-                                    </button>
-                                </div>
-                            </div>
-                        }
-                        else if (LinksLockBypassed)
+                        @if (LinksLockBypassed)
                         {
                             <button type="button"
                                     class="cw-head-badge cw-head-badge--locked cw-head-badge--unlocked cw-head-badge--action"

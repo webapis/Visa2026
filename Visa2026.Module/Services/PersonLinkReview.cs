@@ -817,7 +817,7 @@ public static partial class PersonLinkReview
             ApplicationProfileInstancePersonLinkKind.Position => PositionSummary(ApplicationProfileInstancePersonValidItems.ResolvePosition(person)),
             ApplicationProfileInstancePersonLinkKind.WorkDuty => TextId(ApplicationProfileInstancePersonValidItems.ResolveWorkDuty(person)?.Description, ApplicationProfileInstancePersonValidItems.ResolveWorkDuty(person)?.ID),
             ApplicationProfileInstancePersonLinkKind.Visa => VisaSummary(ApplicationProfileInstancePersonValidItems.ResolveVisa(person)),
-            ApplicationProfileInstancePersonLinkKind.InvitationItem => TextId(invitationPin?.InvitationItemName, invitationPin?.ID),
+            ApplicationProfileInstancePersonLinkKind.InvitationItem => InvitationSummary(invitationPin),
             ApplicationProfileInstancePersonLinkKind.WorkPermitItem => TextId(ApplicationProfileInstancePersonValidItems.ResolveWorkPermitItem(person)?.WorkPermitNumber, ApplicationProfileInstancePersonValidItems.ResolveWorkPermitItem(person)?.ID),
             ApplicationProfileInstancePersonLinkKind.BorderZoneItem => TextId(ApplicationProfileInstancePersonValidItems.ResolveBorderZoneItem(objectSpace, person)?.Passport?.PassportNumber, ApplicationProfileInstancePersonValidItems.ResolveBorderZoneItem(objectSpace, person)?.ID),
             ApplicationProfileInstancePersonLinkKind.Salary => TextId(ApplicationProfileInstancePersonValidItems.ResolveSalary(person)?.Amount, ApplicationProfileInstancePersonValidItems.ResolveSalary(person)?.ID),
@@ -1054,8 +1054,21 @@ public static partial class PersonLinkReview
         return passport.ExpirationDate.Value.Date >= (asOf ?? DateTime.Today).Date;
     }
 
-    private static (string Summary, Guid? Id) InvitationSummary(InvitationItem? item) =>
-        (item?.InvitationItemName?.Trim() ?? "—", item?.ID);
+    private static (string Summary, Guid? Id) InvitationSummary(InvitationItem? item)
+    {
+        if (item == null)
+            return ("—", null);
+
+        var invitationNumber = item.Invitation?.InvitationNumber?.Trim();
+        var processNumber = item.Invitation?.ApplicationProfileInstance?.ProcessNumber?.Trim();
+        // Prefer live invitation + CO (process) numbers over the stored display name
+        // ("Person - InvitationNumber"), which omits CO when InvitationNumber is not the process number.
+        var summary = JoinParts(invitationNumber, processNumber);
+        if (summary == "—" && !string.IsNullOrWhiteSpace(item.InvitationItemName))
+            summary = item.InvitationItemName.Trim();
+
+        return (summary, item.ID);
+    }
 
     public static PersonLinkReviewLine? FindChoiceLine(
         IEnumerable<PersonLinkReviewLine>? lines,

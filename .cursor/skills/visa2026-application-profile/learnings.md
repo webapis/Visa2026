@@ -1,3 +1,17 @@
+## 2026-12-16 — Unlock-links confirm uses opaque modal
+
+- **Need**: Confirm after clicking Baglanyşyklar gulply overlapped the case title with no solid panel, so text looked like gibberish.
+- **Fix**: Replaced the absolute `wp-split-confirm` popover with the shared `pi-dlg` + backdrop modal (opaque panel, centered).
+- **Officer**: Click Baglanyşyklar gulply — readable Unlock dialog over a dimmed backdrop; Cancel / Unlock / × work.
+- **Prevent**: Do not put unlock confirm as an absolute child of `cw-head__badges` without a solid background.
+- **Verify**: CSS/markup only; Blazor-only not required for logic. Hard-refresh to confirm.
+## 2026-12-16 — Linked Records invitation shows invitation № and CO
+
+- **Need**: Invitation rows in Linked Records only showed `InvitationItemName` (person + invitation number), so CO (process number) was missing.
+- **Fix**: `InvitationSummary` joins `Invitation.InvitationNumber` and `ApplicationProfileInstance.ProcessNumber`; Last-N / pin paths use it instead of `InvitationItemName`.
+- **Officer**: Open Linked Records for a person with invitations — each Çakylyk line shows invitation number and CO.
+- **Prevent**: Do not rely on `InvitationItemName` for link-review display of invitations.
+- **Verify**: Isolated Module build (session invsum01). Not clicked on the running host.
 ## 2026-12-16 — Session unlock via Baglanyşyklar gulply badge
 
 - **Need**: Temporary way to edit people/links on a processed (terminal) case until lasting protection is designed.
