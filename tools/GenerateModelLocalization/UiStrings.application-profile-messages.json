@@ -3153,6 +3153,12 @@
     "tk-TM": "✎ Üytget",
     "ru-RU": "✎ Изменить"
   },
+  "ApplicationProfileInstance.Workspace.ViewLinkedRecords": {
+    "en-US": "View linked records",
+    "tr-TR": "Bağlı kayıtları görüntüle",
+    "tk-TM": "Baglanan ýazgylary gör",
+    "ru-RU": "Просмотр связанных записей"
+  },
   "ApplicationProfileInstance.Workspace.EditCaseSummary": {
     "en-US": "Edit Case summary",
     "tr-TR": "Dava özetini düzenle",

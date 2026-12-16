@@ -1247,13 +1247,7 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
                 return;
             }
 
-            if (ApplicationProfileInstancePersonRosterLockHelper.AreResolvedLinksLocked(application))
-            {
-                model.PersonLinkStatusMessage = VisaUiMessages.Get("ApplicationProfileInstancePerson.RosterLockedWhenWorkflowTerminal");
-                model.PersonLinkStatusIsError = true;
-                return;
-            }
-
+            // Locked cases may still open Linked records in read-only (eye / name).
             var lines = PersonLinkReview.Build(objectSpace, application, person).ToList();
             PersonLinkReview.PreferCaseLinks(objectSpace, application, person, lines);
             ApplyCaseLocationDefaultsFromSnapshot(model, application, lines);
@@ -1331,6 +1325,13 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
                 return;
             }
 
+            if (ApplicationProfileInstancePersonRosterLockHelper.AreResolvedLinksLocked(application))
+            {
+                model.PersonLinkStatusMessage = VisaUiMessages.Get("ApplicationProfileInstancePerson.RosterLockedWhenWorkflowTerminal");
+                model.PersonLinkStatusIsError = true;
+                return;
+            }
+
             var existing = model.PersonLinkReviewExisting;
             if (!existing)
             {
@@ -1386,6 +1387,8 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         var model = ComponentModel;
         if (model == null || request == null)
             return Task.CompletedTask;
+        if (model.Snapshot?.CaseChrome.ResolvedLinksLocked == true)
+            return Task.CompletedTask;
 
         var line = PersonLinkReview.FindChoiceLine(model.PersonLinkReviewLines, request);
         if (line == null)
@@ -1435,6 +1438,8 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         var model = ComponentModel;
         if (model == null || _application == null || model.PersonLinkReviewPersonId == Guid.Empty)
             return Task.CompletedTask;
+        if (model.Snapshot?.CaseChrome.ResolvedLinksLocked == true)
+            return Task.CompletedTask;
 
         using var objectSpace = _application.CreateObjectSpace(typeof(Person));
         var person = objectSpace.GetObjectByKey<Person>(model.PersonLinkReviewPersonId);
@@ -1453,6 +1458,8 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         var model = ComponentModel;
         var applicationId = ResolveApplicationProfileInstanceId();
         if (model == null || _application == null || form == null || applicationId == Guid.Empty || model.PersonLinkReviewPersonId == Guid.Empty)
+            return Task.CompletedTask;
+        if (model.Snapshot?.CaseChrome.ResolvedLinksLocked == true)
             return Task.CompletedTask;
 
         try
@@ -1541,6 +1548,8 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         var applicationId = ResolveApplicationProfileInstanceId();
         if (model == null || _application == null || line == null || applicationId == Guid.Empty || model.PersonLinkReviewPersonId == Guid.Empty)
             return Task.CompletedTask;
+        if (model.Snapshot?.CaseChrome.ResolvedLinksLocked == true)
+            return Task.CompletedTask;
 
         using var objectSpace = _application.CreateObjectSpace(typeof(ApplicationProfileInstance));
         var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(applicationId);
@@ -1555,6 +1564,8 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         var model = ComponentModel;
         var applicationId = ResolveApplicationProfileInstanceId();
         if (model == null || _application == null || applicationId == Guid.Empty || model.PersonLinkReviewPersonId == Guid.Empty)
+            return Task.CompletedTask;
+        if (model.Snapshot?.CaseChrome.ResolvedLinksLocked == true)
             return Task.CompletedTask;
 
         var line = model.PersonLinkReviewLines

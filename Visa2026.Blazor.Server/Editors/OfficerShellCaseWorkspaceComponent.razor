@@ -1394,8 +1394,11 @@
             EnsureLinkReviewBesidePreview();
             _caseSummarySavedAddressCache.Clear();
             _catalogPreloadCaseId = Guid.Empty;
-            await CopyVisibleLocationChipsIntoEmptyCaseFieldsAsync();
-            ApplyLiveCaseLocationDefaultsToLinkReview();
+            if (!LinksLocked)
+            {
+                await CopyVisibleLocationChipsIntoEmptyCaseFieldsAsync();
+                ApplyLiveCaseLocationDefaultsToLinkReview();
+            }
         }
         else if (!ShowPersonLinkReview && _reviewWasOpen)
         {
@@ -4781,7 +4784,7 @@
             <DxWindow Visible="true"
                       VisibleChanged="OnPersonLinkReviewVisibleChanged"
                       HeaderText="@Msg("ApplicationProfileInstance.Workspace.LinkedRecords")"
-                      ShowFooter="@(_reviewTab == "overview" && (!_reviewCreating || _workDutyDialogOpen))"
+                      ShowFooter="@(LinksLocked || (_reviewTab == "overview" && (!_reviewCreating || _workDutyDialogOpen)))"
                       ShowCloseButton="true"
                       CloseOnEscape="@(!_workDutyDialogOpen)"
                       AllowDrag="true"
@@ -4808,6 +4811,8 @@
                             <div class="os-link-review-person__photo-empty" aria-hidden="true"></div>
                         }
                         <span class="os-link-review-person__name">@(string.IsNullOrWhiteSpace(PersonLinkReviewPersonName) ? "—" : PersonLinkReviewPersonName)</span>
+                        @if (!LinksLocked)
+                        {
                         <span class="os-link-review-person__tools">
                             @if (_reviewGearOn)
                             {
@@ -4824,6 +4829,7 @@
                                     aria-pressed="@_reviewGearOn"
                                     @onclick="ToggleReviewGear">⚙</button>
                         </span>
+                        }
                     </div>
                     @if (_reviewGearOn)
                     {
@@ -4887,8 +4893,8 @@
                                             <AddressAutocompleteField Value="@line.TextValue"
                                                                       FieldName="@lrName"
                                                                       Required="false"
-                                                                      Enabled="true"
-                                                                      BrowseOnFocus="true"
+                                                                      Enabled="@(!LinksLocked)"
+                                                                      BrowseOnFocus="@(!LinksLocked)"
                                                                       Suggestions="@lrSuggestions"
                                                                       Placeholder="@(isAddress1Line
                                                                           ? "Start typing a street, district or city"
@@ -4900,7 +4906,7 @@
                                                                           : (_reviewGearOn
                                                                               ? "Optional. Start typing to search saved entries. Use the + button to add a new one."
                                                                               : "Optional. Start typing to search saved entries."))"
-                                                                      ShowAdd="_reviewGearOn"
+                                                                      ShowAdd="@(_reviewGearOn && !LinksLocked)"
                                                                       ValueChanged="text => SetAddressText(line, text)"
                                                                       AddSaved="text => OnCaseAddressAddAsync(addressField, text)"
                                                                       RenameSaved="pair => OnCaseAddressRenameAsync(addressField, pair)" />
@@ -4917,14 +4923,14 @@
                                             }
                                             <LocationMultiSelectField @key="@($"{PersonLinkReviewPersonId:N}:{line.ResolveTabKey()}:loc")"
                                                                       Value="@RequestedLocationFieldValue(line)"
-                                                                      Enabled="true"
-                                                                      BrowseOnFocus="true"
+                                                                      Enabled="@(!LinksLocked)"
+                                                                      BrowseOnFocus="@(!LinksLocked)"
                                                                       FieldName="@(isWpLoc ? "work permit location" : "border zone location")"
                                                                       Suggestions="@LoadCaseSummarySavedLocations(lrField)"
                                                                       NoneValue="@(isWpLoc ? string.Empty : CommaSeparatedSelectionHelper.NoneValue)"
                                                                       Placeholder="Start typing a location"
                                                                       EmptyHint="@(_reviewGearOn ? "Search saved locations. Use the + button to add a new one." : "Search saved locations.")"
-                                                                      ShowAdd="_reviewGearOn"
+                                                                      ShowAdd="@(_reviewGearOn && !LinksLocked)"
                                                                       ValueChanged="value => SetRequestedLocations(line, value)"
                                                                       AddSaved="text => OnCaseLocationAddAsync(lrField, text)"
                                                                       RenameSaved="pair => OnCaseLocationRenameAsync(lrField, pair)" />
@@ -5163,18 +5169,25 @@
                 </BodyContentTemplate>
                 <FooterContentTemplate>
                     <div class="os-link-review__actions">
-                        <button type="button"
-                                class="os-btn os-btn--primary @(PersonLinkIsLinking ? "is-busy" : null)"
-                                disabled="@PersonLinkIsLinking"
-                                aria-busy="@PersonLinkIsLinking"
-                                @onclick="JoinPersonLinkReviewAsync">
-                            @if (PersonLinkIsLinking)
-                            {
-                                <span class="cw-advance-spin" aria-hidden="true"></span>
-                            }
-                            @(PersonLinkReviewExisting ? Msg("ApplicationProfileInstance.Issued.Save") : Msg("ApplicationProfileInstance.LinkReview.Join"))
-                        </button>
-                        <button type="button" class="os-btn" disabled="@PersonLinkIsLinking" @onclick="CancelPersonLinkReviewAsync">@Msg("ApplicationProfileInstance.Issued.Cancel")</button>
+                        @if (LinksLocked)
+                        {
+                            <button type="button" class="os-btn" @onclick="CancelPersonLinkReviewAsync">@Msg("ApplicationProfileInstance.Workspace.Close")</button>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="os-btn os-btn--primary @(PersonLinkIsLinking ? "is-busy" : null)"
+                                    disabled="@PersonLinkIsLinking"
+                                    aria-busy="@PersonLinkIsLinking"
+                                    @onclick="JoinPersonLinkReviewAsync">
+                                @if (PersonLinkIsLinking)
+                                {
+                                    <span class="cw-advance-spin" aria-hidden="true"></span>
+                                }
+                                @(PersonLinkReviewExisting ? Msg("ApplicationProfileInstance.Issued.Save") : Msg("ApplicationProfileInstance.LinkReview.Join"))
+                            </button>
+                            <button type="button" class="os-btn" disabled="@PersonLinkIsLinking" @onclick="CancelPersonLinkReviewAsync">@Msg("ApplicationProfileInstance.Issued.Cancel")</button>
+                        }
                     </div>
                 </FooterContentTemplate>
             </DxWindow>
@@ -5221,7 +5234,7 @@
                                         }
                                     </button>
                                 </th>
-                                <th class="os-people-icon-col" scope="col" aria-label="@Msg("ApplicationProfileInstance.Workspace.Edit")"></th>
+                                <th class="os-people-icon-col" scope="col" aria-label="@(view.Chrome.ResolvedLinksLocked ? Msg("ApplicationProfileInstance.Workspace.ViewLinkedRecords") : Msg("ApplicationProfileInstance.Workspace.Edit"))"></th>
                                 <th class="os-people-icon-col" scope="col" aria-label="Unlink"></th>
                                 <th></th>
                                 <th></th>
@@ -5235,7 +5248,7 @@
                                     <td>
                                         <button type="button"
                                                 class="ct-link"
-                                                disabled="@(person.PersonId == Guid.Empty || !CanLinkPerson)"
+                                                disabled="@(person.PersonId == Guid.Empty || !CanOpenLinkedRecords)"
                                                 @onclick:stopPropagation="true"
                                                 @onclick="() => OpenExistingPersonLinkReviewAsync(person.PersonId)">@person.Name</button>
                                         @if (person.IsExcluded)
@@ -5244,17 +5257,34 @@
                                         }
                                     </td>
                                     <td class="os-people-actions os-people-icon-col" @onclick:stopPropagation="true">
-                                        <button type="button"
-                                                class="app-toolbar__action app-toolbar__action--icon @(person.PersonId == _openingLinkPersonId ? "is-opening" : null)"
-                                                title="@(person.PersonId == _openingLinkPersonId ? "Opening…" : Msg("ApplicationProfileInstance.Workspace.Edit"))"
-                                                aria-label="@(person.PersonId == _openingLinkPersonId ? "Opening…" : Msg("ApplicationProfileInstance.Workspace.Edit"))"
-                                                aria-busy="@(person.PersonId == _openingLinkPersonId)"
-                                                disabled="@(person.PersonId == Guid.Empty || !CanLinkPerson || IsRelinking || (IsOpeningLinkReview && person.PersonId != _openingLinkPersonId))"
-                                                @onclick="() => OpenPersonReviewFromRowAsync(person)">
-                                            <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                                                <path d="M11.2 2.4l2.4 2.4L6 12.4 3.2 13.2 4 10.4 11.2 2.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-                                            </svg>
-                                        </button>
+                                        @if (view.Chrome.ResolvedLinksLocked)
+                                        {
+                                            <button type="button"
+                                                    class="app-toolbar__action app-toolbar__action--icon @(person.PersonId == _openingLinkPersonId ? "is-opening" : null)"
+                                                    title="@(person.PersonId == _openingLinkPersonId ? "Opening…" : Msg("ApplicationProfileInstance.Workspace.ViewLinkedRecords"))"
+                                                    aria-label="@(person.PersonId == _openingLinkPersonId ? "Opening…" : Msg("ApplicationProfileInstance.Workspace.ViewLinkedRecords"))"
+                                                    aria-busy="@(person.PersonId == _openingLinkPersonId)"
+                                                    disabled="@(person.PersonId == Guid.Empty || !CanOpenLinkedRecords || IsRelinking || (IsOpeningLinkReview && person.PersonId != _openingLinkPersonId))"
+                                                    @onclick="() => OpenPersonReviewFromRowAsync(person)">
+                                                <svg class="app-toolbar__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                    <path fill="currentColor" d="M12 5c-5 0-9.27 3.11-11 7.5C2.73 16.89 7 20 12 20s9.27-3.11 11-7.5C21.27 8.11 17 5 12 5zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8a3 3 0 100 6 3 3 0 000-6z"/>
+                                                </svg>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button"
+                                                    class="app-toolbar__action app-toolbar__action--icon @(person.PersonId == _openingLinkPersonId ? "is-opening" : null)"
+                                                    title="@(person.PersonId == _openingLinkPersonId ? "Opening…" : Msg("ApplicationProfileInstance.Workspace.Edit"))"
+                                                    aria-label="@(person.PersonId == _openingLinkPersonId ? "Opening…" : Msg("ApplicationProfileInstance.Workspace.Edit"))"
+                                                    aria-busy="@(person.PersonId == _openingLinkPersonId)"
+                                                    disabled="@(person.PersonId == Guid.Empty || !CanLinkPerson || IsRelinking || (IsOpeningLinkReview && person.PersonId != _openingLinkPersonId))"
+                                                    @onclick="() => OpenPersonReviewFromRowAsync(person)">
+                                                <svg class="app-toolbar__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                                    <path d="M11.2 2.4l2.4 2.4L6 12.4 3.2 13.2 4 10.4 11.2 2.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                                                </svg>
+                                            </button>
+                                        }
                                     </td>
                                     <td class="os-people-actions os-people-icon-col" @onclick:stopPropagation="true">
                                         <button type="button"
@@ -6427,6 +6457,9 @@
 
     private void SetAddressText(PersonLinkReviewLine line, string? value)
     {
+        if (LinksLocked)
+            return;
+
         line.TextValue = value;
         line.Summary = string.IsNullOrWhiteSpace(value) ? "—" : value.Trim();
         StateHasChanged();
@@ -6550,6 +6583,9 @@
 
     private void SetRequestedLocations(PersonLinkReviewLine line, string? value)
     {
+        if (LinksLocked)
+            return;
+
         line.LocationValue = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
         line.LocationChips.Clear();
         if (!string.IsNullOrWhiteSpace(value))
@@ -6781,14 +6817,20 @@
     }
     private Task LinkPersonAsync() => LinkPersonRequested.InvokeAsync();
 
+    private bool LinksLocked =>
+        Snapshot?.CaseView?.Chrome.ResolvedLinksLocked == true
+        || Snapshot?.CaseChrome.ResolvedLinksLocked == true;
+
+    private bool CanOpenLinkedRecords => CanLinkPerson || LinksLocked;
+
     private Task OpenExistingPersonLinkReviewAsync(Guid personId) =>
-        personId == Guid.Empty || !CanLinkPerson
+        personId == Guid.Empty || !CanOpenLinkedRecords
             ? Task.CompletedTask
             : OpenExistingPersonLinkReviewRequested.InvokeAsync(personId);
 
     private async Task OpenPersonReviewFromRowAsync(ApplicationWorkspaceCasePerson person)
     {
-        if (person == null || person.PersonId == Guid.Empty || !CanLinkPerson || IsOpeningLinkReview)
+        if (person == null || person.PersonId == Guid.Empty || !CanOpenLinkedRecords || IsOpeningLinkReview)
             return;
 
         _openingLinkPersonId = person.PersonId;
@@ -6886,7 +6928,8 @@
             ownerViewId: null,
             stackWithCurrent: true);
     }
-    private Task JoinPersonLinkReviewAsync() => JoinPersonLinkReviewRequested.InvokeAsync();
+    private Task JoinPersonLinkReviewAsync() =>
+        LinksLocked ? Task.CompletedTask : JoinPersonLinkReviewRequested.InvokeAsync();
 
     private bool _reviewWasOpen;
     private bool _reviewGearOn;
@@ -6904,7 +6947,7 @@
 
     private async Task StartCreateAsync(PersonLinkReviewLine line)
     {
-        if (line.UsesMultilineText)
+        if (LinksLocked || line.UsesMultilineText)
             return;
         _reviewCreating = true;
         if (line.Kind == ApplicationProfileInstancePersonLinkKind.WorkDuty)
@@ -6921,6 +6964,9 @@
 
     private async Task StartEditAsync(PersonLinkReviewLine line)
     {
+        if (LinksLocked)
+            return;
+
         _reviewCreating = true;
         if (line.Kind == ApplicationProfileInstancePersonLinkKind.WorkDuty)
         {
@@ -6951,6 +6997,9 @@
 
     private void ToggleReviewGear()
     {
+        if (LinksLocked)
+            return;
+
         _reviewGearOn = !_reviewGearOn;
         if (_reviewGearOn)
             return;
@@ -7032,6 +7081,9 @@
 
     private Task OnReviewChoiceChanged(PersonLinkReviewLine line, ChangeEventArgs change)
     {
+        if (LinksLocked)
+            return Task.CompletedTask;
+
         var objectId = Guid.TryParse(change.Value?.ToString(), out var parsed) ? parsed : Guid.Empty;
         // Position change refreshes Gelmeginiň maksady suggestions for the selected visa-report Position.
         if (line.Kind == ApplicationProfileInstancePersonLinkKind.Position)

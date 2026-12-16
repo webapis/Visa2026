@@ -1,3 +1,10 @@
+## 2026-12-16 — Locked people list: eye opens Linked records read-only
+
+- **Need**: On a completed/locked Application Profile instance (Baglanyşyklar gulply), the people-row pen could not open Linked records, so officers had no way to inspect pinned links.
+- **Fix**: When `ResolvedLinksLocked`, replace the pen with an eye; eye and person name open the same Linked records dialog in read-only (no gear / Join-Save / pick-create-relink; document-copy preview still works; footer Close only). `OpenExistingPersonLinkReview` no longer blocks on lock; Join and mutations still refuse when locked.
+- **Officer**: Open a terminal (processed) case → People → eye (or name) → Linked records view-only; preview eyes still work; Close dismisses.
+- **Prevent**: Do not re-enable Join/Save or gear while `ResolvedLinksLocked`. Do not hide the person name link when locked.
+- **Verify**: Isolated Blazor build with Module (session eyeview01). Not clicked on the running host.
 ## 2026-12-16 — Gelmeginiň maksady shared by visa-report Position
 
 - **Need**: Same Position can offer several purposes of arrival. When the employee has no WorkDuty, Linked Records should list those for the selected visa-report Position; save still writes the employee WorkDuty and adds the text to the Position list.

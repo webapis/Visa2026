@@ -6088,6 +6088,13 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "✎ Üytget",
             ["ru-RU"] = "✎ Изменить",
         },
+        ["ApplicationProfileInstance.Workspace.ViewLinkedRecords"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "View linked records",
+            ["tr-TR"] = "Bağlı kayıtları görüntüle",
+            ["tk-TM"] = "Baglanan ýazgylary gör",
+            ["ru-RU"] = "Просмотр связанных записей",
+        },
         ["ApplicationProfileInstance.Workspace.EditAddress"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Edit address of residence",

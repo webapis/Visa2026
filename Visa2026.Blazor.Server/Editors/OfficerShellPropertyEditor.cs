@@ -676,13 +676,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
                 return;
             }
 
-            if (ApplicationProfileInstancePersonRosterLockHelper.AreResolvedLinksLocked(application))
-            {
-                model.PersonLinkStatusMessage = VisaUiMessages.Get("ApplicationProfileInstancePerson.RosterLockedWhenWorkflowTerminal");
-                model.PersonLinkStatusIsError = true;
-                return;
-            }
-
+            // Locked cases may still open Linked records in read-only (eye / name).
             var lines = PersonLinkReview.Build(objectSpace, application, person).ToList();
             PersonLinkReview.PreferCaseLinks(objectSpace, application, person, lines);
             ApplyCaseLocationDefaultsFromSnapshot(model, application, lines);
@@ -759,6 +753,13 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
                 return;
             }
 
+            if (ApplicationProfileInstancePersonRosterLockHelper.AreResolvedLinksLocked(application))
+            {
+                model.PersonLinkStatusMessage = VisaUiMessages.Get("ApplicationProfileInstancePerson.RosterLockedWhenWorkflowTerminal");
+                model.PersonLinkStatusIsError = true;
+                return;
+            }
+
             var existing = model.PersonLinkReviewExisting;
             if (!existing)
             {
@@ -814,6 +815,8 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         var model = ComponentModel;
         if (model == null || request == null)
             return Task.CompletedTask;
+        if (model.WorkspaceSnapshot?.CaseChrome.ResolvedLinksLocked == true)
+            return Task.CompletedTask;
 
         var line = PersonLinkReview.FindChoiceLine(model.PersonLinkReviewLines, request);
         if (line == null)
@@ -862,6 +865,8 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         var model = ComponentModel;
         if (model == null || _application == null || model.PersonLinkReviewPersonId == Guid.Empty)
             return Task.CompletedTask;
+        if (model.WorkspaceSnapshot?.CaseChrome.ResolvedLinksLocked == true)
+            return Task.CompletedTask;
 
         using var objectSpace = _application.CreateObjectSpace(typeof(Person));
         var person = objectSpace.GetObjectByKey<Person>(model.PersonLinkReviewPersonId);
@@ -879,6 +884,8 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
     {
         var model = ComponentModel;
         if (model == null || _application == null || form == null || model.PersonLinkReviewPersonId == Guid.Empty)
+            return Task.CompletedTask;
+        if (model.WorkspaceSnapshot?.CaseChrome.ResolvedLinksLocked == true)
             return Task.CompletedTask;
 
         try
@@ -965,6 +972,8 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         var model = ComponentModel;
         if (model == null || _application == null || line == null || model.PersonLinkReviewPersonId == Guid.Empty)
             return Task.CompletedTask;
+        if (model.WorkspaceSnapshot?.CaseChrome.ResolvedLinksLocked == true)
+            return Task.CompletedTask;
 
         using var objectSpace = _application.CreateObjectSpace(typeof(ApplicationProfileInstance));
         var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(model.CaseApplicationProfileInstanceId);
@@ -978,6 +987,8 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
     {
         var model = ComponentModel;
         if (model == null || _application == null || model.PersonLinkReviewPersonId == Guid.Empty)
+            return Task.CompletedTask;
+        if (model.WorkspaceSnapshot?.CaseChrome.ResolvedLinksLocked == true)
             return Task.CompletedTask;
 
         var line = model.PersonLinkReviewLines
