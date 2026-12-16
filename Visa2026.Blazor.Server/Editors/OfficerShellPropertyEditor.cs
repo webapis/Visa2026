@@ -136,6 +136,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         SelectPersonLinkReviewRequested = EventCallback.Factory.Create<PersonLinkReviewChoiceRequest>(this, SelectPersonLinkReviewAsync),
         CreatePersonLinkReviewRequested = EventCallback.Factory.Create<PersonLinkReviewLine>(this, CreatePersonLinkReviewAsync),
         SavePersonLinkReviewCreateRequested = EventCallback.Factory.Create<PersonLinkReviewCreateForm>(this, SavePersonLinkReviewCreateAsync),
+        ApplyPersonLinkWorkDutyTextRequested = EventCallback.Factory.Create<string?>(this, ApplyPersonLinkWorkDutyTextAsync),
         HeaderFieldChanged = EventCallback.Factory.Create<ApplicationWorkspaceCaseHeaderFieldUpdate>(this, SaveHeaderFieldAsync),
         HeaderFieldsSaved = EventCallback.Factory.Create<IReadOnlyList<ApplicationWorkspaceCaseHeaderFieldUpdate>>(this, SaveHeaderFieldsAsync),
         AlternativeAddressCreateRequested = EventCallback.Factory.Create(this, OpenNewAlternativeAddress),
@@ -535,6 +536,15 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         await LoadWorkspaceAsync(model, model.CaseApplicationProfileInstanceId, showLoading: false);
     }
 
+    private void NotifyListProgressChanged(Guid applicationId)
+    {
+        if (applicationId == Guid.Empty || _application == null)
+            return;
+
+        _application.ServiceProvider?.GetService<IApplicationProfileInstanceDeletedNotifier>()
+            ?.NotifyProgressChanged(applicationId);
+    }
+
     private async Task LinkPersonAsync()
     {
         var model = ComponentModel;
@@ -825,6 +835,17 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
                 if (application != null && person != null)
                     PersonLinkReview.RefreshAddressSlot2Choices(objectSpace, application, person, model.PersonLinkReviewLines);
             }
+            else if (line.Kind == ApplicationProfileInstancePersonLinkKind.WorkDuty
+                && request.ObjectId != Guid.Empty)
+            {
+                var person = objectSpace.GetObjectByKey<Person>(model.PersonLinkReviewPersonId);
+                if (person != null)
+                {
+                    PersonLinkReview.RememberWorkDutyForPosition(
+                        objectSpace, model.PersonLinkReviewLines, person, request.ObjectId);
+                    objectSpace.CommitChanges();
+                }
+            }
         }
         if (line.Kind == ApplicationProfileInstancePersonLinkKind.AddressOfResidence)
         {
@@ -843,8 +864,14 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
             return Task.CompletedTask;
 
         using var objectSpace = _application.CreateObjectSpace(typeof(Person));
+        var person = objectSpace.GetObjectByKey<Person>(model.PersonLinkReviewPersonId);
         model.PersonLinkReviewCreateForm = PersonLinkReview.BuildCreateForm(
-            objectSpace, line.Kind, line.Label, line.SlotIndex);
+            objectSpace,
+            line.Kind,
+            line.Label,
+            line.SlotIndex,
+            model.PersonLinkReviewLines,
+            person);
         return Task.CompletedTask;
     }
 
@@ -868,7 +895,8 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
 
             var passportId = model.PersonLinkReviewLines
                 .FirstOrDefault(item => item.Kind == ApplicationProfileInstancePersonLinkKind.Passport)?.ObjectId ?? Guid.Empty;
-            var savedId = PersonLinkReview.TryCreate(objectSpace, person, form, passportId, out var error, application);
+            var savedId = PersonLinkReview.TryCreate(
+                objectSpace, person, form, passportId, out var error, application, model.PersonLinkReviewLines);
             if (savedId == Guid.Empty)
             {
                 form.Error = error ?? VisaUiMessages.Get("ApplicationProfileInstance.LinkReview.CouldNotSave");
@@ -882,7 +910,8 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
                 new PersonLinkReviewChoiceRequest(form.Kind, savedId, form.SlotIndex))
                 ?? model.PersonLinkReviewLines.FirstOrDefault(item => item.Kind == form.Kind);
             if (line != null)
-                PersonLinkReview.SelectSaved(objectSpace, application, person, line, savedId);
+                PersonLinkReview.SelectSaved(
+                    objectSpace, application, person, line, savedId, model.PersonLinkReviewLines);
             if (form.Kind == ApplicationProfileInstancePersonLinkKind.AddressOfResidence
                 && application != null)
             {
@@ -940,7 +969,53 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
         using var objectSpace = _application.CreateObjectSpace(typeof(ApplicationProfileInstance));
         var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(model.CaseApplicationProfileInstanceId);
         var person = objectSpace.GetObjectByKey<Person>(model.PersonLinkReviewPersonId);
-        model.PersonLinkReviewCreateForm = PersonLinkReview.BuildEditForm(objectSpace, application, person, line);
+        model.PersonLinkReviewCreateForm = PersonLinkReview.BuildEditForm(
+            objectSpace, application, person, line, model.PersonLinkReviewLines);
+        return Task.CompletedTask;
+    }
+
+    private Task ApplyPersonLinkWorkDutyTextAsync(string? text)
+    {
+        var model = ComponentModel;
+        if (model == null || _application == null || model.PersonLinkReviewPersonId == Guid.Empty)
+            return Task.CompletedTask;
+
+        var line = model.PersonLinkReviewLines
+            .FirstOrDefault(item => item.Kind == ApplicationProfileInstancePersonLinkKind.WorkDuty);
+        if (line == null)
+            return Task.CompletedTask;
+
+        // Clear selection only — keep the employee WorkDuty and the Position shared list.
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            PersonLinkReview.ApplyChoice(line, Guid.Empty);
+            model.PersonLinkReviewLines = model.PersonLinkReviewLines.ToArray();
+            return Task.CompletedTask;
+        }
+
+        try
+        {
+            using var objectSpace = _application.CreateObjectSpace(typeof(ApplicationProfileInstance));
+            var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(model.CaseApplicationProfileInstanceId);
+            var person = objectSpace.GetObjectByKey<Person>(model.PersonLinkReviewPersonId);
+            if (person == null)
+                return Task.CompletedTask;
+
+            var savedId = PersonLinkReview.EnsureWorkDutyFromText(
+                objectSpace, person, text, model.PersonLinkReviewLines, out _);
+            if (savedId == Guid.Empty)
+                return Task.CompletedTask;
+
+            objectSpace.CommitChanges();
+            PersonLinkReview.SelectSaved(
+                objectSpace, application, person, line, savedId, model.PersonLinkReviewLines);
+            model.PersonLinkReviewLines = model.PersonLinkReviewLines.ToArray();
+        }
+        catch
+        {
+            // Officer sees the row unchanged; create dialog remains available.
+        }
+
         return Task.CompletedTask;
     }
 
@@ -1405,6 +1480,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
             }
 
             objectSpace.CommitChanges();
+            NotifyListProgressChanged(applicationId);
             model.ProgressStatusMessage = draft.Submission != null && draft.Request == null && draft.Files.Count == 0
                 ? "Submission saved."
                 : VisaUiMessages.Get("ApplicationProfileInstance.Workspace.StepSaved");
@@ -1509,6 +1585,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
             }
 
             objectSpace.CommitChanges();
+            NotifyListProgressChanged(model.CaseApplicationProfileInstanceId);
             model.ProgressStatusMessage = null;
             model.ProgressStatusIsError = false;
             model.ShowProgressRevertToHere = false;
@@ -1557,6 +1634,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
             }
 
             objectSpace.CommitChanges();
+            NotifyListProgressChanged(model.CaseApplicationProfileInstanceId);
             model.ProgressStatusMessage = "Submission saved.";
             model.ProgressStatusIsError = false;
             await LoadWorkspaceAsync(model, model.CaseApplicationProfileInstanceId);
@@ -1595,6 +1673,7 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
             }
 
             objectSpace.CommitChanges();
+            NotifyListProgressChanged(model.CaseApplicationProfileInstanceId);
             model.ShowProgressRevertToHere = true;
             model.ProgressStatusMessage = string.Equals(
                 request.StepKey,

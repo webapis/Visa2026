@@ -1,3 +1,9 @@
+## 2026-12-16 — Gelmeginiň maksady shared by visa-report Position
+
+- **Need**: Same Position can offer several purposes of arrival. When the employee has no WorkDuty, Linked Records should list those for the selected visa-report Position; save still writes the employee WorkDuty and adds the text to the Position list.
+- **Fix**: New `PositionPurpose` child of catalog `Position` (`PositionPurposeCatalog`, Postgres `PositionPurposeSchemaSql`). Autofill employee WorkDuty when present. When none, overview uses the purpose suggest box for that Position; + dialog can pick a suggestion or type free text. Save / select Remembers on the Position. Clear keeps the employee WorkDuty and the Position list. Scope: every profile that already shows Gelmeginiň maksady.
+- **Prevent**: Drive suggestions from visa-report `Position` only (not ActualPosition). Do not delete Position purposes from Linked Records clear.
+- **Verify**: Isolated Blazor build and `PositionPurposeCatalogTests` / WorkDuty create tests. Not clicked on the running host.
 ## 2026-12-15 — Visa end is the invitation work-permit end
 
 - **Need**: On Çakylyk we Iş Rugsatnamasyny Almak, a new visa counted its end from the visa start (15.12.2026 and 6 months became 12.06.2027). The end on the invitation is the work-permit end date.

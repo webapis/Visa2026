@@ -61,6 +61,7 @@ namespace Visa2026.Module.BusinessObjects
         public DbSet<WorkPermittedLocationName> WorkPermittedLocationNames { get; set; }
         public DbSet<Department> Departments { get; set; }
         public DbSet<Position> Positions { get; set; }
+        public DbSet<PositionPurpose> PositionPurposes { get; set; }
         public DbSet<ActualPosition> ActualPositions { get; set; }
         public DbSet<Gender> Genders { get; set; }
         public DbSet<MaritalStatus> MaritalStatuses { get; set; }
@@ -1278,6 +1279,21 @@ namespace Visa2026.Module.BusinessObjects
                         ? "\"GCRecord\" = 0"
                         : "[GCRecord] = 0")
                     .HasDatabaseName("IX_ApplicationProfileSavedAddresses_Field_Text");
+            });
+            modelBuilder.Entity<PositionPurpose>(b =>
+            {
+                b.HasOne(r => r.Position)
+                    .WithMany(p => p.Purposes)
+                    .HasForeignKey(r => r.PositionId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                b.Property(r => r.Description).HasColumnType("text");
+                b.Property(r => r.TextKey).HasMaxLength(450);
+                b.HasIndex(r => new { r.PositionId, r.TextKey })
+                    .IsUnique()
+                    .HasFilter((Database.ProviderName ?? string.Empty).Contains("Npgsql", StringComparison.OrdinalIgnoreCase)
+                        ? "\"GCRecord\" = 0"
+                        : "[GCRecord] = 0")
+                    .HasDatabaseName("IX_PositionPurposes_Position_Text");
             });
             modelBuilder.Entity<ApplicationProfileSavedLocation>(b =>
             {

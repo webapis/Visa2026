@@ -139,6 +139,7 @@
                                                                 CreatePersonLinkReviewRequested="@CreatePersonLinkReviewRequested"
                                                                 PersonLinkReviewCreateForm="@PersonLinkReviewCreateForm"
                                                                 SavePersonLinkReviewCreateRequested="@SavePersonLinkReviewCreateRequested"
+                                                                ApplyPersonLinkWorkDutyTextRequested="@ApplyPersonLinkWorkDutyTextRequested"
                                                                 HeaderFieldStatusMessage="@HeaderFieldStatusMessage"
                                                                 HeaderFieldStatusIsError="@HeaderFieldStatusIsError"
                                                                 HeaderFieldChanged="@HeaderFieldChanged"
@@ -280,6 +281,7 @@
     [Parameter] public EventCallback<PersonLinkReviewLine> CreatePersonLinkReviewRequested { get; set; }
     [Parameter] public PersonLinkReviewCreateForm? PersonLinkReviewCreateForm { get; set; }
     [Parameter] public EventCallback<PersonLinkReviewCreateForm> SavePersonLinkReviewCreateRequested { get; set; }
+    [Parameter] public EventCallback<string?> ApplyPersonLinkWorkDutyTextRequested { get; set; }
     [Parameter] public string? HeaderFieldStatusMessage { get; set; }
     [Parameter] public bool HeaderFieldStatusIsError { get; set; }
     [Parameter] public EventCallback<ApplicationWorkspaceCaseHeaderFieldUpdate> HeaderFieldChanged { get; set; }

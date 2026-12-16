@@ -263,13 +263,17 @@ public static partial class PersonLinkReview
         ApplicationProfileInstance? application,
         Person person,
         PersonLinkReviewLine line,
-        Guid savedId)
+        Guid savedId,
+        IReadOnlyList<PersonLinkReviewLine>? allLines = null)
     {
         if (objectSpace == null || person == null || line == null || savedId == Guid.Empty)
             return;
 
         if (application != null)
             ApplicationProfileInstancePersonResolver.EnsureApplicationProfileLoaded(objectSpace, application);
+
+        if (line.Kind == ApplicationProfileInstancePersonLinkKind.WorkDuty)
+            RememberWorkDutyForPosition(objectSpace, allLines, person, savedId);
 
         IReadOnlyList<PersonLinkReviewChoice> choices;
         if (line.Kind == ApplicationProfileInstancePersonLinkKind.AddressOfResidence)
@@ -1334,7 +1338,9 @@ public static partial class PersonLinkReview
         IObjectSpace objectSpace,
         ApplicationProfileInstancePersonLinkKind kind,
         string title,
-        int slotIndex = 0)
+        int slotIndex = 0,
+        IReadOnlyList<PersonLinkReviewLine>? lines = null,
+        Person? person = null)
     {
         var form = new PersonLinkReviewCreateForm
         {
@@ -1347,7 +1353,8 @@ public static partial class PersonLinkReview
             ApplicationProfileInstancePersonLinkKind.Passport => PassportCreateFields(objectSpace),
             ApplicationProfileInstancePersonLinkKind.Education => EducationCreateFields(objectSpace),
             ApplicationProfileInstancePersonLinkKind.Position => PositionCreateFields(objectSpace),
-            ApplicationProfileInstancePersonLinkKind.WorkDuty => WorkDutyCreateFields(),
+            ApplicationProfileInstancePersonLinkKind.WorkDuty => WorkDutyCreateFields(
+                objectSpace, ResolveVisaReportPosition(objectSpace, lines, person)),
             ApplicationProfileInstancePersonLinkKind.AddressOfResidence => AddressCreateFields(objectSpace),
             ApplicationProfileInstancePersonLinkKind.Visa => VisaCreateFields(objectSpace),
             _ => new List<PersonLinkReviewCreateField>(),
@@ -1355,6 +1362,105 @@ public static partial class PersonLinkReview
         if (form.Fields.Count == 0)
             form.Error = T("CannotAdd");
         return form;
+    }
+
+    /// <summary>True when the person already has at least one WorkDuty choice (not the empty placeholder).</summary>
+    public static bool HasEmployeeWorkDuties(PersonLinkReviewLine? line) =>
+        line?.Choices?.Any(choice => choice.ObjectId != Guid.Empty) == true;
+
+    /// <summary>Visa-report <see cref="Position"/> from the Linked Records Position row, else the person's current position.</summary>
+    public static Position? ResolveVisaReportPosition(
+        IObjectSpace? objectSpace,
+        IReadOnlyList<PersonLinkReviewLine>? lines,
+        Person? person)
+    {
+        if (objectSpace == null)
+            return null;
+
+        var positionLine = lines?.FirstOrDefault(line =>
+            line.Kind == ApplicationProfileInstancePersonLinkKind.Position);
+        if (positionLine != null && positionLine.ObjectId != Guid.Empty)
+        {
+            var history = objectSpace.GetObjectByKey<EmployeePositionHistory>(positionLine.ObjectId);
+            if (history?.Position != null)
+                return history.Position;
+        }
+
+        return PersonCurrentItems.GetCurrentPositionHistory(person)?.Position;
+    }
+
+    public static IReadOnlyList<CaseAddressAutocomplete.SavedEntry> WorkDutySuggestions(
+        IObjectSpace objectSpace,
+        IReadOnlyList<PersonLinkReviewLine>? lines,
+        Person? person) =>
+        PositionPurposeCatalog.List(objectSpace, ResolveVisaReportPosition(objectSpace, lines, person));
+
+    /// <summary>
+    /// Create or reuse a person <see cref="WorkDuty"/> from free text / position suggestion,
+    /// and remember it on the selected visa-report Position. Blank text does nothing (keeps saved WorkDuty).
+    /// </summary>
+    public static Guid EnsureWorkDutyFromText(
+        IObjectSpace objectSpace,
+        Person person,
+        string? description,
+        IReadOnlyList<PersonLinkReviewLine>? lines,
+        out string? error)
+    {
+        error = null;
+        if (objectSpace == null || person == null)
+        {
+            error = T("CouldNotSave");
+            return Guid.Empty;
+        }
+
+        var text = PositionPurposeCatalog.Normalize(description);
+        if (string.IsNullOrEmpty(text))
+            return Guid.Empty;
+
+        var existing = objectSpace.GetObjectsQuery<WorkDuty>()
+            .Where(row => row.Person != null && row.Person.ID == person.ID)
+            .AsEnumerable()
+            .FirstOrDefault(row =>
+                string.Equals(
+                    PositionPurposeCatalog.FoldKey(row.Description),
+                    PositionPurposeCatalog.FoldKey(text),
+                    StringComparison.Ordinal));
+        WorkDuty duty;
+        if (existing != null)
+        {
+            duty = existing;
+            duty.Description = text;
+        }
+        else
+        {
+            duty = objectSpace.CreateObject<WorkDuty>();
+            duty.Person = person;
+            duty.Description = text;
+        }
+
+        PositionPurposeCatalog.Remember(
+            objectSpace,
+            ResolveVisaReportPosition(objectSpace, lines, person),
+            text);
+        return duty.ID;
+    }
+
+    /// <summary>Copy the WorkDuty description onto the selected visa-report Position shared list.</summary>
+    public static void RememberWorkDutyForPosition(
+        IObjectSpace objectSpace,
+        IReadOnlyList<PersonLinkReviewLine>? lines,
+        Person person,
+        Guid workDutyId)
+    {
+        if (objectSpace == null || person == null || workDutyId == Guid.Empty)
+            return;
+        var duty = objectSpace.GetObjectByKey<WorkDuty>(workDutyId);
+        if (duty == null || duty.Person?.ID != person.ID)
+            return;
+        PositionPurposeCatalog.Remember(
+            objectSpace,
+            ResolveVisaReportPosition(objectSpace, lines, person),
+            duty.Description);
     }
 
     /// <summary>
@@ -1365,9 +1471,11 @@ public static partial class PersonLinkReview
         IObjectSpace objectSpace,
         ApplicationProfileInstance? application,
         Person? person,
-        PersonLinkReviewLine line)
+        PersonLinkReviewLine line,
+        IReadOnlyList<PersonLinkReviewLine>? lines = null)
     {
-        var form = BuildCreateForm(objectSpace, line.Kind, line.Label, line.SlotIndex);
+        var form = BuildCreateForm(
+            objectSpace, line.Kind, line.Label, line.SlotIndex, lines ?? new[] { line }, person);
         if (form.Fields.Count == 0)
             return form;
 
@@ -1403,7 +1511,8 @@ public static partial class PersonLinkReview
         PersonLinkReviewCreateForm form,
         Guid passportId,
         out string? error,
-        ApplicationProfileInstance? application = null)
+        ApplicationProfileInstance? application = null,
+        IReadOnlyList<PersonLinkReviewLine>? lines = null)
     {
         error = null;
         if (objectSpace == null || person == null || form == null)
@@ -1424,7 +1533,8 @@ public static partial class PersonLinkReview
             ApplicationProfileInstancePersonLinkKind.Passport => CreatePassport(objectSpace, person, form, out error),
             ApplicationProfileInstancePersonLinkKind.Education => CreateEducation(objectSpace, person, form, out error),
             ApplicationProfileInstancePersonLinkKind.Position => CreatePosition(objectSpace, person, form, out error),
-            ApplicationProfileInstancePersonLinkKind.WorkDuty => CreateWorkDuty(objectSpace, person, form, out error),
+            ApplicationProfileInstancePersonLinkKind.WorkDuty => CreateWorkDuty(
+                objectSpace, person, form, ResolveVisaReportPosition(objectSpace, lines, person), out error),
             ApplicationProfileInstancePersonLinkKind.AddressOfResidence => CreateAddress(objectSpace, person, form, application, out error),
             ApplicationProfileInstancePersonLinkKind.Visa => CreateVisa(objectSpace, person, form, passportId, application, out error),
             _ => null,
@@ -1613,14 +1723,37 @@ public static partial class PersonLinkReview
         LookupField("department", T("Department"), false, CatalogOptions<Department>(objectSpace)),
     };
 
-    private static List<PersonLinkReviewCreateField> WorkDutyCreateFields()
+    private static List<PersonLinkReviewCreateField> WorkDutyCreateFields(
+        IObjectSpace objectSpace,
+        Position? position)
     {
+        var fields = new List<PersonLinkReviewCreateField>();
+        var suggestions = PositionPurposeCatalog.List(objectSpace, position);
+        if (suggestions.Count > 0)
+        {
+            fields.Add(new PersonLinkReviewCreateField
+            {
+                Key = "suggestion",
+                Label = ApplicationProfileLocalization.LinkedRecordLabel("Gelmeginiň maksady"),
+                Required = false,
+                Editor = "lookup",
+                Options = suggestions
+                    .Select(row => new PersonLinkReviewCreateOption
+                    {
+                        Id = row.Text,
+                        Label = row.Text,
+                    })
+                    .ToList(),
+            });
+        }
+
         var description = TextField(
             "description",
             ApplicationProfileLocalization.LinkedRecordLabel("Gelmeginiň maksady"),
             true);
         description.Editor = "textarea";
-        return new List<PersonLinkReviewCreateField> { description };
+        fields.Add(description);
+        return fields;
     }
 
     private static List<PersonLinkReviewCreateOption> ActualPositionOptions(IObjectSpace objectSpace) =>
@@ -1760,7 +1893,12 @@ public static partial class PersonLinkReview
         return position;
     }
 
-    private static WorkDuty? CreateWorkDuty(IObjectSpace objectSpace, Person person, PersonLinkReviewCreateForm form, out string? error)
+    private static WorkDuty? CreateWorkDuty(
+        IObjectSpace objectSpace,
+        Person person,
+        PersonLinkReviewCreateForm form,
+        Position? position,
+        out string? error)
     {
         error = null;
         var duty = form.ObjectId == Guid.Empty
@@ -1774,7 +1912,11 @@ public static partial class PersonLinkReview
 
         if (form.ObjectId == Guid.Empty)
             duty.Person = person;
-        duty.Description = Value(form, "description");
+        var text = PositionPurposeCatalog.Normalize(Value(form, "description"));
+        if (string.IsNullOrEmpty(text))
+            text = PositionPurposeCatalog.Normalize(Value(form, "suggestion"));
+        duty.Description = text;
+        PositionPurposeCatalog.Remember(objectSpace, position, text);
         return duty;
     }
 

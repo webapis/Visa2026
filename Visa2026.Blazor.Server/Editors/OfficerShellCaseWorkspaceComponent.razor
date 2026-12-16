@@ -105,13 +105,27 @@
             <div class="cw-head__top">
                 <div class="cw-head__title-block">
                     <div class="cw-head__accent" style="background:@OfficerShellTemplateFamily.GetColor(chrome.TemplateFamilyKey)"></div>
-                    <div>
+                    <div class="cw-head__title-copy">
                         @{
                             var profileName = !string.IsNullOrWhiteSpace(chrome.ProfileTemplateName)
                                 ? chrome.ProfileTemplateName
                                 : Snapshot!.Profile.Title;
+                            var metaNumber = ResolveCaseMetaNumber(view);
+                            var metaDate = ResolveCaseMetaDate(view);
                         }
                         <h1>@(string.IsNullOrWhiteSpace(profileName) ? $"№ {chrome.DisplayNumber}" : profileName)</h1>
+                        <dl class="cw-head__meta" aria-label="@Msg("ApplicationProfileInstance.Workspace.IdentityAria")">
+                            <div class="cw-head__meta-pair">
+                                <dt>@ApplicationProfileLocalization.Field("ApplicationNumber")</dt>
+                                <dd title="@(string.IsNullOrWhiteSpace(metaNumber) ? null : metaNumber)">
+                                    @(string.IsNullOrWhiteSpace(metaNumber) ? "—" : metaNumber)
+                                </dd>
+                            </div>
+                            <div class="cw-head__meta-pair">
+                                <dt>@ApplicationProfileLocalization.Field("ApplicationDate")</dt>
+                                <dd>@(string.IsNullOrWhiteSpace(metaDate) ? "—" : metaDate)</dd>
+                            </div>
+                        </dl>
                     </div>
                 </div>
                 <div class="cw-head__badges">
@@ -775,6 +789,7 @@
     [Parameter] public EventCallback<PersonLinkReviewLine> CreatePersonLinkReviewRequested { get; set; }
     [Parameter] public PersonLinkReviewCreateForm? PersonLinkReviewCreateForm { get; set; }
     [Parameter] public EventCallback<PersonLinkReviewCreateForm> SavePersonLinkReviewCreateRequested { get; set; }
+    [Parameter] public EventCallback<string?> ApplyPersonLinkWorkDutyTextRequested { get; set; }
     [Parameter] public string? HeaderFieldStatusMessage { get; set; }
     [Parameter] public bool HeaderFieldStatusIsError { get; set; }
     [Parameter] public EventCallback<ApplicationWorkspaceCaseHeaderFieldUpdate> HeaderFieldChanged { get; set; }
@@ -3411,10 +3426,19 @@
     {
         var readOnly = forceReadOnly || field.ReadOnly;
         var fillClass = plain ? null : $"cw-summary-field--fill-{FillCss(field.FillState)}";
+        var showRequiredMark = !plain
+            && field.FillState == ApplicationWorkspaceCaseSummaryFillState.Empty
+            && !ApplicationWorkspaceCaseHeaderFieldsHelper.IsIdentityField(field.Key);
         <div class="cw-summary-field @(plain ? "cw-summary-field--plain" : null) @fillClass @(readOnly ? "is-readonly" : null)"
              data-summary-key="@field.Key"
              data-summary-kind="@field.Kind">
-            <span class="cw-summary-field__label">@field.Label</span>
+            <span class="cw-summary-field__label">
+                @field.Label
+                @if (showRequiredMark)
+                {
+                    <span class="cw-summary-field__req" aria-hidden="true"> *</span>
+                }
+            </span>
             @if (field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.Date)
             {
                 <OfficerDateEdit Date="@field.EditorDate"
@@ -4032,10 +4056,12 @@
                         @if (mainFields.Count > 0)
                         {
                             <div class="cw-summary-main">
-                                <div class="cw-summary-form">
+                                @* Same single-column stack as Application Profile instance create (Case summary step). *@
+                                <div class="cw-summary-form cw-summary-form--stack cw-summary-form--wizard">
                                     @foreach (var field in mainFields)
                                     {
-                                        @RenderSummaryField(field, plain: true, forceReadOnly: summaryReadOnly)
+                                        @* Not plain: left labels + fill-state colors, same as create Case summary. *@
+                                        @RenderSummaryField(field, plain: false, forceReadOnly: summaryReadOnly)
                                     }
                                 </div>
                             </div>
@@ -4110,7 +4136,7 @@
                         @if (mainTiles.Count > 0)
                         {
                             <div class="cw-summary-main">
-                                <div class="cw-summary-grid">
+                                <div class="cw-summary-grid cw-summary-grid--stack cw-summary-form--wizard">
                                     @foreach (var field in mainTiles)
                                     {
                                         @if (IsSectionLayout)
@@ -4146,65 +4172,6 @@
                     </div>
                 }
             </section>
-            @if (IsSectionLayout)
-            {
-                <section class="cw-card">
-                    <h2 class="cw-card__title">@Msg("ApplicationProfileInstance.Workspace.ProgressTitle")</h2>
-                    <div class="cw-prog-stepper">
-                    @for (var i = 0; i < view.ProgressSteps.Count; i++)
-                    {
-                        var step = view.ProgressSteps[i];
-                        var currentIdx = view.ProgressSteps.ToList().FindIndex(s => s.State == "current");
-                        var badge = !string.IsNullOrWhiteSpace(step.CurrentStateLabel)
-                            ? ApplicationProfileLocalization.ProgressStepLabel(step.CurrentStateLabel)
-                            : step.State == "done" && !string.Equals(step.Key, "office", StringComparison.OrdinalIgnoreCase)
-                                ? Msg("ApplicationProfileInstance.Workspace.Completed")
-                                : step.State == "current" ? Msg("ApplicationProfileInstance.Workspace.InProgress")
-                                : step.State == "pending" ? Msg("ApplicationProfileInstance.Workspace.Pending")
-                                : string.Empty;
-                        var badgeCls = step.OutcomeKind switch
-                        {
-                            "issued" => "issued",
-                            "rejected" => "rejected",
-                            "cancelled" => "cancelled",
-                            "current" => "active",
-                            "pending" => "muted",
-                            _ => "ok",
-                        };
-                        var lineCls = i < view.ProgressSteps.Count - 1
-                            ? i < currentIdx ? "done" : i == currentIdx ? "current" : "pending"
-                            : null;
-                        var dotGlyph = step.OutcomeKind switch
-                        {
-                            "rejected" => "✕",
-                            "cancelled" => "–",
-                            "issued" or "ok" => "✓",
-                            _ => step.State == "done" ? "✓" : (i + 1).ToString(),
-                        };
-                        <div class="cw-prog-step cw-prog-step--@step.State cw-prog-step--tone-@step.OutcomeKind">
-                            <div class="cw-prog-step__track">
-                                <span class="cw-prog-step__dot">@dotGlyph</span>
-                                @if (lineCls != null)
-                                {
-                                    <span class="cw-prog-step__line cw-prog-step__line--@lineCls"></span>
-                                }
-                            </div>
-                            <div class="cw-prog-step__body">
-                                <strong>@ApplicationProfileLocalization.ProgressStepLabel(step.Label)</strong>
-                                @if (!string.IsNullOrWhiteSpace(badge))
-                                {
-                                    <span class="cw-prog-step__badge cw-prog-step__badge--@badgeCls">@badge</span>
-                                }
-                                @if (!string.IsNullOrWhiteSpace(step.Date))
-                                {
-                                    <span class="cw-prog-step__date">@step.Date</span>
-                                }
-                            </div>
-                        </div>
-                    }
-                    </div>
-                </section>
-            }
         </div>;
     };
 
@@ -4965,6 +4932,28 @@
                                     }
                                     else if (_reviewGearOn
                                         && line.Kind == ApplicationProfileInstancePersonLinkKind.WorkDuty
+                                        && !PersonLinkReview.HasEmployeeWorkDuties(line))
+                                    {
+                                        <div class="os-link-review__address2 os-link-review__address-ac">
+                                            <AddressAutocompleteField Value="@(line.ObjectId == Guid.Empty || line.Summary == "—" ? null : line.Summary)"
+                                                                      FieldName="@ApplicationProfileLocalization.LinkedRecordLabel("Gelmeginiň maksady")"
+                                                                      Required="false"
+                                                                      Enabled="true"
+                                                                      BrowseOnFocus="true"
+                                                                      SingleLine="false"
+                                                                      Suggestions="@LoadPositionWorkDutySuggestions()"
+                                                                      DialogKind="purpose"
+                                                                      ItemNoun="purpose"
+                                                                      ItemNounPlural="purposes"
+                                                                      Placeholder="Start typing a purpose of arrival"
+                                                                      EmptyHint="Start typing to search purposes for this position. Use + to add a new one."
+                                                                      ShowCatalogActions="false"
+                                                                      ShowAdd="false"
+                                                                      ValueChanged="text => ApplyWorkDutyTextAsync(text)" />
+                                        </div>
+                                    }
+                                    else if (_reviewGearOn
+                                        && line.Kind == ApplicationProfileInstancePersonLinkKind.WorkDuty
                                         && line.Choices.Count > 0)
                                     {
                                         var dutyChoices = PersonLinkReview.ChoicesForManualPick(line, _reviewActiveOnly);
@@ -5130,6 +5119,7 @@
                     @if (WorkDutyDialogOpen && PersonLinkReviewCreateForm is { } dutyForm)
                     {
                         var dutyField = dutyForm.Fields.FirstOrDefault(field => field.Key == "description");
+                        var suggestionField = dutyForm.Fields.FirstOrDefault(field => field.Key == "suggestion");
                         var dutyIsEdit = dutyForm.ObjectId != Guid.Empty;
                         <div class="pi-dlg-backdrop os-duty-add-backdrop" @onclick="CancelCreate"></div>
                         <div class="pi-dlg os-duty-add" role="dialog" aria-modal="true" aria-labelledby="os-duty-add-title" @onclick:stopPropagation="true">
@@ -5139,6 +5129,20 @@
                                     <button type="button" class="pi-dlg__x" aria-label="@PersonIntakeText.Get("Close")" @onclick="CancelCreate">×</button>
                                 </header>
                                 <div class="pi-dlg__body">
+                                    @if (suggestionField != null && suggestionField.Options.Count > 0)
+                                    {
+                                        <label class="pi-dlg__label" for="os-duty-add-suggestion">@suggestionField.Label</label>
+                                        <select id="os-duty-add-suggestion"
+                                                class="pi-dlg__input"
+                                                value="@(suggestionField.Value)"
+                                                @onchange="e => OnWorkDutySuggestionChanged(dutyForm, suggestionField, dutyField, e)">
+                                            <option value="">—</option>
+                                            @foreach (var option in suggestionField.Options)
+                                            {
+                                                <option value="@option.Id">@option.Label</option>
+                                            }
+                                        </select>
+                                    }
                                     <label class="pi-dlg__label" for="os-duty-add-text">@PersonIntakeText.Get("LookupDialog.Name")</label>
                                     <textarea id="os-duty-add-text"
                                               class="pi-dlg__input pi-dlg__textarea"
@@ -6710,6 +6714,40 @@
         return string.IsNullOrWhiteSpace(name) ? $"№ {view.Chrome.DisplayNumber}" : name;
     }
 
+    /// <summary>Sticky case chrome: prefer live header fields so Overview edits stay visible on other tabs.</summary>
+    private string ResolveCaseMetaNumber(ApplicationWorkspaceCaseView view)
+    {
+        var fields = _boundHeaderFields ?? view.HeaderFields;
+        var field = fields?.FirstOrDefault(f =>
+            string.Equals(f.Key, ApplicationWorkspaceCaseHeaderFieldsHelper.InstanceNumber, StringComparison.Ordinal));
+        if (field != null)
+        {
+            var text = !string.IsNullOrWhiteSpace(field.DisplayValue) ? field.DisplayValue : field.Value;
+            if (!string.IsNullOrWhiteSpace(text))
+                return text.Trim();
+        }
+
+        return view.Chrome.DisplayNumber?.Trim() ?? string.Empty;
+    }
+
+    private string ResolveCaseMetaDate(ApplicationWorkspaceCaseView view)
+    {
+        var fields = _boundHeaderFields ?? view.HeaderFields;
+        var field = fields?.FirstOrDefault(f =>
+            string.Equals(f.Key, ApplicationWorkspaceCaseHeaderFieldsHelper.InstanceDate, StringComparison.Ordinal));
+        if (field != null)
+        {
+            if (field.EditorDate is DateTime editorDate && editorDate != default)
+                return editorDate.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
+
+            var text = !string.IsNullOrWhiteSpace(field.DisplayValue) ? field.DisplayValue : field.Value;
+            if (!string.IsNullOrWhiteSpace(text))
+                return text.Trim();
+        }
+
+        return view.Chrome.StartedOn?.Trim() ?? string.Empty;
+    }
+
     private async Task ToggleSpecialFollowUpAsync(ChangeEventArgs e)
     {
         if (_specialFollowUpSaving || !SpecialFollowUpChanged.HasDelegate)
@@ -6995,7 +7033,61 @@
     private Task OnReviewChoiceChanged(PersonLinkReviewLine line, ChangeEventArgs change)
     {
         var objectId = Guid.TryParse(change.Value?.ToString(), out var parsed) ? parsed : Guid.Empty;
+        // Position change refreshes Gelmeginiň maksady suggestions for the selected visa-report Position.
+        if (line.Kind == ApplicationProfileInstancePersonLinkKind.Position)
+            _positionWorkDutySuggestionCache = null;
         return SelectPersonLinkReviewRequested.InvokeAsync(new PersonLinkReviewChoiceRequest(line.Kind, objectId, line.SlotIndex));
+    }
+
+    private Guid _positionWorkDutySuggestionPersonId;
+    private Guid _positionWorkDutySuggestionPositionId;
+    private IReadOnlyList<CaseAddressAutocomplete.SavedEntry>? _positionWorkDutySuggestionCache;
+
+    private IReadOnlyList<CaseAddressAutocomplete.SavedEntry> LoadPositionWorkDutySuggestions()
+    {
+        var personId = PersonLinkReviewPersonId;
+        var positionId = PersonLinkReviewLines
+            .FirstOrDefault(line => line.Kind == ApplicationProfileInstancePersonLinkKind.Position)
+            ?.ObjectId ?? Guid.Empty;
+        if (_positionWorkDutySuggestionCache != null
+            && _positionWorkDutySuggestionPersonId == personId
+            && _positionWorkDutySuggestionPositionId == positionId)
+        {
+            return _positionWorkDutySuggestionCache;
+        }
+
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<Person>();
+            var person = objectSpace.GetObjectByKey<Person>(personId);
+            _positionWorkDutySuggestionCache = PersonLinkReview.WorkDutySuggestions(
+                objectSpace, PersonLinkReviewLines, person);
+            _positionWorkDutySuggestionPersonId = personId;
+            _positionWorkDutySuggestionPositionId = positionId;
+            return _positionWorkDutySuggestionCache;
+        }
+        catch
+        {
+            return Array.Empty<CaseAddressAutocomplete.SavedEntry>();
+        }
+    }
+
+    private Task ApplyWorkDutyTextAsync(string? text)
+    {
+        _positionWorkDutySuggestionCache = null;
+        return ApplyPersonLinkWorkDutyTextRequested.InvokeAsync(text);
+    }
+
+    private void OnWorkDutySuggestionChanged(
+        PersonLinkReviewCreateForm form,
+        PersonLinkReviewCreateField suggestionField,
+        PersonLinkReviewCreateField? descriptionField,
+        ChangeEventArgs change)
+    {
+        var selected = change.Value?.ToString() ?? string.Empty;
+        suggestionField.Value = selected;
+        if (descriptionField != null && !string.IsNullOrWhiteSpace(selected))
+            descriptionField.Value = selected;
     }
 
     private Task OnReviewAddressChoiceChanged(PersonLinkReviewLine line, Guid objectId) =>

@@ -441,6 +441,12 @@ public sealed class ApplicationWorkspaceModel : ComponentModelBase
         set => SetPropertyValue(value);
     }
 
+    public EventCallback<string?> ApplyPersonLinkWorkDutyTextRequested
+    {
+        get => GetPropertyValue<EventCallback<string?>>();
+        set => SetPropertyValue(value);
+    }
+
     public string? HeaderFieldStatusMessage
     {
         get => GetPropertyValue<string?>();

@@ -364,6 +364,20 @@ namespace Visa2026.Module.BusinessObjects
     [DefaultProperty(nameof(NameTm))]
     public class Position : LookupBase
     {
+        public Position()
+        {
+            Purposes = new ObservableCollection<PositionPurpose>();
+        }
+
+        /// <summary>
+        /// Shared Gelmeginiň maksady texts for this visa-report position (Linked Records reuse).
+        /// </summary>
+        [InverseProperty(nameof(PositionPurpose.Position))]
+        [ModelDefault("AllowEdit", "False")]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        public virtual IList<PositionPurpose> Purposes { get; set; }
     }
 
     [DefaultClassOptions]
