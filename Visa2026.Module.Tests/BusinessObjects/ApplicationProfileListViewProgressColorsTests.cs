@@ -15,7 +15,7 @@ public class ApplicationProfileListViewProgressColorsTests
 {
     [Theory]
     [InlineData(ApplicationProfileInstanceProgressStateCodes.IsBeingPrepared, "#FEDEAF", "#7c4a03")]
-    [InlineData(ApplicationProfileInstanceProgressStateCodes.Review1Started, "#3FE0D0", "#134e4a")]
+    [InlineData(ApplicationProfileInstanceProgressStateCodes.Review1Started, "#40E0D0", "#134e4a")]
     [InlineData(ApplicationProfileInstanceProgressLegCodes.LastApprovalCompleteListAppearance, "#4169E2", "#ffffff")]
     [InlineData(ApplicationProfileInstanceProgressStateCodes.SubmittedToMigration, "#FFF59D", "#854d0e")]
     [InlineData(ApplicationProfileInstanceProgressStateCodes.ProcessStarted, "#FED700", "#1a1a1a")]

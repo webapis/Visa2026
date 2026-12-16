@@ -19,7 +19,7 @@ Turkmen labels below are the officer-facing names used in seed / localization (`
 | Officer label (tk) | Progress / appearance code | Background | Text |
 |--------------------|----------------------------|------------|------|
 | **Ofisde** | `IS_BEING_PREPARED` / `AT_OFFICE` | `#FEDEAF` | `#7c4a03` |
-| **Ministrlige iberlen** · ara ylalaşyklar | `N_REVIEW_STARTED`, intermediate `N_REVIEW_APPROVED`, `AT_THE_MINISTERY_N` | `#3FE0D0` | `#134e4a` |
+| **Ministrlige iberlen** · ara ylalaşyklar | `N_REVIEW_STARTED`, intermediate `N_REVIEW_APPROVED`, `AT_THE_MINISTERY_N` | `#40E0D0` | `#134e4a` |
 | **Ministrlikden çykan** | Last-leg `N_REVIEW_APPROVED` → ListView code `LAST_APPROVAL_COMPLETE` | `#4169E2` | `#ffffff` |
 | **Migrasiýa gullugyna tabşyryldy** | `SUBMITTED_MIGRATION` | `#FFF59D` (light yellow) | `#854d0e` |
 | **CO belgisi alyndy** | `PROCESS_STARTED` | `#FED700` (darker yellow) | `#1a1a1a` |
@@ -40,7 +40,7 @@ Resolved in `ApplicationListViewDisplayState.Resolve`. Milestone colors **overri
 3. **CO belgisi alyndy** — `PROCESS_STARTED` → `#FED700`
 4. **Migrasiýa gullugyna tabşyryldy** — `SUBMITTED_MIGRATION` → `#FFF59D`
 5. **Ministrlikden çykan** — last ministry leg `N_REVIEW_APPROVED` → `LAST_APPROVAL_COMPLETE` → `#4169E2`
-6. **Approval-leg teal** — other `N_REVIEW_STARTED` / intermediate `N_REVIEW_APPROVED` / `AT_THE_MINISTERY_N` → `#3FE0D0`
+6. **Approval-leg teal** — other `N_REVIEW_STARTED` / intermediate `N_REVIEW_APPROVED` / `AT_THE_MINISTERY_N` → `#40E0D0`
 7. **Ofisde peach** — `IS_BEING_PREPARED` / `AT_OFFICE` → `#FEDEAF`
 8. Else SLA / completed-route appearance (warning / overdue / other registry codes)
 
@@ -71,6 +71,8 @@ All reject outcomes share one red (`#fca5a5`). Cancelled stays the lighter coral
 | 2026-11-26 | Seretmezlik list row turns green when the latest step is Migrasiýa gullugyna tabşyryldy (hand-in is the last visible step). Stored step unchanged |
 | 2026-12-01 | Produce-flag green (the invitation-application rule) also applies on a direct route. CO belgisi alyndy stays yellow until the wizard’s produce chips are N/N |
 | 2026-12-16 | Case Workspace progress commit notifies open instance ListViews (`ProgressChanged`) so row tint updates without Refresh |
+| 2026-12-16 | Ministrlige iberlen / approval-leg teal `#40E0D0` (was `#3FE0D0`) |
+| 2026-12-16 | Ministrlige iberlen rows keep full `#40E0D0` + `#134e4a` ink under Fluent Dark (no 55% surface mix) |
 
 ## 6. Color filter tabs (ListView)
 

@@ -816,25 +816,25 @@ dxd-license,
    Light mode keeps the pastel. Fluent Dark mixes that hue into the theme surface and uses theme text. */
 .visa-progress-row.visa-progress-row--state-IS_BEING_PREPARED { --visa-row-hue: #FEDEAF; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-IS_BEING_PREPARED > td { color: #7c4a03; }
-.visa-progress-row.visa-progress-row--state-1_REVIEW_STARTED { --visa-row-hue: #3FE0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
+.visa-progress-row.visa-progress-row--state-1_REVIEW_STARTED { --visa-row-hue: #40E0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-1_REVIEW_STARTED > td { color: #134e4a; }
-.visa-progress-row.visa-progress-row--state-2_REVIEW_STARTED { --visa-row-hue: #3FE0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
+.visa-progress-row.visa-progress-row--state-2_REVIEW_STARTED { --visa-row-hue: #40E0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-2_REVIEW_STARTED > td { color: #134e4a; }
-.visa-progress-row.visa-progress-row--state-3_REVIEW_STARTED { --visa-row-hue: #3FE0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
+.visa-progress-row.visa-progress-row--state-3_REVIEW_STARTED { --visa-row-hue: #40E0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-3_REVIEW_STARTED > td { color: #134e4a; }
-.visa-progress-row.visa-progress-row--state-4_REVIEW_STARTED { --visa-row-hue: #3FE0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
+.visa-progress-row.visa-progress-row--state-4_REVIEW_STARTED { --visa-row-hue: #40E0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-4_REVIEW_STARTED > td { color: #134e4a; }
-.visa-progress-row.visa-progress-row--state-5_REVIEW_STARTED { --visa-row-hue: #3FE0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
+.visa-progress-row.visa-progress-row--state-5_REVIEW_STARTED { --visa-row-hue: #40E0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-5_REVIEW_STARTED > td { color: #134e4a; }
-.visa-progress-row.visa-progress-row--state-1_REVIEW_APPROVED { --visa-row-hue: #3FE0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
+.visa-progress-row.visa-progress-row--state-1_REVIEW_APPROVED { --visa-row-hue: #40E0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-1_REVIEW_APPROVED > td { color: #134e4a; }
-.visa-progress-row.visa-progress-row--state-2_REVIEW_APPROVED { --visa-row-hue: #3FE0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
+.visa-progress-row.visa-progress-row--state-2_REVIEW_APPROVED { --visa-row-hue: #40E0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-2_REVIEW_APPROVED > td { color: #134e4a; }
-.visa-progress-row.visa-progress-row--state-3_REVIEW_APPROVED { --visa-row-hue: #3FE0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
+.visa-progress-row.visa-progress-row--state-3_REVIEW_APPROVED { --visa-row-hue: #40E0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-3_REVIEW_APPROVED > td { color: #134e4a; }
-.visa-progress-row.visa-progress-row--state-4_REVIEW_APPROVED { --visa-row-hue: #3FE0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
+.visa-progress-row.visa-progress-row--state-4_REVIEW_APPROVED { --visa-row-hue: #40E0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-4_REVIEW_APPROVED > td { color: #134e4a; }
-.visa-progress-row.visa-progress-row--state-5_REVIEW_APPROVED { --visa-row-hue: #3FE0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
+.visa-progress-row.visa-progress-row--state-5_REVIEW_APPROVED { --visa-row-hue: #40E0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-5_REVIEW_APPROVED > td { color: #134e4a; }
 .visa-progress-row.visa-progress-row--state-1_REVIEW_REJECTED { --visa-row-hue: #fca5a5; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-1_REVIEW_REJECTED > td { color: #b91c1c; }
@@ -860,15 +860,15 @@ dxd-license,
 .visa-progress-row.visa-progress-row--state-PROCESS_ISSUED > td { color: #15803d; }
 .visa-progress-row.visa-progress-row--state-AT_OFFICE { --visa-row-hue: #FEDEAF; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-AT_OFFICE > td { color: #7c4a03; }
-.visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_1 { --visa-row-hue: #3FE0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
+.visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_1 { --visa-row-hue: #40E0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_1 > td { color: #134e4a; }
-.visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_2 { --visa-row-hue: #3FE0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
+.visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_2 { --visa-row-hue: #40E0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_2 > td { color: #134e4a; }
-.visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_3 { --visa-row-hue: #3FE0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
+.visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_3 { --visa-row-hue: #40E0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_3 > td { color: #134e4a; }
-.visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_4 { --visa-row-hue: #3FE0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
+.visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_4 { --visa-row-hue: #40E0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_4 > td { color: #134e4a; }
-.visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_5 { --visa-row-hue: #3FE0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
+.visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_5 { --visa-row-hue: #40E0D0; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_5 > td { color: #134e4a; }
 .visa-progress-row.visa-progress-row--state-AT_MIGRATION_SERVICE { --visa-row-hue: #67e8f9; --dxbl-grid-row-bg: var(--visa-row-hue); }
 .visa-progress-row.visa-progress-row--state-AT_MIGRATION_SERVICE > td { color: #0e7490; }
@@ -894,6 +894,27 @@ dxd-license,
     background-image: none !important;
     --dxbl-grid-data-cell-bg: var(--dxbl-grid-row-bg);
     color: var(--visa-row-ink) !important;
+}
+
+/* Ministrlige iberlen (approval-leg teal): keep full #40E0D0 + dark ink in Fluent Dark —
+   the 55% surface mix makes these rows look muted vs the officer reference. */
+.visa-progress-row.visa-progress-row--state-1_REVIEW_STARTED,
+.visa-progress-row.visa-progress-row--state-2_REVIEW_STARTED,
+.visa-progress-row.visa-progress-row--state-3_REVIEW_STARTED,
+.visa-progress-row.visa-progress-row--state-4_REVIEW_STARTED,
+.visa-progress-row.visa-progress-row--state-5_REVIEW_STARTED,
+.visa-progress-row.visa-progress-row--state-1_REVIEW_APPROVED,
+.visa-progress-row.visa-progress-row--state-2_REVIEW_APPROVED,
+.visa-progress-row.visa-progress-row--state-3_REVIEW_APPROVED,
+.visa-progress-row.visa-progress-row--state-4_REVIEW_APPROVED,
+.visa-progress-row.visa-progress-row--state-5_REVIEW_APPROVED,
+.visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_1,
+.visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_2,
+.visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_3,
+.visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_4,
+.visa-progress-row.visa-progress-row--state-AT_THE_MINISTERY_5 {
+    --dxbl-grid-row-bg: #40E0D0;
+    --visa-row-ink: #134e4a;
 }
 
 .visa-family-lines-inline,

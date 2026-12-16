@@ -148,7 +148,7 @@ These override SLA tint for those steps. Via Ministries issuance-complete green 
 
 ## 7c. Approval legs — teal between At Office and Submitted→Migration
 
-Ministry approval-leg steps (`N_REVIEW_STARTED`, `N_REVIEW_APPROVED`, `AT_THE_MINISTERY_N`) use **teal** `#3FE0D0` / `#134e4a` text on all Application Profile Instance ListViews (sampled from officer “Ministrlige iberlen” screenshot). Rejected legs stay red. Precedence: issuance green → AS/CO yellow → Submitted yellow → approval teal.
+Ministry approval-leg steps (`N_REVIEW_STARTED`, `N_REVIEW_APPROVED`, `AT_THE_MINISTERY_N`) use **teal** `#40E0D0` / `#134e4a` text on all Application Profile Instance ListViews (sampled from officer “Ministrlige iberlen” screenshot). Rejected legs stay red. Precedence: issuance green → AS/CO yellow → Submitted yellow → approval teal.
 
 ## 7d. At Office — peach
 
@@ -174,7 +174,7 @@ When latest progress is `N_REVIEW_APPROVED` for the profile's **last** ministry 
 | 2026-06-01 | Requirement captured: Application ListView row color from latest `ApplicationProgress` / `CurrentState`; implementation explicitly deferred |
 | 2026-11-11 | Via Ministries: green when `PROCESS_STARTED` (AS/CO) and required Result issuance complete (visa ignored for invitation-getting) |
 | 2026-11-11 | `SUBMITTED_MIGRATION` light yellow `#FFF59D`; `PROCESS_STARTED` (AS/CO) darker yellow `#FED700`; Via Ministries green gate still overrides |
-| 2026-11-11 | Approval-leg ListView rows (between At Office and Submitted) use teal `#3FE0D0` |
+| 2026-11-11 | Approval-leg ListView rows (between At Office and Submitted) use teal `#40E0D0` |
 | 2026-11-11 | At Office (IS_BEING_PREPARED / AT_OFFICE) ListView rows use peach `#FEDEAF` |
 | 2026-11-12 | All reject ListView rows use one red `#fca5a5` |
 | 2026-11-12 | Last ministry approval (Ministrlikden çykan) ListView blue `#4169E2` |

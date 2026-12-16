@@ -108,3 +108,20 @@ Keep **`SKILL.md`** stable; **promote** repeated lessons into **`SKILL.md`** or 
 - **Reuse next time**: Keep the words on the same tone as the row color. Do not add the column to other Passport lists unless asked.
 - **Promote**: pending
 
+### 2026-12-16 — [+] Ministrlige iberlen teal hex #40E0D0
+
+- **Outcome**: positive
+- **Context**: Application Profile Instance ListView approval-leg rows (N_REVIEW_STARTED / intermediate N_REVIEW_APPROVED / AT_THE_MINISTERY_N)
+- **What we tried**: Officer asked for #40E0D0 (CSS Turquoise); registry had near-identical #3FE0D0.
+- **What worked / failed**: Updated BoStateAppearanceColors, site.css .visa-progress-row--state-*, unit test + docs together.
+- **Reuse next time**: Approval-leg teal is one shared hex across all ministry-sent codes; change registry + CSS + ApplicationProfileListViewProgressColorsTests in one pass.
+- **Promote**: pending
+
+### 2026-12-16 — [+] Ministrlige iberlen keeps full #40E0D0 under Fluent Dark
+
+- **Outcome**: positive
+- **Context**: Via Ministries ListView in Fluent Dark; officer compared muted mixed teal (white text) to reference #40E0D0 with dark text
+- **What we tried**: Hex already #40E0D0 in registry/CSS; dark theme still applied color-mix(... 55%, surface) + theme ink
+- **What worked / failed**: After the general mix rule, force approval-leg / AT_THE_MINISTERY_* rows to --dxbl-grid-row-bg: #40E0D0 and --visa-row-ink: #134e4a
+- **Reuse next time**: Changing a progress hex is not enough in Fluent Dark — check whether the officer wants the unmixed pastel (exempt from the 55% mix)
+- **Promote**: pending
