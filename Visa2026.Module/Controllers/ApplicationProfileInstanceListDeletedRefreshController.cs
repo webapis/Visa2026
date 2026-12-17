@@ -11,8 +11,7 @@ namespace Visa2026.Module.Controllers;
 
 /// <summary>
 /// Refreshes open ApplicationProfileInstance ListViews after a case is deleted, its
-/// special-follow-up flag changes, or Case Workspace progress is saved in another ObjectSpace,
-/// so list rows and color-tab counts stay current without a manual Refresh click.
+/// special-follow-up flag changes, or Case Workspace progress is saved in another ObjectSpace.
 /// </summary>
 public sealed class ApplicationProfileInstanceListDeletedRefreshController : ViewController<ListView>
 {
@@ -28,12 +27,13 @@ public sealed class ApplicationProfileInstanceListDeletedRefreshController : Vie
     {
         base.OnActivated();
         _notifier = Application?.ServiceProvider?.GetService<IApplicationProfileInstanceDeletedNotifier>();
-        if (_notifier == null)
-            return;
+        if (_notifier != null)
+        {
+            _notifier.Deleted += OnInstanceDeleted;
+            _notifier.SpecialFollowUpChanged += OnSpecialFollowUpChanged;
+        }
 
-        _notifier.Deleted += OnInstanceDeleted;
-        _notifier.SpecialFollowUpChanged += OnSpecialFollowUpChanged;
-        _notifier.ProgressChanged += OnProgressChanged;
+        ApplicationProfileInstanceListDisplayHub.ProgressChanged += OnProgressChanged;
     }
 
     protected override void OnDeactivated()
@@ -42,10 +42,10 @@ public sealed class ApplicationProfileInstanceListDeletedRefreshController : Vie
         {
             _notifier.Deleted -= OnInstanceDeleted;
             _notifier.SpecialFollowUpChanged -= OnSpecialFollowUpChanged;
-            _notifier.ProgressChanged -= OnProgressChanged;
             _notifier = null;
         }
 
+        ApplicationProfileInstanceListDisplayHub.ProgressChanged -= OnProgressChanged;
         base.OnDeactivated();
     }
 
@@ -53,7 +53,23 @@ public sealed class ApplicationProfileInstanceListDeletedRefreshController : Vie
 
     private void OnSpecialFollowUpChanged(Guid instanceId, bool enabled) => RefreshList();
 
-    private void OnProgressChanged(Guid instanceId) => RefreshProgressRow(instanceId);
+    private void OnProgressChanged(Guid instanceId)
+    {
+        if (View?.CollectionSource == null || View.IsDisposed)
+            return;
+
+        try
+        {
+            foreach (var row in View.CollectionSource.List.OfType<ApplicationProfileInstance>())
+                row.InvalidateListViewDisplayCache();
+
+            View.CollectionSource.Reload();
+        }
+        catch
+        {
+            RefreshList();
+        }
+    }
 
     private void RefreshList()
     {
@@ -61,37 +77,5 @@ public sealed class ApplicationProfileInstanceListDeletedRefreshController : Vie
             return;
 
         View.ObjectSpace.Refresh();
-    }
-
-    /// <summary>
-    /// ObjectSpace.Refresh keeps the same BO instances; NotMapped ListRowCssClass stays stale
-    /// unless we invalidate and re-warm after the denormalized latest-progress fields reload.
-    /// </summary>
-    private void RefreshProgressRow(Guid instanceId)
-    {
-        if (View?.ObjectSpace == null || View.ObjectSpace.IsDisposed || instanceId == Guid.Empty)
-            return;
-
-        try
-        {
-            var local = View.ObjectSpace.GetObjectByKey<ApplicationProfileInstance>(instanceId);
-            if (local != null)
-            {
-                View.ObjectSpace.ReloadObject(local);
-                local.InvalidateListViewDisplayCache();
-                local.WarmListViewDisplayCache();
-            }
-            else
-            {
-                View.ObjectSpace.Refresh();
-                foreach (var row in View.CollectionSource.List.OfType<ApplicationProfileInstance>())
-                    row.InvalidateListViewDisplayCache();
-            }
-        }
-        catch
-        {
-            if (!View.ObjectSpace.IsDisposed)
-                View.ObjectSpace.Refresh();
-        }
     }
 }

@@ -77,8 +77,9 @@ public sealed class ApplicationProfileInstanceProgressColorTabsController : View
         if (_followUpNotifier != null)
         {
             _followUpNotifier.SpecialFollowUpChanged += OnSpecialFollowUpChanged;
-            _followUpNotifier.ProgressChanged += OnProgressChanged;
         }
+
+        ApplicationProfileInstanceListDisplayHub.ProgressChanged += OnHubProgressChanged;
 
         _ = InitializeAsync();
     }
@@ -97,10 +98,10 @@ public sealed class ApplicationProfileInstanceProgressColorTabsController : View
         if (_followUpNotifier != null)
         {
             _followUpNotifier.SpecialFollowUpChanged -= OnSpecialFollowUpChanged;
-            _followUpNotifier.ProgressChanged -= OnProgressChanged;
             _followUpNotifier = null;
         }
 
+        ApplicationProfileInstanceListDisplayHub.ProgressChanged -= OnHubProgressChanged;
         RestoreToolbar();
         _toolbarWired = false;
         _stripModel.LoadingKey = null;
@@ -132,7 +133,7 @@ public sealed class ApplicationProfileInstanceProgressColorTabsController : View
         RebuildCountCacheAndApply(reloadToolbar: true);
     }
 
-    private void OnProgressChanged(Guid instanceId) => NotifyProgressDisplayChanged();
+    private void OnHubProgressChanged(Guid instanceId) => NotifyProgressDisplayChanged();
 
     /// <summary>
     /// Called after progress display cache is re-warmed so color-tab counts match the new tint.

@@ -7,16 +7,45 @@ using System.Linq;
 
 namespace Visa2026.Module.Services.ApplicationWorkspace;
 
+/// <summary>
+/// Process-wide hub so Case Workspace progress commits always reach open instance ListViews.
+/// Does not depend on DI scope (scoped vs singleton mismatches cannot drop the event).
+/// </summary>
+public static class ApplicationProfileInstanceListDisplayHub
+{
+    private static readonly ConcurrentDictionary<Guid, byte> PendingProgress = new();
+
+    public static event Action<Guid>? ProgressChanged;
+
+    public static void NotifyProgressChanged(Guid instanceId)
+    {
+        if (instanceId != Guid.Empty)
+            PendingProgress[instanceId] = 0;
+
+        ProgressChanged?.Invoke(instanceId);
+    }
+
+    public static IReadOnlyList<Guid> DrainPendingProgressChanges()
+    {
+        var ids = PendingProgress.Keys.ToList();
+        foreach (var id in ids)
+            PendingProgress.TryRemove(id, out _);
+        return ids;
+    }
+
+    public static void ClearPendingProgress(Guid instanceId)
+    {
+        if (instanceId != Guid.Empty)
+            PendingProgress.TryRemove(instanceId, out _);
+    }
+}
+
 public interface IApplicationProfileInstanceDeletedNotifier
 {
     event Action<Guid>? Deleted;
 
     event Action<Guid, bool>? SpecialFollowUpChanged;
 
-    /// <summary>
-    /// Fired when Case Workspace advances, reverts, or corrects progress in a separate ObjectSpace.
-    /// Open instance ListViews reload so row background colors match the new latest step.
-    /// </summary>
     event Action<Guid>? ProgressChanged;
 
     void NotifyDeleted(Guid instanceId);
@@ -25,23 +54,13 @@ public interface IApplicationProfileInstanceDeletedNotifier
 
     void NotifyProgressChanged(Guid instanceId);
 
-    /// <summary>
-    /// Instance ids whose progress changed while a ListView may not have redrawn yet.
-    /// ListViews drain this when they refresh display or regain focus.
-    /// </summary>
     IReadOnlyList<Guid> DrainPendingProgressChanges();
 
     void ClearPendingProgress(Guid instanceId);
 }
 
-/// <summary>
-/// App-wide singleton so Case Workspace and instance ListViews share one event bus.
-/// Scoped registration left ProgressChanged subscribers on a different instance than NotifyProgressChanged.
-/// </summary>
 public sealed class ApplicationProfileInstanceDeletedNotifier : IApplicationProfileInstanceDeletedNotifier
 {
-    private readonly ConcurrentDictionary<Guid, byte> _pendingProgress = new();
-
     public event Action<Guid>? Deleted;
 
     public event Action<Guid, bool>? SpecialFollowUpChanged;
@@ -55,23 +74,13 @@ public sealed class ApplicationProfileInstanceDeletedNotifier : IApplicationProf
 
     public void NotifyProgressChanged(Guid instanceId)
     {
-        if (instanceId != Guid.Empty)
-            _pendingProgress[instanceId] = 0;
-
+        ApplicationProfileInstanceListDisplayHub.NotifyProgressChanged(instanceId);
         ProgressChanged?.Invoke(instanceId);
     }
 
-    public IReadOnlyList<Guid> DrainPendingProgressChanges()
-    {
-        var ids = _pendingProgress.Keys.ToList();
-        foreach (var id in ids)
-            _pendingProgress.TryRemove(id, out _);
-        return ids;
-    }
+    public IReadOnlyList<Guid> DrainPendingProgressChanges() =>
+        ApplicationProfileInstanceListDisplayHub.DrainPendingProgressChanges();
 
-    public void ClearPendingProgress(Guid instanceId)
-    {
-        if (instanceId != Guid.Empty)
-            _pendingProgress.TryRemove(instanceId, out _);
-    }
+    public void ClearPendingProgress(Guid instanceId) =>
+        ApplicationProfileInstanceListDisplayHub.ClearPendingProgress(instanceId);
 }

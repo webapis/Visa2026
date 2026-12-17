@@ -8,7 +8,7 @@
     </Actions>
   </ActionDesign>
   <NavigationItems NavigationStyle="Accordion" />
-  <Options UIType="TabbedMDI" FormStyle="Ribbon" RestoreTabbedMdiLayout="True" ShowTabImage="True" VirtualScrollingEnabled="True" />
+  <Options UIType="TabbedMDI" FormStyle="Ribbon" RestoreTabbedMdiLayout="True" ShowTabImage="True" VirtualScrollingEnabled="True" RefreshViewOnTabFocus="True" />
   <SchemaModules>
     <SchemaModule Name="CloneObjectModule" Version="25.2.6.0" IsNewNode="True" />
     <SchemaModule Name="SystemModule" Version="25.2.6.0" IsNewNode="True" />

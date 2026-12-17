@@ -36,6 +36,15 @@ Keep **`SKILL.md`** stable; **promote** repeated lessons into **`SKILL.md`** or 
 
 ## Entries
 
+### 2026-12-17 — [+] List auto-color: hub + CollectionSource.Reload + RefreshViewOnTabFocus
+
+- **Outcome**: positive
+- **Context**: Second failure — singleton DI + `grid.Reload` still left list tint stale until toolbar Refresh.
+- **What we tried**: Singleton notifier + Invalidate + `DxGrid.Reload` only while list tab often OnDemand-unmounted.
+- **What worked / failed**: Officers need the same path as toolbar Refresh. Switched to process-wide `ApplicationProfileInstanceListDisplayHub`, `CollectionSource.Reload()`, grid remount flush, and `RefreshViewOnTabFocus=True`.
+- **Reuse next time**: Cross-tab list paint after workspace progress = static hub + `CollectionSource.Reload` (+ tab-focus refresh), not DI events alone.
+- **Promote**: pending
+
 ### 2026-12-17 — [+] List row tint needed Invalidate + DxGrid.Reload + singleton notifier
 
 - **Outcome**: positive

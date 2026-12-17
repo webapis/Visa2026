@@ -743,13 +743,13 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         await LoadAsync(showLoading: false);
     }
 
-    private void NotifyListProgressChanged(Guid applicationId)
+        private void NotifyListProgressChanged(Guid applicationId)
     {
-        if (applicationId == Guid.Empty || _application == null)
+        if (applicationId == Guid.Empty)
             return;
 
-        _application.ServiceProvider?.GetService<IApplicationProfileInstanceDeletedNotifier>()
-            ?.NotifyProgressChanged(applicationId);
+        // Process-wide hub — does not depend on DI resolving the list notifier.
+        ApplicationProfileInstanceListDisplayHub.NotifyProgressChanged(applicationId);
     }
 
     private Task OpenResminamalarAsync()
