@@ -1,3 +1,14 @@
+## 2026-12-17 — kota oranımız percentages show two decimals
+
+**Ask:** Manual kota oranımız Excel shows % with decimals (8.68 / 91.32, bottom 91.44 / 8.56); dashboard export was rounding to whole numbers.
+
+**Now:** `ReportDashboardWorkPermitKotaExcel` uses `ROUND(...,2)` and number format `0.00` on F2/G2/F12/H12. I2/J2 (visa right counts) stay `ROUND(...,0)`.
+
+**Prevent:** Do not round kota percentage formulas to 0 decimals.
+
+**Files:** `ReportDashboardWorkPermitKotaExcel.cs`, `docs/REPORT_DASHBOARD.md`
+
+
 ## 2026-12-17 — uzatımlar drop Seretmezlik-excluded people
 
 **Ask:** Hakan Yılmaz excluded from visa+WP extension by Seretmezlik (11/-46 → 09/-1608); Seretmezlik-excluded people must leave uzatımlar (same as Result / WP+visa chips).

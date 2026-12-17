@@ -89,8 +89,9 @@ public static class ReportDashboardWorkPermitKotaExcel
         if (sheet.Cell(2, 5).IsEmpty())
             sheet.Cell(2, 5).Value = 0;
 
-        sheet.Cell(2, 6).FormulaA1 = "=ROUND((D2+E2)/C3*100,0)";
-        sheet.Cell(2, 7).FormulaA1 = "=ROUND(C2/C3*100,0)";
+        // Percentages match the company sheet (two decimals). Visa-right counts stay whole.
+        sheet.Cell(2, 6).FormulaA1 = "=ROUND((D2+E2)/C3*100,2)";
+        sheet.Cell(2, 7).FormulaA1 = "=ROUND(C2/C3*100,2)";
         sheet.Cell(2, 9).FormulaA1 = "=ROUND(C2*B7/C7-1,0)";
         sheet.Cell(2, 10).FormulaA1 = "=ROUND(I2-D2-E2,0)";
 
@@ -126,14 +127,16 @@ public static class ReportDashboardWorkPermitKotaExcel
         sheet.Range(10, 7, 11, 8).Merge();
         sheet.Cell(12, 5).Value = "%";
         sheet.Range(12, 5, 13, 5).Merge();
-        sheet.Cell(12, 6).FormulaA1 = "=ROUND(C2/(C3-E2)*100,0)";
+        sheet.Cell(12, 6).FormulaA1 = "=ROUND(C2/(C3-E2)*100,2)";
         sheet.Range(12, 6, 13, 6).Merge();
         sheet.Cell(12, 7).Value = "%";
         sheet.Range(12, 7, 13, 7).Merge();
-        sheet.Cell(12, 8).FormulaA1 = "=ROUND((D2)/(C3-E2)*100,0)";
+        sheet.Cell(12, 8).FormulaA1 = "=ROUND((D2)/(C3-E2)*100,2)";
         sheet.Range(12, 8, 13, 8).Merge();
 
-        foreach (var address in new[] { "F2", "G2", "I2", "J2", "F12", "H12" })
+        foreach (var address in new[] { "F2", "G2", "F12", "H12" })
+            sheet.Cell(address).Style.NumberFormat.Format = "0.00";
+        foreach (var address in new[] { "I2", "J2" })
             sheet.Cell(address).Style.NumberFormat.Format = "0";
 
         StyleCompany(sheet);
