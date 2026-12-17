@@ -1,3 +1,14 @@
+## 2026-12-17 — uzatımlar drop when result WP on case
+
+**Ask:** Mehmet Aksoy (10/-1992) has issued visa and work permit; should not stay on uzatımlar. Leave when the person has a work permit on this case (not only PROCESS_ISSUED).
+
+**Now:** `vw_rd_visa_on_extension` (and the (V) twin) exclude a person when a `WorkPermit`/`WorkPermitItem` is linked to that `ApplicationProfileInstance`. `vw_rd_visa_uzatilanlar` inherits. Heal recreates when the on-extension body lacks `WorkPermitItems`. Prod check: Aksoy and all of 10/-1992 off uzatımlar; Employees count 99 → 44.
+
+**Prevent:** Do not wait for case `PROCESS_ISSUED` alone when result WP items already exist on the case.
+
+**Files:** `vw_rd_visa_on_extension.postgres.sql`, `vw_rd_visa_on_extension_by_period_category_type.postgres.sql`, `ReportDashboardPostgresViewsHealSql.cs`, `docs/REPORT_DASHBOARD.md`
+
+
 ## 2026-12-17 — kota İŞLEMDE = işlemde olanlar uzun dönem
 
 **Ask:** Manual kota oranımız Excel İŞLEMDE OLANLAR = 3 is correct; subreport must match. Those 3 are the people on Invitation **işlemde olanlar uzun dönem** (Employees only, not FM).

@@ -37,9 +37,20 @@ LEFT JOIN "VisaCategories" vc
     ON vc."ID" = a."VisaCategoryID" AND COALESCE(vc."GCRecord", 0) = 0
 LEFT JOIN "VisaTypes" vt
     ON vt."ID" = a."VisaTypeID" AND COALESCE(vt."GCRecord", 0) = 0
-WHERE b."ProgressStateCode" IS NULL
-   OR BTRIM(b."ProgressStateCode") = ''
-   OR (
-        b."ProgressStateCode" NOT IN ('PROCESS_ISSUED', 'PROCESS_CANCELLED', 'PROCESS_REJECTED')
-        AND RIGHT(BTRIM(b."ProgressStateCode"), 16) <> '_REVIEW_REJECTED'
-      );
+WHERE (
+        b."ProgressStateCode" IS NULL
+        OR BTRIM(b."ProgressStateCode") = ''
+        OR (
+            b."ProgressStateCode" NOT IN ('PROCESS_ISSUED', 'PROCESS_CANCELLED', 'PROCESS_REJECTED')
+            AND RIGHT(BTRIM(b."ProgressStateCode"), 16) <> '_REVIEW_REJECTED'
+          )
+      )
+  AND NOT EXISTS (
+        SELECT 1
+        FROM "WorkPermits" wp
+        INNER JOIN "WorkPermitItems" wpi
+            ON wpi."WorkPermitID" = wp."ID"
+           AND COALESCE(wpi."GCRecord", 0) = 0
+           AND wpi."PersonID" = b."PersonOid"
+        WHERE wp."ApplicationProfileInstanceID" = b."ApplicationProfileInstanceOid"
+          AND COALESCE(wp."GCRecord", 0) = 0);

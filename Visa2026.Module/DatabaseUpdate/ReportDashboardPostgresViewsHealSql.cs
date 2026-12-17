@@ -211,7 +211,11 @@ public static class ReportDashboardPostgresViewsHealSql
                 && (viewName != "vw_rd_visa_uzatilanlar"
                     || (ColumnExists(connection, viewName, "SecondLastApprovalDate")
                         && ViewDefinitionContains(connection, viewName, "Relationships\" rel")
-                        && ViewDefinitionContains(connection, viewName, "CONCAT_WS(' · '"))))
+                        && ViewDefinitionContains(connection, viewName, "CONCAT_WS(' · '")))
+                && (viewName != "vw_rd_visa_on_extension"
+                    || ViewDefinitionContains(connection, viewName, "WorkPermitItems"))
+                && (viewName != "vw_rd_visa_on_extension_by_period_category_type"
+                    || ViewDefinitionContains(connection, viewName, "WorkPermitItems")))
                 continue;
 
             ExecuteEmbeddedSql(connection, resourceLeaf);
@@ -485,6 +489,10 @@ public static class ReportDashboardPostgresViewsHealSql
             return true;
 
         if (!ViewHasApplicationProfileInstanceOid(connection, "vw_rd_visa_on_extension"))
+            return true;
+
+        // uzatımlar / on-extension: drop people who already have a result WP on the case.
+        if (!ViewDefinitionContains(connection, "vw_rd_visa_on_extension", "WorkPermitItems"))
             return true;
 
         using var command = connection.CreateCommand();
