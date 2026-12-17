@@ -77,6 +77,7 @@ disable-model-invocation: false
 | `Invalid column name 'MinistryLetterFileID'` | [learnings.md](./learnings.md); confirm `ApplicationProgressMinistryLetterFileSchemaUpdater` in `Module.cs` | Pre-schema SQL updater |
 | Postgres `42703` column does not exist on progress | Host-start `ApplyIfMissing` in `Startup` (both sites), not ModuleUpdater alone | `*SchemaSql.ApplyIfMissing` |
 | Illegal next state on save | Trace `ApplicationProgressTransitionHelper.TryValidateProgressStep` | Leg count vs transition graph (leg1 STARTED only) |
+| Advance shows generic InvalidForRoute for a Result the UI still offers | `OfficerShellCaseProgressAdvanceGuard` + `LoadApplicationForAdvance` tiered load | History empty after file-include fail; stale double-advance; missing `ApplicationState` row |
 | Contract required / legs required message | `ApplicationProgressProfileResolver.TryValidate*` | `ProjectContract` + `MinistryLegs` |
 | Ministry column empty on progress | `ApprovalLegSnapshots` + `ApprovalLegProfileMinistryHelper.GetMinistryShortNameForProgressStep` (falls back to live profile legs) | Snapshot missing on import; heal via `EnsureSnapshots` on Application save |
 | Letter upload hidden when it should show | Workspace: current `leg-*` Result (pending until Advance) **or** completed Approved/Unapproved with no file (`MissingMinistryLetter` — attach to that row, no Revert). DetailView: `IsMinistryDecisionStateCode` + `[Appearance]` | Timeline flag vs `DecisionProgressId` / `ProgressId` |

@@ -81,7 +81,10 @@ public sealed class OfficerShellCaseProgressService : IOfficerShellCaseProgressS
         if (!ApplicationProfileInstanceProgressProfileResolver.TryValidateProjectContractOnApplication(application, objectSpace, out var contractError))
             return OfficerShellCaseProgressResult.Failed(contractError ?? VisaUiMessages.Get("ApplicationProfileInstanceProgress.ProjectContractRequired"));
 
-        var latest = ApplicationProfileInstanceProgressHelper.GetLatest(application.ProgressHistory, objectSpace);
+        var latest = OfficerShellCaseProgressAdvanceGuard.ResolveLatestForAdvance(application, objectSpace);
+        if (OfficerShellCaseProgressAdvanceGuard.HistoryLooksBroken(application, latest))
+            return OfficerShellCaseProgressResult.Failed(OfficerShellCaseProgressAdvanceGuard.DescribeHistoryUnavailable());
+
         if (latest != null && notesOnLatestStep != null)
             latest.Description = notesOnLatestStep.Trim();
 
@@ -97,12 +100,14 @@ public sealed class OfficerShellCaseProgressService : IOfficerShellCaseProgressS
             : stateCode.Trim();
 
         if (!allowedCodes.Contains(chosenCode, StringComparer.OrdinalIgnoreCase))
-            return OfficerShellCaseProgressResult.Failed(VisaUiMessages.Get("ApplicationProgress.InvalidForRoute"));
+            return OfficerShellCaseProgressResult.Failed(
+                OfficerShellCaseProgressAdvanceGuard.DescribeNotAllowed(chosenCode, latest));
 
         var state = objectSpace.GetObjectsQuery<ApplicationState>()
             .FirstOrDefault(s => s.Code == chosenCode);
         if (state == null)
-            return OfficerShellCaseProgressResult.Failed(VisaUiMessages.Get("ApplicationProgress.InvalidForRoute"));
+            return OfficerShellCaseProgressResult.Failed(
+                OfficerShellCaseProgressAdvanceGuard.DescribeMissingState(chosenCode));
 
         var date = stepDate is { } chosen && chosen != default
             ? chosen.Date
@@ -237,7 +242,9 @@ public sealed class OfficerShellCaseProgressService : IOfficerShellCaseProgressS
             progress.SubmissionDocumentNumber = normalizedSubmissionNumber;
 
         if (!ApplicationProfileInstanceProgressTransitionHelper.TryValidateProgressStep(progress, objectSpace, out var progressError))
-            return OfficerShellCaseProgressResult.Failed(progressError ?? VisaUiMessages.Get("ApplicationProgress.InvalidForRoute"));
+            return OfficerShellCaseProgressResult.Failed(
+                progressError
+                ?? OfficerShellCaseProgressAdvanceGuard.DescribeNotAllowed(chosenCode, latest));
 
         if (latest == null)
             ApplicationProfileInstanceOfficeNotesHelper.CopyOntoNewRow(application, progress, notesOnLatestStep);
@@ -336,7 +343,11 @@ public sealed class OfficerShellCaseProgressService : IOfficerShellCaseProgressS
             var state = objectSpace.GetObjectsQuery<ApplicationState>()
                 .FirstOrDefault(s => s.Code == ApplicationProfileInstanceProgressStateCodes.SubmittedToMigration);
             if (state == null)
-                return OfficerShellCaseProgressResult.Failed(VisaUiMessages.Get("ApplicationProgress.InvalidForRoute"));
+            {
+                return OfficerShellCaseProgressResult.Failed(
+                    OfficerShellCaseProgressAdvanceGuard.DescribeMissingState(
+                        ApplicationProfileInstanceProgressStateCodes.SubmittedToMigration));
+            }
 
             row = objectSpace.CreateObject<ApplicationProfileInstanceProgress>();
             row.ApplicationProfileInstance = application;
@@ -783,9 +794,35 @@ public sealed class OfficerShellCaseProgressService : IOfficerShellCaseProgressS
 
     private static ApplicationProfileInstance? LoadApplicationForAdvance(IObjectSpace objectSpace, Guid applicationId)
     {
+        // Prefer a full graph (files included). Schema drift on file columns must not
+        // fall straight through to a bare GetObjectByKey with an empty ProgressHistory —
+        // that made Advance think the case was still at the first step and return
+        // ApplicationProgress.InvalidForRoute for a ministry Result the UI still showed.
+        var full = TryLoadApplicationForAdvance(objectSpace, applicationId, includeProgressFiles: true);
+        if (full != null)
+            return full;
+
+        var core = TryLoadApplicationForAdvance(objectSpace, applicationId, includeProgressFiles: false);
+        if (core != null)
+        {
+            OfficerShellCaseProgressAdvanceGuard.EnsureHistoryAttached(core, objectSpace);
+            return core;
+        }
+
+        var bare = objectSpace.GetObjectByKey<ApplicationProfileInstance>(applicationId);
+        if (bare != null)
+            OfficerShellCaseProgressAdvanceGuard.EnsureHistoryAttached(bare, objectSpace);
+        return bare;
+    }
+
+    private static ApplicationProfileInstance? TryLoadApplicationForAdvance(
+        IObjectSpace objectSpace,
+        Guid applicationId,
+        bool includeProgressFiles)
+    {
         try
         {
-            return objectSpace.GetObjectsQuery<ApplicationProfileInstance>()
+            IQueryable<ApplicationProfileInstance> query = objectSpace.GetObjectsQuery<ApplicationProfileInstance>()
                 .Include(a => a.ApplicationProfile)
                     .ThenInclude(p => p!.ApprovalLegs)
                         .ThenInclude(l => l.ApprovingMinistry)
@@ -798,19 +835,27 @@ public sealed class OfficerShellCaseProgressService : IOfficerShellCaseProgressS
                 .Include(a => a.ApprovalLegSnapshots)
                 .Include(a => a.ProgressHistory)
                     .ThenInclude(p => p.State)
-                .Include(a => a.ProgressHistory)
-                    .ThenInclude(p => p.MinistryLetterFile)
-                .Include(a => a.ProgressHistory)
-                    .ThenInclude(p => p.SubmissionDocumentFile)
-                .Include(a => a.ProgressHistory)
-                    .ThenInclude(p => p.Files)
-                        .ThenInclude(f => f.File)
-                .Include(a => a.ApplicationType)
-                .FirstOrDefault(a => a.ID == applicationId);
+                .Include(a => a.LatestProgress)
+                    .ThenInclude(p => p!.State)
+                .Include(a => a.ApplicationType);
+
+            if (includeProgressFiles)
+            {
+                query = query
+                    .Include(a => a.ProgressHistory)
+                        .ThenInclude(p => p.MinistryLetterFile)
+                    .Include(a => a.ProgressHistory)
+                        .ThenInclude(p => p.SubmissionDocumentFile)
+                    .Include(a => a.ProgressHistory)
+                        .ThenInclude(p => p.Files)
+                            .ThenInclude(f => f.File);
+            }
+
+            return query.FirstOrDefault(a => a.ID == applicationId);
         }
         catch (Exception)
         {
-            return objectSpace.GetObjectByKey<ApplicationProfileInstance>(applicationId);
+            return null;
         }
     }
 }

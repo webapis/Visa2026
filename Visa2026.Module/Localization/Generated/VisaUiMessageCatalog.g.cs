@@ -6788,12 +6788,33 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Ýüztutmanyň soň ýagdaýy",
             ["ru-RU"] = "Прогресс",
         },
+        ["ApplicationProfileInstance.Workspace.ProgressAlreadyRecorded"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "This progress step is already recorded. Refresh the case (close and reopen) before advancing again.",
+            ["tr-TR"] = "Bu ilerleme adımı zaten kayıtlı. Tekrar ilerletmeden önce başvuruyu yenileyin (kapatıp açın).",
+            ["tk-TM"] = "Bu ösüş ädimi eýýäm ýazga alyndy. Ýene ilerletmezden öň ýüztutmany täzeläň (ýapyp açyň).",
+            ["ru-RU"] = "Этот шаг прогресса уже записан. Обновите дело (закройте и откройте), прежде чем продвигать снова.",
+        },
         ["ApplicationProfileInstance.Workspace.ProgressColon"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Progress: {0}",
             ["tr-TR"] = "İlerleme: {0}",
             ["tk-TM"] = "Ýagdaýy: {0}",
             ["ru-RU"] = "Прогресс: {0}",
+        },
+        ["ApplicationProfileInstance.Workspace.ProgressRefreshRequired"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Progress could not be loaded for this case. Close it and open it again, then advance.",
+            ["tr-TR"] = "Bu başvuru için ilerleme yüklenemedi. Kapatıp yeniden açın, sonra ilerletin.",
+            ["tk-TM"] = "Bu ýüztutma üçin ösüş ýüklenip bilinmedi. Ýapyp täzeden açyň, soňra ilerlediň.",
+            ["ru-RU"] = "Не удалось загрузить прогресс по этому делу. Закройте его и откройте снова, затем продвиньте.",
+        },
+        ["ApplicationProfileInstance.Workspace.ProgressStateCatalogMissing"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Progress state \"{0}\" is missing from the catalog. Ask an administrator to sync ApplicationState lookup data.",
+            ["tr-TR"] = "\"{0}\" ilerleme durumu katalogda yok. Yöneticiden ApplicationState verilerini senkronize etmesini isteyin.",
+            ["tk-TM"] = "\"{0}\" ösüş ýagdaýy katalogda ýok. Administratora ApplicationState maglumatyny sinhronlaşdyrmagy haýyş ediň.",
+            ["ru-RU"] = "Состояние прогресса «{0}» отсутствует в справочнике. Попросите администратора синхронизировать ApplicationState.",
         },
         ["ApplicationProfileInstance.Workspace.ProgressSubtitle"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

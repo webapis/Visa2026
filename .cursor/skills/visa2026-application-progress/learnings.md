@@ -6,6 +6,25 @@ Read **before** progress/approval work; **append** after verified fixes. Promoti
 
 ## Entries
 
+### 2026-12-17 — Advance showed InvalidForRoute for a Result the Progress UI still offered
+
+- **Symptom**: Prod Case Workspace (Türkmenenergo Tabşyryldy → Ylalaşyldy) showed Turkmen `ApplicationProgress.InvalidForRoute` on Advance.
+- **Cause**: (1) `LoadApplicationForAdvance` caught Include failures (often progress file columns) and fell back to bare `GetObjectByKey` with an empty `ProgressHistory`, so allowed-next looked like a first step while the UI still had ministry Result options. (2) Stale double-advance / missing `ApplicationState` row reused the same generic message.
+- **Fix**: Tiered load (full → core without files → hydrate history); resolve latest like the timeline (`LatestProgress` fallback, attach into history); specific messages — refresh required, already recorded, catalog missing, or `InvalidTransition` with from→to. Helper `OfficerShellCaseProgressAdvanceGuard`.
+- **Officer**: Redeploy Module. If Advance still fails, the banner should say close/reopen, already recorded, missing state code, or `1_REVIEW_STARTED → 1_REVIEW_APPROVED` — not the generic route line.
+- **Prevent**: Do not map every Advance failure to `ApplicationProgress.InvalidForRoute`. Do not let file-include schema errors strip progress history.
+- **Verify**: `OfficerShellCaseProgressAdvanceGuardTests` 8 passed (session progadv7a2b).
+- **Cross-skill**: —
+
+### 2026-12-17 — Auto list color still failed after singleton + grid.Reload
+
+- **Symptom**: Progress advance still required manual ListView Refresh for row tint.
+- **Cause**: TabbedMDI OnDemand unmounts the list grid during Case Workspace; `grid.Reload` no-ops; `OnViewControlsCreated` does not re-run on tab return. DI notify alone was also fragile.
+- **Fix**: `ApplicationProfileInstanceListDisplayHub` (static); ListView uses `CollectionSource.Reload` (same as toolbar Refresh); remount flush via `ComponentInstanceCaptured`; `RefreshViewOnTabFocus=True` in `Model.xafml`.
+- **Officer**: Stop F5, rebuild, hard-refresh (model change). Keep Applications list open, change progress on a case, click the list tab — color should update without pressing Refresh.
+- **Prevent**: Do not treat `DxGrid.Reload` as sufficient while the list tab is inactive.
+- **Verify**: Isolated build 0 errors (session proglive9e3f). Not clicked in the running app.
+
 ### 2026-12-17 — List color still needed Refresh after first ProgressChanged fix
 
 - **Symptom**: After advance/revert in Case Workspace, Applications via ministry row stayed on the previous tint until Refresh.
