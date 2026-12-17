@@ -937,6 +937,59 @@ public class ApplicationWorkspaceProgressTimelineTests
     }
 
     [Fact]
+    public void Build_Cancellation_ProcessIssued_MarksIssuedCompletionDone()
+    {
+        var profile = new ApplicationProfile
+        {
+            ProgressRoute = ApplicationProfileInstanceProgressRouteKind.DirectToMigrationService,
+            ActionFamily = ApplicationProfileActionFamily.Cancellation,
+        };
+        profile.ProgressStepVisibility = ApplicationProfileProgressStepVisibility.Normalize(
+            profile,
+            [
+                new ApplicationProfileProgressStepVisibility.Step(
+                    ApplicationProfileProgressStepVisibility.Issued,
+                    true),
+            ]);
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = profile,
+            ApplicationDate = DateTime.Today,
+            ProgressHistory = new ObservableCollection<ApplicationProfileInstanceProgress>(),
+        };
+        application.ProgressHistory.Add(new ApplicationProfileInstanceProgress
+        {
+            ID = Guid.NewGuid(),
+            ApplicationProfileInstance = application,
+            Order = 1,
+            Date = DateTime.Today.AddDays(-4),
+            State = new ApplicationState { Code = ApplicationProfileInstanceProgressStateCodes.SubmittedToMigration },
+        });
+        application.ProgressHistory.Add(new ApplicationProfileInstanceProgress
+        {
+            ID = Guid.NewGuid(),
+            ApplicationProfileInstance = application,
+            Order = 2,
+            Date = DateTime.Today,
+            State = new ApplicationState { Code = ApplicationProfileInstanceProgressStateCodes.ProcessIssued },
+        });
+
+        var steps = ApplicationWorkspaceProgressTimeline.Build(application, profile, default, objectSpace: null);
+        var completion = Assert.Single(steps, s => s.Key == ApplicationWorkspaceProgressTimeline.MigrationKey);
+        var submission = Assert.Single(steps, s => s.Key == ApplicationMigrationSubmission.TimelineKey);
+
+        Assert.Equal(ApplicationWorkspaceProgressTimeline.IssuedCompletionLabel, completion.Label);
+        Assert.Equal("done", completion.State);
+        Assert.Equal("issued", completion.OutcomeKind);
+        Assert.False(completion.CanAdvance);
+        Assert.Equal("done", submission.State);
+        Assert.Contains(
+            ApplicationWorkspaceProgressTimeline.IssuedCompletionLabel,
+            ApplicationWorkspaceProgressTimeline.FormatChromeCurrentStep(steps),
+            StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void Build_ViaMinistry_HiddenIssued_KeepsAsNumberAfterProcessIssued()
     {
         var profile = ThreeLegProfile();

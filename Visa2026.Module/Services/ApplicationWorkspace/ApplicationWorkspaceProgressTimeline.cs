@@ -306,10 +306,16 @@ internal static class ApplicationWorkspaceProgressTimeline
             }
             else
             {
-                issuedState = atOffice || !submissionRecorded
-                    ? "pending"
-                    : issuedRow != null
-                        ? "done"
+                // submissionRecorded follows the *current* slot code. After PROCESS_ISSUED that
+                // flag is false even though SUBMITTED_MIGRATION is already in history — so treat
+                // a saved issued row as done first, and detect hand-in from history when needed.
+                var handInRecorded = submissionRecorded
+                    || LatestSubmissionRow(history) != null
+                    || latestOnMigration;
+                issuedState = issuedRow != null
+                    ? "done"
+                    : atOffice || !handInRecorded
+                        ? "pending"
                         : "current";
             }
 

@@ -655,3 +655,12 @@ Read **before** progress/approval work; **append** after verified fixes. Promoti
 - **Officer**: Hard-refresh Progress tab. Expand a finished ministry step — Edit → change → Cancel/Save; Remove asks confirm; sticky Revert confirms; current step rail is amber dot not check.
 - **Prevent**: Do not put Advance beside Revert with equal weight; do not use completion check for current step.
 - **Cross-skill**: visa2026-application-profile
+
+### 2026-12-17 — Cancellation İşlendi stayed grey after PROCESS_ISSUED
+
+- **Symptom**: Cancel visa/WP cases (e.g. `12/-2443`) showed header **İşlendi** and terminal "reached final status", but the Progress timeline left the last **İşlendi** node grey/empty and chrome still read Migrasiýa gullugyna tabşyryldy.
+- **Cause**: Issued-completion state used `submissionRecorded` from the *current* slot code. After `PROCESS_ISSUED` that flag is false, so the node became `pending` even with a saved Issued row.
+- **Fix**: In `ApplicationWorkspaceProgressTimeline`, mark Issued completion `done` when a `PROCESS_ISSUED` history row exists; detect hand-in from submission history / `latestOnMigration` when deciding pending vs current.
+- **Officer**: Rebuild + hard-refresh. Open a finished cancel case Progress tab — İşlendi should show as completed (green), not grey.
+- **Prevent**: Do not key Issued-completion pending/done only on whether the current slot code is `SUBMITTED_MIGRATION`.
+- **Verify**: `Build_Cancellation_ProcessIssued_MarksIssuedCompletionDone` + existing cancel completion fact; isolated Module.Tests build (session issdone17a).
