@@ -97,6 +97,24 @@ public sealed class ApplicationListViewPreloadController : ViewController<ListVi
     internal VisaIssueWindowCalculator.Badge? VisaWindowFor(Guid id) =>
         id != Guid.Empty && visaWindowById.TryGetValue(id, out var badge) ? badge : null;
 
+    /// <summary>
+    /// Re-query LatestProgress and re-warm NotMapped row color for one instance after a
+    /// Case Workspace progress commit in another ObjectSpace.
+    /// </summary>
+    internal void RefreshDisplayFor(Guid id)
+    {
+        if (id == Guid.Empty || View is not { IsDisposed: false })
+            return;
+
+        preloadedIds.Remove(id);
+        progressById.Remove(id);
+        resultById.Remove(id);
+        peopleById.Remove(id);
+        visaWindowById.Remove(id);
+        PreloadByIds(new[] { id });
+        RepaintLoadedRows();
+    }
+
     internal void EnsureScrollAheadIfNeeded(IGrid grid, int visibleIndex)
     {
         if (visibleIndex < 0)

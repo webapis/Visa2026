@@ -36,6 +36,15 @@ Keep **`SKILL.md`** stable; **promote** repeated lessons into **`SKILL.md`** or 
 
 ## Entries
 
+### 2026-12-17 — [+] List row tint needed Invalidate + DxGrid.Reload + singleton notifier
+
+- **Outcome**: positive
+- **Context**: Case Workspace progress → Application Profile Instance ListView row CSS still required manual Refresh after first ProgressChanged notify.
+- **What we tried**: Scoped `IApplicationProfileInstanceDeletedNotifier` + `ObjectSpace.Refresh()` only.
+- **What worked / failed**: Scoped left workspace notify and ListView subscribe on different instances. `ObjectSpace.Refresh` keeps the same BO instances so NotMapped `ListRowCssClass` stayed stale; DxGrid did not re-run `CustomizeElement` without `grid.Reload()`. Fixed with singleton notifier, `InvalidateListViewDisplayCache` + preload re-warm, `DxGrid.Reload`, and pending drain on list remount (TabbedMDI OnDemand).
+- **Reuse next time**: Cross-tab list paint after workspace writes = singleton event bus + invalidate NotMapped cache + `grid.Reload()`; keep pending ids for OnDemand remount.
+- **Promote**: pending
+
 ### 2026-12-16 — [+] ListView row color updates after Case Workspace progress
 
 - **Outcome**: positive

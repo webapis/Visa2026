@@ -132,25 +132,15 @@ public sealed class ApplicationProfileInstanceProgressColorTabsController : View
         RebuildCountCacheAndApply(reloadToolbar: true);
     }
 
-    private void OnProgressChanged(Guid instanceId)
-    {
-        if (View is not { IsDisposed: false } || ObjectSpace == null || ObjectSpace.IsDisposed)
-            return;
+    private void OnProgressChanged(Guid instanceId) => NotifyProgressDisplayChanged();
 
-        var local = ObjectSpace.GetObjectByKey<ApplicationProfileInstance>(instanceId);
-        if (local != null)
-        {
-            try
-            {
-                ObjectSpace.ReloadObject(local);
-                local.InvalidateListViewDisplayCache();
-                local.WarmListViewDisplayCache();
-            }
-            catch
-            {
-                // List ObjectSpace refresh still rebuilds counts via CollectionReloaded.
-            }
-        }
+    /// <summary>
+    /// Called after progress display cache is re-warmed so color-tab counts match the new tint.
+    /// </summary>
+    public void NotifyProgressDisplayChanged()
+    {
+        if (View is not { IsDisposed: false })
+            return;
 
         RebuildCountCacheAndApply(reloadToolbar: true);
     }

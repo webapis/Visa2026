@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
 
 #nullable enable
 
@@ -21,10 +24,24 @@ public interface IApplicationProfileInstanceDeletedNotifier
     void NotifySpecialFollowUpChanged(Guid instanceId, bool enabled);
 
     void NotifyProgressChanged(Guid instanceId);
+
+    /// <summary>
+    /// Instance ids whose progress changed while a ListView may not have redrawn yet.
+    /// ListViews drain this when they refresh display or regain focus.
+    /// </summary>
+    IReadOnlyList<Guid> DrainPendingProgressChanges();
+
+    void ClearPendingProgress(Guid instanceId);
 }
 
+/// <summary>
+/// App-wide singleton so Case Workspace and instance ListViews share one event bus.
+/// Scoped registration left ProgressChanged subscribers on a different instance than NotifyProgressChanged.
+/// </summary>
 public sealed class ApplicationProfileInstanceDeletedNotifier : IApplicationProfileInstanceDeletedNotifier
 {
+    private readonly ConcurrentDictionary<Guid, byte> _pendingProgress = new();
+
     public event Action<Guid>? Deleted;
 
     public event Action<Guid, bool>? SpecialFollowUpChanged;
@@ -36,5 +53,25 @@ public sealed class ApplicationProfileInstanceDeletedNotifier : IApplicationProf
     public void NotifySpecialFollowUpChanged(Guid instanceId, bool enabled) =>
         SpecialFollowUpChanged?.Invoke(instanceId, enabled);
 
-    public void NotifyProgressChanged(Guid instanceId) => ProgressChanged?.Invoke(instanceId);
+    public void NotifyProgressChanged(Guid instanceId)
+    {
+        if (instanceId != Guid.Empty)
+            _pendingProgress[instanceId] = 0;
+
+        ProgressChanged?.Invoke(instanceId);
+    }
+
+    public IReadOnlyList<Guid> DrainPendingProgressChanges()
+    {
+        var ids = _pendingProgress.Keys.ToList();
+        foreach (var id in ids)
+            _pendingProgress.TryRemove(id, out _);
+        return ids;
+    }
+
+    public void ClearPendingProgress(Guid instanceId)
+    {
+        if (instanceId != Guid.Empty)
+            _pendingProgress.TryRemove(instanceId, out _);
+    }
 }

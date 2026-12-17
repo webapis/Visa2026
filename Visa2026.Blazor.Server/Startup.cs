@@ -299,7 +299,9 @@ namespace Visa2026.Blazor.Server
             services.AddScoped<IApplicationProfileOverviewQueryService, ApplicationProfileOverviewQueryService>();
             services.AddScoped<IApplicationProfileCatalogQueryService, ApplicationProfileCatalogQueryService>();
             services.AddScoped<IApplicationProfileCatalogReload, ApplicationProfileCatalogReload>();
-            services.AddScoped<IApplicationProfileInstanceDeletedNotifier, ApplicationProfileInstanceDeletedNotifier>();
+            // Singleton: Case Workspace and instance ListViews must share one event bus.
+            // Scoped left ProgressChanged subscribers on a different instance than NotifyProgressChanged.
+            services.AddSingleton<IApplicationProfileInstanceDeletedNotifier, ApplicationProfileInstanceDeletedNotifier>();
             services.AddScoped<ApplicationProfileInstanceRecycleBinSession>();
             services.AddScoped<IOfficerShellPendingOpen, OfficerShellPendingOpen>();
             services.AddScoped<IOfficerShellStagedQueryService, OfficerShellStagedQueryService>();

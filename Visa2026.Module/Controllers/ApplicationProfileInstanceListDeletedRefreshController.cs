@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using DevExpress.ExpressApp;
 using Microsoft.Extensions.DependencyInjection;
 using Visa2026.Module.BusinessObjects;
@@ -52,7 +53,7 @@ public sealed class ApplicationProfileInstanceListDeletedRefreshController : Vie
 
     private void OnSpecialFollowUpChanged(Guid instanceId, bool enabled) => RefreshList();
 
-    private void OnProgressChanged(Guid instanceId) => RefreshList();
+    private void OnProgressChanged(Guid instanceId) => RefreshProgressRow(instanceId);
 
     private void RefreshList()
     {
@@ -60,5 +61,37 @@ public sealed class ApplicationProfileInstanceListDeletedRefreshController : Vie
             return;
 
         View.ObjectSpace.Refresh();
+    }
+
+    /// <summary>
+    /// ObjectSpace.Refresh keeps the same BO instances; NotMapped ListRowCssClass stays stale
+    /// unless we invalidate and re-warm after the denormalized latest-progress fields reload.
+    /// </summary>
+    private void RefreshProgressRow(Guid instanceId)
+    {
+        if (View?.ObjectSpace == null || View.ObjectSpace.IsDisposed || instanceId == Guid.Empty)
+            return;
+
+        try
+        {
+            var local = View.ObjectSpace.GetObjectByKey<ApplicationProfileInstance>(instanceId);
+            if (local != null)
+            {
+                View.ObjectSpace.ReloadObject(local);
+                local.InvalidateListViewDisplayCache();
+                local.WarmListViewDisplayCache();
+            }
+            else
+            {
+                View.ObjectSpace.Refresh();
+                foreach (var row in View.CollectionSource.List.OfType<ApplicationProfileInstance>())
+                    row.InvalidateListViewDisplayCache();
+            }
+        }
+        catch
+        {
+            if (!View.ObjectSpace.IsDisposed)
+                View.ObjectSpace.Refresh();
+        }
     }
 }

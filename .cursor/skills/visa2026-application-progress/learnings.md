@@ -6,6 +6,15 @@ Read **before** progress/approval work; **append** after verified fixes. Promoti
 
 ## Entries
 
+### 2026-12-17 — List color still needed Refresh after first ProgressChanged fix
+
+- **Symptom**: After advance/revert in Case Workspace, Applications via ministry row stayed on the previous tint until Refresh.
+- **Cause**: (1) Scoped list notifier — workspace `NotifyProgressChanged` and ListView subscribe were different instances. (2) `ObjectSpace.Refresh` / `ReloadObject` without invalidating NotMapped `ListRowCssClass`. (3) DxGrid `CustomizeElement` not re-run without `grid.Reload()`; TabbedMDI OnDemand can unmount the grid during the event.
+- **Fix**: Singleton notifier + pending drain on list remount; Blazor `ApplicationProfileInstanceListProgressDisplayRefreshController` reloads, preloads, `grid.Reload()`; Module path invalidates display cache.
+- **Officer**: Stop F5, rebuild, hard-refresh. Keep the list open, change progress on a case, switch back — row color and color-tab counts should match without Refresh.
+- **Prevent**: Do not rely on `ObjectSpace.Refresh` alone for Blazor progress row CSS; do not register the cross-view list notifier as scoped.
+- **Verify**: Isolated build 0 errors (session proglive8d2e). Not clicked in the running app.
+
 ### 2026-12-16 — List row color after progress without Refresh
 
 - **Symptom**: Advancing or reverting progress in Case Workspace left the Applications via ministry ListView row on the previous progress tint until the officer clicked Refresh.
