@@ -213,9 +213,11 @@ public static class ReportDashboardPostgresViewsHealSql
                         && ViewDefinitionContains(connection, viewName, "Relationships\" rel")
                         && ViewDefinitionContains(connection, viewName, "CONCAT_WS(' · '")))
                 && (viewName != "vw_rd_visa_on_extension"
-                    || ViewDefinitionContains(connection, viewName, "WorkPermitItems"))
+                    || (ViewDefinitionContains(connection, viewName, "WorkPermitItems")
+                        && ViewDefinitionContains(connection, viewName, "TargetApplicationProfileInstanceId")))
                 && (viewName != "vw_rd_visa_on_extension_by_period_category_type"
-                    || ViewDefinitionContains(connection, viewName, "WorkPermitItems")))
+                    || (ViewDefinitionContains(connection, viewName, "WorkPermitItems")
+                        && ViewDefinitionContains(connection, viewName, "TargetApplicationProfileInstanceId"))))
                 continue;
 
             ExecuteEmbeddedSql(connection, resourceLeaf);
@@ -491,8 +493,9 @@ public static class ReportDashboardPostgresViewsHealSql
         if (!ViewHasApplicationProfileInstanceOid(connection, "vw_rd_visa_on_extension"))
             return true;
 
-        // uzatımlar / on-extension: drop people who already have a result WP on the case.
-        if (!ViewDefinitionContains(connection, "vw_rd_visa_on_extension", "WorkPermitItems"))
+        // uzatımlar / on-extension: result WP on case + Seretmezlik exclusions.
+        if (!ViewDefinitionContains(connection, "vw_rd_visa_on_extension", "WorkPermitItems")
+            || !ViewDefinitionContains(connection, "vw_rd_visa_on_extension", "TargetApplicationProfileInstanceId"))
             return true;
 
         using var command = connection.CreateCommand();

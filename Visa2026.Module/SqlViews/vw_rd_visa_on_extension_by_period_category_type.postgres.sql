@@ -1,4 +1,5 @@
 -- Visa On Extension (V): unfinished; StatusLabel = Period · Category · Type · State.
+-- Same WP + Seretmezlik exclusions as vw_rd_visa_on_extension.
 DROP VIEW IF EXISTS vw_rd_visa_on_extension_by_period_category_type;
 CREATE VIEW vw_rd_visa_on_extension_by_period_category_type AS
 SELECT
@@ -53,4 +54,21 @@ WHERE (
            AND COALESCE(wpi."GCRecord", 0) = 0
            AND wpi."PersonID" = b."PersonOid"
         WHERE wp."ApplicationProfileInstanceID" = b."ApplicationProfileInstanceOid"
-          AND COALESCE(wp."GCRecord", 0) = 0);
+          AND COALESCE(wp."GCRecord", 0) = 0)
+  AND NOT EXISTS (
+        SELECT 1
+        FROM "ApplicationProfileInstances" seret
+        INNER JOIN "ApplicationProfileInstancePeople" roster
+            ON roster."ApplicationProfileInstanceId" = seret."ID"
+           AND roster."PersonId" = b."PersonOid"
+        WHERE seret."TargetApplicationProfileInstanceId" = b."ApplicationProfileInstanceOid"
+          AND COALESCE(seret."GCRecord", 0) = 0)
+  AND NOT EXISTS (
+        SELECT 1
+        FROM "ApplicationProfileInstanceExclusions" excl
+        INNER JOIN "ApplicationProfileInstanceExclusionPeople" ep
+            ON ep."ExclusionId" = excl."ID"
+           AND COALESCE(ep."GCRecord", 0) = 0
+           AND ep."PersonId" = b."PersonOid"
+        WHERE excl."ApplicationProfileInstanceId" = b."ApplicationProfileInstanceOid"
+          AND COALESCE(excl."GCRecord", 0) = 0);

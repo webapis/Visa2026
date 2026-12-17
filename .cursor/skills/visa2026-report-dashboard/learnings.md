@@ -1,3 +1,14 @@
+## 2026-12-17 — uzatımlar drop Seretmezlik-excluded people
+
+**Ask:** Hakan Yılmaz excluded from visa+WP extension by Seretmezlik (11/-46 → 09/-1608); Seretmezlik-excluded people must leave uzatımlar (same as Result / WP+visa chips).
+
+**Now:** `vw_rd_visa_on_extension` (and (V) twin) also exclude when the person is on a Seretmezlik instance targeting the case, or on a legacy `ApplicationProfileInstanceExclusion` letter for the case. Heal looks for `TargetApplicationProfileInstanceId` in the on-extension body. Prod: Hakan off; Employees uzatımlar 44 → 37.
+
+**Prevent:** Do not keep Seretmezlik-badged roster people on uzatımlar while Result chips ignore them.
+
+**Files:** `vw_rd_visa_on_extension.postgres.sql`, `vw_rd_visa_on_extension_by_period_category_type.postgres.sql`, `ReportDashboardPostgresViewsHealSql.cs`, `docs/REPORT_DASHBOARD.md`
+
+
 ## 2026-12-17 — uzatımlar drop when result WP on case
 
 **Ask:** Mehmet Aksoy (10/-1992) has issued visa and work permit; should not stay on uzatımlar. Leave when the person has a work permit on this case (not only PROCESS_ISSUED).
