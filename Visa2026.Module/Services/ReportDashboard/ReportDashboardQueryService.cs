@@ -4409,7 +4409,8 @@ public sealed class ReportDashboardQueryService : IReportDashboardQueryService
 
     /// <summary>
     /// kota oranımız: one summary row. Lokal and ORAN come from WorkPermitQuotaSettings.
-    /// Yabancı and İşlemde come from vw_rd_work_permit_kota_oranimiz (Employees only).
+    /// Yabancı and İşlemde come from vw_rd_work_permit_kota_oranimiz (Employees only;
+    /// İşlemde = işlemde olanlar uzun dönem count).
     /// </summary>
     private static ReportDashboardPanelData LoadWorkPermitKotaOranimizFromView(
         IObjectSpace objectSpace,

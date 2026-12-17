@@ -26,12 +26,13 @@ public sealed class ReportDashboardPostgresViewsUpdater : ModuleUpdater
         CreateViewRdWorkPermitActive();
         CreateViewRdWorkPermitSanaw();
         CreateViewRdWorkPermitCalismaIzniListesi();
-        CreateViewRdWorkPermitKotaOranimiz();
         CreateViewRdWorkPermitAppProgress();
         CreateViewRdInvitationReady();
         CreateViewRdInvitationExpired();
         CreateViewRdInvitationCancelled();
+        // Before kota: InProcessCount = Employees on işlemde olanlar uzun dönem.
         CreateViewRdInvitationInProcess();
+        CreateViewRdWorkPermitKotaOranimiz();
         CreateViewRdApplicationViaMinistryInvitationOnProcess();
         CreateViewRdApplicationViaMinistryInvitationOnProcessByPeriodCategoryType();
         CreateViewRdApplicationViaMinistryInvitationCompletedBase();

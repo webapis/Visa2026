@@ -9,6 +9,7 @@ namespace Visa2026.Module.BusinessObjects;
 /// <summary>
 /// Report Dashboard: kota oranımız summary counts from vw_rd_work_permit_kota_oranimiz.
 /// Local headcount and ORAN come from <see cref="WorkPermitQuotaSettings"/>.
+/// <see cref="InProcessCount"/> matches Invitation işlemde olanlar uzun dönem (Employees).
 /// </summary>
 [DefaultClassOptions]
 [NavigationItem(false)]

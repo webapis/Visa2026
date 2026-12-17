@@ -1,3 +1,14 @@
+## 2026-12-17 — kota İŞLEMDE = işlemde olanlar uzun dönem
+
+**Ask:** Manual kota oranımız Excel İŞLEMDE OLANLAR = 3 is correct; subreport must match. Those 3 are the people on Invitation **işlemde olanlar uzun dönem** (Employees only, not FM).
+
+**Now:** `vw_rd_work_permit_kota_oranimiz`.`InProcessCount` counts distinct Employees on `vw_rd_invitation_in_process` with `IsShortVisaPeriod = false` (same population as the uzun dönem tab). Heal recreates kota when the body still lacks `vw_rd_invitation_in_process`. Invitation views heal before Work Permit views; ModuleUpdater creates invitation in-process before kota.
+
+**Prevent:** Do not count open ProduceWorkPermit roster people for kota İşlemde. Do not include FM uzun dönem rows.
+
+**Files:** `vw_rd_work_permit_kota_oranimiz.postgres.sql`, `ReportDashboardPostgresViewsHealSql.cs`, `ReportDashboardPostgresViewsUpdater.cs`, `docs/REPORT_DASHBOARD.md`
+
+
 ## 2026-12-14 — çalışma izni Exclude 0 uses work-permit days
 
 **Ask:** Exclude 0 on çalışma izni listesi was hiding people with a valid work permit but no current visa (Refik Yazıcı, Rıza Özkan, Semih Alemdar).

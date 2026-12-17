@@ -234,8 +234,9 @@ public static class ReportDashboardPostgresViewsHealSql
         }
 
         HealIncompletePersonsViewIfReady(connection);
-        HealWorkPermitViewsIfNeeded(connection);
+        // Invitation before Work Permit: kota oranımız InProcessCount reads vw_rd_invitation_in_process.
         HealInvitationViewsIfNeeded(connection);
+        HealWorkPermitViewsIfNeeded(connection);
         HealPersonSearchViewIfNeeded(connection);
         HealRosterCascadeViewsIfNeeded(connection);
     }
@@ -395,7 +396,9 @@ public static class ReportDashboardPostgresViewsHealSql
                         && ViewDefinitionContains(connection, viewName, "VisaCategoryLabel")))
                 && (viewName != "vw_rd_work_permit_calisma_izni_listesi"
                     || (ColumnExists(connection, viewName, "DepartmentLabel")
-                        || ColumnExists(connection, viewName, "departmentlabel"))))
+                        || ColumnExists(connection, viewName, "departmentlabel")))
+                && (viewName != "vw_rd_work_permit_kota_oranimiz"
+                    || ViewDefinitionContains(connection, viewName, "vw_rd_invitation_in_process")))
                 continue;
 
             ExecuteEmbeddedSql(connection, resourceLeaf);
