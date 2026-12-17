@@ -59,6 +59,18 @@ public sealed class EmployeeSearchModel : ComponentModelBase
         set => SetPropertyValue(value);
     }
 
+    public IReadOnlyList<EmployeeSearchChip> ResultChips
+    {
+        get => GetPropertyValue<IReadOnlyList<EmployeeSearchChip>>() ?? Array.Empty<EmployeeSearchChip>();
+        set => SetPropertyValue(value);
+    }
+
+    public int ResultGeneration
+    {
+        get => GetPropertyValue<int>();
+        set => SetPropertyValue(value);
+    }
+
     public EmployeeSearchOptions? Options
     {
         get => GetPropertyValue<EmployeeSearchOptions>();
@@ -71,15 +83,51 @@ public sealed class EmployeeSearchModel : ComponentModelBase
         set => SetPropertyValue(value);
     }
 
-    public EventCallback<EmployeeSearchCriteria> SearchRequested
+    public EventCallback<EmployeeSearchSubmission> SearchRequested
     {
-        get => GetPropertyValue<EventCallback<EmployeeSearchCriteria>>();
+        get => GetPropertyValue<EventCallback<EmployeeSearchSubmission>>();
         set => SetPropertyValue(value);
     }
 
     public EventCallback EditCriteriaRequested
     {
         get => GetPropertyValue<EventCallback>();
+        set => SetPropertyValue(value);
+    }
+
+    public EventCallback ConfigureColumnsRequested
+    {
+        get => GetPropertyValue<EventCallback>();
+        set => SetPropertyValue(value);
+    }
+
+    public EventCallback ColumnsChanged
+    {
+        get => GetPropertyValue<EventCallback>();
+        set => SetPropertyValue(value);
+    }
+
+    public EventCallback<Action> RegisterColumnReload
+    {
+        get => GetPropertyValue<EventCallback<Action>>();
+        set => SetPropertyValue(value);
+    }
+
+    public int ColumnsTabRequest
+    {
+        get => GetPropertyValue<int>();
+        set => SetPropertyValue(value);
+    }
+
+    public EventCallback<string> ChipRemoved
+    {
+        get => GetPropertyValue<EventCallback<string>>();
+        set => SetPropertyValue(value);
+    }
+
+    public EventCallback<Func<string, Task>> RegisterChipRemoval
+    {
+        get => GetPropertyValue<EventCallback<Func<string, Task>>>();
         set => SetPropertyValue(value);
     }
 

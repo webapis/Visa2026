@@ -4,6 +4,7 @@ using DevExpress.ExpressApp.Actions;
 using DevExpress.ExpressApp.SystemModule;
 using Visa2026.Module.BusinessObjects.EmployeeSearch;
 using Visa2026.Module.Localization;
+using Visa2026.Module.Services.EmployeeSearch;
 
 namespace Visa2026.Module.Controllers;
 
@@ -97,9 +98,10 @@ public sealed class EmployeeSearchNavigationController : WindowController
         if (!IsFindEmployeesItem(e.ActionArguments.SelectedChoiceActionItem))
             return;
 
-        if (Application.MainWindow?.View is DetailView open
-            && open.ObjectTypeInfo?.Type == typeof(EmployeeSearchHost))
+        var criteria = EmployeeSearchWindows.Find(Application, results: false);
+        if (criteria != null)
         {
+            EmployeeSearchWindows.Activate(Application, criteria);
             e.Handled = true;
             return;
         }
@@ -107,7 +109,10 @@ public sealed class EmployeeSearchNavigationController : WindowController
         var objectSpace = Application.CreateObjectSpace(typeof(EmployeeSearchHost));
         var host = objectSpace.CreateObject<EmployeeSearchHost>();
         e.ActionArguments.ShowViewParameters.CreatedView = Application.CreateDetailView(objectSpace, host);
-        e.ActionArguments.ShowViewParameters.TargetWindow = TargetWindow.Current;
+        e.ActionArguments.ShowViewParameters.TargetWindow =
+            EmployeeSearchWindows.IsResultsView(Application.MainWindow?.View)
+                ? TargetWindow.NewWindow
+                : TargetWindow.Current;
         e.Handled = true;
     }
 
@@ -145,7 +150,9 @@ public sealed class EmployeeSearchChromeController : ViewController
         if (View is not DetailView detailView || detailView.Id != EmployeeSearchViewIds.DetailView)
             return;
 
-        detailView.Caption = EmployeeSearchText.Get("Title");
+        detailView.Caption = detailView.CurrentObject is EmployeeSearchHost { IsResults: true }
+            ? EmployeeSearchText.Get("ResultsTitle")
+            : EmployeeSearchText.Get("Title");
         detailView.AllowDelete.SetItemValue(Reason, false);
         detailView.AllowNew.SetItemValue(Reason, false);
         detailView.AllowEdit.SetItemValue(Reason, false);

@@ -155,7 +155,9 @@
     [Parameter] public bool BrowseOnFocus { get; set; }
 
     private string EffectivePlaceholder =>
-        BrowseOnFocus ? "Click or type to search" : Placeholder;
+        BrowseOnFocus && string.Equals(Placeholder, "Start typing a location", StringComparison.Ordinal)
+            ? "Click or type to search"
+            : Placeholder;
 
     [Inject] private IJSRuntime Js { get; set; } = default!;
 
@@ -562,7 +564,9 @@
                     ? (_chips.Count > 0
                         ? VisaUiMessages.Format("LocationMultiSelect.Selected", _chips.Count)
                         : EmptyHint)
-                    : "Pick a saved location, or type to narrow the list.";
+                    : AllowCatalogEdit
+                        ? "Pick a saved location, or type to narrow the list."
+                        : EmptyHint;
                 return;
             }
 

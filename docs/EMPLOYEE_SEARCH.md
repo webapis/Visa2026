@@ -45,19 +45,19 @@ The form has thirteen groups. Person facts sit on Personal information. Family-m
 
 | Group | What it filters |
 |-------|-----------------|
-| 1. Personal information | Name in any order; personal number; email; gender and marital status; active, archived, or both; birth dates, birth years, and age today or as of 31 December of a year; citizenship, country and place of birth, citizenship different from birth country, a passport issued by another country, foreign home country and address |
-| 2. Family members | Family present, relationship, and count; a family member's visa in a year; the visa-family text, including empty or Ýok |
-| 3. Files and copies | Photo on file; incomplete file; a specific missing area (personal data, passport, CV, photo, education, medical, address, family documents, or other) |
-| 4. Position and department | Department, visa-report position, and actual position on one history row. **Current** is an open row, **Any time** is every row, **Left** is a closed row, optionally in a year. Also position-year overlap, hire dates, years with the company, a department or position change in a year, more than one position, and previous workplaces |
-| 5. Project and company | Contracts, a year in which the person also has position history, whether a linked contract is active, contract description, more than one contract, and subcontractor |
-| 6. Pay | Salary amount on a period, a salary period overlapping a year, and a salary change |
-| 7. Education | Level, specialty, country, institution, and graduation year on one education row. Also any education, educated outside citizenship, specialty different from the open position, and a diploma copy |
-| 8. Visas | Overlap of a year, a date range, or a single day; valid today; expiring within N days; expired, optionally in a year; never had a visa; first and last visa year; a span covered with a gap of at most N days; a gap longer than N days; visa number, type, category, and issued place; extended; extension still required; registration state; border-zone text on the visa; days of stay in a year |
-| 9. Passport | Number, current only, type, issued country, issued and expiry ranges, expired, expiring within N days, cancelled, and more than one passport |
-| 10. Invitation | Ever, unused, or already used; number; issued year; visa category and period; valid on a date; expired with no visa; cancelled by a completed cancellation application |
-| 11. Work permit | Ever or current; number; AS number; overlap of a year; work-permitted places; the position on the permit line; an extension-tracking row |
-| 12. Where they lived | Residence type, region, city, lodging, hotel, hospital, or other site on one address, address text, and an address expiration that falls inside a visa |
-| 13. Border zone, rejection, medical | A border-zone permit ever or current, in a year, by number or place; a rejection ever or in a year; medical on file, document number, issued year, valid on a date, and a medical expiration that falls inside a visa |
+| 1. Personal information | Name in any order; gender and marital status; active, archived, or both; birth dates, birth years, and age today or as of 31 December of a year; citizenship, country and place of birth, citizenship different from birth country, a passport issued by another country, foreign home country and address |
+| 2. Education | Level, specialty, country, institution, and graduation year on one education row. Also any education, educated outside citizenship, specialty different from the open position, and a diploma copy |
+| 3. Position and department | Department, visa-report position, and actual position on one history row. **Current** is an open row, **Any time** is every row, **Left** is a closed row, optionally in a year. Also position-year overlap, hire dates, years with the company, a department or position change in a year, more than one position, and previous workplaces |
+| 4. Project and company | Contracts, a year in which the person also has position history, whether a linked contract is active, contract description, more than one contract, and subcontractor |
+| 5. Family members | Family present, relationship, and count; a family member's visa in a year; the visa-family text, including empty or Ýok |
+| 6. Visas | A Visa group for the record itself: number, start and end dates, type, category, issued place, extended, extension still required, registration state, and border-zone text. Outside that group: overlap of a year or a single day, valid today, expiring within N days, expired optionally in a year, never had a visa, first and last visa year, a span covered with a gap of at most N days, a longer gap, and days of stay in a year |
+| 7. Passport | Personal number; passport number, current only, type, issued country, issued and expiry ranges, expired, expiring within N days, cancelled, and more than one passport |
+| 8. Invitation | Ever, unused, or already used; number; issued year; visa category and period; valid on a date; expired with no visa; cancelled by a completed cancellation application |
+| 9. Work permit | Ever or current; number; AS number; overlap of a year; work-permitted places; the position on the permit line; an extension-tracking row |
+| 10. Where they lived | Residence type, region, city, lodging, hotel, hospital, or other site on one address, address text, and an address expiration that falls inside a visa |
+| 11. Border zone, rejection, medical | A border-zone permit ever or current, in a year, by number or place; a rejection ever or in a year; medical on file, document number, issued year, valid on a date, and a medical expiration that falls inside a visa |
+| 12. Files and copies | Photo on file; incomplete file; a specific missing area (personal data, passport, CV, photo, education, medical, address, family documents, or other) |
+| 13. Pay | Salary amount on a period, a salary period overlapping a year, and a salary change |
 
 Two catalog rows have no stored history, so they are not filters: an address has an expiration and no registration start, and subcontractor is one field on the person, not a change log.
 
@@ -69,9 +69,9 @@ Salary amounts are stored as text. A row counts when the text parses as a number
 
 Left navigation item **Find employees** (`FindEmployees`), index 2, icon `Action_Search`, immediately after Employees and Family Members.
 
-The page is a full DetailView. Save, New, and Delete stay hidden.
+The page is a full DetailView. Save, New, and Delete stay hidden. Search opens the result list in its own top tab, next to Find employees. A later search updates that same results tab. Edit criteria switches back to the Find employees tab and keeps the criteria.
 
-**Search** and **Clear** stay in the header. **Favorites** is the first tab. Thirteen more tabs sit under the title, and only the selected group's fields are open. A star on a criterion adds it to Favorites for every officer. A from/to pair, and a field that only applies with its neighbor, share one star. The criterion stays on its own tab as well. Drag a favorite row to change the order. The order is stored in `EmployeeSearchFavoriteSettings` and loaded when the form opens. Values already chosen appear in a strip above the tabs; choosing one opens that group's fields. Search still applies every group together.
+**Search** and **Clear** stay in the header. **Favorites** is the first tab. Thirteen more tabs sit under the title, and only the selected group's fields are open. A star on a criterion adds it to Favorites for every officer. On Favorites, criteria from each tab stay in that tab’s group. A from/to pair, and a field that only applies with its neighbor, share one star. The criterion stays on its own tab as well. Drag a favorite row to change its order inside that group. The order is stored in `EmployeeSearchFavoriteSettings` and loaded when the form opens. Values already chosen stay in a fixed-height strip above the tabs. Each chip names the field and the value. Choosing a chip opens that tab and highlights the field. Remove all empties the form and does not search. The strip keeps the same height when nothing is selected. Search still applies every group together.
 
 Labels, tabs, buttons, and result headings follow the officer UI language (English, Turkish, Turkmen, Russian) through `EmployeeSearch.*` in the UI string catalog. Lookup names use `LocalizedDisplayName`. Missing-area and residence-type chips keep a stable English key so the filter still matches after the caption is translated.
 
@@ -81,11 +81,11 @@ Lookup fields use `LocationMultiSelectField` with catalog add and rename **hidde
 
 | Action | Behavior |
 |--------|----------|
-| Search | Runs the query. Result chips show one chip per field. Lookup chips read `Turkey or United States` |
+| Search | Runs the query and shows the rows in the Search results top tab. A later search updates that same tab. Result chips show one chip per field. Lookup chips read `Turkey or United States` |
 | Clear | Empties the form and does not search |
-| Remove a result chip | Clears that field and searches again |
-| Edit criteria | Returns to the form with the values kept |
-| Columns | Shared list for every officer. Drag sets the order. An unchecked column stays in the list and is left out of the table and Excel. The choice is stored on `EmployeeSearchColumnSettings` |
+| Remove a result chip | Clears that field on the Find employees tab and searches again |
+| Edit criteria | Switches back to the open Find employees tab and keeps the criteria |
+| Columns | The Columns tab on Find employees. Shared by every officer. Columns sit in the search tabs that have result columns. Drag a group to place that tab among the others. Drag a property to reorder it inside its group. Hiding a group hides every column in it. An unchecked property stays in the list and is left out of the table and Excel. The Columns button on Search results opens this tab. The choice is stored on `EmployeeSearchColumnSettings` |
 | Open in Excel | Downloads the rows on screen, using the same columns and order as the table, as `.xlsx`. When the list is truncated, the sheet repeats that note |
 | Click a row | Opens the **why matched** panel for that employee |
 | Open dossier | Existing person dossier (`PersonDossierOpenHelper`), same window |

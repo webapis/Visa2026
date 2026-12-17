@@ -35,10 +35,6 @@ public static partial class EmployeeSearchService
         if (personal.Length > 0)
             query = query.Where(person => person.PersonalNumber != null && person.PersonalNumber.ToLower().Contains(personal));
 
-        var email = Lower(criteria.Email);
-        if (email.Length > 0)
-            query = query.Where(person => person.Email != null && person.Email.ToLower().Contains(email));
-
         if (criteria.HasPhoto == true)
             query = query.Where(person => person.Photo != null && person.Photo.Length > 0);
         else if (criteria.HasPhoto == false)

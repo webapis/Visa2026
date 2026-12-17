@@ -14,7 +14,7 @@ public static class EmployeeSearchFavorites
 {
     private static readonly HashSet<string> Known = new(StringComparer.Ordinal)
     {
-        "first", "last", "middle", "full", "personal", "email", "gender", "marital", "archive",
+        "first", "last", "middle", "full", "personal", "gender", "marital", "archive",
         "birth", "birthYear", "age", "ageAsOf", "birthCountry", "birthPlace",
         "nationality", "differs", "otherPassport", "foreignCountry", "foreignAddress",
         "family", "relationship", "familyCount", "familyVisa", "familyText", "familyEmpty",

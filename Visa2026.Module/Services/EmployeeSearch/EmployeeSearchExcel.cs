@@ -24,7 +24,7 @@ public static class EmployeeSearchExcel
         var sheet = workbook.Worksheets.Add(SheetName());
         var visible = (columns ?? Array.Empty<EmployeeSearchColumnState>()).Where(column => column.Included).ToList();
         if (visible.Count == 0)
-            visible = EmployeeSearchColumns.Defaults().Where(column => column.Included).ToList();
+            visible = EmployeeSearchColumns.Visible(EmployeeSearchColumns.DefaultLayout().Groups).ToList();
         var headers = visible.Select(column => column.Caption).ToArray();
 
         var noteCount = 0;

@@ -583,7 +583,6 @@ public static partial class EmployeeSearchService
         criteria.MiddleName ??= string.Empty;
         criteria.FullName ??= string.Empty;
         criteria.PersonalNumber ??= string.Empty;
-        criteria.Email ??= string.Empty;
         criteria.FamilyText ??= string.Empty;
         criteria.BirthPlace ??= string.Empty;
         criteria.ForeignAddress ??= string.Empty;

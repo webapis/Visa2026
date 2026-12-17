@@ -70,7 +70,6 @@ public sealed class EmployeeSearchCriteria
     public string MiddleName { get; set; } = string.Empty;
     public string FullName { get; set; } = string.Empty;
     public string PersonalNumber { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
     public bool? HasPhoto { get; set; }
     public bool? Incomplete { get; set; }
     public List<string> IncompleteGaps { get; set; } = new();
@@ -241,4 +240,16 @@ public sealed class EmployeeSearchResult
     public int Total { get; set; }
     public bool Truncated { get; set; }
     public IReadOnlyList<EmployeeSearchRow> Rows { get; set; } = Array.Empty<EmployeeSearchRow>();
+}
+
+public sealed class EmployeeSearchChip
+{
+    public string Key { get; set; } = string.Empty;
+    public string Label { get; set; } = string.Empty;
+}
+
+public sealed class EmployeeSearchSubmission
+{
+    public EmployeeSearchCriteria Criteria { get; set; } = new();
+    public IReadOnlyList<EmployeeSearchChip> Chips { get; set; } = Array.Empty<EmployeeSearchChip>();
 }

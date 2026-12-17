@@ -1,6 +1,6 @@
 @using Visa2026.Module.Localization
 
-<div class="esearch__unit @Host.FavoriteClass(Key)" style="@Host.FavoriteStyle(Key)"
+<div id="esearch-field-@Key" class="esearch__unit @Host.FavoriteClass(Key) @(Host.IsHighlighted(Key) ? "is-highlight" : null)" style="@Host.FavoriteStyle(Key)"
      @ondragenter="() => Host.FavoriteEnter(Key)"
      @ondragover:preventDefault
      @ondrop="() => Host.FavoriteDrop(Key)"

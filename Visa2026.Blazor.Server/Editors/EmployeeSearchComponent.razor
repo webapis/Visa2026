@@ -5,6 +5,7 @@
 @using Visa2026.Module.Localization
 @using DevExpress.ExpressApp
 @using Visa2026.Module.BusinessObjects
+@using Microsoft.JSInterop
 @using Visa2026.Module.Services.EmployeeSearch
 
 <div class="esearch @(_openGroup == 0 ? "is-favorites" : null)">
@@ -34,24 +35,62 @@
             @{
                 var setCriteria = SetCriteria();
             }
-            <div class="esearch__picker @(setCriteria.Count > 0 ? "has-set" : null)">
-                @if (setCriteria.Count > 0)
-                {
-                    <div class="esearch__set">
-                        @foreach (var item in setCriteria)
+            <div class="esearch__picker">
+                <section class="esearch__set" role="region" aria-labelledby="esearch-set-label">
+                    <div class="esearch__set-head">
+                        <h2 id="esearch-set-label" class="esearch__set-label">
+                            @L("ActiveFilters")
+                            <span class="esearch__set-count">@setCriteria.Count</span>
+                        </h2>
+                        <button type="button"
+                                class="esearch__set-clear @(setCriteria.Count == 0 ? "is-idle" : null)"
+                                tabindex="@(setCriteria.Count == 0 ? -1 : 0)"
+                                aria-hidden="@(setCriteria.Count == 0 ? "true" : "false")"
+                                @onclick="Clear">@L("RemoveAll")</button>
+                    </div>
+                    <div class="esearch__set-row" aria-live="polite">
+                        @if (setCriteria.Count == 0)
                         {
-                            <button type="button" class="esearch__set-chip" title="@item.Label" @onclick="() => _openGroup = item.Group">
-                                <span class="esearch__set-group">@L(item.GroupLabel)</span>
-                                <span class="esearch__set-value">@item.Label</span>
-                            </button>
+                            <p class="esearch__set-empty">@L("NoFilters")</p>
+                            <span class="esearch__set-skel" aria-hidden="true"></span>
+                        }
+                        else
+                        {
+                            <div class="esearch__set-list" role="list">
+                                @for (var index = 0; index < setCriteria.Count; index++)
+                                {
+                                    var item = setCriteria[index];
+                                    <div class="esearch__set-chip" role="listitem" @key="item.Key + index">
+                                        <button type="button"
+                                                class="esearch__set-body"
+                                                title="@ChipTitle(item)"
+                                                @onclick="() => FocusCriterion(item)"
+                                                @onkeydown="e => OnChipKey(e, item)">
+                                            <span class="esearch__set-field">@item.Field</span>
+                                            @if (!string.IsNullOrWhiteSpace(item.Value))
+                                            {
+                                                <span class="esearch__set-value">@item.Value</span>
+                                            }
+                                        </button>
+                                        <button type="button"
+                                                class="esearch__set-x"
+                                                aria-label="@RemoveFilterLabel(item)"
+                                                title="@RemoveFilterLabel(item)"
+                                                @onclick="() => RemoveChip(item.Key)"
+                                                @onkeydown="e => OnChipKey(e, item)">
+                                            <span aria-hidden="true">×</span>
+                                        </button>
+                                    </div>
+                                }
+                            </div>
                         }
                     </div>
-                }
+                </section>
                 <div class="esearch__tabs" role="tablist" aria-label="@L("Aria.Criteria")">
                     @foreach (var tab in SearchTabs)
                     {
                         var open = _openGroup == tab.Id;
-                        <button type="button" class="esearch__tab @(open ? "is-open" : "")" role="tab" aria-selected="@open" @onclick="() => _openGroup = tab.Id">
+                        <button type="button" class="esearch__tab @(open ? "is-open" : "")" role="tab" aria-selected="@open" @onclick="() => OpenTab(tab.Id)">
                             <span class="esearch__tab-name">@L(tab.Label)</span>
                         </button>
                     }
@@ -60,6 +99,74 @@
 
             <CascadingValue Value="this">
             <div class="esearch__cards">
+                @if (_openGroup == ColumnTabId)
+                {
+                    <div class="esearch-cols-page">
+                        <h2 class="esearch-cols-title">@L("ColumnsTitle")</h2>
+                        <p class="esearch-cols-hint">@L("ColumnsHint")</p>
+                        @if (!string.IsNullOrWhiteSpace(_columnsError))
+                        {
+                            <p class="esearch__error" role="status">@_columnsError</p>
+                        }
+                        <div class="esearch-cols-list">
+                            @for (var groupIndex = 0; groupIndex < _columnGroups.Count; groupIndex++)
+                            {
+                                var group = _columnGroups[groupIndex];
+                                var groupAt = groupIndex;
+                                <section @key="group.Id"
+                                         class="esearch-cols-group @(!group.Included ? "is-off" : null) @(_columnDragKind == "group" && _columnDragFrom == groupAt ? "is-dragging" : null) @(_columnDragKind == "group" && _columnDragOver == groupAt ? "is-over" : null)"
+                                         @ondragenter="() => OnGroupDragEnter(groupAt)"
+                                         @ondragover="OnColumnDragOver"
+                                         @ondragover:preventDefault
+                                         @ondrop="() => OnGroupDrop(groupAt)"
+                                         @ondrop:preventDefault>
+                                    <div class="esearch-cols-group-head">
+                                        <span class="esearch-cols-order">@(groupAt + 1)</span>
+                                        <span class="esearch-cols-handle"
+                                              draggable="true"
+                                              aria-hidden="true"
+                                              @ondragstart="() => OnGroupDragStart(groupAt)"
+                                              @ondragstart:stopPropagation="true"
+                                              @ondragend="OnColumnDragEnd">::</span>
+                                        <h2>@L(group.CaptionKey)</h2>
+                                        <input type="checkbox"
+                                               aria-label="@L(group.CaptionKey)"
+                                               @bind="group.Included"
+                                               @bind:after="SaveColumns" />
+                                    </div>
+                                    <div class="esearch-cols-props">
+                                        @for (var columnIndex = 0; columnIndex < group.Columns.Count; columnIndex++)
+                                        {
+                                            var item = group.Columns[columnIndex];
+                                            var columnAt = columnIndex;
+                                            <div @key="item.Key"
+                                                 class="esearch-cols-row @(_columnDragKind == "column" && _columnDragGroup == group.Id && _columnDragFrom == columnAt ? "is-dragging" : null) @(_columnDragKind == "column" && _columnDragGroup == group.Id && _columnDragOver == columnAt ? "is-over" : null)"
+                                                 @ondragenter="() => OnColumnDragEnter(group.Id, columnAt)"
+                                                 @ondragenter:stopPropagation="true"
+                                                 @ondragover="OnColumnDragOver"
+                                                 @ondragover:preventDefault
+                                                 @ondragover:stopPropagation="true"
+                                                 @ondrop="() => OnColumnDrop(group, columnAt)"
+                                                 @ondrop:preventDefault
+                                                 @ondrop:stopPropagation="true">
+                                                <span class="esearch-cols-handle"
+                                                      draggable="true"
+                                                      aria-hidden="true"
+                                                      @ondragstart="() => OnColumnDragStart(group.Id, columnAt)"
+                                                      @ondragstart:stopPropagation="true"
+                                                      @ondragend="OnColumnDragEnd">::</span>
+                                                <label class="esearch-cols-check">
+                                                    <input type="checkbox" @bind="item.Included" @bind:after="SaveColumns" disabled="@(!group.Included)" />
+                                                    <span>@item.Caption</span>
+                                                </label>
+                                            </div>
+                                        }
+                                    </div>
+                                </section>
+                            }
+                        </div>
+                    </div>
+                }
                 @if (_openGroup == 0)
                 {
                     <p class="esearch__hint">@(_favorites.Count == 0 ? L("Favorite.Empty") : L("Favorite.Hint"))</p>
@@ -79,19 +186,23 @@
                             <EmployeeSearchUnit Key="full"><label>@L("FullName")<input @bind="_fullName" @bind:event="oninput" /></label></EmployeeSearchUnit>
                         </div>
                         <div>
-                    <EmployeeSearchUnit Key="personal"><label>@L("PersonalNumber")<input @bind="_personalNumber" /></label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="email"><label>@L("Email")<input @bind="_email" /></label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="gender"><label>@L("Gender")
-                        <EmployeeSearchMultiSelect Options="Genders" @bind-Value="_gender" FieldName="gender" ResetKey="@PickerKey("gender")" />
-                    </label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="marital"><label>@L("MaritalStatus")
-                        <EmployeeSearchMultiSelect Options="MaritalStatuses" @bind-Value="_marital" FieldName="marital status" ResetKey="@PickerKey("marital")" />
-                    </label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="archive"><div class="esearch__switch esearch__switch--3" role="group" aria-label="@L("Aria.Archive")">
-                        <button type="button" class="@SwitchClass(_archive == "active")" @onclick='() => _archive = "active"'>@L("Active")</button>
-                        <button type="button" class="@SwitchClass(_archive == "archived")" @onclick='() => _archive = "archived"'>@L("Archived")</button>
-                        <button type="button" class="@SwitchClass(_archive == "both")" @onclick='() => _archive = "both"'>@L("Both")</button>
-                    </div></EmployeeSearchUnit>
+                    <div class="esearch__box">
+                        <h3>@L("Section.Status")</h3>
+                        <EmployeeSearchUnit Key="gender"><label>@L("Gender")
+                            <EmployeeSearchMultiSelect Options="Genders" @bind-Value="_gender" FieldName="gender" ResetKey="@PickerKey("gender")" BrowseOnFocus="true" />
+                        </label></EmployeeSearchUnit>
+                        <EmployeeSearchUnit Key="marital"><label>@L("MaritalStatus")
+                            <EmployeeSearchMultiSelect Options="MaritalStatuses" @bind-Value="_marital" FieldName="marital status" ResetKey="@PickerKey("marital")" BrowseOnFocus="true" />
+                        </label></EmployeeSearchUnit>
+                    </div>
+                    <div class="esearch__box">
+                        <h3>@L("Section.EmployeeState")</h3>
+                        <EmployeeSearchUnit Key="archive"><div class="esearch__switch esearch__switch--3" role="group" aria-label="@L("Aria.Archive")">
+                            <button type="button" class="@SwitchClass(_archive == "active")" @onclick='() => _archive = "active"'>@L("Active")</button>
+                            <button type="button" class="@SwitchClass(_archive == "archived")" @onclick='() => _archive = "archived"'>@L("Archived")</button>
+                            <button type="button" class="@SwitchClass(_archive == "both")" @onclick='() => _archive = "both"'>@L("Both")</button>
+                        </div></EmployeeSearchUnit>
+                    </div>
                         </div>
                     </div>
                     <div class="esearch__split">
@@ -111,50 +222,47 @@
                             </div></EmployeeSearchUnit>
                             <EmployeeSearchUnit Key="ageAsOf"><label>@L("AgeAsOfYear")<input type="number" min="1900" max="2100" @bind="_ageAsOf" /></label></EmployeeSearchUnit>
                             <EmployeeSearchUnit Key="birthCountry"><label>@L("CountryOfBirth")
-                                <EmployeeSearchMultiSelect Options="Countries" @bind-Value="_birthCountry" FieldName="country of birth" ResetKey="@PickerKey("birthCountry")" />
+                                <EmployeeSearchMultiSelect Options="Countries" @bind-Value="_birthCountry" FieldName="country of birth" ResetKey="@PickerKey("birthCountry")" BrowseOnFocus="true" />
                             </label></EmployeeSearchUnit>
                             <EmployeeSearchUnit Key="birthPlace"><label>@L("PlaceOfBirth")<input @bind="_birthPlace" /></label></EmployeeSearchUnit>
                         </div>
-                        <div>
+                        <div class="esearch__box">
                             <h3>@L("Section.Home")</h3>
                             <EmployeeSearchUnit Key="nationality"><label>@L("Citizenship")
-                                <EmployeeSearchMultiSelect Options="Countries" @bind-Value="_nationality" FieldName="citizenship" ResetKey="@PickerKey("nationality")" />
+                                <EmployeeSearchMultiSelect Options="Countries" @bind-Value="_nationality" FieldName="citizenship" ResetKey="@PickerKey("nationality")" BrowseOnFocus="true" />
                             </label></EmployeeSearchUnit>
                             <EmployeeSearchUnit Key="differs"><label>@L("CitizenshipDiffers")<EmployeeSearchYesNo @bind-Value="_citizenshipDiffers" Label="@L("CitizenshipDiffers")" /></label></EmployeeSearchUnit>
                             <EmployeeSearchUnit Key="otherPassport"><label>@L("PassportOtherCountry")<EmployeeSearchYesNo @bind-Value="_otherPassport" Label="@L("PassportOtherCountry")" /></label></EmployeeSearchUnit>
                             <EmployeeSearchUnit Key="foreignCountry"><label>@L("ForeignCountry")
-                                <EmployeeSearchMultiSelect Options="Countries" @bind-Value="_foreignCountry" FieldName="foreign country" ResetKey="@PickerKey("foreignCountry")" />
+                                <EmployeeSearchMultiSelect Options="Countries" @bind-Value="_foreignCountry" FieldName="foreign country" ResetKey="@PickerKey("foreignCountry")" BrowseOnFocus="true" />
                             </label></EmployeeSearchUnit>
                             <EmployeeSearchUnit Key="foreignAddress"><label>@L("ForeignAddress")<input @bind="_foreignAddress" /></label></EmployeeSearchUnit>
                         </div>
                     </div>
                 </section>
 
-                <section class="esearch__card @(_openGroup == 2 ? "is-open" : null)">
-                    <h2>@L("Group.Age")</h2>
-                    <EmployeeSearchUnit Key="family"><label>@L("HasFamily")<EmployeeSearchYesNo @bind-Value="_family" Label="@L("HasFamily")" /></label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="relationship"><label>@L("FamilyRelationship")
-                        <EmployeeSearchMultiSelect Options="Relationships" @bind-Value="_relationship" FieldName="relationship" ResetKey="@PickerKey("relationship")" />
+                <section class="esearch__card @(_openGroup == 7 ? "is-open" : null)">
+                    <h2>@L("Group.Education")</h2>
+                    <EmployeeSearchUnit Key="specialty"><label>@L("Specialty")
+                        <EmployeeSearchMultiSelect Options="Specialties" @bind-Value="_specialty" FieldName="specialty" ResetKey="@PickerKey("specialty")" BrowseOnFocus="true" />
                     </label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="familyCount"><div class="esearch__pair">
-                        <label>@L("FamilyAtLeast")<input type="number" min="0" max="40" @bind="_familyFrom" /></label>
-                        <label>@L("FamilyAtMost")<input type="number" min="0" max="40" @bind="_familyTo" /></label>
-                    </div></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="familyVisa"><div>
-                        <label>@L("FamilyVisaYear")<EmployeeSearchYesNo @bind-Value="_familyVisa" Label="@L("FamilyVisaYear")" /></label>
-                        <label>@L("ThatYear")<input type="number" min="1990" max="2100" @bind="_familyVisaYear" /></label>
-                    </div></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="familyText"><label>@L("VisaFamilyText")<input @bind="_familyText" /></label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="familyEmpty"><label>@L("FamilyTextEmpty")<EmployeeSearchYesNo @bind-Value="_familyTextEmpty" Label="@L("FamilyTextEmpty")" /></label></EmployeeSearchUnit>
-                </section>
-
-                <section class="esearch__card @(_openGroup == 3 ? "is-open" : null)">
-                    <h2>@L("Group.Files")</h2>
-                    <EmployeeSearchUnit Key="photo"><label>@L("PhotoOnFile")<EmployeeSearchYesNo @bind-Value="_hasPhoto" Label="@L("PhotoOnFile")" /></label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="incomplete"><label>@L("IncompleteFile")<EmployeeSearchYesNo @bind-Value="_incomplete" Label="@L("IncompleteFile")" /></label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="gaps"><label>@L("MissingArea")
-                        <EmployeeSearchMultiSelect Options="GapOptions" @bind-Value="_gaps" FieldName="missing area" ResetKey="@PickerKey("gaps")" />
+                    <EmployeeSearchUnit Key="eduCountry"><label>@L("EducationCountry")
+                        <EmployeeSearchMultiSelect Options="Countries" @bind-Value="_educationCountry" FieldName="education country" ResetKey="@PickerKey("eduCountry")" BrowseOnFocus="true" />
                     </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="level"><label>@L("EducationLevel")
+                        <EmployeeSearchMultiSelect Options="EducationLevels" @bind-Value="_educationLevel" FieldName="education level" ResetKey="@PickerKey("level")" BrowseOnFocus="true" />
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="institution"><label>@L("Institution")
+                        <EmployeeSearchMultiSelect Options="Institutions" @bind-Value="_institution" FieldName="institution" ResetKey="@PickerKey("institution")" BrowseOnFocus="true" />
+                    </label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="grad"><div class="esearch__pair">
+                        <label>@L("GraduationFrom")<input type="number" min="1950" max="2100" @bind="_gradFrom" /></label>
+                        <label>@L("GraduationTo")<input type="number" min="1950" max="2100" @bind="_gradTo" /></label>
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="hasEducation"><label>@L("HasEducation")<EmployeeSearchYesNo @bind-Value="_hasEducation" Label="@L("HasEducation")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="outside"><label>@L("EducatedOutside")<EmployeeSearchYesNo @bind-Value="_educatedOutside" Label="@L("EducatedOutside")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="differsSpecialty"><label>@L("SpecialtyDiffers")<EmployeeSearchYesNo @bind-Value="_specialtyDiffers" Label="@L("SpecialtyDiffers")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="diploma"><label>@L("Diploma")<EmployeeSearchYesNo @bind-Value="_diploma" Label="@L("Diploma")" /></label></EmployeeSearchUnit>
                 </section>
 
                 <section class="esearch__card @(_openGroup == 4 ? "is-open" : null)">
@@ -214,55 +322,50 @@
                     </label></EmployeeSearchUnit>
                 </section>
 
-                <section class="esearch__card @(_openGroup == 6 ? "is-open" : null)">
-                    <h2>@L("Group.Pay")</h2>
-                    <EmployeeSearchUnit Key="salary"><div class="esearch__pair">
-                        <label>@L("SalaryFrom")<input type="number" step="0.01" @bind="_salaryFrom" /></label>
-                        <label>@L("SalaryTo")<input type="number" step="0.01" @bind="_salaryTo" /></label>
-                    </div></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="salaryYear"><div class="esearch__pair">
-                        <label>@L("SalaryYearFrom")<input type="number" min="1990" max="2100" @bind="_salaryYearFrom" /></label>
-                        <label>@L("SalaryYearTo")<input type="number" min="1990" max="2100" @bind="_salaryYearTo" /></label>
-                    </div></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="salaryChanged"><div>
-                        <label>@L("SalaryChanged")<EmployeeSearchYesNo @bind-Value="_salaryChanged" Label="@L("SalaryChanged")" /></label>
-                        <label>@L("ChangedInYear")<input type="number" min="1990" max="2100" @bind="_salaryChangedYear" /></label>
-                    </div></EmployeeSearchUnit>
-                </section>
-
-                <section class="esearch__card @(_openGroup == 7 ? "is-open" : null)">
-                    <h2>@L("Group.Education")</h2>
-                    <EmployeeSearchUnit Key="specialty"><label>@L("Specialty")
-                        <EmployeeSearchMultiSelect Options="Specialties" @bind-Value="_specialty" FieldName="specialty" ResetKey="@PickerKey("specialty")" />
+                <section class="esearch__card @(_openGroup == 2 ? "is-open" : null)">
+                    <h2>@L("Group.Age")</h2>
+                    <EmployeeSearchUnit Key="family"><label>@L("HasFamily")<EmployeeSearchYesNo @bind-Value="_family" Label="@L("HasFamily")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="relationship"><label>@L("FamilyRelationship")
+                        <EmployeeSearchMultiSelect Options="Relationships" @bind-Value="_relationship" FieldName="relationship" ResetKey="@PickerKey("relationship")" />
                     </label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="eduCountry"><label>@L("EducationCountry")
-                        <EmployeeSearchMultiSelect Options="Countries" @bind-Value="_educationCountry" FieldName="education country" ResetKey="@PickerKey("eduCountry")" />
-                    </label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="level"><label>@L("EducationLevel")
-                        <EmployeeSearchMultiSelect Options="EducationLevels" @bind-Value="_educationLevel" FieldName="education level" ResetKey="@PickerKey("level")" />
-                    </label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="institution"><label>@L("Institution")
-                        <EmployeeSearchMultiSelect Options="Institutions" @bind-Value="_institution" FieldName="institution" ResetKey="@PickerKey("institution")" />
-                    </label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="grad"><div class="esearch__pair">
-                        <label>@L("GraduationFrom")<input type="number" min="1950" max="2100" @bind="_gradFrom" /></label>
-                        <label>@L("GraduationTo")<input type="number" min="1950" max="2100" @bind="_gradTo" /></label>
+                    <EmployeeSearchUnit Key="familyCount"><div class="esearch__pair">
+                        <label>@L("FamilyAtLeast")<input type="number" min="0" max="40" @bind="_familyFrom" /></label>
+                        <label>@L("FamilyAtMost")<input type="number" min="0" max="40" @bind="_familyTo" /></label>
                     </div></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="hasEducation"><label>@L("HasEducation")<EmployeeSearchYesNo @bind-Value="_hasEducation" Label="@L("HasEducation")" /></label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="outside"><label>@L("EducatedOutside")<EmployeeSearchYesNo @bind-Value="_educatedOutside" Label="@L("EducatedOutside")" /></label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="differsSpecialty"><label>@L("SpecialtyDiffers")<EmployeeSearchYesNo @bind-Value="_specialtyDiffers" Label="@L("SpecialtyDiffers")" /></label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="diploma"><label>@L("Diploma")<EmployeeSearchYesNo @bind-Value="_diploma" Label="@L("Diploma")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="familyVisa"><div>
+                        <label>@L("FamilyVisaYear")<EmployeeSearchYesNo @bind-Value="_familyVisa" Label="@L("FamilyVisaYear")" /></label>
+                        <label>@L("ThatYear")<input type="number" min="1990" max="2100" @bind="_familyVisaYear" /></label>
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="familyText"><label>@L("VisaFamilyText")<input @bind="_familyText" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="familyEmpty"><label>@L("FamilyTextEmpty")<EmployeeSearchYesNo @bind-Value="_familyTextEmpty" Label="@L("FamilyTextEmpty")" /></label></EmployeeSearchUnit>
                 </section>
 
                 <section class="esearch__card @(_openGroup == 8 ? "is-open" : null)">
                     <h2>@L("Group.Visas")</h2>
+                    <div class="esearch__box esearch__box--grid">
+                        <h3>@L("Section.Visa")</h3>
+                        <EmployeeSearchUnit Key="visaNumber"><label>@L("VisaNumber")<input @bind="_visaNumber" /></label></EmployeeSearchUnit>
+                        <EmployeeSearchUnit Key="visaDates"><div class="esearch__pair">
+                            <label>@L("ValidFrom")<OfficerDateEdit @bind-Date="_visaFrom" CssClass="esearch__date" /></label>
+                            <label>@L("ValidTo")<OfficerDateEdit @bind-Date="_visaTo" CssClass="esearch__date" /></label>
+                        </div></EmployeeSearchUnit>
+                        <EmployeeSearchUnit Key="visaType"><label>@L("VisaType")
+                            <EmployeeSearchMultiSelect Options="VisaTypes" @bind-Value="_visaType" FieldName="visa type" ResetKey="@PickerKey("visaType")" BrowseOnFocus="true" />
+                        </label></EmployeeSearchUnit>
+                        <EmployeeSearchUnit Key="visaCategory"><label>@L("VisaCategory")
+                            <EmployeeSearchMultiSelect Options="VisaCategories" @bind-Value="_visaCategory" FieldName="visa category" ResetKey="@PickerKey("visaCategory")" BrowseOnFocus="true" />
+                        </label></EmployeeSearchUnit>
+                        <EmployeeSearchUnit Key="visaPlace"><label>@L("IssuedPlace")
+                            <EmployeeSearchMultiSelect Options="VisaPlaces" @bind-Value="_visaPlace" FieldName="issued place" ResetKey="@PickerKey("visaPlace")" BrowseOnFocus="true" />
+                        </label></EmployeeSearchUnit>
+                        <EmployeeSearchUnit Key="extended"><label>@L("Extended")<EmployeeSearchYesNo @bind-Value="_visaExtended" Label="@L("Extended")" /></label></EmployeeSearchUnit>
+                        <EmployeeSearchUnit Key="extensionRequired"><label>@L("ExtensionRequired")<EmployeeSearchYesNo @bind-Value="_extensionRequired" Label="@L("ExtensionRequired")" /></label></EmployeeSearchUnit>
+                        <EmployeeSearchUnit Key="registration"><label>@L("Registration")<input @bind="_registration" /></label></EmployeeSearchUnit>
+                        <EmployeeSearchUnit Key="visaBorder"><label>@L("VisaBorder")<input @bind="_visaBorder" /></label></EmployeeSearchUnit>
+                    </div>
                     <EmployeeSearchUnit Key="visaYear"><div class="esearch__pair">
                         <label>@L("VisaYearFrom")<input type="number" min="1990" max="2100" @bind="_visaYearFrom" /></label>
                         <label>@L("YearTo")<input type="number" min="1990" max="2100" @bind="_visaYearTo" /></label>
-                    </div></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="visaDates"><div class="esearch__pair">
-                        <label>@L("ValidFrom")<OfficerDateEdit @bind-Date="_visaFrom" CssClass="esearch__date" /></label>
-                        <label>@L("ValidTo")<OfficerDateEdit @bind-Date="_visaTo" CssClass="esearch__date" /></label>
                     </div></EmployeeSearchUnit>
                     <EmployeeSearchUnit Key="visaOn"><label>@L("ValidOn")<OfficerDateEdit @bind-Date="_visaOn" CssClass="esearch__date" /></label></EmployeeSearchUnit>
                     <EmployeeSearchUnit Key="valid"><label class="esearch__check"><input type="checkbox" @bind="_stillValid" /> @L("ValidToday")</label></EmployeeSearchUnit>
@@ -289,20 +392,6 @@
                         <label>@L("HadGap")<EmployeeSearchYesNo @bind-Value="_hadGap" Label="@L("HadGap")" /></label>
                         <label>@L("GapDays")<input type="number" min="0" max="3650" @bind="_gapDays" /></label>
                     </div></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="visaNumber"><label>@L("VisaNumber")<input @bind="_visaNumber" /></label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="visaType"><label>@L("VisaType")
-                        <EmployeeSearchMultiSelect Options="VisaTypes" @bind-Value="_visaType" FieldName="visa type" ResetKey="@PickerKey("visaType")" />
-                    </label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="visaCategory"><label>@L("VisaCategory")
-                        <EmployeeSearchMultiSelect Options="VisaCategories" @bind-Value="_visaCategory" FieldName="visa category" ResetKey="@PickerKey("visaCategory")" />
-                    </label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="visaPlace"><label>@L("IssuedPlace")
-                        <EmployeeSearchMultiSelect Options="VisaPlaces" @bind-Value="_visaPlace" FieldName="issued place" ResetKey="@PickerKey("visaPlace")" />
-                    </label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="extended"><label>@L("Extended")<EmployeeSearchYesNo @bind-Value="_visaExtended" Label="@L("Extended")" /></label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="extensionRequired"><label>@L("ExtensionRequired")<EmployeeSearchYesNo @bind-Value="_extensionRequired" Label="@L("ExtensionRequired")" /></label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="registration"><label>@L("Registration")<input @bind="_registration" /></label></EmployeeSearchUnit>
-                    <EmployeeSearchUnit Key="visaBorder"><label>@L("VisaBorder")<input @bind="_visaBorder" /></label></EmployeeSearchUnit>
                     <EmployeeSearchUnit Key="stay"><div>
                         <div class="esearch__pair">
                             <label>@L("StayFrom")<input type="number" min="0" max="3660" @bind="_stayFrom" /></label>
@@ -314,6 +403,7 @@
 
                 <section class="esearch__card @(_openGroup == 9 ? "is-open" : null)">
                     <h2>@L("Group.Passport")</h2>
+                    <EmployeeSearchUnit Key="personal"><label>@L("PersonalNumber")<input @bind="_personalNumber" /></label></EmployeeSearchUnit>
                     <EmployeeSearchUnit Key="passport"><label>@L("PassportNumber")<input @bind="_passport" /></label></EmployeeSearchUnit>
                     <EmployeeSearchUnit Key="passportCurrent"><label class="esearch__check"><input type="checkbox" @bind="_passportCurrent" /> @L("CurrentPassport")</label></EmployeeSearchUnit>
                     <EmployeeSearchUnit Key="passportType"><label>@L("PassportType")
@@ -435,6 +525,31 @@
                     <EmployeeSearchUnit Key="medicalOn"><label>@L("MedicalOn")<OfficerDateEdit @bind-Date="_medicalOn" CssClass="esearch__date" /></label></EmployeeSearchUnit>
                     <EmployeeSearchUnit Key="medicalExpired"><label>@L("MedicalExpired")<EmployeeSearchYesNo @bind-Value="_medicalExpiredDuringVisa" Label="@L("MedicalExpired")" /></label></EmployeeSearchUnit>
                 </section>
+                <section class="esearch__card @(_openGroup == 3 ? "is-open" : null)">
+                    <h2>@L("Group.Files")</h2>
+                    <EmployeeSearchUnit Key="photo"><label>@L("PhotoOnFile")<EmployeeSearchYesNo @bind-Value="_hasPhoto" Label="@L("PhotoOnFile")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="incomplete"><label>@L("IncompleteFile")<EmployeeSearchYesNo @bind-Value="_incomplete" Label="@L("IncompleteFile")" /></label></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="gaps"><label>@L("MissingArea")
+                        <EmployeeSearchMultiSelect Options="GapOptions" @bind-Value="_gaps" FieldName="missing area" ResetKey="@PickerKey("gaps")" />
+                    </label></EmployeeSearchUnit>
+                </section>
+
+                <section class="esearch__card @(_openGroup == 6 ? "is-open" : null)">
+                    <h2>@L("Group.Pay")</h2>
+                    <EmployeeSearchUnit Key="salary"><div class="esearch__pair">
+                        <label>@L("SalaryFrom")<input type="number" step="0.01" @bind="_salaryFrom" /></label>
+                        <label>@L("SalaryTo")<input type="number" step="0.01" @bind="_salaryTo" /></label>
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="salaryYear"><div class="esearch__pair">
+                        <label>@L("SalaryYearFrom")<input type="number" min="1990" max="2100" @bind="_salaryYearFrom" /></label>
+                        <label>@L("SalaryYearTo")<input type="number" min="1990" max="2100" @bind="_salaryYearTo" /></label>
+                    </div></EmployeeSearchUnit>
+                    <EmployeeSearchUnit Key="salaryChanged"><div>
+                        <label>@L("SalaryChanged")<EmployeeSearchYesNo @bind-Value="_salaryChanged" Label="@L("SalaryChanged")" /></label>
+                        <label>@L("ChangedInYear")<input type="number" min="1990" max="2100" @bind="_salaryChangedYear" /></label>
+                    </div></EmployeeSearchUnit>
+                </section>
+
             </div>
             </CascadingValue>
         </form>
@@ -443,11 +558,11 @@
     {
         <header class="esearch__head">
             <div>
-                <h1 class="esearch__title">@L("Title")</h1>
+                <h1 class="esearch__title">@L("ResultsTitle")</h1>
                 <p class="esearch__sub">@CountLabel</p>
             </div>
             <div class="esearch__actions">
-                <button type="button" class="esearch__btn" @onclick="OpenColumns">@L("Columns")</button>
+                <button type="button" class="esearch__btn" @onclick="() => ConfigureColumnsRequested.InvokeAsync()">@L("Columns")</button>
                 <button type="button" class="esearch__btn" disabled="@(IsBusy || Rows.Count == 0)" @onclick="ExportExcelAsync">@L("OpenInExcel")</button>
                 <button type="button" class="esearch__btn" @onclick="() => EditCriteriaRequested.InvokeAsync()">@L("EditCriteria")</button>
             </div>
@@ -458,10 +573,10 @@
             <p class="@(IsStatusError ? "esearch__error" : "esearch__hint")" role="status">@StatusMessage</p>
         }
 
-        @if (_chips.Count > 0)
+        @if (DisplayChips().Count > 0)
         {
             <div class="esearch__chips esearch__chips--bar">
-                @foreach (var chip in _chips)
+                @foreach (var chip in DisplayChips())
                 {
                     <button type="button" class="esearch__chip" @onclick="() => RemoveChip(chip.Key)">@chip.Label</button>
                 }
@@ -563,45 +678,6 @@
                 </aside>
             }
         </div>
-        @if (_columnsOpen)
-        {
-            <div class="esearch-cols-backdrop" @onclick="CloseColumns"></div>
-            <div class="esearch-cols-dialog" role="dialog" aria-modal="true" aria-label="@L("ColumnsTitle")">
-                <div class="esearch-cols-title">@L("ColumnsTitle")</div>
-                <p class="esearch-cols-hint">@L("ColumnsHint")</p>
-                @if (!string.IsNullOrWhiteSpace(_columnsError))
-                {
-                    <p class="esearch__error" role="status">@_columnsError</p>
-                }
-                <div class="esearch-cols-list">
-                    @for (var columnIndex = 0; columnIndex < _columns.Count; columnIndex++)
-                    {
-                        var item = _columns[columnIndex];
-                        var index = columnIndex;
-                        <div @key="item.Key"
-                             class="esearch-cols-row @(_columnDragFrom == index ? "is-dragging" : null) @(_columnDragOver == index ? "is-over" : null)"
-                             @ondragenter="() => OnColumnDragEnter(index)"
-                             @ondragover="OnColumnDragOver"
-                             @ondragover:preventDefault
-                             @ondrop="() => OnColumnDrop(index)"
-                             @ondrop:preventDefault>
-                            <span class="esearch-cols-handle"
-                                  draggable="true"
-                                  aria-hidden="true"
-                                  @ondragstart="() => OnColumnDragStart(index)"
-                                  @ondragend="OnColumnDragEnd">::</span>
-                            <label class="esearch-cols-check">
-                                <input type="checkbox" @bind="item.Included" @bind:after="SaveColumns" />
-                                <span>@item.Caption</span>
-                            </label>
-                        </div>
-                    }
-                </div>
-                <div class="esearch-cols-actions">
-                    <button type="button" class="esearch__btn" @onclick="CloseColumns">@L("Close")</button>
-                </div>
-            </div>
-        }
     }
 </div>
 
@@ -611,7 +687,6 @@
     private string _lastName = string.Empty;
     private string _fullName = string.Empty;
     private string _personalNumber = string.Empty;
-    private string _email = string.Empty;
     private bool? _hasPhoto;
     private string _archive = "active";
     private bool? _incomplete;
@@ -773,13 +848,22 @@
     [Parameter] public int Total { get; set; }
     [Parameter] public bool Truncated { get; set; }
     [Parameter] public IReadOnlyList<EmployeeSearchRow> Rows { get; set; } = Array.Empty<EmployeeSearchRow>();
+    [Parameter] public IReadOnlyList<EmployeeSearchChip> ResultChips { get; set; } = Array.Empty<EmployeeSearchChip>();
+    [Parameter] public int ResultGeneration { get; set; }
     [Parameter] public EmployeeSearchOptions? Options { get; set; }
     [Parameter] public EventCallback InitialLoadRequested { get; set; }
-    [Parameter] public EventCallback<EmployeeSearchCriteria> SearchRequested { get; set; }
+    [Parameter] public EventCallback<EmployeeSearchSubmission> SearchRequested { get; set; }
     [Parameter] public EventCallback EditCriteriaRequested { get; set; }
+    [Parameter] public EventCallback ConfigureColumnsRequested { get; set; }
+    [Parameter] public EventCallback ColumnsChanged { get; set; }
+    [Parameter] public EventCallback<Action> RegisterColumnReload { get; set; }
+    [Parameter] public int ColumnsTabRequest { get; set; }
+    [Parameter] public EventCallback<string> ChipRemoved { get; set; }
+    [Parameter] public EventCallback<Func<string, Task>> RegisterChipRemoval { get; set; }
     [Parameter] public EventCallback<Guid> OpenDossierRequested { get; set; }
 
     [Inject] private IFileDownloader FileDownloader { get; set; } = null!;
+    [Inject] private IJSRuntime Js { get; set; }
 
     private async Task ExportExcelAsync()
     {
@@ -787,8 +871,9 @@
             return;
 
         var notes = new List<string>();
-        if (_chips.Count > 0)
-            notes.Add(string.Join(" · ", _chips.Select(chip => chip.Label)));
+        var chips = DisplayChips();
+        if (chips.Count > 0)
+            notes.Add(string.Join(" · ", chips.Select(chip => chip.Label)));
         if (Truncated)
             notes.Add(F("Truncated", EmployeeSearchService.ResultLimit, Total));
 
@@ -804,40 +889,43 @@
         return string.IsNullOrEmpty(cleaned) ? "Find employees" : cleaned;
     }
 
-    private bool _columnsOpen;
+    private const int ColumnTabId = 14;
     private bool _wasShowingResults;
+    private int _seenGeneration;
+    private int _seenColumnsRequest;
     private string _columnsError;
+    private string _columnDragKind;
+    private int _columnDragGroup = -1;
     private int _columnDragFrom = -1;
     private int _columnDragOver = -1;
-    private readonly List<EmployeeSearchColumnState> _columns = new();
+    private readonly List<EmployeeSearchColumnGroupState> _columnGroups = new();
 
     [Inject] private INonSecuredObjectSpaceFactory ObjectSpaceFactory { get; set; }
 
     private IReadOnlyList<EmployeeSearchColumnState> VisibleColumns =>
-        (_columns.Count == 0 ? EmployeeSearchColumns.Defaults() : _columns).Where(column => column.Included).ToList();
+        EmployeeSearchColumns.Visible(_columnGroups);
 
     protected override void OnParametersSet()
     {
+        if (!ShowResults && ColumnsTabRequest != _seenColumnsRequest)
+        {
+            _seenColumnsRequest = ColumnsTabRequest;
+            if (ColumnsTabRequest > 0)
+                _openGroup = ColumnTabId;
+        }
+
+        if (ShowResults && ResultGeneration != _seenGeneration)
+        {
+            _selectedId = null;
+            _seenGeneration = ResultGeneration;
+            ReloadColumns();
+        }
+
         if (ShowResults && !_wasShowingResults)
             ReloadColumns();
         if (!ShowResults && _wasShowingResults)
             ReloadFavorites();
         _wasShowingResults = ShowResults;
-    }
-
-    private void OpenColumns()
-    {
-        ReloadColumns();
-        _columnDragFrom = -1;
-        _columnDragOver = -1;
-        _columnsOpen = true;
-    }
-
-    private void CloseColumns()
-    {
-        _columnsOpen = false;
-        _columnDragFrom = -1;
-        _columnDragOver = -1;
     }
 
     private void ReloadColumns()
@@ -847,7 +935,7 @@
         {
             if (ObjectSpaceFactory == null)
             {
-                ReplaceColumns(EmployeeSearchColumns.Defaults());
+                ReplaceColumns(EmployeeSearchColumns.DefaultLayout());
                 return;
             }
 
@@ -857,26 +945,56 @@
         catch (Exception ex)
         {
             _columnsError = ex.Message;
-            if (_columns.Count == 0)
-                ReplaceColumns(EmployeeSearchColumns.Defaults());
+            if (_columnGroups.Count == 0)
+                ReplaceColumns(EmployeeSearchColumns.DefaultLayout());
         }
     }
 
-    private void ReplaceColumns(IReadOnlyList<EmployeeSearchColumnState> columns)
+    private void ReplaceColumns(EmployeeSearchColumnLayout layout)
     {
-        _columns.Clear();
-        _columns.AddRange(columns);
+        _columnGroups.Clear();
+        if (layout?.Groups == null)
+            return;
+
+        _columnGroups.AddRange(layout.Groups);
     }
 
-    private void OnColumnDragStart(int index)
+    private void OnGroupDragStart(int index)
     {
+        _columnDragKind = "group";
+        _columnDragGroup = -1;
         _columnDragFrom = index;
         _columnDragOver = -1;
     }
 
-    private void OnColumnDragEnter(int index)
+    private void OnGroupDragEnter(int index)
     {
-        if (_columnDragFrom >= 0 && _columnDragFrom != index)
+        if (_columnDragKind == "group" && _columnDragFrom >= 0 && _columnDragFrom != index)
+            _columnDragOver = index;
+    }
+
+    private void OnGroupDrop(int toIndex)
+    {
+        if (_columnDragKind != "group")
+            return;
+
+        var fromIndex = _columnDragFrom;
+        ClearColumnDrag();
+        if (EmployeeSearchColumns.MoveGroup(_columnGroups, fromIndex, toIndex))
+            SaveColumns();
+    }
+
+    private void OnColumnDragStart(int groupId, int index)
+    {
+        _columnDragKind = "column";
+        _columnDragGroup = groupId;
+        _columnDragFrom = index;
+        _columnDragOver = -1;
+    }
+
+    private void OnColumnDragEnter(int groupId, int index)
+    {
+        if (_columnDragKind == "column" && _columnDragGroup == groupId && _columnDragFrom >= 0 && _columnDragFrom != index)
             _columnDragOver = index;
     }
 
@@ -886,38 +1004,44 @@
 
     private void OnColumnDragEnd()
     {
-        _columnDragOver = -1;
+        var kind = _columnDragKind;
         var from = _columnDragFrom;
+        _columnDragOver = -1;
         _ = InvokeAsync(async () =>
         {
             await Task.Delay(100);
-            if (_columnDragFrom == from)
-                _columnDragFrom = -1;
+            if (_columnDragKind == kind && _columnDragFrom == from)
+                ClearColumnDrag();
             StateHasChanged();
         });
     }
 
-    private void OnColumnDrop(int toIndex)
+    private void OnColumnDrop(EmployeeSearchColumnGroupState group, int toIndex)
     {
+        if (_columnDragKind != "column" || group == null || _columnDragGroup != group.Id)
+        {
+            ClearColumnDrag();
+            return;
+        }
+
         var fromIndex = _columnDragFrom;
+        ClearColumnDrag();
+        if (EmployeeSearchColumns.MoveColumn(group, fromIndex, toIndex))
+            SaveColumns();
+    }
+
+    private void ClearColumnDrag()
+    {
+        _columnDragKind = null;
+        _columnDragGroup = -1;
         _columnDragFrom = -1;
         _columnDragOver = -1;
-        if (fromIndex < 0 || fromIndex == toIndex || fromIndex >= _columns.Count || toIndex < 0 || toIndex >= _columns.Count)
-            return;
-
-        var item = _columns[fromIndex];
-        _columns.RemoveAt(fromIndex);
-        if (fromIndex < toIndex)
-            toIndex--;
-        _columns.Insert(toIndex, item);
-        SaveColumns();
     }
 
     private void SaveColumns()
     {
         _columnsError = null;
-        if (_columns.Count > 0 && !_columns.Any(column => column.Included))
-            _columns[0].Included = true;
+        EmployeeSearchColumns.EnsureOneShown(_columnGroups);
 
         try
         {
@@ -928,7 +1052,9 @@
             }
 
             using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<EmployeeSearchColumnSettings>();
-            EmployeeSearchColumns.Save(objectSpace, _columns);
+            EmployeeSearchColumns.Save(objectSpace, _columnGroups);
+            if (ColumnsChanged.HasDelegate)
+                _ = ColumnsChanged.InvokeAsync();
         }
         catch (Exception ex)
         {
@@ -990,9 +1116,22 @@
 
     protected override void OnInitialized()
     {
+        if (!ShowResults && RegisterChipRemoval.HasDelegate)
+            _ = RegisterChipRemoval.InvokeAsync(RemoveChip);
+        if (RegisterColumnReload.HasDelegate)
+            _ = RegisterColumnReload.InvokeAsync(ReloadColumns);
+        if (!ShowResults)
+            ReloadColumns();
         ReloadFavorites();
         _ = InitialLoadRequested.InvokeAsync();
     }
+
+    private IReadOnlyList<Chip> DisplayChips() =>
+        ShowResults
+            ? (ResultChips ?? Array.Empty<EmployeeSearchChip>())
+                .Select(chip => new Chip(chip.Key, chip.Label))
+                .ToList()
+            : _chips;
 
     private string PickerKey(string name) => name + "-" + _pickerEpoch;
 
@@ -1002,7 +1141,7 @@
 
     private void Clear()
     {
-        _firstName = _middleName = _lastName = _fullName = _personalNumber = _email = _gaps = string.Empty;
+        _firstName = _middleName = _lastName = _fullName = _personalNumber = _gaps = string.Empty;
         _gender = _marital = _relationship = _familyText = _nationality = _birthCountry = _birthPlace = string.Empty;
         _foreignCountry = _foreignAddress = _department = _position = _actualPosition = _previousWork = string.Empty;
         _contract = _contractDescription = _subcontractor = _specialty = _educationCountry = _educationLevel = _institution = string.Empty;
@@ -1035,11 +1174,22 @@
     {
         _chips = BuildChips();
         _selectedId = null;
-        await SearchRequested.InvokeAsync(BuildCriteria());
+        await SearchRequested.InvokeAsync(new EmployeeSearchSubmission
+        {
+            Criteria = BuildCriteria(),
+            Chips = _chips.Select(chip => new EmployeeSearchChip { Key = chip.Key, Label = chip.Label }).ToList(),
+        });
     }
 
     private async Task RemoveChip(string key)
     {
+        if (ShowResults)
+        {
+            if (ChipRemoved.HasDelegate)
+                await ChipRemoved.InvokeAsync(key);
+            return;
+        }
+
         switch (key)
         {
             case "first": _firstName = string.Empty; break;
@@ -1047,7 +1197,6 @@
             case "last": _lastName = string.Empty; break;
             case "full": _fullName = string.Empty; break;
             case "personal": _personalNumber = string.Empty; break;
-            case "email": _email = string.Empty; break;
             case "photo": _hasPhoto = null; break;
             case "archive": _archive = "active"; break;
             case "incomplete": _incomplete = null; break;
@@ -1173,7 +1322,6 @@
         LastName = _lastName,
         FullName = _fullName,
         PersonalNumber = _personalNumber,
-        Email = _email,
         HasPhoto = _hasPhoto,
         IncludeArchived = _archive == "both",
         ArchivedOnly = _archive == "archived",
@@ -1327,31 +1475,77 @@
     };
 
     private int _openGroup;
+    private string _highlightKey;
+    private string _pendingFocusKey;
 
-    private readonly record struct SetChip(int Group, string GroupLabel, string Label);
+    public bool IsHighlighted(string key) => _highlightKey == key;
+
+    private void OpenTab(int id)
+    {
+        _openGroup = id;
+        _highlightKey = null;
+    }
+
+    private void FocusCriterion(SetChip item)
+    {
+        _openGroup = item.Group;
+        _highlightKey = item.Key;
+        _pendingFocusKey = item.Key;
+    }
+
+    private async Task OnChipKey(KeyboardEventArgs e, SetChip item)
+    {
+        if (e.Key is "Delete" or "Backspace")
+            await RemoveChip(item.Key);
+    }
+
+    private static string ChipTitle(SetChip item) =>
+        EmployeeSearchSetChipText.Title(L(item.GroupLabel), item.Field, item.Value);
+
+    private static string RemoveFilterLabel(SetChip item) =>
+        F("RemoveFilter", EmployeeSearchSetChipText.Body(item.Field, item.Value));
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (string.IsNullOrEmpty(_pendingFocusKey) || Js == null)
+            return;
+
+        var key = _pendingFocusKey;
+        _pendingFocusKey = null;
+        try
+        {
+            await Js.InvokeVoidAsync("visaEmployeeSearch.focusField", key);
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    private readonly record struct SetChip(string Key, int Group, string GroupLabel, string Field, string Value);
 
     private static readonly (int Id, string Label)[] SearchTabs =
     {
         (0, "Tab.Favorites"),
         (1, "Tab.Name"),
-        (2, "Tab.Age"),
-        (3, "Tab.Files"),
+        (7, "Tab.Education"),
         (4, "Tab.Position"),
         (5, "Tab.Project"),
-        (6, "Tab.Pay"),
-        (7, "Tab.Education"),
+        (2, "Tab.Age"),
         (8, "Tab.Visas"),
         (9, "Tab.Passport"),
         (10, "Tab.Invitation"),
         (11, "Tab.Permit"),
         (12, "Tab.Address"),
         (13, "Tab.Border"),
+        (3, "Tab.Files"),
+        (6, "Tab.Pay"),
+        (14, "Columns"),
     };
 
     private static readonly Dictionary<string, int> ChipGroups = new(StringComparer.Ordinal)
     {
-        ["first"] = 1, ["middle"] = 1, ["last"] = 1, ["full"] = 1, ["personal"] = 1, ["email"] = 1,
-        ["archive"] = 1, ["gender"] = 1, ["age"] = 1, ["birth"] = 1, ["birthYear"] = 1, ["marital"] = 1,
+        ["first"] = 1, ["middle"] = 1, ["last"] = 1, ["full"] = 1, ["personal"] = 9,
+        ["archive"] = 1, ["gender"] = 1, ["age"] = 1, ["ageAsOf"] = 1, ["birth"] = 1, ["birthYear"] = 1, ["marital"] = 1,
         ["nationality"] = 1, ["birthCountry"] = 1, ["birthPlace"] = 1, ["differs"] = 1, ["otherPassport"] = 1,
         ["foreignCountry"] = 1, ["foreignAddress"] = 1,
         ["family"] = 2, ["relationship"] = 2, ["familyCount"] = 2, ["familyVisa"] = 2, ["familyText"] = 2, ["familyEmpty"] = 2,
@@ -1362,11 +1556,11 @@
         ["salary"] = 6, ["salaryYear"] = 6, ["salaryChanged"] = 6,
         ["specialty"] = 7, ["eduCountry"] = 7, ["level"] = 7, ["institution"] = 7, ["grad"] = 7, ["hasEducation"] = 7,
         ["outside"] = 7, ["differsSpecialty"] = 7, ["diploma"] = 7,
-        ["visa"] = 8, ["visaDates"] = 8, ["valid"] = 8, ["expiring"] = 8, ["visaExpired"] = 8, ["neverVisa"] = 8,
-        ["firstVisa"] = 8, ["lastVisa"] = 8, ["covered"] = 8, ["gap"] = 8, ["visaNumber"] = 8, ["visaType"] = 8,
+        ["visa"] = 8, ["visaYear"] = 8, ["visaDates"] = 8, ["visaOn"] = 8, ["valid"] = 8, ["expiring"] = 8, ["visaExpired"] = 8, ["neverVisa"] = 8,
+        ["firstVisa"] = 8, ["lastVisa"] = 8, ["covered"] = 8, ["allowedGap"] = 8, ["hadGap"] = 8, ["gap"] = 8, ["visaNumber"] = 8, ["visaType"] = 8,
         ["visaCategory"] = 8, ["visaPlace"] = 8, ["extended"] = 8, ["extensionRequired"] = 8, ["registration"] = 8,
         ["visaBorder"] = 8, ["stay"] = 8,
-        ["passport"] = 9, ["passportType"] = 9, ["passportCountry"] = 9, ["passportIssued"] = 9, ["passportExpires"] = 9,
+        ["passport"] = 9, ["passportCurrent"] = 9, ["passportType"] = 9, ["passportCountry"] = 9, ["passportIssued"] = 9, ["passportExpires"] = 9, ["passportExpiring"] = 9,
         ["passportExpired"] = 9, ["passportCancelled"] = 9, ["severalPassports"] = 9,
         ["invitationMode"] = 10, ["invitation"] = 10, ["invitationYear"] = 10, ["invitationCategory"] = 10,
         ["invitationPeriod"] = 10, ["invitationOn"] = 10, ["invitationExpired"] = 10, ["invitationCancelled"] = 10,
@@ -1387,7 +1581,9 @@
                 continue;
 
             var tab = SearchTabs.FirstOrDefault(item => item.Id == group);
-            set.Add(new SetChip(group, string.IsNullOrEmpty(tab.Label) ? "Tab.Name" : tab.Label, chip.Label));
+            var field = string.IsNullOrWhiteSpace(chip.Field) ? chip.Label : chip.Field;
+            var value = string.IsNullOrWhiteSpace(chip.Field) ? string.Empty : chip.Value ?? string.Empty;
+            set.Add(new SetChip(chip.Key, group, string.IsNullOrEmpty(tab.Label) ? "Tab.Name" : tab.Label, field, value));
         }
 
         return set;
@@ -1401,34 +1597,33 @@
         Text(chips, "last", _lastName, "LastName");
         Text(chips, "full", _fullName, "Column.Name");
         Text(chips, "personal", _personalNumber, "PersonalNumber");
-        Text(chips, "email", _email, "Email");
         Tri(chips, "photo", _hasPhoto, "PhotoOnFile");
-        if (_archive == "archived") chips.Add(new Chip("archive", L("Line.ArchivedOnly")));
-        if (_archive == "both") chips.Add(new Chip("archive", L("Both")));
+        if (_archive == "archived") chips.Add(new Chip("archive", L("Line.ArchivedOnly"), L("Section.EmployeeState"), L("Archived")));
+        if (_archive == "both") chips.Add(new Chip("archive", L("Both"), L("Section.EmployeeState"), L("Both")));
         Tri(chips, "incomplete", _incomplete, "IncompleteFile");
-        AddLookupChip(chips, "gaps", _gaps, GapOptions);
-        AddLookupChip(chips, "gender", _gender);
+        AddLookupChip(chips, "gaps", _gaps, "MissingArea", GapOptions);
+        AddLookupChip(chips, "gender", _gender, "Gender");
         if (_ageFrom != null || _ageTo != null || _ageAsOf != null)
             chips.Add(new Chip("age", F("Chip.Age", _ageFrom?.ToString() ?? "", _ageTo?.ToString() ?? "", _ageAsOf is int year ? F("Chip.InYear", year) : "")));
         if (_birthFrom != null || _birthTo != null) chips.Add(new Chip("birth", L("Chip.BirthDates")));
         if (_birthYearFrom != null || _birthYearTo != null) chips.Add(new Chip("birthYear", L("Chip.BirthYear")));
-        AddLookupChip(chips, "marital", _marital);
+        AddLookupChip(chips, "marital", _marital, "MaritalStatus");
         Tri(chips, "family", _family, "HasFamily");
-        AddLookupChip(chips, "relationship", _relationship);
+        AddLookupChip(chips, "relationship", _relationship, "FamilyRelationship");
         if (_familyFrom != null || _familyTo != null) chips.Add(new Chip("familyCount", L("Chip.FamilyCount")));
         if (_familyVisa != null) chips.Add(new Chip("familyVisa", L("FamilyVisaYear") + ": " + L(_familyVisa == true ? "Yes" : "No")));
         Text(chips, "familyText", _familyText, "VisaFamilyText");
         Tri(chips, "familyEmpty", _familyTextEmpty, "FamilyTextEmpty");
-        AddLookupChip(chips, "nationality", _nationality);
-        AddLookupChip(chips, "birthCountry", _birthCountry);
+        AddLookupChip(chips, "nationality", _nationality, "Citizenship");
+        AddLookupChip(chips, "birthCountry", _birthCountry, "CountryOfBirth");
         Text(chips, "birthPlace", _birthPlace, "PlaceOfBirth");
         Tri(chips, "differs", _citizenshipDiffers, "CitizenshipDiffers");
         Tri(chips, "otherPassport", _otherPassport, "PassportOtherCountry");
-        AddLookupChip(chips, "foreignCountry", _foreignCountry);
+        AddLookupChip(chips, "foreignCountry", _foreignCountry, "ForeignCountry");
         Text(chips, "foreignAddress", _foreignAddress, "ForeignAddress");
-        AddLookupChip(chips, "department", _department);
-        AddLookupChip(chips, "position", _position);
-        AddLookupChip(chips, "actual", _actualPosition);
+        AddLookupChip(chips, "department", _department, "Department");
+        AddLookupChip(chips, "position", _position, "Position");
+        AddLookupChip(chips, "actual", _actualPosition, "ActualPosition");
         if (!_positionAnyTime || _positionLeft) chips.Add(new Chip("period", L(_positionLeft ? "Chip.LeftPosition" : "Chip.CurrentPosition")));
         if (_positionYearFrom != null || _positionYearTo != null) chips.Add(new Chip("positionYear", L("Chip.PositionYears")));
         if (_hireFrom != null || _hireTo != null) chips.Add(new Chip("hire", L("Chip.Hired")));
@@ -1437,19 +1632,19 @@
         if (_changedPositionYear != null) chips.Add(new Chip("changedPosition", F("Chip.ChangedPosition", _changedPositionYear)));
         Tri(chips, "severalPositions", _severalPositions, "SeveralPositions");
         Text(chips, "previous", _previousWork, "PreviousWork");
-        AddLookupChip(chips, "contract", _contract);
+        AddLookupChip(chips, "contract", _contract, "ProjectContract");
         if (_contractYearFrom != null || _contractYearTo != null) chips.Add(new Chip("contractYear", L("Chip.ContractYears")));
         Tri(chips, "contractActive", _contractActive, "ContractActive");
         Text(chips, "contractText", _contractDescription, "Column.Contract");
         Tri(chips, "severalContracts", _severalContracts, "SeveralContracts");
-        AddLookupChip(chips, "subcontractor", _subcontractor);
+        AddLookupChip(chips, "subcontractor", _subcontractor, "Subcontractor");
         if (_salaryFrom != null || _salaryTo != null) chips.Add(new Chip("salary", L("Chip.Salary")));
         if (_salaryYearFrom != null || _salaryYearTo != null) chips.Add(new Chip("salaryYear", L("Chip.SalaryYear")));
         Tri(chips, "salaryChanged", _salaryChanged, "SalaryChanged");
-        AddLookupChip(chips, "specialty", _specialty);
-        AddLookupChip(chips, "eduCountry", _educationCountry);
-        AddLookupChip(chips, "level", _educationLevel);
-        AddLookupChip(chips, "institution", _institution);
+        AddLookupChip(chips, "specialty", _specialty, "Specialty");
+        AddLookupChip(chips, "eduCountry", _educationCountry, "EducationCountry");
+        AddLookupChip(chips, "level", _educationLevel, "EducationLevel");
+        AddLookupChip(chips, "institution", _institution, "Institution");
         if (_gradFrom != null || _gradTo != null) chips.Add(new Chip("grad", L("Chip.Graduation")));
         Tri(chips, "hasEducation", _hasEducation, "HasEducation");
         Tri(chips, "outside", _educatedOutside, "EducatedOutside");
@@ -1466,9 +1661,9 @@
         if (_coveredFrom != null || _coveredTo != null) chips.Add(new Chip("covered", L("Chip.Covered")));
         Tri(chips, "gap", _hadGap, "HadGap");
         Text(chips, "visaNumber", _visaNumber, "Column.Visa");
-        AddLookupChip(chips, "visaType", _visaType);
-        AddLookupChip(chips, "visaCategory", _visaCategory);
-        AddLookupChip(chips, "visaPlace", _visaPlace);
+        AddLookupChip(chips, "visaType", _visaType, "VisaType");
+        AddLookupChip(chips, "visaCategory", _visaCategory, "VisaCategory");
+        AddLookupChip(chips, "visaPlace", _visaPlace, "IssuedPlace");
         Tri(chips, "extended", _visaExtended, "Extended");
         Tri(chips, "extensionRequired", _extensionRequired, "ExtensionRequired");
         Text(chips, "registration", _registration, "Registration");
@@ -1476,8 +1671,8 @@
         if (_stayFrom != null || _stayTo != null || _stayYear != null) chips.Add(new Chip("stay", L("Chip.Stay")));
         Text(chips, "passport", _passport, "Pill.Passport");
         if (_passportCurrent) chips.Add(new Chip("passport", L("Chip.CurrentPassport")));
-        AddLookupChip(chips, "passportType", _passportType);
-        AddLookupChip(chips, "passportCountry", _passportCountry);
+        AddLookupChip(chips, "passportType", _passportType, "PassportType");
+        AddLookupChip(chips, "passportCountry", _passportCountry, "IssuedCountry");
         if (_passportIssuedFrom != null || _passportIssuedTo != null) chips.Add(new Chip("passportIssued", L("Chip.PassportIssued")));
         if (_passportExpiresFrom != null || _passportExpiresTo != null) chips.Add(new Chip("passportExpires", L("Chip.PassportExpires")));
         Tri(chips, "passportExpired", _passportExpired, "Expired");
@@ -1486,8 +1681,8 @@
         if (!string.IsNullOrEmpty(_invitationMode)) chips.Add(new Chip("invitationMode", F("Chip.Mode", L("Pill.Invitation"), ModeLabel(_invitationMode))));
         Text(chips, "invitation", _invitation, "Pill.Invitation");
         if (_invitationYearFrom != null || _invitationYearTo != null) chips.Add(new Chip("invitationYear", L("Chip.InvitationYear")));
-        AddLookupChip(chips, "invitationCategory", _invitationCategory);
-        AddLookupChip(chips, "invitationPeriod", _invitationPeriod);
+        AddLookupChip(chips, "invitationCategory", _invitationCategory, "VisaCategory");
+        AddLookupChip(chips, "invitationPeriod", _invitationPeriod, "VisaPeriod");
         if (_invitationValidOn != null) chips.Add(new Chip("invitationOn", L("Chip.InvitationOn")));
         Tri(chips, "invitationExpired", _invitationExpiredNoVisa, "InvitationExpired");
         Tri(chips, "invitationCancelled", _invitationCancelled, "Cancelled");
@@ -1495,16 +1690,16 @@
         Text(chips, "permit", _permit, "Pill.Permit");
         Text(chips, "asNumber", _asNumber, "AsNumber");
         if (_permitYearFrom != null || _permitYearTo != null) chips.Add(new Chip("permitYear", L("Chip.PermitYears")));
-        AddLookupChip(chips, "permitLocation", _permitLocations);
-        AddLookupChip(chips, "permitPosition", _permitPosition);
+        AddLookupChip(chips, "permitLocation", _permitLocations, "PermitLocations");
+        AddLookupChip(chips, "permitPosition", _permitPosition, "PermitPosition");
         Tri(chips, "permitExtended", _permitExtended, "Extended");
-        AddLookupChip(chips, "residence", _residence, ResidenceOptions);
-        AddLookupChip(chips, "region", _region);
-        AddLookupChip(chips, "city", _city);
-        AddLookupChip(chips, "lodging", _lodging);
-        AddLookupChip(chips, "hotel", _hotel);
-        AddLookupChip(chips, "hospital", _hospital);
-        AddLookupChip(chips, "otherSite", _otherSite);
+        AddLookupChip(chips, "residence", _residence, "ResidenceType", ResidenceOptions);
+        AddLookupChip(chips, "region", _region, "Region");
+        AddLookupChip(chips, "city", _city, "City");
+        AddLookupChip(chips, "lodging", _lodging, "Lodging");
+        AddLookupChip(chips, "hotel", _hotel, "Hotel");
+        AddLookupChip(chips, "hospital", _hospital, "Hospital");
+        AddLookupChip(chips, "otherSite", _otherSite, "OtherSite");
         Text(chips, "address", _addressText, "Pill.Address");
         Tri(chips, "addressExpired", _addressExpiredDuringVisa, "AddressExpired");
         if (!string.IsNullOrEmpty(_borderMode)) chips.Add(new Chip("borderMode", F("Chip.Mode", L("Aria.Border"), ModeLabel(_borderMode))));
@@ -1522,20 +1717,23 @@
 
     private static void Text(List<Chip> chips, string key, string value, string labelKey)
     {
-        if (!string.IsNullOrWhiteSpace(value))
-            chips.Add(new Chip(key, L(labelKey) + " " + value.Trim()));
+        if (string.IsNullOrWhiteSpace(value))
+            return;
+
+        var trimmed = value.Trim();
+        chips.Add(new Chip(key, L(labelKey) + " " + trimmed, L(labelKey), trimmed));
     }
 
     private static void Tri(List<Chip> chips, string key, bool? value, string labelKey)
     {
-        if (value == true) chips.Add(new Chip(key, L(labelKey) + ": " + L("Yes")));
-        else if (value == false) chips.Add(new Chip(key, L(labelKey) + ": " + L("No")));
+        if (value == true) chips.Add(new Chip(key, L(labelKey) + ": " + L("Yes"), L(labelKey), L("Yes")));
+        else if (value == false) chips.Add(new Chip(key, L(labelKey) + ": " + L("No"), L(labelKey), L("No")));
     }
 
     private static List<string> Labels(string stored) =>
         CaseLocationAutocomplete.ParseChips(stored, string.Empty).ToList();
 
-    private static void AddLookupChip(List<Chip> chips, string key, string stored, IReadOnlyList<EmployeeSearchLookupOption> keyed = null)
+    private static void AddLookupChip(List<Chip> chips, string key, string stored, string fieldKey, IReadOnlyList<EmployeeSearchLookupOption> keyed = null)
     {
         var parts = CaseLocationAutocomplete.ParseChips(stored, string.Empty).Select(part =>
         {
@@ -1544,7 +1742,7 @@
         });
         var label = string.Join(" " + L("Or") + " ", parts);
         if (!string.IsNullOrWhiteSpace(label))
-            chips.Add(new Chip(key, label));
+            chips.Add(new Chip(key, label, L(fieldKey), label));
     }
 
     private static List<Guid> Resolve(string stored, IReadOnlyList<EmployeeSearchLookupOption> options)
@@ -1603,6 +1801,9 @@
 
     public bool IsFavorite(string key) => _favorites.Contains(key);
 
+    private static int FavoriteGroup(string key) =>
+        ChipGroups.TryGetValue(key, out var group) ? group : 0;
+
     public string FavoriteClass(string key)
     {
         var on = IsFavorite(key) ? "is-on" : string.Empty;
@@ -1636,8 +1837,11 @@
 
     public void FavoriteEnter(string key)
     {
-        if (!string.IsNullOrEmpty(_favDragKey) && _favDragKey != key && IsFavorite(key))
-            _favOverKey = key;
+        if (string.IsNullOrEmpty(_favDragKey) || _favDragKey == key || !IsFavorite(key))
+            return;
+        if (FavoriteGroup(_favDragKey) != FavoriteGroup(key))
+            return;
+        _favOverKey = key;
     }
 
     public void FavoriteEnd()
@@ -1660,6 +1864,8 @@
         _favOverKey = null;
         var from = string.IsNullOrEmpty(fromKey) ? -1 : _favorites.IndexOf(fromKey);
         if (from < 0 || !_favorites.Contains(targetKey) || fromKey == targetKey)
+            return;
+        if (FavoriteGroup(fromKey) != FavoriteGroup(targetKey))
             return;
 
         _favorites.RemoveAt(from);
@@ -1705,5 +1911,5 @@
         }
     }
 
-    private sealed record Chip(string Key, string Label);
+    private sealed record Chip(string Key, string Label, string Field = null, string Value = null);
 }
