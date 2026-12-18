@@ -83,6 +83,21 @@ SELECT
         ELSE NULL
     END                                                                     AS "VisaStartDate",
     a."ExpirationDate"                                                      AS "VisaEndDate",
+    COALESCE(
+        NULLIF(BTRIM(issuing_vp."NameTm"), ''),
+        NULLIF(BTRIM(issuing_vp."Name"), ''),
+        CASE
+            WHEN (vsrc."StartDate")::date > DATE '1900-01-01'
+             AND (a."ExpirationDate")::date > DATE '1900-01-01'
+            THEN (
+                ROUND(
+                    GREATEST(0, ((a."ExpirationDate")::date - (vsrc."StartDate")::date))::numeric / 30.0
+                )::int
+            )::text || '-ay'
+            ELSE ''
+        END,
+        ''
+    )                                                                       AS "VisaPeriodLabel",
     COALESCE(NULLIF(BTRIM(reg."NameTm"), ''), '')                           AS "AddressRegionTm",
     COALESCE(NULLIF(BTRIM(city."NameTm"), ''), '')                          AS "AddressCityTm",
     COALESCE(NULLIF(BTRIM(addr."FullAddress"), ''), '')                     AS "AddressStreet",
@@ -100,6 +115,12 @@ LEFT JOIN "People" sp
     ON sp."ID" = p."SponsoringEmployeeID" AND COALESCE(sp."GCRecord", 0) = 0
 LEFT JOIN "Visas" vsrc
     ON vsrc."ID" = a."ID" AND COALESCE(vsrc."GCRecord", 0) = 0
+LEFT JOIN "ApplicationProfileInstances" issuing_a
+    ON issuing_a."ID" = vsrc."IssuingApplicationProfileInstanceID"
+   AND COALESCE(issuing_a."GCRecord", 0) = 0
+LEFT JOIN "VisaPeriods" issuing_vp
+    ON issuing_vp."ID" = issuing_a."VisaPeriodID"
+   AND COALESCE(issuing_vp."GCRecord", 0) = 0
 LEFT JOIN "Subcontractors" sub
     ON sub."ID" = p."SubcontractorID" AND COALESCE(sub."GCRecord", 0) = 0
 LEFT JOIN LATERAL (

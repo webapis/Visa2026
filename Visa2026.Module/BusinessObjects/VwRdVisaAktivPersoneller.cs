@@ -69,9 +69,20 @@ public class VwRdVisaAktivPersoneller
     [Browsable(false)]
     public virtual DateTime? VisaEndDate { get; set; }
 
+    /// <summary>Visa period from the issuing Application Profile Instance when present.</summary>
+    [ModelDefault("Caption", "Başvurulan vize süresi")]
+    public virtual string VisaPeriodLabel { get; set; }
+
+    /// <summary>
+    /// Prefer issuing-instance VisaPeriod; when that is missing, fall back to whole months from visa start→end (<c>N-ay</c>).
+    /// </summary>
     [NotMapped]
-    [ModelDefault("Caption", "Vize Süresi")]
-    public string VisaDurationLabel => FormatVisaDurationMonths(VisaStartDate, VisaEndDate);
+    [Browsable(false)]
+    [ModelDefault("Caption", "Başvurulan vize süresi")]
+    public string VisaDurationLabel =>
+        !string.IsNullOrWhiteSpace(VisaPeriodLabel)
+            ? VisaPeriodLabel.Trim()
+            : FormatVisaDurationMonths(VisaStartDate, VisaEndDate);
 
     [Browsable(false)]
     public virtual DateTime? WorkPermitEndDate { get; set; }

@@ -27,7 +27,7 @@ public static class ReportDashboardWorkPermitCalismaExcel
         "NOT",
     ];
 
-    /// <summary>aktiv personeller only — includes Vize Süresi after Mesleki Görevleri.</summary>
+    /// <summary>aktiv personeller only — Başvurulan vize süresi after Mesleki Görevleri.</summary>
     public static readonly string[] AktivPersonellerHeaders =
     [
         "S.No",
@@ -38,7 +38,7 @@ public static class ReportDashboardWorkPermitCalismaExcel
         "Mevcut Pasaport No",
         "Pasaport döneminin bitiş tarihi",
         "Mesleki Görevleri",
-        "Vize Süresi",
+        "Başvurulan vize süresi",
         "Çalışma İzni bittiği tarih",
         "Vize Numarası",
         "Vizenin bitiş tarihi",
@@ -58,7 +58,7 @@ public static class ReportDashboardWorkPermitCalismaExcel
         "Mevcut Pasaport No",
         "Pasaport döneminin bitiş tarihi",
         "Mesleki Görevleri",
-        "Vize Süresi",
+        "Başvurulan vize süresi",
         "Vize Numarası",
         "Vizenin bitiş tarihi",
         "Vize bitmesine kalan süre",

@@ -204,6 +204,8 @@ public static class ReportDashboardPostgresViewsHealSql
                 && !ViewHasLegacyApplicationOid(connection, viewName)
                 && (viewName != "vw_rd_visa_aktiv_personeller"
                     || (ColumnExists(connection, viewName, "VisaStartDate")
+                        && ColumnExists(connection, viewName, "VisaPeriodLabel")
+                        && ViewDefinitionContains(connection, viewName, "IssuingApplicationProfileInstanceID")
                         && ViewDefinitionContains(connection, viewName, "RegistrationKind")
                         && ViewDefinitionContains(connection, viewName, "Relationships\" rel")
                         && ViewDefinitionContains(connection, viewName, "CONCAT_WS(' · '")

@@ -1,3 +1,36 @@
+## 2026-12-18 — çalışma izni blank visa end at bottom
+
+**Ask:** Empty Vizenin bitiş tarihi rows on çalışma izni listesi Excel should be at the bottom.
+
+**Now:** `BuildWorkPermitCalismaPanel` uses `OfficerDateSortGroupBlankLast(VisaEndDate)` then end date then name. Aktiv personeller still puts blanks first.
+
+**Prevent:** Do not put blank visa ends first on çalışma when officers want them at the bottom.
+
+**Files:** `ReportDashboardQueryService.cs`, `docs/REPORT_DASHBOARD.md`
+
+
+## 2026-12-18 — aktiv + çalışma sort by Vizenin bitiş tarihi
+
+**Ask:** aktiv personeller and çalışma izni listesi should sort by Vizenin bitiş tarihi (not days-remaining sort key).
+
+**Now:** Both loaders use `OfficerDateSortGroup(VisaEndDate)` then `OfficerDateSortValue(VisaEndDate)` then name. Çalışma Exclude 0 still uses work-permit `DaysRemainingValue`.
+
+**Prevent:** Do not sort these sheets by permit end or by a separate days-remaining key when the officer asks for visa end date order.
+
+**Files:** `ReportDashboardQueryService.cs`, `docs/REPORT_DASHBOARD.md`
+
+
+## 2026-12-18 — çalışma izni Excel sort by visa days remaining
+
+**Ask:** çalışma izni listesi Excel should sort like aktiv personeller by Vize bitmesine kalan süre. Keep Exclude 0 on work-permit days.
+
+**Now:** `BuildWorkPermitCalismaPanel` orders by `VisaEndDate` via `OfficerDateSortGroup` / `VisaDaysRemainingSortValue` / name (same as aktiv). `DaysRemainingValue` stays from `WorkPermitEndDate` for Exclude 0.
+
+**Prevent:** Do not point Exclude 0 back at visa end; people with a permit and no visa must stay on the sheet.
+
+**Files:** `ReportDashboardQueryService.cs`, `docs/REPORT_DASHBOARD.md`
+
+
 ## 2026-12-17 — kota oranımız percentages show two decimals
 
 **Ask:** Manual kota oranımız Excel shows % with decimals (8.68 / 91.32, bottom 91.44 / 8.56); dashboard export was rounding to whole numbers.
@@ -2940,3 +2973,15 @@ but not executed (repo is Postgres-only at runtime). Not yet confirmed in a runn
 - **Fix**: Change branch of ready/expired/valid_until NOT EXISTS uses EXISTS result `Invitations` on the change API — not PROCESS_STARTED. Cancellation still PROCESS_ISSUED.
 - **Prevent**: Do not treat CO/PROCESS_STARTED alone as closing the source for ready. Keep `IssuedDocumentLifecycle.IsChanged` at PROCESS_STARTED for stamps/dropdown.
 - **Verify**: Prod recreate; Baglan CO338467 off ready when result ASGH340045 exists on 11/-2225.
+
+### 2026-05-18 — aktiv Başvurulan vize süresi from issuing instance
+- **Ask**: Rename aktiv/uzatımlar «Vize Süresi» → «Başvurulan vize süresi»; take the period from the visa’s IssuingApplicationProfileInstance VisaPeriod (choice A), not start→end months.
+- **Now**: `vw_rd_visa_aktiv_personeller` joins `Visas.IssuingApplicationProfileInstanceID` → `VisaPeriods` as `VisaPeriodLabel` (NameTm/Name). BO/Excel/QueryService use that column; caption matches uzatımlar. Removed start→end `FormatVisaDurationMonths` on aktiv. Heal still requires `VisaPeriodLabel` on the view. Prod recreated; ~half of rows have a label (missing issuing instance or VisaPeriod stays blank).
+- **Prevent**: Do not reintroduce `N-ay` from visa dates on aktiv. Keep çalışma izni listesi without this column.
+- **Verify**: Prod sample shows labels like `6 (alty) aý` / `30 (otuz) gün`; blanks when issuing VisaPeriod is unset.
+- **Files**: `vw_rd_visa_aktiv_personeller.postgres.sql`, `VwRdVisaAktivPersoneller.cs`, `ReportDashboardWorkPermitCalismaExcel.cs`, `ReportDashboardQueryService.cs`, `ReportDashboardPostgresViewsHealSql.cs`, `REPORT_DASHBOARD.md`
+### 2026-05-18 — aktiv period: instance first, else N-ay
+- **Ask**: When IssuingApplicationProfileInstance / VisaPeriod is missing, keep the old start→end `N-ay` value.
+- **Now**: `VisaDurationLabel` prefers `VisaPeriodLabel`; otherwise `FormatVisaDurationMonths(VisaStartDate, VisaEndDate)`. Preview/Excel cells use `VisaDurationLabel` again.
+- **Prevent**: Do not leave the column blank solely because issuing instance is unset when dates exist.
+- **Files**: `VwRdVisaAktivPersoneller.cs`, `ReportDashboardQueryService.cs`, `REPORT_DASHBOARD.md`

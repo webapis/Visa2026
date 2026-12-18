@@ -996,7 +996,7 @@ public sealed class ReportDashboardQueryService : IReportDashboardQueryService
             var totalCount = buckets.Sum(b => b.Count);
             var rows = labeled
                 .OrderBy(x => OfficerDateSortGroup(x.Row.VisaEndDate))
-                .ThenBy(x => VisaDaysRemainingSortValue(x.Row.VisaEndDate))
+                .ThenBy(x => OfficerDateSortValue(x.Row.VisaEndDate))
                 .ThenBy(x => x.Row.PersonName)
                 .Take(PreviewLimit)
                 .Select(x =>
@@ -4537,10 +4537,11 @@ public sealed class ReportDashboardQueryService : IReportDashboardQueryService
         var buckets = AssignCategoricalCss(groups);
         var cssByLabel = buckets.ToDictionary(b => b.Label, b => b.CssClass, StringComparer.Ordinal);
         var totalCount = buckets.Sum(b => b.Count);
-        // Exclude 0 / sort use work-permit end — this sheet is permit-based (visa may be blank/expired).
+        // Sort by Vizenin bitiş tarihi (earliest first); blank visa ends at the bottom.
+        // Exclude 0 stays on work-permit days so people with a permit and no visa remain on the sheet.
         var rows = labeled
-            .OrderBy(x => OfficerDateSortGroup(x.Row.WorkPermitEndDate))
-            .ThenBy(x => VisaDaysRemainingSortValue(x.Row.WorkPermitEndDate))
+            .OrderBy(x => OfficerDateSortGroupBlankLast(x.Row.VisaEndDate))
+            .ThenBy(x => OfficerDateSortValue(x.Row.VisaEndDate))
             .ThenBy(x => x.Row.PersonName)
             .Take(PreviewLimit)
             .Select(x =>
@@ -6862,12 +6863,12 @@ public sealed class ReportDashboardQueryService : IReportDashboardQueryService
     private static int OfficerDateSortGroup(DateTime? value) =>
         value is { Year: > 1900 } ? 1 : 0;
 
+    /// <summary>0 = real officer date first; 1 = missing/blank last.</summary>
+    private static int OfficerDateSortGroupBlankLast(DateTime? value) =>
+        value is { Year: > 1900 } ? 0 : 1;
+
     private static DateTime OfficerDateSortValue(DateTime? value) =>
         value is { Year: > 1900 } date ? date.Date : DateTime.MinValue;
-
-    /// <summary>Days until visa end (negative when expired). Used after <see cref="OfficerDateSortGroup"/>.</summary>
-    private static int VisaDaysRemainingSortValue(DateTime? visaEnd) =>
-        visaEnd is { Year: > 1900 } value ? (value.Date - DateTime.Today).Days : 0;
 
     /// <summary>Null when end date is blank; otherwise calendar days remaining (may be negative).</summary>
     private static int? DaysRemainingFromEndDate(DateTime? end) =>
