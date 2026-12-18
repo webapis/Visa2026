@@ -83,21 +83,7 @@ SELECT
         ELSE NULL
     END                                                                     AS "VisaStartDate",
     a."ExpirationDate"                                                      AS "VisaEndDate",
-    COALESCE(
-        NULLIF(BTRIM(issuing_vp."NameTm"), ''),
-        NULLIF(BTRIM(issuing_vp."Name"), ''),
-        CASE
-            WHEN (vsrc."StartDate")::date > DATE '1900-01-01'
-             AND (a."ExpirationDate")::date > DATE '1900-01-01'
-            THEN (
-                ROUND(
-                    GREATEST(0, ((a."ExpirationDate")::date - (vsrc."StartDate")::date))::numeric / 30.0
-                )::int
-            )::text || '-ay'
-            ELSE ''
-        END,
-        ''
-    )                                                                       AS "VisaPeriodLabel",
+    period_fmt."VisaPeriodLabel"                                            AS "VisaPeriodLabel",
     COALESCE(NULLIF(BTRIM(reg."NameTm"), ''), '')                           AS "AddressRegionTm",
     COALESCE(NULLIF(BTRIM(city."NameTm"), ''), '')                          AS "AddressCityTm",
     COALESCE(NULLIF(BTRIM(addr."FullAddress"), ''), '')                     AS "AddressStreet",
@@ -121,6 +107,41 @@ LEFT JOIN "ApplicationProfileInstances" issuing_a
 LEFT JOIN "VisaPeriods" issuing_vp
     ON issuing_vp."ID" = issuing_a."VisaPeriodID"
    AND COALESCE(issuing_vp."GCRecord", 0) = 0
+LEFT JOIN LATERAL (
+    SELECT CASE WHEN x.lbl = '5-ay' THEN '6-ay' ELSE x.lbl END AS "VisaPeriodLabel"
+    FROM (
+    SELECT
+        CASE
+            WHEN NULLIF(BTRIM(s.raw), '') IS NULL THEN ''
+            WHEN BTRIM(s.raw) ~ '^[0-9]+-ay$' THEN BTRIM(s.raw)
+            WHEN (regexp_match(BTRIM(s.raw), '^[0-9]+'))[1] IS NULL THEN BTRIM(s.raw)
+            WHEN BTRIM(s.raw) ~* 'ýyl|yyl|year' THEN
+                (((regexp_match(BTRIM(s.raw), '^[0-9]+'))[1]::int) * 12)::text || '-ay'
+            WHEN BTRIM(s.raw) ~* 'gün|gun|day' THEN
+                (ROUND(((regexp_match(BTRIM(s.raw), '^[0-9]+'))[1]::numeric) / 30.0)::int)::text || '-ay'
+            WHEN BTRIM(s.raw) ~* 'aý|(^|[^[:alpha:]])ay([^[:alpha:]]|$)|month' THEN
+                (regexp_match(BTRIM(s.raw), '^[0-9]+'))[1] || '-ay'
+            ELSE BTRIM(s.raw)
+        END AS lbl
+    FROM (
+        SELECT COALESCE(
+            NULLIF(BTRIM(issuing_vp."NameTm"), ''),
+            NULLIF(BTRIM(issuing_vp."Name"), ''),
+            CASE
+                WHEN (vsrc."StartDate")::date > DATE '1900-01-01'
+                 AND (a."ExpirationDate")::date > DATE '1900-01-01'
+                THEN (
+                    ROUND(
+                        GREATEST(0, ((a."ExpirationDate")::date - (vsrc."StartDate")::date))::numeric / 30.0
+                    )::int
+                )::text || '-ay'
+                ELSE ''
+            END,
+            ''
+        ) AS raw
+    ) s
+) x
+) period_fmt ON TRUE
 LEFT JOIN "Subcontractors" sub
     ON sub."ID" = p."SubcontractorID" AND COALESCE(sub."GCRecord", 0) = 0
 LEFT JOIN LATERAL (

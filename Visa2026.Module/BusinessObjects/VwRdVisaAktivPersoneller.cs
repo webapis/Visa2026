@@ -81,7 +81,7 @@ public class VwRdVisaAktivPersoneller
     [ModelDefault("Caption", "Başvurulan vize süresi")]
     public string VisaDurationLabel =>
         !string.IsNullOrWhiteSpace(VisaPeriodLabel)
-            ? VisaPeriodLabel.Trim()
+            ? FormatCompactVisaPeriodLabel(VisaPeriodLabel)
             : FormatVisaDurationMonths(VisaStartDate, VisaEndDate);
 
     [Browsable(false)]
@@ -149,7 +149,50 @@ public class VwRdVisaAktivPersoneller
         return value.ToString("dd.MM.yyyy");
     }
 
-    /// <summary>Whole months from visa start→end as <c>N-ay</c>; blank when either date is missing.</summary>
+    /// <summary>
+    /// Compact catalog VisaPeriod text to <c>N-ay</c>:
+    /// <c>6 (alty) aý</c> → <c>6-ay</c>, <c>30 (otuz) gün</c> → <c>1-ay</c>, <c>1 (bir) ýyl</c> → <c>12-ay</c>.
+    /// <c>5-ay</c> / <c>5 aý</c> rounds up to <c>6-ay</c>. Non-numeric labels stay as-is.
+    /// </summary>
+    public static string FormatCompactVisaPeriodLabel(string? label)
+    {
+        if (string.IsNullOrWhiteSpace(label))
+            return string.Empty;
+        var text = label.Trim();
+        if (System.Text.RegularExpressions.Regex.IsMatch(text, @"^\d+-ay$"))
+            return RoundFiveMonthVisaPeriodLabel(text);
+
+        var numMatch = System.Text.RegularExpressions.Regex.Match(text, @"^(\d+)");
+        if (!numMatch.Success)
+            return text;
+        var n = int.Parse(numMatch.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+
+        if (text.Contains("ýyl", StringComparison.OrdinalIgnoreCase)
+            || System.Text.RegularExpressions.Regex.IsMatch(text, @"\byyl\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+            || System.Text.RegularExpressions.Regex.IsMatch(text, @"\byear\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+        {
+            return FormatMonthsAsVisaPeriodLabel(n * 12);
+        }
+
+        if (text.Contains("gün", StringComparison.OrdinalIgnoreCase)
+            || System.Text.RegularExpressions.Regex.IsMatch(text, @"\bgun\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+            || System.Text.RegularExpressions.Regex.IsMatch(text, @"\bday\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+        {
+            var months = (int)Math.Round(n / 30.0, MidpointRounding.AwayFromZero);
+            return FormatMonthsAsVisaPeriodLabel(months);
+        }
+
+        if (text.Contains("aý", StringComparison.OrdinalIgnoreCase)
+            || System.Text.RegularExpressions.Regex.IsMatch(text, @"(^|[^A-Za-z])ay([^A-Za-z]|$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+            || System.Text.RegularExpressions.Regex.IsMatch(text, @"\bmonth\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+        {
+            return FormatMonthsAsVisaPeriodLabel(n);
+        }
+
+        return text;
+    }
+
+    /// <summary>Whole months from visa start→end as <c>N-ay</c>; blank when either date is missing. <c>5-ay</c> → <c>6-ay</c>.</summary>
     public static string FormatVisaDurationMonths(DateTime? start, DateTime? end)
     {
         if (start is not { } startDate || startDate.Year <= 1900)
@@ -158,6 +201,14 @@ public class VwRdVisaAktivPersoneller
             return string.Empty;
         var days = Math.Max(0, (endDate.Date - startDate.Date).Days);
         var months = (int)Math.Round(days / 30.0, MidpointRounding.AwayFromZero);
-        return months.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-ay";
+        return FormatMonthsAsVisaPeriodLabel(months);
     }
+
+    /// <summary>Officer display: five months rounds up to six.</summary>
+    public static string FormatMonthsAsVisaPeriodLabel(int months) =>
+        RoundFiveMonthVisaPeriodLabel(
+            months.ToString(System.Globalization.CultureInfo.InvariantCulture) + "-ay");
+
+    private static string RoundFiveMonthVisaPeriodLabel(string label) =>
+        string.Equals(label, "5-ay", StringComparison.Ordinal) ? "6-ay" : label;
 }

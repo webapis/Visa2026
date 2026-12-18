@@ -2985,3 +2985,32 @@ but not executed (repo is Postgres-only at runtime). Not yet confirmed in a runn
 - **Now**: `VisaDurationLabel` prefers `VisaPeriodLabel`; otherwise `FormatVisaDurationMonths(VisaStartDate, VisaEndDate)`. Preview/Excel cells use `VisaDurationLabel` again.
 - **Prevent**: Do not leave the column blank solely because issuing instance is unset when dates exist.
 - **Files**: `VwRdVisaAktivPersoneller.cs`, `ReportDashboardQueryService.cs`, `REPORT_DASHBOARD.md`
+### 2026-05-18 — compact Başvurulan vize süresi to N-ay
+- **Ask**: Show `6 (alty) aý` as `6-ay`, `30 (otuz) gün` as `1-ay`.
+- **Now**: aktiv + uzatımlar views compact catalog VisaPeriod via LATERAL (aý → N months, gün → ROUND(days/30), ýyl → N×12). BO `FormatCompactVisaPeriodLabel` for Excel/preview. Prod aktiv labels are only `N-ay` forms.
+- **Prevent**: Do not leave Turkmen catalog spellings on aktiv/uzatımlar period columns.
+- **Files**: `vw_rd_visa_aktiv_personeller.postgres.sql`, `vw_rd_visa_uzatilanlar.postgres.sql`, `VwRdVisaAktivPersoneller.cs`, `REPORT_DASHBOARD.md`
+### 2026-05-18 — round 5-ay to 6-ay
+- **Ask**: Display `5-ay` as `6-ay`.
+- **Now**: Compact period output maps `5-ay` → `6-ay` in aktiv/uzatımlar SQL and `FormatCompactVisaPeriodLabel` / date fallback.
+- **Prevent**: Do not leave catalog `5 aý` as `5-ay` on these sheets.
+- **Verify**: Prod aktiv has no `5-ay`; former six rows folded into `6-ay` (191).
+### 2026-05-18 — hazır ready sort by ApplicationDate after expiration
+- **Ask**: hazır kullanılabilecek davetiye should sort by expiration, then by İlgili Bakanlığın Başvuru tarihi (Davetiye için yazı No date), including FM.
+- **Now**: `LoadInvitationReadyFromView` orders ExpirationDate then ApplicationDate (`OfficerDateSortGroup` + `OfficerDateSortValue`: blanks first, earliest first) then PersonName. Same loader for Emp + FM + period-category.
+- **Prevent**: Do not sort ready only by expiration+name when officers want letter date as the tie-break.
+- **Files**: `ReportDashboardQueryService.cs`, `REPORT_DASHBOARD.md`
+### 2026-05-18 — hazır ready secondary sort is ApplicationNumber
+- **Ask**: After expiration, sort by Application Number (Davetiye için yazı No), not ApplicationDate.
+- **Now**: `LoadInvitationReadyFromView` ThenBy ApplicationNumber then PersonName.
+- **Prevent**: Do not use ApplicationDate as the ready tie-break when officers want yazı No order.
+### 2026-05-18 — in-process + uzatımlar sort by ApplicationNumber
+- **Ask**: işlemde olanlar kısa/uzun dönem and uzatımlar should sort by application number (like hazır secondary).
+- **Now**: `LoadInvitationInProcessFromView` and `LoadVisaUzatilanlarFromView` OrderBy ApplicationNumber then PersonName (replaces ApplicationDate order). Covers Emp + FM keys via the same loaders.
+- **Prevent**: Do not leave ApplicationDate as the primary sort on these sheets when officers want yazı No order.
+- **Files**: `ReportDashboardQueryService.cs`, `REPORT_DASHBOARD.md`
+### 2026-05-18 — in-process + uzatımlar: veriliş date then ApplicationNumber
+- **Ask**: Sort işlemde kısa/uzun and uzatımlar by Yabancı Şubeye veriliş tarihi first (earliest, blanks bottom), then ApplicationNumber; include FM.
+- **Now**: Both loaders use `OfficerDateSortGroupBlankLast(MigrationSubmittedDate)` + `OfficerDateSortValue` then ApplicationNumber then PersonName.
+- **Prevent**: Do not put blank veriliş dates first on these sheets; do not sort only by yazı No.
+- **Files**: `ReportDashboardQueryService.cs`, `REPORT_DASHBOARD.md`

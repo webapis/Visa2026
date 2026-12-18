@@ -38,11 +38,7 @@ SELECT
             THEN b."ApplicationDate"
         ELSE NULL
     END                                                                     AS "ApplicationDate",
-    COALESCE(
-        NULLIF(BTRIM(vp."NameTm"), ''),
-        NULLIF(BTRIM(vp."Name"), ''),
-        ''
-    )                                                                       AS "VisaPeriodLabel",
+    period_fmt."VisaPeriodLabel"                                            AS "VisaPeriodLabel",
     last_approval."Date"                                                    AS "LastApprovalDate",
     COALESCE(last_approval."Number", '')                                    AS "LastApprovalNumber",
     last_approval."SecondLastDate"                                           AS "SecondLastApprovalDate",
@@ -88,6 +84,31 @@ LEFT JOIN "Subcontractors" sub
 LEFT JOIN "VisaPeriods" vp
     ON vp."ID" = a."VisaPeriodID"
    AND COALESCE(vp."GCRecord", 0) = 0
+LEFT JOIN LATERAL (
+    SELECT CASE WHEN x.lbl = '5-ay' THEN '6-ay' ELSE x.lbl END AS "VisaPeriodLabel"
+    FROM (
+    SELECT
+        CASE
+            WHEN NULLIF(BTRIM(s.raw), '') IS NULL THEN ''
+            WHEN BTRIM(s.raw) ~ '^[0-9]+-ay$' THEN BTRIM(s.raw)
+            WHEN (regexp_match(BTRIM(s.raw), '^[0-9]+'))[1] IS NULL THEN BTRIM(s.raw)
+            WHEN BTRIM(s.raw) ~* 'ýyl|yyl|year' THEN
+                (((regexp_match(BTRIM(s.raw), '^[0-9]+'))[1]::int) * 12)::text || '-ay'
+            WHEN BTRIM(s.raw) ~* 'gün|gun|day' THEN
+                (ROUND(((regexp_match(BTRIM(s.raw), '^[0-9]+'))[1]::numeric) / 30.0)::int)::text || '-ay'
+            WHEN BTRIM(s.raw) ~* 'aý|(^|[^[:alpha:]])ay([^[:alpha:]]|$)|month' THEN
+                (regexp_match(BTRIM(s.raw), '^[0-9]+'))[1] || '-ay'
+            ELSE BTRIM(s.raw)
+        END AS lbl
+    FROM (
+        SELECT COALESCE(
+            NULLIF(BTRIM(vp."NameTm"), ''),
+            NULLIF(BTRIM(vp."Name"), ''),
+            ''
+        ) AS raw
+    ) s
+) x
+) period_fmt ON TRUE
 LEFT JOIN LATERAL (
     SELECT eph."PositionID"
     FROM "EmployeePositionHistories" eph

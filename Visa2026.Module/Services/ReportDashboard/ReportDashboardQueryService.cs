@@ -900,8 +900,9 @@ public sealed class ReportDashboardQueryService : IReportDashboardQueryService
             var cssByLabel = buckets.ToDictionary(b => b.Label, b => b.CssClass, StringComparer.Ordinal);
             var totalCount = buckets.Sum(b => b.Count);
             var rows = labeled
-                .OrderBy(x => OfficerDateSortGroup(x.Row.ApplicationDate))
-                .ThenBy(x => OfficerDateSortValue(x.Row.ApplicationDate))
+                .OrderBy(x => OfficerDateSortGroupBlankLast(x.Row.MigrationSubmittedDate))
+                .ThenBy(x => OfficerDateSortValue(x.Row.MigrationSubmittedDate))
+                .ThenBy(x => x.Row.ApplicationNumber ?? string.Empty, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(x => x.Row.PersonName)
                 .Take(PreviewLimit)
                 .Select(x =>
@@ -924,7 +925,7 @@ public sealed class ReportDashboardQueryService : IReportDashboardQueryService
                             row.CurrentVisaEndLabel ?? string.Empty,
                             row.ApplicationNumber ?? string.Empty,
                             row.ApplicationDateLabel ?? string.Empty,
-                            row.VisaPeriodLabel ?? string.Empty,
+                            VwRdVisaAktivPersoneller.FormatCompactVisaPeriodLabel(row.VisaPeriodLabel),
                             row.ThirdLastApprovalLabel ?? string.Empty,
                             row.SecondLastApprovalLabel ?? string.Empty,
                             row.LastApprovalLabel ?? string.Empty,
@@ -1885,6 +1886,7 @@ public sealed class ReportDashboardQueryService : IReportDashboardQueryService
             var rows = labeled
                 .OrderBy(x => OfficerDateSortGroup(x.Row.ExpirationDate))
                 .ThenBy(x => OfficerDateSortValue(x.Row.ExpirationDate))
+                .ThenBy(x => x.Row.ApplicationNumber ?? string.Empty, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(x => x.Row.PersonName)
                 .Take(PreviewLimit)
                 .Select(x =>
@@ -2961,8 +2963,9 @@ public sealed class ReportDashboardQueryService : IReportDashboardQueryService
             var buckets = AssignCategoricalCss(groups);
 
             var rows = labeled
-                .OrderBy(x => OfficerDateSortGroup(x.Row.ApplicationDate))
-                .ThenBy(x => OfficerDateSortValue(x.Row.ApplicationDate))
+                .OrderBy(x => OfficerDateSortGroupBlankLast(x.Row.MigrationSubmittedDate))
+                .ThenBy(x => OfficerDateSortValue(x.Row.MigrationSubmittedDate))
+                .ThenBy(x => x.Row.ApplicationNumber ?? string.Empty, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(x => x.Row.PersonName)
                 .Take(PreviewLimit)
                 .Select(x =>
