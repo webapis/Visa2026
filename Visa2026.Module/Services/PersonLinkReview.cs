@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using DevExpress.ExpressApp;
 using DevExpress.Persistent.BaseImpl.EF;
+using Microsoft.EntityFrameworkCore;
 using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.Localization;
 using Visa2026.Module.Services.ApplicationPersonRoster;
@@ -1042,6 +1043,9 @@ public static partial class PersonLinkReview
                 .ToList()),
         ApplicationProfileInstancePersonLinkKind.InvitationItem => InvitationChoices(
             objectSpace.GetObjectsQuery<InvitationItem>()
+                .Include(row => row.Invitation!)
+                    .ThenInclude(inv => inv.ApplicationProfileInstance!)
+                        .ThenInclude(app => app.ProgressHistory)
                 .Where(row => row.Person != null && row.Person.ID == personId)
                 .ToList(),
             allowChangedAsSource: ApplicationProfileInstancePersonValidItems.AllowsChangedInvitationAsLinkSource(application)),
@@ -1214,26 +1218,58 @@ public static partial class PersonLinkReview
         if (item == null)
             return ("—", null);
 
+        // Invitation № from Invitation; CO from the issuing Application Profile Instance (incl. progress history).
         var invitationNumber = item.Invitation?.InvitationNumber?.Trim();
-        var processNumber = item.Invitation?.ApplicationProfileInstance?.ProcessNumber?.Trim();
-        // Invitation № and CO (process) — skip CO when it duplicates the invitation number
-        // (legacy rows often store the same CO value in both fields).
-        var parts = new List<string?>();
-        if (!string.IsNullOrWhiteSpace(invitationNumber))
-            parts.Add(invitationNumber);
-        if (!string.IsNullOrWhiteSpace(processNumber)
-            && !string.Equals(processNumber, invitationNumber, StringComparison.OrdinalIgnoreCase))
-            parts.Add(processNumber);
+        var processNumber = ApplicationProcessNumberHelper.CopyForIssuedDocument(
+            item.Invitation?.ApplicationProfileInstance);
+        if (string.IsNullOrWhiteSpace(processNumber))
+            processNumber = item.CakylyklarProcessNumberDisplay?.Trim();
+
+        // Linked Records: CO(InvitationNumber), dd.MM.yyyy — empty () when Invitation № is missing/duplicate.
+        // No linked instance / no CO (legacy import): Invitation № alone.
+        var head = FormatInvitationLinkLabel(processNumber, invitationNumber);
 
         var issued = DateText(item.Invitation?.IssuedDate);
-        if (!string.IsNullOrWhiteSpace(issued))
-            parts.Add(issued);
-
-        var summary = JoinParts(parts.ToArray());
+        var summary = JoinParts(head, issued);
         if (summary == "—" && !string.IsNullOrWhiteSpace(item.InvitationItemName))
             summary = item.InvitationItemName.Trim();
 
         return (summary, item.ID);
+    }
+
+    /// <summary>
+    /// Linked Records Invitation choice label head: <c>CO009880(AS00900)</c>,
+    /// <c>CO009880()</c> when Invitation № is empty/duplicate, or Invitation № alone when CO is missing.
+    /// CO is always from the issuing <see cref="ApplicationProfileInstance"/>; Invitation № from <see cref="Invitation"/>.
+    /// Legacy imports may have no linked instance — then show Invitation № only (new Visa2026 invitations are always linked).
+    /// </summary>
+    internal static string? FormatInvitationLinkLabel(string? processNumber, string? invitationNumber)
+    {
+        var co = string.IsNullOrWhiteSpace(processNumber) ? null : processNumber.Trim();
+        var inv = string.IsNullOrWhiteSpace(invitationNumber) ? null : invitationNumber.Trim();
+
+        // Cakylyklar list-view stamp may be "CO · date" — keep only the CO token.
+        if (co != null)
+        {
+            var sep = co.IndexOf('·');
+            if (sep < 0)
+                sep = co.IndexOf(',');
+            if (sep > 0)
+                co = co[..sep].Trim();
+            if (string.IsNullOrWhiteSpace(co))
+                co = null;
+        }
+
+        if (co != null)
+        {
+            var inParens = inv != null
+                && !string.Equals(inv, co, StringComparison.OrdinalIgnoreCase)
+                ? inv
+                : string.Empty;
+            return $"{co}({inParens})";
+        }
+
+        return inv;
     }
 
     public static PersonLinkReviewLine? FindChoiceLine(
@@ -1291,7 +1327,11 @@ public static partial class PersonLinkReview
                 var visa = objectSpace.GetObjectByKey<Visa>(objectId);
                 return visa == null ? null : VisaChoices(new[] { visa }).FirstOrDefault();
             case ApplicationProfileInstancePersonLinkKind.InvitationItem:
-                var invitation = objectSpace.GetObjectByKey<InvitationItem>(objectId);
+                var invitation = objectSpace.GetObjectsQuery<InvitationItem>()
+                    .Include(row => row.Invitation!)
+                        .ThenInclude(inv => inv.ApplicationProfileInstance!)
+                            .ThenInclude(app => app.ProgressHistory)
+                    .FirstOrDefault(row => row.ID == objectId);
                 return invitation == null
                     ? null
                     : InvitationChoices(new[] { invitation }, allowChangedAsSource: true).FirstOrDefault();
