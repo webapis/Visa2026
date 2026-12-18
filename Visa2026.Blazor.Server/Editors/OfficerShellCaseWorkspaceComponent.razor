@@ -414,9 +414,19 @@
                 <p class="wp-header-dialog__link">Linked to Application N° @_wpHeaderLink</p>
             }
             <div class="wp-header-dialog__grid">
-                <label class="wp-header-dialog__field">
-                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.WorkPermitNumber")</span>
-                    <input class="wp-header-dialog__input" @bind="_wpHeaderNumber" @bind:event="oninput" disabled="@_wpHeaderSaving" />
+                <label class="wp-header-dialog__field @(WpHeaderNumberAlert ? "is-required-alert" : null)">
+                    <span>
+                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.WorkPermitNumber")
+                        <span class="wp-header-dialog__req" aria-hidden="true">*</span>
+                    </span>
+                    <input class="wp-header-dialog__input @(WpHeaderNumberAlert ? "is-invalid" : null)"
+                           @bind="_wpHeaderNumber"
+                           @bind:event="oninput"
+                           disabled="@_wpHeaderSaving" />
+                    @if (WpHeaderNumberAlert)
+                    {
+                        @HeaderRequiredFieldAlert(ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.WorkPermitNumber"))
+                    }
                 </label>
                 <label class="wp-header-dialog__field">
                     <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.IssuedDate")</span>
@@ -486,37 +496,78 @@
                 <p class="wp-header-dialog__link">Linked to Application N° @_invHeaderLink</p>
             }
             <div class="wp-header-dialog__grid">
-                <label class="wp-header-dialog__field">
-                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.InvitationNumber")</span>
-                    <input class="wp-header-dialog__input" @bind="_invHeaderNumber" @bind:event="oninput" disabled="@_invHeaderSaving" />
+                <label class="wp-header-dialog__field @(InvHeaderNumberAlert ? "is-required-alert" : null)">
+                    <span>
+                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.InvitationNumber")
+                        <span class="wp-header-dialog__req" aria-hidden="true">*</span>
+                    </span>
+                    <input class="wp-header-dialog__input @(InvHeaderNumberAlert ? "is-invalid" : null)"
+                           @bind="_invHeaderNumber"
+                           @bind:event="oninput"
+                           disabled="@_invHeaderSaving" />
+                    @if (InvHeaderNumberAlert)
+                    {
+                        @HeaderRequiredFieldAlert(ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.InvitationNumber"))
+                    }
                 </label>
                 <label class="wp-header-dialog__field">
                     <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.IssuedDate")</span>
                     <OfficerDateEdit Date="_invHeaderDate" DateChanged="OnInvitationHeaderDateChanged" />
                 </label>
-                <label class="wp-header-dialog__field">
-                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.ExpirationDate")</span>
-                    <OfficerDateEdit Date="_invHeaderExpiration" DateChanged="OnInvitationHeaderExpirationChanged" />
+                <label class="wp-header-dialog__field @(InvHeaderExpirationAlert ? "is-required-alert" : null)">
+                    <span>
+                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.ExpirationDate")
+                        <span class="wp-header-dialog__req" aria-hidden="true">*</span>
+                    </span>
+                    <div class="wp-header-dialog__date @(InvHeaderExpirationAlert ? "is-invalid" : null)">
+                        <OfficerDateEdit Date="_invHeaderExpiration" DateChanged="OnInvitationHeaderExpirationChanged" />
+                    </div>
+                    @if (InvHeaderExpirationAlert)
+                    {
+                        @HeaderRequiredFieldAlert(ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.ExpirationDate"))
+                    }
+                    else if (InvHeaderRuleAlert("expiration"))
+                    {
+                        @HeaderFieldAlert(_invHeaderRuleErrorMessage!)
+                    }
                 </label>
-                <label class="wp-header-dialog__field">
-                    <span>@ApplicationProfileLocalization.Field("VisaCategory")</span>
-                    <select class="wp-header-dialog__input" @bind="_invHeaderCategoryId" disabled="@_invHeaderSaving">
+                <label class="wp-header-dialog__field @(InvHeaderCategoryAlert ? "is-required-alert" : null)">
+                    <span>
+                        @ApplicationProfileLocalization.Field("VisaCategory")
+                        <span class="wp-header-dialog__req" aria-hidden="true">*</span>
+                    </span>
+                    <select class="wp-header-dialog__input @(InvHeaderCategoryAlert ? "is-invalid" : null)"
+                            @bind="_invHeaderCategoryId"
+                            disabled="@_invHeaderSaving">
                         <option value="">—</option>
                         @foreach (var opt in _invHeaderCategories)
                         {
                             <option value="@opt.Id.ToString("N")">@opt.Caption</option>
                         }
                     </select>
+                    @if (InvHeaderCategoryAlert)
+                    {
+                        @HeaderRequiredFieldAlert(ApplicationProfileLocalization.Field("VisaCategory"))
+                    }
                 </label>
-                <label class="wp-header-dialog__field">
-                    <span>@ApplicationProfileLocalization.Field("VisaPeriod")</span>
-                    <select class="wp-header-dialog__input" @bind="_invHeaderPeriodId" disabled="@_invHeaderSaving">
+                <label class="wp-header-dialog__field @(InvHeaderPeriodAlert ? "is-required-alert" : null)">
+                    <span>
+                        @ApplicationProfileLocalization.Field("VisaPeriod")
+                        <span class="wp-header-dialog__req" aria-hidden="true">*</span>
+                    </span>
+                    <select class="wp-header-dialog__input @(InvHeaderPeriodAlert ? "is-invalid" : null)"
+                            @bind="_invHeaderPeriodId"
+                            disabled="@_invHeaderSaving">
                         <option value="">—</option>
                         @foreach (var opt in _invHeaderPeriods)
                         {
                             <option value="@opt.Id.ToString("N")">@opt.Caption</option>
                         }
                     </select>
+                    @if (InvHeaderPeriodAlert)
+                    {
+                        @HeaderRequiredFieldAlert(ApplicationProfileLocalization.Field("VisaPeriod"))
+                    }
                 </label>
                 <label class="wp-header-dialog__field wp-header-dialog__field--wide">
                     <span>@ApplicationProfileLocalization.Field("BorderZone")</span>
@@ -536,13 +587,35 @@
                 </label>
                 @if (_invHeaderWindow)
                 {
-                    <label class="wp-header-dialog__field">
-                        <span>Visa start date</span>
-                        <OfficerDateEdit Date="_invHeaderVisaStart" DateChanged="OnInvitationHeaderVisaStartChanged" />
+                    <label class="wp-header-dialog__field @(InvHeaderVisaStartAlert ? "is-required-alert" : null)">
+                        <span>
+                            Visa start date
+                            <span class="wp-header-dialog__req" aria-hidden="true">*</span>
+                        </span>
+                        <div class="wp-header-dialog__date @(InvHeaderVisaStartAlert ? "is-invalid" : null)">
+                            <OfficerDateEdit Date="_invHeaderVisaStart" DateChanged="OnInvitationHeaderVisaStartChanged" />
+                        </div>
+                        @if (InvHeaderVisaStartAlert)
+                        {
+                            @HeaderRequiredFieldAlert("Visa start date")
+                        }
                     </label>
-                    <label class="wp-header-dialog__field">
-                        <span>Visa end date</span>
-                        <OfficerDateEdit Date="_invHeaderVisaEnd" DateChanged="OnInvitationHeaderVisaEndChanged" />
+                    <label class="wp-header-dialog__field @(InvHeaderVisaEndAlert ? "is-required-alert" : null)">
+                        <span>
+                            Visa end date
+                            <span class="wp-header-dialog__req" aria-hidden="true">*</span>
+                        </span>
+                        <div class="wp-header-dialog__date @(InvHeaderVisaEndAlert ? "is-invalid" : null)">
+                            <OfficerDateEdit Date="_invHeaderVisaEnd" DateChanged="OnInvitationHeaderVisaEndChanged" />
+                        </div>
+                        @if (InvHeaderVisaEndAlert)
+                        {
+                            @HeaderRequiredFieldAlert("Visa end date")
+                        }
+                        else if (InvHeaderRuleAlert("visaEnd"))
+                        {
+                            @HeaderFieldAlert(_invHeaderRuleErrorMessage!)
+                        }
                     </label>
                 }
             </div>
@@ -609,9 +682,19 @@
                 <p class="wp-header-dialog__link">Linked to Application N° @_rejHeaderLink</p>
             }
             <div class="wp-header-dialog__grid">
-                <label class="wp-header-dialog__field">
-                    <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.RejectedDocumentNumber")</span>
-                    <input class="wp-header-dialog__input" @bind="_rejHeaderNumber" @bind:event="oninput" disabled="@_rejHeaderSaving" />
+                <label class="wp-header-dialog__field @(RejHeaderNumberAlert ? "is-required-alert" : null)">
+                    <span>
+                        @ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.RejectedDocumentNumber")
+                        <span class="wp-header-dialog__req" aria-hidden="true">*</span>
+                    </span>
+                    <input class="wp-header-dialog__input @(RejHeaderNumberAlert ? "is-invalid" : null)"
+                           @bind="_rejHeaderNumber"
+                           @bind:event="oninput"
+                           disabled="@_rejHeaderSaving" />
+                    @if (RejHeaderNumberAlert)
+                    {
+                        @HeaderRequiredFieldAlert(ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Issued.RejectedDocumentNumber"))
+                    }
                 </label>
                 <label class="wp-header-dialog__field">
                     <span>@ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Workspace.Date")</span>
@@ -2461,6 +2544,7 @@
     private string _wpHeaderNumber = string.Empty;
     private DateTime _wpHeaderDate = DateTime.Today;
     private string? _wpHeaderError;
+    private bool _wpHeaderShowRequiredAlerts;
     private string _wpHeaderLink = string.Empty;
     private readonly List<WorkPermitPendingCopy> _wpHeaderCopies = new();
 
@@ -2478,6 +2562,9 @@
     private DateTime? _invHeaderVisaEnd;
     private readonly List<WorkPermitPendingCopy> _invHeaderCopies = new();
     private string? _invHeaderError;
+    private bool _invHeaderShowRequiredAlerts;
+    private string? _invHeaderRuleErrorKey;
+    private string? _invHeaderRuleErrorMessage;
     private string _invHeaderLink = string.Empty;
     private IReadOnlyList<IssueIssuedHeaderLookupOption> _invHeaderCategories = Array.Empty<IssueIssuedHeaderLookupOption>();
     private IReadOnlyList<IssueIssuedHeaderLookupOption> _invHeaderPeriods = Array.Empty<IssueIssuedHeaderLookupOption>();
@@ -2488,13 +2575,137 @@
     private string _rejHeaderReason = string.Empty;
     private readonly List<WorkPermitPendingCopy> _rejHeaderCopies = new();
     private string? _rejHeaderError;
+    private bool _rejHeaderShowRequiredAlerts;
     private string _rejHeaderLink = string.Empty;
+
+    private bool WpHeaderNumberAlert =>
+        _wpHeaderShowRequiredAlerts && string.IsNullOrWhiteSpace(_wpHeaderNumber);
+
+    private bool RejHeaderNumberAlert =>
+        _rejHeaderShowRequiredAlerts && string.IsNullOrWhiteSpace(_rejHeaderNumber);
+
+    private bool InvHeaderNumberAlert =>
+        _invHeaderShowRequiredAlerts && string.IsNullOrWhiteSpace(_invHeaderNumber);
+
+    private bool InvHeaderExpirationAlert =>
+        _invHeaderShowRequiredAlerts && !_invHeaderExpiration.HasValue;
+
+    private bool InvHeaderCategoryAlert =>
+        _invHeaderShowRequiredAlerts
+        && (string.IsNullOrWhiteSpace(_invHeaderCategoryId)
+            || !Guid.TryParse(_invHeaderCategoryId, out var categoryId)
+            || categoryId == Guid.Empty);
+
+    private bool InvHeaderPeriodAlert =>
+        _invHeaderShowRequiredAlerts
+        && (string.IsNullOrWhiteSpace(_invHeaderPeriodId)
+            || !Guid.TryParse(_invHeaderPeriodId, out var periodId)
+            || periodId == Guid.Empty);
+
+    private bool InvHeaderVisaStartAlert =>
+        _invHeaderShowRequiredAlerts && _invHeaderWindow && !_invHeaderVisaStart.HasValue;
+
+    private bool InvHeaderVisaEndAlert =>
+        _invHeaderShowRequiredAlerts && _invHeaderWindow && !_invHeaderVisaEnd.HasValue;
+
+    private bool InvHeaderRuleAlert(string key) =>
+        string.Equals(_invHeaderRuleErrorKey, key, StringComparison.Ordinal)
+        && !string.IsNullOrWhiteSpace(_invHeaderRuleErrorMessage);
+
+    private bool HasInvitationHeaderMissingRequired() =>
+        string.IsNullOrWhiteSpace(_invHeaderNumber)
+        || !_invHeaderExpiration.HasValue
+        || string.IsNullOrWhiteSpace(_invHeaderCategoryId)
+        || !Guid.TryParse(_invHeaderCategoryId, out var categoryId)
+        || categoryId == Guid.Empty
+        || string.IsNullOrWhiteSpace(_invHeaderPeriodId)
+        || !Guid.TryParse(_invHeaderPeriodId, out var periodId)
+        || periodId == Guid.Empty
+        || (_invHeaderWindow && (!_invHeaderVisaStart.HasValue || !_invHeaderVisaEnd.HasValue));
+
+    private RenderFragment HeaderRequiredFieldAlert(string label) => __builder =>
+    {
+        var text = string.IsNullOrWhiteSpace(label)
+            ? ApplicationProfileLocalization.Msg("ApplicationProfileInstance.Picker.FieldRequiredPlain")
+            : VisaUiMessages.Format("ApplicationProfileInstance.Picker.FieldRequired", label);
+        <p class="wp-header-dialog__field-alert" role="alert">
+            <svg class="wp-header-dialog__field-alert-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M10 1.75a8.25 8.25 0 1 0 .001 16.501A8.25 8.25 0 0 0 10 1.75zm.9 4.15v5.1a.9.9 0 1 1-1.8 0v-5.1a.9.9 0 1 1 1.8 0zM10 14.6a1.05 1.05 0 1 1 0-2.1 1.05 1.05 0 0 1 0 2.1z" />
+            </svg>
+            <span>@text</span>
+        </p>
+    };
+
+    private RenderFragment HeaderFieldAlert(string text) => __builder =>
+    {
+        <p class="wp-header-dialog__field-alert" role="alert">
+            <svg class="wp-header-dialog__field-alert-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M10 1.75a8.25 8.25 0 1 0 .001 16.501A8.25 8.25 0 0 0 10 1.75zm.9 4.15v5.1a.9.9 0 1 1-1.8 0v-5.1a.9.9 0 1 1 1.8 0zM10 14.6a1.05 1.05 0 1 1 0-2.1 1.05 1.05 0 0 1 0 2.1z" />
+            </svg>
+            <span>@text</span>
+        </p>
+    };
+
+    private static bool IsHeaderRequiredMessage(string? message, string fieldLabel) =>
+        !string.IsNullOrWhiteSpace(message)
+        && message.Contains(fieldLabel, StringComparison.OrdinalIgnoreCase)
+        && message.Contains("required", StringComparison.OrdinalIgnoreCase);
+
+    private bool TryMapInvitationHeaderError(string? message)
+    {
+        if (string.IsNullOrWhiteSpace(message))
+            return false;
+
+        if (message.Contains("Invitation number", StringComparison.OrdinalIgnoreCase)
+            && message.Contains("required", StringComparison.OrdinalIgnoreCase))
+        {
+            _invHeaderShowRequiredAlerts = true;
+            return true;
+        }
+
+        if (message.Contains("Expiration date is required", StringComparison.OrdinalIgnoreCase))
+        {
+            _invHeaderShowRequiredAlerts = true;
+            return true;
+        }
+
+        if (message.Contains("Visa category", StringComparison.OrdinalIgnoreCase)
+            && message.Contains("required", StringComparison.OrdinalIgnoreCase))
+        {
+            _invHeaderShowRequiredAlerts = true;
+            return true;
+        }
+
+        if (message.Contains("Visa period", StringComparison.OrdinalIgnoreCase)
+            && message.Contains("required", StringComparison.OrdinalIgnoreCase))
+        {
+            _invHeaderShowRequiredAlerts = true;
+            return true;
+        }
+
+        if (message.Contains("Expiration Date must be later", StringComparison.OrdinalIgnoreCase))
+        {
+            _invHeaderRuleErrorKey = "expiration";
+            _invHeaderRuleErrorMessage = message;
+            return true;
+        }
+
+        if (message.Contains("Visa End Date must be later", StringComparison.OrdinalIgnoreCase))
+        {
+            _invHeaderRuleErrorKey = "visaEnd";
+            _invHeaderRuleErrorMessage = message;
+            return true;
+        }
+
+        return false;
+    }
 
     private void OpenWorkPermitHeaderDialog()
     {
         _wpHeaderNumber = string.Empty;
         _wpHeaderDate = DateTime.Today;
         _wpHeaderError = null;
+        _wpHeaderShowRequiredAlerts = false;
         _wpHeaderSaving = false;
         _wpHeaderCopies.Clear();
         _wpHeaderLink = Snapshot?.CaseView?.Chrome?.DisplayNumber?.Trim() ?? string.Empty;
@@ -2572,6 +2783,14 @@
         var createdId = Guid.Empty;
         try
         {
+            _wpHeaderShowRequiredAlerts = true;
+            if (string.IsNullOrWhiteSpace(_wpHeaderNumber))
+            {
+                await InvokeAsync(StateHasChanged);
+                return;
+            }
+
+            _wpHeaderShowRequiredAlerts = false;
             await InvokeAsync(StateHasChanged);
             using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
             var result = IssueIssuedHeaderComposeService.CreateWorkPermitHeader(
@@ -2581,7 +2800,10 @@
                 _wpHeaderDate);
             if (!result.Succeeded)
             {
-                _wpHeaderError = result.ErrorMessage;
+                if (IsHeaderRequiredMessage(result.ErrorMessage, "Work permit number"))
+                    _wpHeaderShowRequiredAlerts = true;
+                else
+                    _wpHeaderError = result.ErrorMessage;
                 return;
             }
 
@@ -2639,6 +2861,9 @@
         _invHeaderVisaEnd = null;
         _invHeaderCopies.Clear();
         _invHeaderError = null;
+        _invHeaderShowRequiredAlerts = false;
+        _invHeaderRuleErrorKey = null;
+        _invHeaderRuleErrorMessage = null;
         _invHeaderSaving = false;
         _invHeaderLink = Snapshot?.CaseView?.Chrome?.DisplayNumber?.Trim() ?? string.Empty;
         _invHeaderCategories = Array.Empty<IssueIssuedHeaderLookupOption>();
@@ -2757,9 +2982,41 @@
 
         _invHeaderSaving = true;
         _invHeaderError = null;
+        _invHeaderRuleErrorKey = null;
+        _invHeaderRuleErrorMessage = null;
         var createdId = Guid.Empty;
         try
         {
+            _invHeaderShowRequiredAlerts = true;
+            if (HasInvitationHeaderMissingRequired())
+            {
+                await InvokeAsync(StateHasChanged);
+                return;
+            }
+
+            var issued = _invHeaderDate == default ? DateTime.Today : _invHeaderDate.Date;
+            if (_invHeaderExpiration.HasValue && _invHeaderExpiration.Value.Date <= issued)
+            {
+                _invHeaderShowRequiredAlerts = false;
+                _invHeaderRuleErrorKey = "expiration";
+                _invHeaderRuleErrorMessage = "Expiration Date must be later than Issued Date.";
+                await InvokeAsync(StateHasChanged);
+                return;
+            }
+
+            if (_invHeaderWindow
+                && _invHeaderVisaStart.HasValue
+                && _invHeaderVisaEnd.HasValue
+                && _invHeaderVisaEnd.Value.Date <= _invHeaderVisaStart.Value.Date)
+            {
+                _invHeaderShowRequiredAlerts = false;
+                _invHeaderRuleErrorKey = "visaEnd";
+                _invHeaderRuleErrorMessage = "Visa End Date must be later than Visa Start Date when the visa window is defined.";
+                await InvokeAsync(StateHasChanged);
+                return;
+            }
+
+            _invHeaderShowRequiredAlerts = false;
             await InvokeAsync(StateHasChanged);
             using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
             var result = IssueIssuedHeaderComposeService.CreateInvitationHeader(
@@ -2776,7 +3033,8 @@
                 _invHeaderWindow ? _invHeaderVisaEnd : null);
             if (!result.Succeeded)
             {
-                _invHeaderError = result.ErrorMessage;
+                if (!TryMapInvitationHeaderError(result.ErrorMessage))
+                    _invHeaderError = result.ErrorMessage;
                 return;
             }
 
@@ -2830,6 +3088,7 @@
         _rejHeaderReason = string.Empty;
         _rejHeaderCopies.Clear();
         _rejHeaderError = null;
+        _rejHeaderShowRequiredAlerts = false;
         _rejHeaderSaving = false;
         _rejHeaderLink = Snapshot?.CaseView?.Chrome?.DisplayNumber?.Trim() ?? string.Empty;
         _rejHeaderVisible = true;
@@ -2905,6 +3164,14 @@
         var createdId = Guid.Empty;
         try
         {
+            _rejHeaderShowRequiredAlerts = true;
+            if (string.IsNullOrWhiteSpace(_rejHeaderNumber))
+            {
+                await InvokeAsync(StateHasChanged);
+                return;
+            }
+
+            _rejHeaderShowRequiredAlerts = false;
             await InvokeAsync(StateHasChanged);
             using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
             var result = IssueIssuedHeaderComposeService.CreateRejectionHeader(
@@ -2915,7 +3182,10 @@
                 _rejHeaderReason);
             if (!result.Succeeded)
             {
-                _rejHeaderError = result.ErrorMessage;
+                if (IsHeaderRequiredMessage(result.ErrorMessage, "Rejected document number"))
+                    _rejHeaderShowRequiredAlerts = true;
+                else
+                    _rejHeaderError = result.ErrorMessage;
                 return;
             }
 

@@ -5196,6 +5196,49 @@ body:has(.officer-case-workspace) .dxbl-modal:has(.person-intake-wizard) {
   color: rgba(243, 244, 246, 0.55) !important;
   -webkit-text-fill-color: rgba(243, 244, 246, 0.55) !important;
 }
+.officer-work-permit-header-popup .wp-header-dialog__req {
+  color: #f87171;
+  margin-left: 4px;
+  font-weight: 700;
+}
+.officer-work-permit-header-popup .wp-header-dialog__field.is-required-alert {
+  scroll-margin-block: 16px;
+}
+.officer-work-permit-header-popup .wp-header-dialog__input.is-invalid,
+.officer-work-permit-header-popup select.wp-header-dialog__input.is-invalid,
+.officer-work-permit-header-popup .wp-header-dialog__date.is-invalid .dxbl-text-edit {
+  border-color: #f87171 !important;
+  box-shadow: 0 0 0 1px #f87171;
+  background: color-mix(in srgb, #dc2626 18%, transparent);
+}
+.officer-work-permit-header-popup .wp-header-dialog__field-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, #dc2626 18%, var(--os-panel, #1a1f2a));
+  border: 1px solid #dc2626;
+  color: #f87171;
+  font-size: 0.84rem;
+  font-weight: 650;
+  line-height: 1.35;
+  animation: wp-header-field-alert-in 0.28s ease-out;
+}
+.officer-work-permit-header-popup .wp-header-dialog__field-alert-icon {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+@keyframes wp-header-field-alert-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .officer-work-permit-header-popup .wp-header-dialog__field-alert { animation: none; }
+}
 .officer-work-permit-header-popup .wp-header-dialog__error {
   margin: 10px 0 0;
   color: #fca5a5;
