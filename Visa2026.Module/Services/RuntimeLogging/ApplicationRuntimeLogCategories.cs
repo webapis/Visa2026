@@ -20,4 +20,10 @@ public static class ApplicationRuntimeLogCategories
 
     public const string ProgressMinistryLetterPreviewPane =
         "Visa2026.Blazor.Server.Editors.ApplicationProfileInstanceProgressMinistryLetterPreviewPane";
+
+    public const string OfficerShellCaseProgress =
+        "Visa2026.Blazor.Server.Editors.OfficerShellPropertyEditor.CaseProgress";
+
+    public const string ApplicationWorkspaceCaseProgress =
+        "Visa2026.Blazor.Server.Editors.ApplicationWorkspacePropertyEditor.CaseProgress";
 }

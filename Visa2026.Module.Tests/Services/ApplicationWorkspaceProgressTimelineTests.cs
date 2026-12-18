@@ -1377,6 +1377,9 @@ public class ApplicationWorkspaceProgressTimelineTests
         Assert.True(openLeg.CanAdvance);
         Assert.False(openLeg.CanCorrectDate);
         Assert.False(openLeg.CanEditFiles);
+        // Current Advance slot still needs preceding bounds for date-order validation.
+        Assert.Equal(new DateTime(2026, 9, 10), openLeg.EarliestDate);
+        Assert.False(string.IsNullOrWhiteSpace(openLeg.PrecedingStepLabel));
     }
 
     [Fact]

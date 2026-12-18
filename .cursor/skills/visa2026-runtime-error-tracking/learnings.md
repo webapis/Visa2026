@@ -4,6 +4,16 @@ Append-only. Record **verified** incident resolutions (symptom → root cause �
 
 ## Entries
 
+### 2026-12-18 — Progress Advance: log exceptions only, not validation banners
+
+- **Need**: Searchable prod runtime errors for Progress Advance crashes; do not flood `ApplicationRuntimeLog` with date/route validation messages.
+- **Fix**: `UI-PROGRESS-ADVANCE-001` via `IApplicationErrorReporter.ReportProgressAdvanceError` from OfficerShell / ApplicationWorkspace Advance `catch` only. `!result.Success` stays UI banner.
+- **Officer**: Redeploy Module + Blazor host. Failed Advance with a validation message still shows the red banner only; unexpected exceptions also land in Operations → Runtime errors.
+- **Prevent**: Do not call `ReportProgressAdvanceError` for business validation returns from `OfficerShellCaseProgressService.Advance`.
+- **Verify**: Isolated Module + Blazor build (session progdate1a2b).
+- **Cross-skill**: visa2026-application-progress
+
+
 ### 2026-07-07 — Application save circular FK on staging IIS (10.100.128.25:8080)
 
 - **Symptom:** Generic **Application Error** on Save / Save and New for `Application` (also new-object flow). `ApplicationRuntimeLog` empty; Event Viewer shows EF `InvalidOperationException`.

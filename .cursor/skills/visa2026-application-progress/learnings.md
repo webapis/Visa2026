@@ -6,6 +6,16 @@ Read **before** progress/approval work; **append** after verified fixes. Promoti
 
 ## Entries
 
+### 2026-12-18 — Advance date before previous showed raw DateCannotBeBeforePrevious key
+
+- **Symptom**: Progress Advance with a date earlier than Office preparation (e.g. 17.12 after 18.12) showed red banner `ApplicationProfileInstanceProgress.DateCannotBeBeforePrevious` instead of a localized field message; Exceptional date could not bypass TransitionHelper.
+- **Cause**: (1) `ApplyDateBounds` skipped `EarliestDate` on the current Advance slot (`CanCorrectDate=false`), so client/server `StepDates` never saw a preceding bound and only TransitionHelper rejected. (2) TransitionHelper looked up `ApplicationProfileInstanceProgress.*` keys that are catalogued as `ApplicationProgress.*`. (3) TransitionHelper ignored `ExceptionalDate`.
+- **Fix**: Always set chronological bounds on every timeline step; TransitionHelper uses `ApplicationProgress.*` keys and skips the before-previous check when `ExceptionalDate` is true.
+- **Officer**: Rebuild Module, hard-refresh. Enter a date before the previous step — red field + localized on/after message; turn on Exceptional date to allow it; Advance then succeeds.
+- **Prevent**: Do not gate Advance date bounds on `CanCorrectDate`. Keep TransitionHelper message keys aligned with `ApplicationProgress.*` catalog entries.
+- **Verify**: `DateBeforePrevious_IsRejectedUnlessExceptional`, `Finished_step_dates_stay_between_neighbors…`, `SameDayNextStep…` passed (session progdate1a2b).
+- **Cross-skill**: —
+
 ### 2026-12-17 — Advance showed InvalidForRoute for a Result the Progress UI still offered
 
 - **Symptom**: Prod Case Workspace (Türkmenenergo Tabşyryldy → Ylalaşyldy) showed Turkmen `ApplicationProgress.InvalidForRoute` on Advance.

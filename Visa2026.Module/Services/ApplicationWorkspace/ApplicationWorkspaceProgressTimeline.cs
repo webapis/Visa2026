@@ -637,17 +637,9 @@ internal static class ApplicationWorkspaceProgressTimeline
                 steps[i].CanEditResultNumber = false;
             }
 
-            if (!steps[i].CanCorrectDate)
-            {
-                steps[i].CanEditFiles = false;
-                steps[i].CanEditSubmissionNumber = false;
-                steps[i].CanEditResultNumber = false;
-                continue;
-            }
-
-            // Every date-correctable step (office, ministry, submission, issued, …) can edit its files.
-            steps[i].CanEditFiles = true;
-
+            // Bounds belong on every timeline step — including the current Advance slot
+            // (CanCorrectDate=false). Without them, Advance date order is only caught later
+            // by TransitionHelper with a raw localization key.
             DateTime? previous = null;
             var previousLabel = string.Empty;
             for (var j = i - 1; j >= 0; j--)
@@ -676,6 +668,17 @@ internal static class ApplicationWorkspaceProgressTimeline
             steps[i].PrecedingStepLabel = previousLabel;
             steps[i].LatestDate = next;
             steps[i].FollowingStepLabel = nextLabel;
+
+            if (!steps[i].CanCorrectDate)
+            {
+                steps[i].CanEditFiles = false;
+                steps[i].CanEditSubmissionNumber = false;
+                steps[i].CanEditResultNumber = false;
+                continue;
+            }
+
+            // Every date-correctable step (office, ministry, submission, issued, …) can edit its files.
+            steps[i].CanEditFiles = true;
         }
     }
 

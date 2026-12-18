@@ -253,6 +253,37 @@ public class ApplicationProfileInstanceProgressTransitionHelperThreeLegTests
         Assert.True(string.IsNullOrWhiteSpace(error));
     }
 
+    [Fact]
+    public void DateBeforePrevious_IsRejectedUnlessExceptional()
+    {
+        var app = BuildThreeLegApplication();
+        var previous = new ApplicationProfileInstanceProgress
+        {
+            ID = Guid.NewGuid(),
+            ApplicationProfileInstance = app,
+            State = new ApplicationState { Code = ApplicationProfileInstanceProgressLegCodes.ReviewStarted(1) },
+            Date = new DateTime(2023, 12, 18)
+        };
+        app.ProgressHistory.Add(previous);
+
+        var current = new ApplicationProfileInstanceProgress
+        {
+            ApplicationProfileInstance = app,
+            State = new ApplicationState { Code = ApplicationProfileInstanceProgressLegCodes.ReviewApproved(1) },
+            Date = new DateTime(2023, 12, 17)
+        };
+        app.ProgressHistory.Add(current);
+
+        Assert.False(ApplicationProfileInstanceProgressTransitionHelper.TryValidateProgressStep(current, null, out var error));
+        Assert.False(string.IsNullOrWhiteSpace(error));
+        Assert.DoesNotContain("ApplicationProfileInstanceProgress.DateCannotBeBeforePrevious", error, StringComparison.Ordinal);
+        Assert.DoesNotContain("ApplicationProgress.DateCannotBeBeforePrevious", error, StringComparison.Ordinal);
+
+        current.ExceptionalDate = true;
+        Assert.True(ApplicationProfileInstanceProgressTransitionHelper.TryValidateProgressStep(current, null, out var okError));
+        Assert.True(string.IsNullOrWhiteSpace(okError));
+    }
+
     private static bool IsAllowedFirst(ApplicationProfileInstance app, string toState)
     {
         app.ProgressHistory = new ObservableCollection<ApplicationProfileInstanceProgress>();

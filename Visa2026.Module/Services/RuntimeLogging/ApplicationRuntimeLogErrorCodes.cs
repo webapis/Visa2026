@@ -44,6 +44,7 @@ public static class ApplicationRuntimeLogErrorCodes
     // UI-only reporters (Phase 3c)
     public const string UiDocumentCopies = "UI-DOC-COPIES-001";
     public const string UiReportPackage = "UI-REPORT-PKG-001";
+    public const string UiProgressAdvance = "UI-PROGRESS-ADVANCE-001";
 
     // Maintenance
     public const string TempCleanup = "TEMP-CLEANUP-001";

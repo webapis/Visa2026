@@ -187,14 +187,14 @@ public static class ApplicationProfileInstanceProgressTransitionHelper
         {
             if (!IsAllowedFirstState(progress.ApplicationProfileInstance, progress.State?.Code))
             {
-                errorMessage = VisaUiMessages.Get("ApplicationProfileInstanceProgress.FirstStepMustBeOfficePreparation");
+                errorMessage = VisaUiMessages.Get("ApplicationProgress.FirstStepMustBeOfficePreparation");
                 return false;
             }
 
             if (ApplicationMigrationSlaHelper.IsMigrationServiceProcessStartedStep(progress.State?.Code)
                 && !ApplicationProfileConfigurationResolver.HasMigrationSlaConfigured(progress.ApplicationProfileInstance))
             {
-                errorMessage = VisaUiMessages.Get("ApplicationProfileInstanceProgress.MigrationSlaProfileRequired");
+                errorMessage = VisaUiMessages.Get("ApplicationProgress.MigrationSlaProfileRequired");
                 return false;
             }
 
@@ -204,7 +204,7 @@ public static class ApplicationProfileInstanceProgressTransitionHelper
                     == ApplicationProfileInstanceProgressRouteKind.ViaMinistries
                 && IsMinistryReviewSlaMissing(progress.ApplicationProfileInstance, objectSpace))
             {
-                errorMessage = VisaUiMessages.Get("ApplicationProfileInstanceProgress.MinistryReviewSlaRequired");
+                errorMessage = VisaUiMessages.Get("ApplicationProgress.MinistryReviewSlaRequired");
                 return false;
             }
 
@@ -213,13 +213,14 @@ public static class ApplicationProfileInstanceProgressTransitionHelper
 
         if (IsTerminalStateCode(previous.State?.Code, progress.ApplicationProfileInstance))
         {
-            errorMessage = VisaUiMessages.Get("ApplicationProfileInstanceProgress.CannotAdvanceFromTerminal");
+            errorMessage = VisaUiMessages.Get("ApplicationProgress.CannotAdvanceFromTerminal");
             return false;
         }
 
-        if (progress.Date.Date < previous.Date.Date)
+        // ExceptionalDate skips chronological order (same contract as StepDates.TryValidate).
+        if (!progress.ExceptionalDate && progress.Date.Date < previous.Date.Date)
         {
-            errorMessage = VisaUiMessages.Get("ApplicationProfileInstanceProgress.DateCannotBeBeforePrevious");
+            errorMessage = VisaUiMessages.Get("ApplicationProgress.DateCannotBeBeforePrevious");
             return false;
         }
 
@@ -240,14 +241,14 @@ public static class ApplicationProfileInstanceProgressTransitionHelper
                 && route.Value == ApplicationProfileInstanceProgressRouteKind.ViaMinistries
                 && IsMinistryReviewSlaMissing(progress.ApplicationProfileInstance, objectSpace))
             {
-                errorMessage = VisaUiMessages.Get("ApplicationProfileInstanceProgress.MinistryReviewSlaRequired");
+                errorMessage = VisaUiMessages.Get("ApplicationProgress.MinistryReviewSlaRequired");
                 return false;
             }
 
             if (ApplicationMigrationSlaHelper.IsMigrationServiceProcessStartedStep(progress.State?.Code)
                 && !ApplicationProfileConfigurationResolver.HasMigrationSlaConfigured(progress.ApplicationProfileInstance))
             {
-                errorMessage = VisaUiMessages.Get("ApplicationProfileInstanceProgress.MigrationSlaProfileRequired");
+                errorMessage = VisaUiMessages.Get("ApplicationProgress.MigrationSlaProfileRequired");
                 return false;
             }
 
@@ -255,7 +256,7 @@ public static class ApplicationProfileInstanceProgressTransitionHelper
         }
 
         errorMessage = VisaUiMessages.Format(
-            "ApplicationProfileInstanceProgress.InvalidTransition",
+            "ApplicationProgress.InvalidTransition",
             FormatStep(fromStep),
             FormatStep(toStep));
         return false;

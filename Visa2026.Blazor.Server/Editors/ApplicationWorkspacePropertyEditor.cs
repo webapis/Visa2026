@@ -22,6 +22,7 @@ using Visa2026.Module.Services.ApplicationPersonRoster;
 using Visa2026.Module.Services.ApplicationWorkspace;
 using Visa2026.Module.Services.OfficerShell;
 using Visa2026.Module.Services.PersonIntake;
+using Visa2026.Module.Services.RuntimeLogging;
 using Visa2026.Blazor.Server.Services;
 using Visa2026.Module.Services.OrganizationCatalogs;
 using Visa2026.Module.Services.PreviewSlot;
@@ -35,6 +36,7 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
     private IApplicationWorkspaceQueryService? _queryService;
     private IApplicationWorkspacePersonUiActions? _personUiActions;
     private IOfficerShellCaseProgressService? _caseProgressService;
+    private IApplicationErrorReporter? _errorReporter;
     private IApplicationProfileInstancePersonLinkQueryService? _personLinkQueryService;
     private bool _advanceInFlight;
     private int _loadGeneration;
@@ -50,6 +52,7 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         _queryService = application.ServiceProvider?.GetService<IApplicationWorkspaceQueryService>();
         _personUiActions = application.ServiceProvider?.GetService<IApplicationWorkspacePersonUiActions>();
         _caseProgressService = application.ServiceProvider?.GetService<IOfficerShellCaseProgressService>();
+        _errorReporter = application.ServiceProvider?.GetService<IApplicationErrorReporter>();
         _personLinkQueryService = application.ServiceProvider?.GetService<IApplicationProfileInstancePersonLinkQueryService>();
         if (_personUiActions != null)
             _personUiActions.WorkspaceRefreshAsync += OnWorkspaceChangedAsync;
@@ -1077,11 +1080,26 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         {
             model.ProgressStatusMessage = ex.Message;
             model.ProgressStatusIsError = true;
+            ReportProgressAdvanceFailure(ex, applicationId, request.StateCode);
         }
         finally
         {
             _advanceInFlight = false;
         }
+    }
+
+    private void ReportProgressAdvanceFailure(
+        Exception exception,
+        Guid applicationId,
+        string? stateCode)
+    {
+        var reporter = _errorReporter
+            ?? _application?.ServiceProvider?.GetService<IApplicationErrorReporter>();
+        reporter?.ReportProgressAdvanceError(
+            exception,
+            ApplicationRuntimeLogCategories.ApplicationWorkspaceCaseProgress,
+            applicationId,
+            stateCode);
     }
 
     private async Task SaveMigrationSubmissionAsync(OfficerShellCaseMigrationSubmissionRequest request)

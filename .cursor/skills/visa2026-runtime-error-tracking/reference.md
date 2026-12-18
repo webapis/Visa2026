@@ -86,6 +86,7 @@ Severity: **P0** Critical · **P1** Error · **P2** Warning · **P3** UI-only
 | `XAF-FRIENDLY-001` | P3 | `UserFriendlyException` | Action | Business rule message | No |
 | `UI-DOC-COPIES-001` | P3 | Document copies component + preview dialog | Package/preview | Enqueue or preview failure | Yes (Phase 3c) |
 | `UI-REPORT-PKG-001` | P3 | Report package component + preview dialog | Resminamalar package | Enqueue/preview failure | Yes (Phase 3c) |
+| `UI-PROGRESS-ADVANCE-001` | P1 | Case Workspace Progress Advance | Advance button | Unexpected exception only (not date/route validation banners) | Yes (`IApplicationErrorReporter`, `ReportUiErrors`) |
 | `UI-CULTURE-001` | P3 | `UserCultureController` | After logon | Circuit teardown | Swallowed |
 
 **Phase 3c:** `IApplicationErrorReporter` wired for document copies and Resminamalar report package (`ReportUiErrors` in appsettings).
