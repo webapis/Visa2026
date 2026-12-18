@@ -3669,6 +3669,64 @@ body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
   background: var(--os-surface, var(--os-panel));
   color: var(--os-ink);
 }
+/* Same fill border language as Case summary create wizard (red / blue / green). */
+.os-link-review__row--fill-empty {
+  background: color-mix(in srgb, #dc2626 16%, var(--os-panel));
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #dc2626 28%, transparent);
+}
+.os-link-review__row--fill-default {
+  background: color-mix(in srgb, #2563eb 14%, var(--os-panel));
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #2563eb 28%, transparent);
+}
+.os-link-review__row--fill-officer {
+  background: color-mix(in srgb, #059669 14%, var(--os-panel));
+  border-color: #059669;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #059669 28%, transparent);
+}
+.os-link-review__row--fill-empty :is(.pi-ac__box, .cw-loc-ms__box, .cw-addr-ac__ta, .cw-addr-ac__selected, .os-link-review__select, .os-link-review__wrap-select),
+.os-link-review__row--fill-default :is(.pi-ac__box, .cw-loc-ms__box, .cw-addr-ac__ta, .cw-addr-ac__selected, .os-link-review__select, .os-link-review__wrap-select),
+.os-link-review__row--fill-officer :is(.pi-ac__box, .cw-loc-ms__box, .cw-addr-ac__ta, .cw-addr-ac__selected, .os-link-review__select, .os-link-review__wrap-select) {
+  border-color: inherit;
+}
+.os-link-review__req {
+  color: var(--os-bad, #dc2626);
+  margin-left: 4px;
+  font-weight: 700;
+}
+.os-link-review__row.is-required-alert {
+  scroll-margin-block: 16px;
+}
+.os-link-review__field-alert {
+  grid-column: 3 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 2px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, #dc2626 18%, var(--os-panel));
+  border: 1px solid #dc2626;
+  color: #f87171;
+  font-size: 0.84rem;
+  font-weight: 650;
+  line-height: 1.35;
+  animation: os-link-review-field-alert-in 0.28s ease-out;
+}
+.os-link-review__field-alert-icon {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+@keyframes os-link-review-field-alert-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .os-link-review__field-alert { animation: none; }
+}
 .os-link-review__label { color: var(--os-muted, var(--os-ink)); }
 .os-link-review__eye {
   display: inline-flex;

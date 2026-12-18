@@ -568,8 +568,7 @@ internal static class ApplicationProfileTenantCatalogSync
         profile.DefaultVisaCategory = ResolveLookup<VisaCategory>(objectSpace, row.DefaultVisaCategoryLocalizationKey);
         profile.RequireVisaPeriod = row.RequireVisaPeriod;
         profile.DefaultVisaPeriod = ResolveLookup<VisaPeriod>(objectSpace, row.DefaultVisaPeriodLocalizationKey);
-        // Case summary Requested border zone Use = RequireBorderZone from JSON (optional Case field).
-        // Linked-records still use EffectiveRequireBorderZone (invitation/visa OR).
+        // Case summary + Linked Records requested border zone Use = RequireBorderZone from JSON.
         profile.RequireBorderZone = row.RequireBorderZone;
         if ((profile.RequireBorderZone || profile.ProduceBorderZone)
             && string.IsNullOrWhiteSpace(profile.DefaultBorderZoneLocation))

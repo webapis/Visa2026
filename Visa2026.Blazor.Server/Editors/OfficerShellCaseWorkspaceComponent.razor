@@ -1424,6 +1424,8 @@
             _workDutyDialogOpen = false;
             _cancelMultiSelectInvalidKinds.Clear();
             _cancelMultiSelectShowWarning = false;
+            _linkReviewRequiredAlertKeys.Clear();
+            _linkReviewShowRequiredAlerts = false;
             _linkReviewUserPositioned = false;
             _linkReviewPosX = null;
             _linkReviewPosY = null;
@@ -4891,7 +4893,7 @@
                     @if (_reviewTab == "overview")
                     {
                         <div class="os-link-review" role="tabpanel" aria-label="@Msg("ApplicationProfileInstance.Workspace.Overview")">
-                            @if (_cancelMultiSelectShowWarning)
+                            @if (_linkReviewShowRequiredAlerts || _cancelMultiSelectShowWarning)
                             {
                                 <div class="os-banner os-banner--warn os-link-review__cancel-warn" role="alert">
                                     @Msg("ApplicationProfileInstance.LinkReview.FillRequiredFields")
@@ -4899,9 +4901,17 @@
                             }
                             @foreach (var line in PersonLinkReviewLines)
                             {
-                                <div class="os-link-review__row @(IsCancelMultiSelectInvalid(line) ? "is-invalid" : null)">
-                                    <span class="os-link-review__label @(IsCancelMultiSelectInvalid(line) ? "is-invalid" : null)">
+                                var linkFill = PersonLinkReview.ResolveFillState(line);
+                                var linkFillCss = FillCss(linkFill);
+                                var requiredAlert = IsLinkReviewRequiredAlert(line);
+                                <div class="os-link-review__row os-link-review__row--fill-@linkFillCss @(requiredAlert || IsCancelMultiSelectInvalid(line) ? "is-invalid" : null) @(requiredAlert ? "is-required-alert" : null)"
+                                     aria-invalid="@(requiredAlert ? "true" : null)">
+                                    <span class="os-link-review__label @(requiredAlert || IsCancelMultiSelectInvalid(line) ? "is-invalid" : null)">
                                         @ApplicationProfileLocalization.LinkedRecordLabel(line.Label)
+                                        @if (line.Required)
+                                        {
+                                            <span class="os-link-review__req" aria-hidden="true">*</span>
+                                        }
                                         @if (line.SlotCount > 1)
                                         {
                                             <span class="os-link-review__slot">@($"{line.SlotIndex} of {line.SlotCount}")</span>
@@ -4935,7 +4945,7 @@
                                         <div class="os-link-review__address2 os-link-review__address-ac">
                                             <AddressAutocompleteField Value="@line.TextValue"
                                                                       FieldName="@lrName"
-                                                                      Required="false"
+                                                                      Required="@line.Required"
                                                                       Enabled="@(!LinksLocked)"
                                                                       BrowseOnFocus="@(!LinksLocked)"
                                                                       Suggestions="@lrSuggestions"
@@ -5088,6 +5098,15 @@
                                                         @onclick="() => StartEditAsync(line)">✎</button>
                                             }
                                         </span>
+                                    }
+                                    @if (requiredAlert)
+                                    {
+                                        <p class="os-link-review__field-alert" role="alert">
+                                            <svg class="os-link-review__field-alert-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                                <path fill="currentColor" d="M10 1.75a8.25 8.25 0 1 0 .001 16.501A8.25 8.25 0 0 0 10 1.75zm.9 4.15v5.1a.9.9 0 1 1-1.8 0v-5.1a.9.9 0 1 1 1.8 0zM10 14.6a1.05 1.05 0 1 1 0-2.1 1.05 1.05 0 0 1 0 2.1z" />
+                                            </svg>
+                                            <span>@PersonLinkReview.RequiredLineMessage(line)</span>
+                                        </p>
                                     }
                                 </div>
                             }
@@ -6527,6 +6546,8 @@
 
         line.TextValue = value;
         line.Summary = string.IsNullOrWhiteSpace(value) ? "—" : value.Trim();
+        if (PersonLinkReview.IsFilled(line))
+            ClearLinkReviewRequiredAlert(line);
         StateHasChanged();
     }
 
@@ -7027,25 +7048,51 @@
         if (LinksLocked)
             return Task.CompletedTask;
 
-        var missing = PersonLinkReview.MissingRequiredCancelDocumentLines(PersonLinkReviewLines);
+        var missing = PersonLinkReview.MissingRequiredLines(PersonLinkReviewLines);
         if (missing.Count > 0)
         {
+            _linkReviewRequiredAlertKeys.Clear();
             _cancelMultiSelectInvalidKinds.Clear();
             foreach (var line in missing)
-                _cancelMultiSelectInvalidKinds.Add(line.Kind);
-            _cancelMultiSelectShowWarning = true;
+            {
+                _linkReviewRequiredAlertKeys.Add(line.ResolveTabKey());
+                if (line.UsesEntityMultiSelect)
+                    _cancelMultiSelectInvalidKinds.Add(line.Kind);
+            }
+
+            _linkReviewShowRequiredAlerts = true;
+            _cancelMultiSelectShowWarning = _cancelMultiSelectInvalidKinds.Count > 0;
             if (_reviewTab != "overview")
                 _reviewTab = "overview";
             return InvokeAsync(StateHasChanged);
         }
 
+        _linkReviewRequiredAlertKeys.Clear();
+        _linkReviewShowRequiredAlerts = false;
         _cancelMultiSelectInvalidKinds.Clear();
         _cancelMultiSelectShowWarning = false;
         return JoinPersonLinkReviewRequested.InvokeAsync();
     }
 
+    private readonly HashSet<string> _linkReviewRequiredAlertKeys = new(StringComparer.Ordinal);
+    private bool _linkReviewShowRequiredAlerts;
     private readonly HashSet<ApplicationProfileInstancePersonLinkKind> _cancelMultiSelectInvalidKinds = new();
     private bool _cancelMultiSelectShowWarning;
+
+    private bool IsLinkReviewRequiredAlert(PersonLinkReviewLine line) =>
+        _linkReviewShowRequiredAlerts
+        && line != null
+        && _linkReviewRequiredAlertKeys.Contains(line.ResolveTabKey());
+
+    private void ClearLinkReviewRequiredAlert(PersonLinkReviewLine line)
+    {
+        if (line == null)
+            return;
+        if (!_linkReviewRequiredAlertKeys.Remove(line.ResolveTabKey()))
+            return;
+        if (_linkReviewRequiredAlertKeys.Count == 0)
+            _linkReviewShowRequiredAlerts = false;
+    }
 
     private bool IsCancelMultiSelectInvalid(PersonLinkReviewLine line) =>
         line.UsesEntityMultiSelect && _cancelMultiSelectInvalidKinds.Contains(line.Kind);
@@ -7207,6 +7254,8 @@
         // Position change refreshes Gelmeginiň maksady suggestions for the selected visa-report Position.
         if (line.Kind == ApplicationProfileInstancePersonLinkKind.Position)
             _positionWorkDutySuggestionCache = null;
+        if (objectId != Guid.Empty)
+            ClearLinkReviewRequiredAlert(line);
         return SelectPersonLinkReviewRequested.InvokeAsync(new PersonLinkReviewChoiceRequest(line.Kind, objectId, line.SlotIndex));
     }
 
@@ -7216,9 +7265,13 @@
             return Task.CompletedTask;
 
         PersonLinkReview.ApplyMultiSelect(line, ids ?? Array.Empty<Guid>());
-        if (_cancelMultiSelectInvalidKinds.Remove(line.Kind)
-            && _cancelMultiSelectInvalidKinds.Count == 0)
-            _cancelMultiSelectShowWarning = false;
+        if (PersonLinkReview.IsFilled(line))
+        {
+            ClearLinkReviewRequiredAlert(line);
+            if (_cancelMultiSelectInvalidKinds.Remove(line.Kind)
+                && _cancelMultiSelectInvalidKinds.Count == 0)
+                _cancelMultiSelectShowWarning = false;
+        }
         return InvokeAsync(StateHasChanged);
     }
 

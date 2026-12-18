@@ -59,6 +59,12 @@ public sealed class PersonLinkReviewLine
     /// <summary>Editable multiline value when <see cref="UsesMultilineText"/>.</summary>
     public string? TextValue { get; set; }
 
+    /// <summary>
+    /// Completeness-required Linked Records row (Passport, Education, Position, Address 1, …).
+    /// Optional rows (Address 2, requested locations) stay blue like Case summary Use fields.
+    /// </summary>
+    public bool Required { get; set; } = true;
+
     public string ResolveTabKey()
     {
         if (!string.IsNullOrWhiteSpace(TabKey))
@@ -215,6 +221,45 @@ public static partial class PersonLinkReview
 
         PersonLinkReviewDocumentCopy.RefreshAll(objectSpace, lines);
         return lines;
+    }
+
+    /// <summary>
+    /// Linked Records Overview border colors match Case summary create wizard:
+    /// required empty → Empty (red), required filled → Officer (green), optional → Default (blue).
+    /// </summary>
+    public static ApplicationWorkspace.ApplicationWorkspaceCaseSummaryFillState ResolveFillState(
+        PersonLinkReviewLine? line)
+    {
+        if (line == null || !line.Required)
+            return ApplicationWorkspace.ApplicationWorkspaceCaseSummaryFillState.Default;
+        return IsFilled(line)
+            ? ApplicationWorkspace.ApplicationWorkspaceCaseSummaryFillState.Officer
+            : ApplicationWorkspace.ApplicationWorkspaceCaseSummaryFillState.Empty;
+    }
+
+    public static bool IsFilled(PersonLinkReviewLine? line)
+    {
+        if (line == null)
+            return false;
+
+        if (line.UsesMultilineText)
+            return !string.IsNullOrWhiteSpace(line.TextValue) && line.TextValue != "—";
+
+        if (line.UsesEntityMultiSelect)
+            return line.SelectedObjectIds != null && line.SelectedObjectIds.Count > 0;
+
+        if (line.OmitFromJoin)
+        {
+            if (!string.IsNullOrWhiteSpace(line.LocationValue) && line.LocationValue != "—")
+                return true;
+            return line.LocationChips != null
+                && line.LocationChips.Any(chip => chip != null && !chip.Hidden && !string.IsNullOrWhiteSpace(chip.Value));
+        }
+
+        if (line.ObjectId != Guid.Empty)
+            return true;
+
+        return !string.IsNullOrWhiteSpace(line.Summary) && line.Summary != "—";
     }
 
     /// <summary>
@@ -505,6 +550,24 @@ public static partial class PersonLinkReview
     }
 
     /// <summary>
+    /// Required Linked Records rows that are still empty (Passport, Education, Address 1, cancel chips, …).
+    /// </summary>
+    public static IReadOnlyList<PersonLinkReviewLine> MissingRequiredLines(
+        IReadOnlyList<PersonLinkReviewLine>? lines)
+    {
+        var missing = new List<PersonLinkReviewLine>();
+        foreach (var line in lines ?? Array.Empty<PersonLinkReviewLine>())
+        {
+            if (line == null || !line.Required)
+                continue;
+            if (!IsFilled(line))
+                missing.Add(line);
+        }
+
+        return missing;
+    }
+
+    /// <summary>
     /// Cancel Inv/WP/Visa chip rows must have at least one selection before Join/Save.
     /// </summary>
     public static bool TryValidateRequiredCancelDocuments(
@@ -540,7 +603,11 @@ public static partial class PersonLinkReview
         return missing;
     }
 
-    public static string RequiredCancelDocumentMessage(PersonLinkReviewLine line)
+    public static string RequiredCancelDocumentMessage(PersonLinkReviewLine line) =>
+        RequiredLineMessage(line);
+
+    /// <summary>Officer-facing "{0} is required." for a Linked Records row (create-wizard style).</summary>
+    public static string RequiredLineMessage(PersonLinkReviewLine? line)
     {
         var label = ApplicationProfileLocalization.LinkedRecordLabel(line?.Label ?? string.Empty);
         return VisaUiMessages.Format("ApplicationProfileInstance.LinkReview.Required", label);
@@ -829,6 +896,7 @@ public static partial class PersonLinkReview
             Kind = kind,
             TabKey = tabKey,
             OmitFromJoin = true,
+            Required = false,
             Label = label,
             Summary = summary,
             ObjectId = objectId,

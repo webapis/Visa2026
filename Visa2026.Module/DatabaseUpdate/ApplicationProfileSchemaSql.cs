@@ -819,6 +819,16 @@ public static class ApplicationProfileSchemaSql
           AND COALESCE("RequireAddress1", false) = true;
         """;
 
+    /// <summary>Çakylygy üýtgetmek: hide Case + Linked Records requested BZ / WP location (matrix APPLICATION_PROFILE_CASE_FIELDS.md).</summary>
+    internal const string ClearChangeInvitationRequestedLocationsPostgres = """
+        UPDATE "ApplicationProfiles"
+        SET
+            "RequireBorderZone" = false,
+            "RequireWorkPermitLocation" = false
+        WHERE lower(COALESCE("Code", '')) = 'change_invitation'
+          AND (COALESCE("RequireBorderZone", false) = true
+               OR COALESCE("RequireWorkPermitLocation", false) = true);
+        """;
     /// <summary>Cancellation templates do not show case Address 1 or Address 2. ActionFamily 1 = Cancellation.</summary>
     internal const string ClearCancellationRequireAddressPostgres = """
         UPDATE "ApplicationProfiles"
@@ -1142,6 +1152,7 @@ public static class ApplicationProfileSchemaSql
         BackfillRequireAddressFlagsFromLegacyPostgres,
         ClearExtendVisaWpCaseAddressPostgres,
         ClearCaseAddress1OffProfilesPostgres,
+        ClearChangeInvitationRequestedLocationsPostgres,
         ClearCancellationRequireAddressPostgres,
         ClearCancellationPersonAddressPostgres,
         EnsureInstanceAddress1IdPostgres,
@@ -1488,6 +1499,11 @@ public static class ApplicationProfileSchemaSql
             SET RequireAddress1 = 0
             WHERE LOWER(COALESCE(Code, N'')) = N'extend_visa_wp'
               AND COALESCE(RequireAddress1, 0) = 1;
+            UPDATE dbo.ApplicationProfiles
+            SET RequireBorderZone = 0,
+                RequireWorkPermitLocation = 0
+            WHERE LOWER(COALESCE(Code, N'')) = N'change_invitation'
+              AND (COALESCE(RequireBorderZone, 0) = 1 OR COALESCE(RequireWorkPermitLocation, 0) = 1);
 
             UPDATE dbo.ApplicationProfiles
             SET RequireAddress1 = 0,

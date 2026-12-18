@@ -81,6 +81,7 @@ public static partial class PersonLinkReview
             ObjectId = Guid.Empty,
             UsesMultilineText = true,
             TextValue = text,
+            Required = true,
             Choices = Array.Empty<PersonLinkReviewChoice>(),
             Fields = Array.Empty<PersonLinkReviewField>(),
         };
@@ -115,6 +116,7 @@ public static partial class PersonLinkReview
             ObjectId = Guid.Empty,
             UsesMultilineText = true,
             TextValue = text,
+            Required = false,
             Choices = Array.Empty<PersonLinkReviewChoice>(),
             Fields = Array.Empty<PersonLinkReviewField>(),
         };
