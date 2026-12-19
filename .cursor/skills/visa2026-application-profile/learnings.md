@@ -1,3 +1,19 @@
+## 2026-12-19 — Hide Salary and Medical on every profile template
+
+- **Need**: Linked Records still showed Salary and Medical (Medical required/red) on invitation+WP cases. Officer asked to hide both from every application profile template.
+- **Cause**: Calik seed still had `RequirePersonSalary` / `RequirePersonMedical` on several issuance profiles; type catalog `ShowCurrentSalary` / `ShowCurrentMedicalRecord` dual-read could keep the rows.
+- **Fix**: All Calik profiles `RequirePersonSalary` and `RequirePersonMedical` false. Type catalog flags false. Postgres heal `ClearPersonSalaryAndMedicalPostgres`. PERSON_DATA matrix PS/PM all off.
+- **Officer**: Restart so lookup/schema sync applies (`FORCE_XAF_DB_UPDATE` if ModuleInfo is already current). Open Linked records — Salary and Medical rows gone. Visa extension Medical also hidden.
+- **Prevent**: Do not turn Salary or Medical back on in the Calik seed unless product asks. Do not treat optional Medical as a substitute for hiding.
+- **Verify**: Isolated Module build + catalog tests (session visaopt01). Running F5 host still on old flags until restart/update.
+## 2026-12-19 — Invitation Linked Records Visa is optional
+
+- **Need**: On Çakylyk Almak, Visa is a previous-visa pin, not a document the invitation case already needs. Empty Visa was red and blocked Save/Join.
+- **Cause**: Linked Records treated every visible row as required. `RequirePersonVisa` also drove people completeness ExpectedCount 1 even with no visa.
+- **Fix**: `PersonLinkReview.IsVisaLinkOptional` when May produce Invitation. Visa row stays visible, `Required` false, blue when empty. Case people Visa `ExpectedCount` 0 so People & links does not flag a missing visa. Extension / cancel / registration unchanged.
+- **Officer**: Restart F5. Open Çakylyk Almak → Linked records. Empty Visa is blue with no asterisk; Save without a visa succeeds. Passport / Education / Position / Address 1 stay required.
+- **Prevent**: Do not hide Visa on `get_invitation` to make it optional. Do not apply this optional rule to `visa_ext` or cancel-visa.
+- **Verify**: Isolated Module build + `PersonLinkReviewInvitationVisaOptionalTests` (session visaopt01). Running F5 host still on old Module until restart.
 ## 2026-12-16 — Invitation link labels: no duplicate CO
 
 - **Need**: Linked Records Çakylyk choices showed the same CO twice (e.g. `CO337324, CO337324`) when invitation number and process number matched.

@@ -220,7 +220,32 @@ public static partial class PersonLinkReview
         }
 
         PersonLinkReviewDocumentCopy.RefreshAll(objectSpace, lines);
+        ApplyInvitationVisaOptional(application, lines);
         return lines;
+    }
+
+    /// <summary>
+    /// Invitation-related cases pin a previous visa when one exists; empty Visa is allowed.
+    /// Visibility stays <c>RequirePersonVisa</c>. Extension, cancel-visa, and registration stay required.
+    /// </summary>
+    public static bool IsVisaLinkOptional(ApplicationProfileInstance? application) =>
+        ApplicationProfileConfigurationResolver.CanIssueInvitation(application);
+
+    private static void ApplyInvitationVisaOptional(
+        ApplicationProfileInstance application,
+        IList<PersonLinkReviewLine> lines)
+    {
+        if (!IsVisaLinkOptional(application) || lines == null)
+            return;
+
+        foreach (var line in lines)
+        {
+            if (line == null || line.OmitFromJoin)
+                continue;
+            if (line.Kind != ApplicationProfileInstancePersonLinkKind.Visa)
+                continue;
+            line.Required = false;
+        }
     }
 
     /// <summary>

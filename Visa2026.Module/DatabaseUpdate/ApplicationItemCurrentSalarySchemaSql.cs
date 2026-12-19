@@ -26,16 +26,8 @@ public static class ApplicationItemCurrentSalarySchemaSql
         ALTER TABLE dbo.ApplicationItems ADD CurrentSalaryId uniqueidentifier NULL;
         """;
 
-    /// <summary>ApplicationProfileInstance types that expose <c>ApplicationRosterMergeLine.CurrentSalary</c> per catalog.</summary>
-    internal static readonly string[] ShowCurrentSalaryApplicationTypeNames =
-    {
-        "App_Inv_According_to_WP",
-        "App_Inv_And_WP",
-        "App_Visa_Ext_According_to_WP",
-        "App_Visa_and_WP_Ext",
-        "App_WP_Ext",
-        "App_Additional_WP_location",
-    };
+    /// <summary>Salary is hidden on every application profile / type template.</summary>
+    internal static readonly string[] ShowCurrentSalaryApplicationTypeNames = [];
 
     internal const string SyncShowCurrentSalaryFlagsSql = """
         IF OBJECT_ID(N'dbo.ApplicationTypes', N'U') IS NULL
@@ -43,23 +35,8 @@ public static class ApplicationItemCurrentSalarySchemaSql
         IF COL_LENGTH(N'dbo.ApplicationTypes', N'ShowCurrentSalary') IS NULL
             RETURN;
         UPDATE dbo.ApplicationTypes
-        SET ShowCurrentSalary = 1
-        WHERE Name IN (
-            N'App_Inv_According_to_WP',
-            N'App_Inv_And_WP',
-            N'App_Visa_Ext_According_to_WP',
-            N'App_Visa_and_WP_Ext',
-            N'App_WP_Ext',
-            N'App_Additional_WP_location');
-        UPDATE dbo.ApplicationTypes
         SET ShowCurrentSalary = 0
-        WHERE Name NOT IN (
-            N'App_Inv_According_to_WP',
-            N'App_Inv_And_WP',
-            N'App_Visa_Ext_According_to_WP',
-            N'App_Visa_and_WP_Ext',
-            N'App_WP_Ext',
-            N'App_Additional_WP_location');
+        WHERE ShowCurrentSalary = 1;
         """;
 
     internal const string EnsureApplicationItemCurrentSalaryFkSql = """

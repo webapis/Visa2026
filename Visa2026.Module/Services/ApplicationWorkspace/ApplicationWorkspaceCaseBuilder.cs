@@ -1464,6 +1464,11 @@ internal static class ApplicationWorkspaceCaseBuilder
                     available,
                     linksLocked,
                     importedManualEntry: application?.IsManualEntry == true);
+                if (def.Kind == ApplicationProfileInstancePersonLinkKind.Visa
+                    && PersonLinkReview.IsVisaLinkOptional(application))
+                {
+                    expected = 0;
+                }
                 count = personId != Guid.Empty
                     ? ApplicationWorkspaceLinkedRecordsCatalog.CountResolvedForPerson(rosterLinks, personId, def.Kind)
                     : tabs.TryGetValue(def.TabKey, out var tab)

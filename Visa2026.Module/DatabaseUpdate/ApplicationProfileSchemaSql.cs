@@ -819,6 +819,16 @@ public static class ApplicationProfileSchemaSql
           AND COALESCE("RequireAddress1", false) = true;
         """;
 
+    /// <summary>Salary and Medical Linked Records are hidden on every profile template.</summary>
+    internal const string ClearPersonSalaryAndMedicalPostgres = """
+        UPDATE "ApplicationProfiles"
+        SET
+            "RequirePersonSalary" = false,
+            "RequirePersonMedical" = false
+        WHERE COALESCE("RequirePersonSalary", false) = true
+           OR COALESCE("RequirePersonMedical", false) = true;
+        """;
+
     /// <summary>Çakylygy üýtgetmek: hide Case + Linked Records requested BZ / WP location (matrix APPLICATION_PROFILE_CASE_FIELDS.md).</summary>
     internal const string ClearChangeInvitationRequestedLocationsPostgres = """
         UPDATE "ApplicationProfiles"
@@ -1152,6 +1162,7 @@ public static class ApplicationProfileSchemaSql
         BackfillRequireAddressFlagsFromLegacyPostgres,
         ClearExtendVisaWpCaseAddressPostgres,
         ClearCaseAddress1OffProfilesPostgres,
+        ClearPersonSalaryAndMedicalPostgres,
         ClearChangeInvitationRequestedLocationsPostgres,
         ClearCancellationRequireAddressPostgres,
         ClearCancellationPersonAddressPostgres,
