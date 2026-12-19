@@ -6,6 +6,8 @@
 -- is closed when that instance reaches PROCESS_ISSUED, even if ExpirationDate
 -- is still in the future. In-review cancellation still counts as active.
 -- LatestPrimaryStateCode may still be blank.
+-- Current visa: not cancelled, ExpirationDate today or later, newest StartDate
+-- then IssueDate. A visa that has not started yet still counts.
 DROP VIEW IF EXISTS vw_rd_registration_oturum_sayisi;
 DROP VIEW IF EXISTS vw_rd_work_permit_personel_sayi;
 DROP VIEW IF EXISTS vw_rd_work_permit_kota_oranimiz;
@@ -295,7 +297,8 @@ LEFT JOIN LATERAL (
         ON vp."ID" = v."PassportID" AND COALESCE(vp."GCRecord", 0) = 0
     WHERE vp."PersonID" = p."ID"
       AND COALESCE(v."GCRecord", 0) = 0
-      AND (v."StartDate")::date <= CURRENT_DATE
+      AND v."StartDate" IS NOT NULL
+      AND (v."StartDate")::date > DATE '1900-01-01'
       AND (v."ExpirationDate")::date >= CURRENT_DATE
       AND NOT EXISTS (
           SELECT 1

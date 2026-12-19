@@ -1,3 +1,15 @@
+## 2026-12-19 — current visa includes not-yet-started
+
+**Ask:** çalışma izni listesi still showed Dmytro Khonkin A1711608 after A1758166 was issued; new visa starts 24.12.2026. Same rule for remaining subreports.
+
+**Now:** `vw_rd_work_permit_active` current visa keeps ExpirationDate >= today and drops StartDate <= today, so Maglumat / Sanaw / çalışma show the newest not-cancelled visa even before it starts. `vw_rd_visa_state` ranks the same way and displays that latest visa; membership still follows the extension’s expiring visa. Heal recreates those views when the old StartDate <= CURRENT_DATE gate remains.
+
+**Prevent:** Do not require StartDate <= today when picking the dashboard current visa. Do not drop visa_state rows only because a newer not-yet-started visa exists.
+
+**Verify:** Prod Khonkin çalışma / Maglumat / Sanaw / visa_state show A1758166 ending 2027-06-23.
+
+**Files:** `vw_rd_work_permit_active.postgres.sql`, `ReportDashboardPostgresRosterSql.cs`, `ReportDashboardPostgresViewsHealSql.cs`, `REPORT_DASHBOARD.md`
+
 ## 2026-12-18 — çalışma izni blank visa end at bottom
 
 **Ask:** Empty Vizenin bitiş tarihi rows on çalışma izni listesi Excel should be at the bottom.

@@ -254,7 +254,10 @@ public static class ReportDashboardPostgresViewsHealSql
         foreach (var (viewName, resourceLeaf) in RosterCascadeViews)
         {
             if (ViewExists(connection, viewName)
-                && !ViewDefinitionContains(connection, viewName, "ApplicationItems"))
+                && !ViewDefinitionContains(connection, viewName, "ApplicationItems")
+                && (viewName != "vw_rd_visa_state"
+                    || (!ViewDefinitionContains(connection, viewName, "StartDate\")::date <= CURRENT_DATE")
+                        && ViewDefinitionContains(connection, viewName, "latest"))))
                 continue;
 
             ExecuteEmbeddedSql(connection, resourceLeaf);
@@ -394,7 +397,8 @@ public static class ReportDashboardPostgresViewsHealSql
                         && ViewDefinitionContains(connection, viewName, "eph.\"PositionID\"")
                         && (ColumnExists(connection, viewName, "SpecialtyLabel")
                             || ColumnExists(connection, viewName, "specialtylabel"))
-                        && !WorkPermitCancellationStillRequiresIssued(connection, viewName)))
+                        && !WorkPermitCancellationStillRequiresIssued(connection, viewName)
+                        && !ViewDefinitionContains(connection, viewName, "StartDate\")::date <= CURRENT_DATE")))
                 && (viewName != "vw_rd_work_permit_a_maglumat_3"
                     || ColumnExists(connection, viewName, "WorkPermitAdditionalLocationsLabel")
                     || ColumnExists(connection, viewName, "workpermitadditionallocationslabel"))

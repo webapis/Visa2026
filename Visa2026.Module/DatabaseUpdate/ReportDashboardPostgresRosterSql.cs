@@ -393,7 +393,6 @@ WITH ranked_visas AS (
         AND BTRIM(COALESCE(api.""LatestPrimaryStateCode"", '')) = 'PROCESS_ISSUED')
       AND v.""StartDate"" IS NOT NULL
       AND (v.""StartDate"")::date > DATE '1900-01-01'
-      AND (v.""StartDate"")::date <= CURRENT_DATE
 ),
 {CteVisaExtensionRosterLines()}
 SELECT
@@ -412,8 +411,8 @@ SELECT
     COALESCE(pc.""NameTm"", spc.""NameTm"", '')                             AS ""ProjectNameRaw"",
     COALESCE(pc.""NameTm"", spc.""NameTm"", '')                             AS ""ProjectNameTm"",
     p.""PersonRole""                                                      AS ""PersonRoleCode"",
-    COALESCE(NULLIF(BTRIM(rv.""VisaNumber""), ''), '')                    AS ""VisaNumber"",
-    CASE WHEN (rv.""ExpirationDate"")::date > DATE '1900-01-01' THEN rv.""ExpirationDate"" ELSE NULL END AS ""ExpirationDate"",
+    COALESCE(NULLIF(BTRIM(latest.""VisaNumber""), ''), '')                 AS ""VisaNumber"",
+    CASE WHEN (latest.""ExpirationDate"")::date > DATE '1900-01-01' THEN latest.""ExpirationDate"" ELSE NULL END AS ""ExpirationDate"",
     'Extension Started'                                                 AS ""StateLabel"",
     'st-pending'                                                        AS ""StateCssClass"",
     COALESCE(p.""IsArchived"", FALSE)                                     AS ""IsArchived""
@@ -421,7 +420,9 @@ FROM visa_ext_roster roster
 INNER JOIN ranked_visas rv
     ON rv.""VisaID"" = roster.""ExpiringVisaID""
    AND rv.""PersonID"" = roster.""PersonID""
-   AND rv.rn = 1
+INNER JOIN ranked_visas latest
+    ON latest.""PersonID"" = roster.""PersonID""
+   AND latest.rn = 1
 INNER JOIN ""ApplicationProfileInstances"" a
     ON a.""ID"" = roster.""ApplicationProfileInstanceID"" AND COALESCE(a.""GCRecord"", 0) = 0
 INNER JOIN ""People"" p
