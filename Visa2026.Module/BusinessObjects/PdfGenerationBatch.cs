@@ -39,6 +39,7 @@ public class PdfGenerationBatch : BaseObject
         IncludeWorkPermitCopies = true;
         IncludeInvitationCopies = true;
         IncludeFamilyRelationshipCopies = true;
+        PhotoCopiesPerPerson = 1;
     }
 
     [NotMapped]
@@ -107,6 +108,9 @@ public class PdfGenerationBatch : BaseObject
     public virtual bool IncludeInvitationCopies { get; set; }
 
     public virtual bool IncludeFamilyRelationshipCopies { get; set; }
+
+    /// <summary>3×4 photos printed for each person in <c>Photos_3x4.pdf</c>. Default 1, maximum 3.</summary>
+    public virtual int PhotoCopiesPerPerson { get; set; }
 
     [RuleRequiredField]
     [MaxLength(512)]

@@ -243,14 +243,11 @@
             {
                 if (ApplicationItemDocumentCopiesTypeCatalog.IsPhotosPreview(_activeSlotKey, _imageFamilyKey))
                 {
-                    var photoCopies = ApplicationItemDocumentCopiesTypeCatalog.TryParseFamilyPreviewKey(_activeSlotKey, out _)
-                        ? PersonPhotoSheetPdfBuilder.CopiesPerPerson
-                        : 1;
                     if (!FileAccess.TryGetPhotoSheetPdf(
                             ApplicationItemIds,
                             out var photoResult,
                             ApplicationProfileInstanceId,
-                            copiesPerPerson: photoCopies)
+                            copiesPerPerson: PersonPhotoSheetPdfBuilder.ClampCopies(_packageOptions.PhotoCopiesPerPerson))
                         || photoResult == null)
                         return (null, null, PreviewError);
 

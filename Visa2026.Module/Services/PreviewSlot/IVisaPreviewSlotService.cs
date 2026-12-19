@@ -173,6 +173,10 @@ public sealed class DocumentCopiesSlotRequest
 
     /// <summary>Which application form to fill when <see cref="FocusSlotKey"/> is the application form.</summary>
     public ApplicationFormVariant ApplicationFormVariant { get; init; }
+
+    /// <summary>Document copies package options for this preview, including photos per person.</summary>
+    public ApplicationItemDocumentPackageOptions PackageOptions { get; init; } =
+        ApplicationItemDocumentPackageOptions.CreateDefaults();
 }
 
 public sealed class ProgressLettersSlotRequest

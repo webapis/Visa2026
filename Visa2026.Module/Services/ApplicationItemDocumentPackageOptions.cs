@@ -1,4 +1,5 @@
 using Visa2026.Module.BusinessObjects;
+using Visa2026.Module.Services.ApplicationItemLinkedDocuments;
 
 namespace Visa2026.Module.Services;
 
@@ -28,6 +29,9 @@ public sealed class ApplicationItemDocumentPackageOptions
 
     public bool IncludeFamilyRelationshipCopies { get; set; } = true;
 
+    /// <summary>3×4 photos printed for each person on this Document copies screen. Default 1, maximum 3.</summary>
+    public int PhotoCopiesPerPerson { get; set; } = PersonPhotoSheetPdfBuilder.CopiesPerPerson;
+
     public bool ShowMergedDiplomaOption =>
         IncludeDiplomaFiles
         && SupportingZipMergeOption != PdfSupportingZipMergeOption.IndividualFilesOnly;
@@ -47,6 +51,7 @@ public sealed class ApplicationItemDocumentPackageOptions
         IncludeWorkPermitCopies = true;
         IncludeInvitationCopies = true;
         IncludeFamilyRelationshipCopies = true;
+        PhotoCopiesPerPerson = PersonPhotoSheetPdfBuilder.CopiesPerPerson;
     }
 
     public void ApplyTo(PdfBatchEnqueueOptions target)
@@ -62,5 +67,6 @@ public sealed class ApplicationItemDocumentPackageOptions
         target.IncludeWorkPermitCopies = IncludeWorkPermitCopies;
         target.IncludeInvitationCopies = IncludeInvitationCopies;
         target.IncludeFamilyRelationshipCopies = IncludeFamilyRelationshipCopies;
+        target.PhotoCopiesPerPerson = PersonPhotoSheetPdfBuilder.ClampCopies(PhotoCopiesPerPerson);
     }
 }

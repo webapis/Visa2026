@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+  <meta charset="utf-8" />
+  <title>Document copies — photos per person prototype</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #14161a; color: #e8eaed; font-family: "Segoe UI", Arial, sans-serif; }
+    .shell { display: grid; grid-template-columns: 1.05fr 0.95fr; min-height: 860px; }
+    .left { padding: 18px 18px 16px; border-right: 1px solid #2c3138; }
+    .case { font-size: 18px; font-weight: 650; margin: 0 0 4px; }
+    .meta { color: #9aa0a6; font-size: 12px; margin-bottom: 12px; }
+    .sec { border: 1px solid #343941; border-radius: 8px; background: #1c1f24; margin-bottom: 8px; }
+    .head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+    .ico { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; background: #3b5bdb; }
+    .title { font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+    .sum { color: #9aa0a6; font-size: 12px; margin-left: 6px; }
+    .grow { flex: 1; }
+    .copies { display: flex; align-items: center; gap: 8px; margin-right: 8px; }
+    .copies label { font-size: 12px; color: #c5cad1; white-space: nowrap; }
+    .seg { display: inline-flex; border: 1px solid #4b5160; border-radius: 6px; overflow: hidden; }
+    .seg button { width: 32px; height: 28px; border: 0; background: #252930; color: #e8eaed; font-size: 13px; cursor: default; }
+    .seg button + button { border-left: 1px solid #4b5160; }
+    .seg button.on { background: #6d4aff; color: #fff; font-weight: 700; }
+    .link { color: #c4b5fd; background: none; border: 0; font-size: 13px; }
+    .hint { margin: 0; padding: 0 12px 10px 50px; color: #9aa0a6; font-size: 12px; line-height: 1.4; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px 12px; font-size: 13px; border-top: 1px solid #2e333a; }
+    th { color: #9aa0a6; font-weight: 600; }
+    .ready { background: #163526; color: #7ddea2; border-radius: 10px; padding: 2px 8px; font-size: 12px; }
+    .other { padding: 10px 12px; color: #9aa0a6; font-size: 12px; }
+    .right { background: #101216; padding: 14px 16px; }
+    .preview-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #c5cad1; font-size: 13px; }
+    .page { background: #fff; color: #111; width: 100%; max-width: 520px; margin: 0 auto; padding: 18px 16px 22px; min-height: 720px; }
+    .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .tile { border: 1px dashed #9aa0a6; padding: 6px 4px 8px; text-align: center; }
+    .face { height: 78px; border-radius: 2px; margin: 0 auto 6px; width: 58px; }
+    .name { font-size: 9px; line-height: 1.2; }
+    .note { margin-top: 12px; color: #b7bdc6; font-size: 12px; line-height: 1.45; }
+    .tag { display: inline-block; background: #2a2148; color: #ddd6fe; border-radius: 10px; padding: 2px 8px; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="left">
+      <p class="case">Wiza we Is Rugsatnamasyny Uzaltmak</p>
+      <p class="meta">Document copies · Photos per person is chosen here, before Preview.</p>
+
+      <div class="sec">
+        <div class="head">
+          <div class="ico">P</div>
+          <div><span class="title">PASPORT</span><span class="sum">12 / 12 tayyn</span></div>
+          <div class="grow"></div>
+          <button class="link">Gormek Ac</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="head">
+          <div class="ico" style="background:#0f766e">S</div>
+          <div><span class="title">SURATLAR</span><span class="sum">12 / 12 tayyn</span></div>
+          <div class="grow"></div>
+          <div class="copies">
+            <label>Her adam ucin surat</label>
+            <div class="seg" role="group" aria-label="Photos per person">
+              <button class="on" type="button">1</button>
+              <button type="button">2</button>
+              <button type="button">3</button>
+            </div>
+          </div>
+          <button class="link">Gormek Ac</button>
+        </div>
+        <p class="hint">Default is 1. The officer can switch to 2 or 3 before Preview. The choice stays on this Document copies screen only, and returns to 1 after leaving the case. Section Preview, person-row Preview, and Download package all use the selected count.</p>
+        <table>
+          <thead><tr><th>Adam</th><th>Yazgy</th><th>Fayllar</th><th>Yagday</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>Aydin Kaya</td><td>3x4 surat</td><td>1</td><td><span class="ready">Tayyar</span></td><td><button class="link">Gormek</button></td></tr>
+            <tr><td>Emre Han</td><td>3x4 surat</td><td>1</td><td><span class="ready">Tayyar</span></td><td><button class="link">Gormek</button></td></tr>
+            <tr><td>Ahmet Rahmonov</td><td>3x4 surat</td><td>1</td><td><span class="ready">Tayyar</span></td><td><button class="link">Gormek</button></td></tr>
+            <tr><td>Mahmut Eker</td><td>3x4 surat</td><td>1</td><td><span class="ready">Tayyar</span></td><td><button class="link">Gormek</button></td></tr>
+            <tr><td>Umut Baris</td><td>3x4 surat</td><td>1</td><td><span class="ready">Tayyar</span></td><td><button class="link">Gormek</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sec"><div class="other">WIZA · 12 / 12 tayyn</div></div>
+      <div class="sec"><div class="other">APPLICATION FORM</div></div>
+    </div>
+
+    <div class="right">
+      <div class="preview-bar">
+        <span>Photos_3x4.pdf · 1 photo per person</span>
+        <span class="tag">Prototype</span>
+      </div>
+      <div class="page">
+        <div class="grid">
+          <div class="tile"><div class="face" style="background:#c4b5a0"></div><div class="name">Aydin Kaya</div></div>
+          <div class="tile"><div class="face" style="background:#8d6e63"></div><div class="name">Emre Han</div></div>
+          <div class="tile"><div class="face" style="background:#6d5c4d"></div><div class="name">Ahmet Rahmonov</div></div>
+          <div class="tile"><div class="face" style="background:#b08968"></div><div class="name">Mahmut Eker</div></div>
+          <div class="tile"><div class="face" style="background:#7f5539"></div><div class="name">Umut Baris</div></div>
+          <div class="tile"><div class="face" style="background:#9c6644"></div><div class="name">Mehmet Star</div></div>
+          <div class="tile"><div class="face" style="background:#a98467"></div><div class="name">Emrah Aksoy</div></div>
+          <div class="tile"><div class="face" style="background:#5c4033"></div><div class="name">Serkan Kaya</div></div>
+        </div>
+      </div>
+      <p class="note">Prototype only. Choosing 2 repeats each person twice, left to right. Choosing 3 repeats each person three times. A person with no photo stays off the sheet.</p>
+    </div>
+  </div>
+</body>
+</html>

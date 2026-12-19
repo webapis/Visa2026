@@ -438,6 +438,47 @@
   text-decoration: underline;
 }
 
+.doc-copies-catalog__photo-copies {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 4px;
+}
+
+.doc-copies-catalog__photo-copies-label {
+  font-size: 12px;
+  color: var(--dcc-muted);
+  white-space: nowrap;
+}
+
+.doc-copies-catalog__photo-copies-seg {
+  display: inline-flex;
+  border: 1px solid var(--dcc-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.doc-copies-catalog__photo-copies-seg button {
+  width: 32px;
+  height: 28px;
+  border: 0;
+  background: var(--dcc-surface);
+  color: var(--dcc-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.doc-copies-catalog__photo-copies-seg button + button {
+  border-left: 1px solid var(--dcc-border);
+}
+
+.doc-copies-catalog__photo-copies-seg button.is-selected {
+  background: #6d4aff;
+  color: #fff;
+  font-weight: 700;
+}
+
 .resminamalar-slot-panel .app-item-doc-copies--inline-slot .doc-copies-catalog__section-head--nav {
   background: transparent;
 }

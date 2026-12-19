@@ -361,7 +361,10 @@ public sealed class PdfGenerationBatchWorkerService : BackgroundService
                             stoppingToken);
                     }
 
-                    if (PersonPhotoSheetPdfBuilder.TryBuild(photoSheetPeople, out var photoSheetPdf)
+                    if (PersonPhotoSheetPdfBuilder.TryBuild(
+                            photoSheetPeople,
+                            out var photoSheetPdf,
+                            PersonPhotoSheetPdfBuilder.ClampCopies(batch.PhotoCopiesPerPerson))
                         && photoSheetPdf.Length > 0)
                     {
                         var photoEntryName = ApplicationSupportingDocumentsPacker.ReserveZipEntryPath(

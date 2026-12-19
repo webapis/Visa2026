@@ -185,6 +185,7 @@ namespace Visa2026.Blazor.Server
                         PersonPreviousWorkplacesInTurkmenistanSchemaSql.ApplyIfMissing(connectionString);
                         PersonSavedDetailsSchemaSql.ApplyIfMissing(connectionString);
                         PersonPhotoPrintSchemaSql.ApplyIfMissing(connectionString);
+                        PdfGenerationBatchPhotoCopiesSchemaSql.ApplyIfMissing(connectionString);
                         PositionPurposeSchemaSql.ApplyIfMissing(connectionString);
                         ApplicationUserCaseWorkspaceLayoutSchemaSql.ApplyIfMissing(connectionString);
                         InvitationLegacyShapeSchemaSql.ApplyIfMissing(connectionString);
@@ -415,6 +416,7 @@ namespace Visa2026.Blazor.Server
                 PersonPreviousWorkplacesInTurkmenistanSchemaSql.ApplyIfMissing(connectionString);
                 PersonSavedDetailsSchemaSql.ApplyIfMissing(connectionString);
                 PersonPhotoPrintSchemaSql.ApplyIfMissing(connectionString);
+                PdfGenerationBatchPhotoCopiesSchemaSql.ApplyIfMissing(connectionString);
                 PositionPurposeSchemaSql.ApplyIfMissing(connectionString);
                 ApplicationUserCaseWorkspaceLayoutSchemaSql.ApplyIfMissing(connectionString);
                 InvitationLegacyShapeSchemaSql.ApplyIfMissing(connectionString);

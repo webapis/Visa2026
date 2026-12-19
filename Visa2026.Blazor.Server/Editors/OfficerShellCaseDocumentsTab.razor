@@ -5,6 +5,7 @@
 @using Visa2026.Blazor.Server.Localization
 @using Visa2026.Module.BusinessObjects
 @using Visa2026.Module.BusinessObjects.OfficerShell
+@using Visa2026.Module.Services
 @using Visa2026.Module.Services.ApplicationItemLinkedDocuments
 @using Visa2026.Module.Services.ApplicationPersonRoster
 @using Visa2026.Module.Services.ApplicationWorkspace
@@ -147,6 +148,8 @@
             FocusSlotKey = request.SlotKey,
             FocusDisplayName = request.DisplayName,
             OpenPreviewOnly = true,
+            ApplicationFormVariant = request.ApplicationFormVariant,
+            PackageOptions = request.PackageOptions ?? ApplicationItemDocumentPackageOptions.CreateDefaults(),
         }, PreviewSlotOwnerViewId);
     }
 }

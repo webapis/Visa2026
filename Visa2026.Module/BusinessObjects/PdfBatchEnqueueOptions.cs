@@ -64,6 +64,8 @@ public class PdfBatchEnqueueOptions : NonPersistentBaseObject
     [XafDisplayName("Include family relationship copies (family members)")]
     public virtual bool IncludeFamilyRelationshipCopies { get; set; }
 
+    public virtual int PhotoCopiesPerPerson { get; set; }
+
     /// <summary>Same defaults as <see cref="PdfGenerationBatch"/> constructor / enqueue product choice.</summary>
     public void ApplyPdfBatchDefaults()
     {
@@ -78,6 +80,7 @@ public class PdfBatchEnqueueOptions : NonPersistentBaseObject
         IncludeWorkPermitCopies = true;
         IncludeInvitationCopies = true;
         IncludeFamilyRelationshipCopies = true;
+        PhotoCopiesPerPerson = 1;
     }
 
     public void CopyTo(PdfGenerationBatch batch)
@@ -93,5 +96,6 @@ public class PdfBatchEnqueueOptions : NonPersistentBaseObject
         batch.IncludeWorkPermitCopies = IncludeWorkPermitCopies;
         batch.IncludeInvitationCopies = IncludeInvitationCopies;
         batch.IncludeFamilyRelationshipCopies = IncludeFamilyRelationshipCopies;
+        batch.PhotoCopiesPerPerson = PhotoCopiesPerPerson <= 0 ? 1 : Math.Min(PhotoCopiesPerPerson, 3);
     }
 }

@@ -267,7 +267,11 @@ public sealed class ApplicationItemDocumentFileAccess
             })
             .ToList();
 
-        if (!PersonPhotoSheetPdfBuilder.TryBuild(sheetPeople, out var pdf, copiesPerPerson) || pdf.Length == 0)
+        if (!PersonPhotoSheetPdfBuilder.TryBuild(
+                sheetPeople,
+                out var pdf,
+                PersonPhotoSheetPdfBuilder.ClampCopies(copiesPerPerson))
+            || pdf.Length == 0)
             return false;
 
         result = new ApplicationItemDocumentFileResult

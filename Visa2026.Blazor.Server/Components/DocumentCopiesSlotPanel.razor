@@ -149,8 +149,10 @@
         var formVariant = Request?.ApplicationFormVariant == ApplicationFormVariant.WorkPermit
             ? "|form:work-permit"
             : string.Empty;
+        var photoCopies = PersonPhotoSheetPdfBuilder.ClampCopies(
+            Request?.PackageOptions?.PhotoCopiesPerPerson ?? PersonPhotoSheetPdfBuilder.CopiesPerPerson);
         var stateKey = Request?.OpenPreviewOnly == true && !string.IsNullOrWhiteSpace(Request.FocusSlotKey)
-            ? $"{occupantKey}|preview:{Request.FocusSlotKey.Trim()}{formVariant}"
+            ? $"{occupantKey}|preview:{Request.FocusSlotKey.Trim()}{formVariant}|photos:{photoCopies}"
             : occupantKey;
 
         if (!string.Equals(_boundOccupantKey, stateKey, StringComparison.Ordinal))
@@ -337,6 +339,7 @@
         if (request == null || string.IsNullOrWhiteSpace(request.FocusSlotKey))
             return null;
 
+        ApplicationItemDocumentCopiesTypeCatalog.TryParseFamilyPreviewKey(request.FocusSlotKey, out var familyKey);
         return new DocumentCopiesInlinePreviewRequest
         {
             SlotKey = request.FocusSlotKey.Trim(),
@@ -344,6 +347,9 @@
                 ? request.FocusSlotKey.Trim()
                 : request.FocusDisplayName.Trim(),
             ApplicationFormVariant = request.ApplicationFormVariant,
+            FamilyKey = familyKey,
+            ApplicationProfileInstancePersonIds = request.ApplicationProfileInstancePersonIds,
+            PackageOptions = request.PackageOptions ?? ApplicationItemDocumentPackageOptions.CreateDefaults(),
         };
     }
 }

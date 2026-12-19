@@ -8,12 +8,17 @@ namespace Visa2026.Module.Services.ApplicationItemLinkedDocuments;
 
 /// <summary>
 /// A4 portrait sheet of 3×4 cm person photos for Document copies.
-/// Each person is repeated <see cref="CopiesPerPerson"/> times, left to right.
+/// Each person is repeated the chosen number of times, left to right. Default is one photo per person.
 /// The dashed box is the scissors cut. The full name sits in the padding under the photo.
 /// </summary>
 public static class PersonPhotoSheetPdfBuilder
 {
-    public const int CopiesPerPerson = 4;
+    public const int CopiesPerPerson = 1;
+
+    public const int MaxCopiesPerPerson = 3;
+
+    public static int ClampCopies(int copiesPerPerson) =>
+        Math.Clamp(copiesPerPerson <= 0 ? CopiesPerPerson : copiesPerPerson, CopiesPerPerson, MaxCopiesPerPerson);
 
     private const double PageWidthMm = 210;
     private const double PageHeightMm = 297;
@@ -93,7 +98,7 @@ public static class PersonPhotoSheetPdfBuilder
         if (people == null)
             return tiles;
 
-        var copies = Math.Max(1, copiesPerPerson);
+        var copies = ClampCopies(copiesPerPerson);
         foreach (var person in people)
         {
             if (person?.PhotoBytes == null || person.PhotoBytes.Length == 0)

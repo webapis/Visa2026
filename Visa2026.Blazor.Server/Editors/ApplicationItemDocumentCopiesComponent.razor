@@ -73,6 +73,25 @@
                                 </div>
 
                                 <div class="doc-copies-catalog__section-head-actions" @onclick:stopPropagation="true">
+                                    @if (string.Equals(typeSection.FamilyKey, ApplicationItemDocumentCopiesTypeCatalog.PhotosFamily, StringComparison.Ordinal))
+                                    {
+                                        <div class="doc-copies-catalog__photo-copies" role="group" aria-label="@PhotoCopiesLabel">
+                                            <span class="doc-copies-catalog__photo-copies-label">@PhotoCopiesLabel</span>
+                                            <div class="doc-copies-catalog__photo-copies-seg">
+                                                @for (var copies = PersonPhotoSheetPdfBuilder.CopiesPerPerson; copies <= PersonPhotoSheetPdfBuilder.MaxCopiesPerPerson; copies++)
+                                                {
+                                                    var selected = PersonPhotoSheetPdfBuilder.ClampCopies(_packageOptions.PhotoCopiesPerPerson) == copies;
+                                                    var copyCount = copies;
+                                                    <button type="button"
+                                                            class="@(selected ? "is-selected" : null)"
+                                                            aria-pressed="@(selected ? "true" : "false")"
+                                                            @onclick="@(() => SetPhotoCopiesPerPerson(copyCount))">
+                                                        @copyCount
+                                                    </button>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
                                     @if (canPreviewType)
                                     {
                                         <button type="button"
@@ -772,6 +791,7 @@
         DocumentCopiesCatalogNavIcons.ApplicationForm,
     };
     private string _catalogSelectionKey = string.Empty;
+    private Guid _photoCopiesInstanceId;
 
     private const string ApplicationFormPreviewKey = "__application-form__";
     private static readonly TimeSpan MinimumPreviewProgressDuration = TimeSpan.FromSeconds(1.5);
@@ -785,6 +805,17 @@
             _catalogSelectionKey = selectionKey;
             ResetCollapsedSections();
         }
+
+        if (ApplicationProfileInstanceId != _photoCopiesInstanceId)
+        {
+            _photoCopiesInstanceId = ApplicationProfileInstanceId;
+            _packageOptions.PhotoCopiesPerPerson = PersonPhotoSheetPdfBuilder.CopiesPerPerson;
+        }
+    }
+
+    private void SetPhotoCopiesPerPerson(int copiesPerPerson)
+    {
+        _packageOptions.PhotoCopiesPerPerson = PersonPhotoSheetPdfBuilder.ClampCopies(copiesPerPerson);
     }
 
     private void ResetCollapsedSections()
@@ -862,6 +893,7 @@
     private string HintLinkMissing => Msg("ApplicationItemDocumentCopies.Hint.LinkMissing");
     private string HintNoFiles => Msg("ApplicationItemDocumentCopies.Hint.NoFiles");
     private string ActionPreview => Msg("ApplicationItemDocumentCopies.Action.Preview");
+    private string PhotoCopiesLabel => Msg("ApplicationItemDocumentCopies.Photo.CopiesLabel");
     private string ActionOpen => Msg("PersonDocumentCopies.Action.Open");
     private string ActionClose => Msg("ApplicationItemDocumentCopies.Action.Close");
     private string SectionExpandLabel => Msg("PersonDocumentCopies.Section.Expand");
@@ -1490,7 +1522,9 @@
 
     private Task ResetPackageOptionsAsync()
     {
+        var photoCopies = PersonPhotoSheetPdfBuilder.ClampCopies(_packageOptions.PhotoCopiesPerPerson);
         _packageOptions.ResetToDefaults();
+        _packageOptions.PhotoCopiesPerPerson = photoCopies;
         return Task.CompletedTask;
     }
 
