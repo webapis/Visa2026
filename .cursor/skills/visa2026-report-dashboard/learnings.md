@@ -1,3 +1,13 @@
+## 2026-12-19 — çalışma reverted after prod app restart
+
+**Ask:** aktiv showed Khonkin A1758166; çalışma Excel still A1711608.
+
+**Cause:** Prod app restarted on the previous image and recreated `vw_rd_work_permit_active` with `StartDate::date <= CURRENT_DATE`. Postgres stores that predicate without the extra `)` the first heal needle expected.
+
+**Now:** Views reapplied; çalışma shows A1758166. Heal matches both `"StartDate"::date <= CURRENT_DATE` and the source-script form.
+
+**Prevent:** After a manual view apply, a restart of an older app image can restore the previous SQL. Deploy the Module that contains the new view before relying on heal.
+
 ## 2026-12-19 — current visa includes not-yet-started
 
 **Ask:** çalışma izni listesi still showed Dmytro Khonkin A1711608 after A1758166 was issued; new visa starts 24.12.2026. Same rule for remaining subreports.
