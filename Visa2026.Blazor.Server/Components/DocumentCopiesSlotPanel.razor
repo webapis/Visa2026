@@ -9,6 +9,7 @@
 @using Visa2026.Module.Localization
 @using Visa2026.Module.Services.ApplicationItemLinkedDocuments
 @using Visa2026.Module.Services.ApplicationPersonRoster
+@using Visa2026.Module.Services
 @using Visa2026.Module.Services.PreviewSlot
 @using Visa2026.Module.Services.PersonLinkedDocuments
 @using Visa2026.Blazor.Server.Services
@@ -145,8 +146,11 @@
 
         var occupantKey = VisaPreviewSlotOccupantKeys.ForDocumentCopies(Request);
 
+        var formVariant = Request?.ApplicationFormVariant == ApplicationFormVariant.WorkPermit
+            ? "|form:work-permit"
+            : string.Empty;
         var stateKey = Request?.OpenPreviewOnly == true && !string.IsNullOrWhiteSpace(Request.FocusSlotKey)
-            ? $"{occupantKey}|preview:{Request.FocusSlotKey.Trim()}"
+            ? $"{occupantKey}|preview:{Request.FocusSlotKey.Trim()}{formVariant}"
             : occupantKey;
 
         if (!string.Equals(_boundOccupantKey, stateKey, StringComparison.Ordinal))
@@ -339,6 +343,7 @@
             DisplayName = string.IsNullOrWhiteSpace(request.FocusDisplayName)
                 ? request.FocusSlotKey.Trim()
                 : request.FocusDisplayName.Trim(),
+            ApplicationFormVariant = request.ApplicationFormVariant,
         };
     }
 }

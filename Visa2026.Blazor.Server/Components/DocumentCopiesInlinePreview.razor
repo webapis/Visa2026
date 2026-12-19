@@ -134,6 +134,7 @@
     private string _previewHeaderLabel = string.Empty;
     private DocumentCopyPrintLayout _printLayout;
     private string _imageFamilyKey = string.Empty;
+    private ApplicationFormVariant _applicationFormVariant;
     private bool _offerImageDownload;
     private bool _imageDownloadBusy;
     private string _imageDownloadError = string.Empty;
@@ -206,6 +207,12 @@
         if (ApplicationItemDocumentCopiesTypeCatalog.IsApplicationFormPreview(request.SlotKey, request.FamilyKey))
         {
             _printLayoutKey = string.Empty;
+            _applicationFormVariant = ApplicationItemDocumentCopiesTypeCatalog.TryGetApplicationFormVariant(
+                    request.SlotKey,
+                    request.FamilyKey,
+                    out var formVariant)
+                ? formVariant
+                : request.ApplicationFormVariant;
             await OpenApplicationFormAsync(request.DisplayName);
             return;
         }
@@ -306,7 +313,8 @@
                     out var preview,
                     out var download,
                     out var errorKey,
-                    ApplicationProfileInstanceId)
+                    ApplicationProfileInstanceId,
+                    _applicationFormVariant)
                 || preview == null
                 || preview.Content.Length == 0)
             {

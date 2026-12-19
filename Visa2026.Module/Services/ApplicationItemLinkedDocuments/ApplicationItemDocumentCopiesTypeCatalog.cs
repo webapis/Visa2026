@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Visa2026.Module.Localization;
+using Visa2026.Module.Services;
 
 namespace Visa2026.Module.Services.ApplicationItemLinkedDocuments;
 
@@ -15,6 +16,8 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
 
     public const string ApplicationFormFamily = "ApplicationForm";
     public const string ApplicationFormSlotKey = "ApplicationForm";
+    public const string ApplicationFormWorkPermitFamily = "ApplicationFormWorkPermit";
+    public const string ApplicationFormWorkPermitSlotKey = "ApplicationFormWorkPermit";
     public const string PhotosFamily = "Photos";
     public const string PhotosSlotKey = "Photos";
 
@@ -44,6 +47,9 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
         if (string.Equals(slotKey, ApplicationFormSlotKey, StringComparison.Ordinal))
             return ApplicationFormFamily;
 
+        if (string.Equals(slotKey, ApplicationFormWorkPermitSlotKey, StringComparison.Ordinal))
+            return ApplicationFormWorkPermitFamily;
+
         if (string.Equals(slotKey, PhotosSlotKey, StringComparison.Ordinal))
             return PhotosFamily;
 
@@ -71,6 +77,7 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
         "BorderZone" => VisaUiMessages.Get("ApplicationItemDocumentCopies.Family.BorderZone", cultureName),
         "FamilyRelationship" => VisaUiMessages.Get("ApplicationItemDocumentCopies.Family.FamilyRelationship", cultureName),
         ApplicationFormFamily => VisaUiMessages.Get("ApplicationItemDocumentCopies.Family.ApplicationForm", cultureName),
+        ApplicationFormWorkPermitFamily => VisaUiMessages.Get("ApplicationItemDocumentCopies.Slot.ApplicationForm.WorkPermit", cultureName),
         PhotosFamily => VisaUiMessages.Get("ApplicationItemDocumentCopies.Family.Photos", cultureName),
         _ => familyKey,
     };
@@ -86,6 +93,7 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
         "MedicalRecord" => "MedicalRecords",
         "FamilyRelationship" => "FamilyRelationDocuments",
         ApplicationFormFamily => "ApplicationForm",
+        ApplicationFormWorkPermitFamily => "ApplicationForm",
         PhotosFamily => "Passports",
         _ => "Documents",
     };
@@ -107,19 +115,49 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
         return familyKey.Length > 0;
     }
 
-    public static bool IsApplicationFormPreview(string? slotKey, string? familyKey = null)
-    {
-        if (string.Equals(familyKey, ApplicationFormFamily, StringComparison.Ordinal))
-            return true;
+    public static bool IsApplicationFormPreview(string? slotKey, string? familyKey = null) =>
+        TryGetApplicationFormVariant(slotKey, familyKey, out _);
 
-        if (TryParseFamilyPreviewKey(slotKey, out var parsed)
-            && string.Equals(parsed, ApplicationFormFamily, StringComparison.Ordinal))
+    public static bool TryGetApplicationFormVariant(
+        string? slotKey,
+        string? familyKey,
+        out ApplicationFormVariant variant)
+    {
+        if (IsWorkPermitFormKey(familyKey) || IsWorkPermitFormKey(slotKey))
         {
+            variant = ApplicationFormVariant.WorkPermit;
             return true;
         }
 
-        return string.Equals(slotKey, ApplicationFormSlotKey, StringComparison.Ordinal);
+        if (TryParseFamilyPreviewKey(slotKey, out var parsed) && IsWorkPermitFormKey(parsed))
+        {
+            variant = ApplicationFormVariant.WorkPermit;
+            return true;
+        }
+
+        if (IsStandardFormKey(familyKey) || IsStandardFormKey(slotKey))
+        {
+            variant = ApplicationFormVariant.Standard;
+            return true;
+        }
+
+        if (TryParseFamilyPreviewKey(slotKey, out parsed) && IsStandardFormKey(parsed))
+        {
+            variant = ApplicationFormVariant.Standard;
+            return true;
+        }
+
+        variant = ApplicationFormVariant.Standard;
+        return false;
     }
+
+    private static bool IsStandardFormKey(string? key) =>
+        string.Equals(key, ApplicationFormFamily, StringComparison.Ordinal)
+        || string.Equals(key, ApplicationFormSlotKey, StringComparison.Ordinal);
+
+    private static bool IsWorkPermitFormKey(string? key) =>
+        string.Equals(key, ApplicationFormWorkPermitFamily, StringComparison.Ordinal)
+        || string.Equals(key, ApplicationFormWorkPermitSlotKey, StringComparison.Ordinal);
 
     public static string RecordCaption(string familyKey, string? slotLabel, string? sourceCaption)
     {
@@ -188,7 +226,8 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
         }
 
         IEnumerable<string> familyOrder = FamilyOrder
-            .Where(family => !string.Equals(family, ApplicationFormFamily, StringComparison.Ordinal));
+            .Where(family => !string.Equals(family, ApplicationFormFamily, StringComparison.Ordinal)
+                && !string.Equals(family, ApplicationFormWorkPermitFamily, StringComparison.Ordinal));
         familyOrder = allowed != null
             ? familyOrder.Where(family => allowed.Contains(family))
             : familyOrder.Where(family => rowsByFamily.ContainsKey(family));
@@ -215,7 +254,8 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
             string.Equals(section.FamilyKey, "Passport", StringComparison.Ordinal));
         sections.Insert(passportIndex >= 0 ? passportIndex + 1 : 0, photos);
 
-        sections.Add(BuildApplicationFormSection(lines));
+        sections.Add(BuildApplicationFormSection(lines, ApplicationFormVariant.Standard));
+        sections.Add(BuildApplicationFormSection(lines, ApplicationFormVariant.WorkPermit));
         return sections;
     }
 
@@ -261,16 +301,23 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
     }
 
     private static ApplicationItemDocumentCopiesTypeSection BuildApplicationFormSection(
-        IReadOnlyList<ApplicationItemLinkedDocumentsLineSnapshot> lines)
+        IReadOnlyList<ApplicationItemLinkedDocumentsLineSnapshot> lines,
+        ApplicationFormVariant variant)
     {
+        var family = variant == ApplicationFormVariant.WorkPermit
+            ? ApplicationFormWorkPermitFamily
+            : ApplicationFormFamily;
+        var slotKey = variant == ApplicationFormVariant.WorkPermit
+            ? ApplicationFormWorkPermitSlotKey
+            : ApplicationFormSlotKey;
         var rows = lines
             .Where(line => line != null && line.ApplicationItemId != Guid.Empty)
             .Select(line => new ApplicationItemDocumentCopiesTypeRow
             {
                 PersonId = line.ApplicationItemId,
                 PersonName = ApplicationItemDocumentCopiesPersonCatalog.DisplayPersonName(line.LineLabel),
-                RecordLabel = FamilyTitle(ApplicationFormFamily),
-                SlotKey = ApplicationFormSlotKey,
+                RecordLabel = FamilyTitle(family),
+                SlotKey = slotKey,
                 FileCount = 0,
                 IsReady = true,
             })
@@ -278,9 +325,9 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
 
         return new ApplicationItemDocumentCopiesTypeSection
         {
-            FamilyKey = ApplicationFormFamily,
-            Title = FamilyTitle(ApplicationFormFamily),
-            NavIconKey = NavIconKey(ApplicationFormFamily),
+            FamilyKey = family,
+            Title = FamilyTitle(family),
+            NavIconKey = NavIconKey(family),
             Rows = rows,
             ReadyCount = rows.Count,
             TotalCount = rows.Count,

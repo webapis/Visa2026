@@ -407,7 +407,8 @@ public sealed class ApplicationItemDocumentFileAccess
         IReadOnlyList<Guid> applicationPersonIds,
         out ApplicationItemDocumentFileResult? result,
         out string? errorMessageKey,
-        Guid applicationId = default)
+        Guid applicationId = default,
+        ApplicationFormVariant variant = ApplicationFormVariant.Standard)
     {
         result = null;
         errorMessageKey = null;
@@ -441,6 +442,7 @@ public sealed class ApplicationItemDocumentFileAccess
         {
             var templatePath = ApplicationFilledFormPdfGenerator.ResolveTemplatePath(
                 relativeTemplatePath,
+                variant,
                 out temporaryTemplatePath);
             if (string.IsNullOrWhiteSpace(templatePath))
             {
@@ -470,6 +472,7 @@ public sealed class ApplicationItemDocumentFileAccess
                     pdfFillerService,
                     templatePath,
                     projections,
+                    variant,
                     out var content,
                     out var fileName,
                     out var contentType,
@@ -512,7 +515,8 @@ public sealed class ApplicationItemDocumentFileAccess
         out ApplicationItemDocumentFileResult? preview,
         out ApplicationItemDocumentFileResult? download,
         out string? errorMessageKey,
-        Guid applicationId = default)
+        Guid applicationId = default,
+        ApplicationFormVariant variant = ApplicationFormVariant.Standard)
     {
         preview = null;
         download = null;
@@ -547,6 +551,7 @@ public sealed class ApplicationItemDocumentFileAccess
         {
             var templatePath = ApplicationFilledFormPdfGenerator.ResolveTemplatePath(
                 relativeTemplatePath,
+                variant,
                 out temporaryTemplatePath);
             if (string.IsNullOrWhiteSpace(templatePath))
             {
@@ -576,6 +581,7 @@ public sealed class ApplicationItemDocumentFileAccess
                     pdfFillerService,
                     templatePath,
                     projections,
+                    variant,
                     out var filledPdfs,
                     out errorMessageKey)
                 || filledPdfs.Count == 0)

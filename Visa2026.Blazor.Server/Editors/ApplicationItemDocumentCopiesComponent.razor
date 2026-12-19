@@ -1045,9 +1045,12 @@
         if (!row.IsReady || IsAnyPreviewLoading || row.PersonId == Guid.Empty)
             return;
 
-        if (ApplicationItemDocumentCopiesTypeCatalog.IsApplicationFormPreview(row.SlotKey, section.FamilyKey))
+        if (ApplicationItemDocumentCopiesTypeCatalog.TryGetApplicationFormVariant(
+                row.SlotKey,
+                section.FamilyKey,
+                out var formVariant))
         {
-            await PreviewApplicationFormForPersonAsync(row.PersonId, row.PersonName);
+            await PreviewApplicationFormForPersonAsync(row.PersonId, row.PersonName, formVariant);
             return;
         }
 
@@ -1285,18 +1288,26 @@
         }
     }
 
-    private async Task PreviewApplicationFormForPersonAsync(Guid personId, string personName)
+    private async Task PreviewApplicationFormForPersonAsync(
+        Guid personId,
+        string personName,
+        ApplicationFormVariant variant = ApplicationFormVariant.Standard)
     {
         if (personId == Guid.Empty)
             return;
 
+        var title = ApplicationFormTitle(variant);
         var displayName = string.IsNullOrWhiteSpace(personName)
-            ? FormSlotLabel
-            : $"{personName} — {FormSlotLabel}";
+            ? title
+            : $"{personName} — {title}";
+        var slotKey = variant == ApplicationFormVariant.WorkPermit
+            ? ApplicationItemDocumentCopiesTypeCatalog.ApplicationFormWorkPermitSlotKey
+            : ApplicationItemDocumentCopiesTypeCatalog.ApplicationFormSlotKey;
         await OpenApplicationFormPreviewAsync(
-            PersonPreviewKey(personId, ApplicationItemDocumentCopiesTypeCatalog.ApplicationFormSlotKey),
+            PersonPreviewKey(personId, slotKey),
             displayName,
-            [personId]);
+            [personId],
+            variant);
     }
 
     private async Task PreviewApplicationFormAsync()
@@ -1304,13 +1315,20 @@
         await OpenApplicationFormPreviewAsync(
             ApplicationFormPreviewKey,
             FormSlotLabel,
-            ApplicationItemIds);
+            ApplicationItemIds,
+            ApplicationFormVariant.Standard);
     }
+
+    private string ApplicationFormTitle(ApplicationFormVariant variant) =>
+        variant == ApplicationFormVariant.WorkPermit
+            ? Msg("ApplicationItemDocumentCopies.Slot.ApplicationForm.WorkPermit")
+            : FormSlotLabel;
 
     private async Task OpenApplicationFormPreviewAsync(
         string loadingKey,
         string displayName,
-        IReadOnlyList<Guid> personIds)
+        IReadOnlyList<Guid> personIds,
+        ApplicationFormVariant variant)
     {
         if (IsAnyPreviewLoading || personIds.Count == 0)
             return;
@@ -1333,18 +1351,22 @@
             if (UseInlinePreview)
             {
                 var familyPreview = personIds.Count > 1;
+                var formFamily = variant == ApplicationFormVariant.WorkPermit
+                    ? ApplicationItemDocumentCopiesTypeCatalog.ApplicationFormWorkPermitFamily
+                    : ApplicationItemDocumentCopiesTypeCatalog.ApplicationFormFamily;
+                var formSlot = variant == ApplicationFormVariant.WorkPermit
+                    ? ApplicationItemDocumentCopiesTypeCatalog.ApplicationFormWorkPermitSlotKey
+                    : ApplicationItemDocumentCopiesTypeCatalog.ApplicationFormSlotKey;
                 await OnInlinePreviewRequested.InvokeAsync(new DocumentCopiesInlinePreviewRequest
                 {
                     SlotKey = familyPreview
-                        ? ApplicationItemDocumentCopiesTypeCatalog.FamilyPreviewKey(
-                            ApplicationItemDocumentCopiesTypeCatalog.ApplicationFormFamily)
-                        : ApplicationItemDocumentCopiesTypeCatalog.ApplicationFormSlotKey,
-                    FamilyKey = familyPreview
-                        ? ApplicationItemDocumentCopiesTypeCatalog.ApplicationFormFamily
-                        : null,
+                        ? ApplicationItemDocumentCopiesTypeCatalog.FamilyPreviewKey(formFamily)
+                        : formSlot,
+                    FamilyKey = familyPreview ? formFamily : null,
                     DisplayName = displayName,
                     PackageOptions = _packageOptions,
                     ApplicationProfileInstancePersonIds = personIds,
+                    ApplicationFormVariant = variant,
                 });
                 previewSucceeded = true;
                 return;
@@ -1354,7 +1376,8 @@
                     personIds,
                     out var result,
                     out var errorMessageKey,
-                    ApplicationProfileInstanceId)
+                    ApplicationProfileInstanceId,
+                    variant)
                 || result == null)
             {
                 _packageStatusMessage = !string.IsNullOrWhiteSpace(errorMessageKey)

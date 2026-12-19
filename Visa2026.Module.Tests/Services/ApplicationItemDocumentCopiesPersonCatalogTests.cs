@@ -196,7 +196,7 @@ public class ApplicationItemDocumentCopiesTypeCatalogTests
                 Group($"Visa.{Guid.NewGuid():N}", "Visa B222", hasFile: false)),
         ]);
 
-        Assert.Equal(new[] { "Passport", "Photos", "Education", "Visa", "ApplicationForm" }, sections.Select(s => s.FamilyKey));
+        Assert.Equal(new[] { "Passport", "Photos", "Education", "Visa", "ApplicationForm", "ApplicationFormWorkPermit" }, sections.Select(s => s.FamilyKey));
         Assert.Equal(
             ApplicationItemDocumentCopiesTypeCatalog.FamilyTitle("Passport"),
             sections[0].Title);
@@ -212,10 +212,13 @@ public class ApplicationItemDocumentCopiesTypeCatalogTests
         Assert.Equal(0, photos.ReadyCount);
         Assert.Equal(2, photos.TotalCount);
         Assert.All(photos.Rows, row => Assert.False(row.IsReady));
-        Assert.Equal("ApplicationForm", sections[^1].FamilyKey);
+        Assert.Equal("ApplicationForm", sections[^2].FamilyKey);
+        Assert.Equal(2, sections[^2].ReadyCount);
+        Assert.Equal(2, sections[^2].TotalCount);
+        Assert.All(sections[^2].Rows, row => Assert.True(row.IsReady));
+        Assert.Equal("ApplicationFormWorkPermit", sections[^1].FamilyKey);
         Assert.Equal(2, sections[^1].ReadyCount);
-        Assert.Equal(2, sections[^1].TotalCount);
-        Assert.All(sections[^1].Rows, row => Assert.True(row.IsReady));
+        Assert.All(sections[^1].Rows, row => Assert.Equal("ApplicationFormWorkPermit", row.SlotKey));
     }
 
     [Fact]
@@ -226,6 +229,13 @@ public class ApplicationItemDocumentCopiesTypeCatalogTests
         Assert.True(ApplicationItemDocumentCopiesTypeCatalog.IsApplicationFormPreview(
             "Family:ApplicationForm",
             "ApplicationForm"));
+        Assert.True(ApplicationItemDocumentCopiesTypeCatalog.IsApplicationFormPreview("ApplicationFormWorkPermit"));
+        Assert.True(ApplicationItemDocumentCopiesTypeCatalog.IsApplicationFormPreview("Family:ApplicationFormWorkPermit"));
+        Assert.True(ApplicationItemDocumentCopiesTypeCatalog.TryGetApplicationFormVariant(
+            "ApplicationFormWorkPermit",
+            null,
+            out var workPermit));
+        Assert.Equal(ApplicationFormVariant.WorkPermit, workPermit);
         Assert.False(ApplicationItemDocumentCopiesTypeCatalog.IsApplicationFormPreview("Family:Passport"));
         Assert.False(ApplicationItemDocumentCopiesTypeCatalog.IsApplicationFormPreview("Passport.abc"));
     }

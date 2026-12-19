@@ -338,7 +338,7 @@ public static partial class VisaUiMessageCatalog
         {
             ["en-US"] = "Application form",
             ["tr-TR"] = "Başvuru formu",
-            ["tk-TM"] = "Ýüztutma blanky",
+            ["tk-TM"] = "ŞAHSY KAGYZY",
             ["ru-RU"] = "Форма заявления",
         },
         ["ApplicationItemDocumentCopies.Family.BorderZone"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -415,14 +415,14 @@ public static partial class VisaUiMessageCatalog
         {
             ["en-US"] = "Could not generate the application form PDF.",
             ["tr-TR"] = "Başvuru formu PDF'si oluşturulamadı.",
-            ["tk-TM"] = "Ýüztutma blankyny PDF döretmek mümkin bolmady.",
+            ["tk-TM"] = "ŞAHSY KAGYZY PDF döretmek mümkin bolmady.",
             ["ru-RU"] = "Не удалось создать PDF формы заявления.",
         },
         ["ApplicationItemDocumentCopies.GenerateForm.PreviewTitle"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Application form",
             ["tr-TR"] = "Başvuru formu",
-            ["tk-TM"] = "Ýüztutma blanky",
+            ["tk-TM"] = "ŞAHSY KAGYZY",
             ["ru-RU"] = "Форма заявления",
         },
         ["ApplicationItemDocumentCopies.Hint.LinkMissing"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -541,7 +541,7 @@ public static partial class VisaUiMessageCatalog
         {
             ["en-US"] = "Application forms (PDF_Form)",
             ["tr-TR"] = "Başvuru formları (PDF_Form)",
-            ["tk-TM"] = "Ýüztutma blankalary (PDF_Form)",
+            ["tk-TM"] = "ŞAHSY KAGYZY (PDF_Form)",
             ["ru-RU"] = "Формы заявления (PDF_Form)",
         },
         ["ApplicationItemDocumentCopies.Package.Options.IncludeDiplomaFiles"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -653,14 +653,14 @@ public static partial class VisaUiMessageCatalog
         {
             ["en-US"] = "The filled application form was downloaded. Open it in Adobe Reader or Foxit PDF Reader to view and print.",
             ["tr-TR"] = "Doldurulmuş başvuru formu indirildi. Görüntülemek ve yazdırmak için Adobe Reader veya Foxit PDF Reader ile açın.",
-            ["tk-TM"] = "Doldurylan ýüztutma blanky göçürildi. Görmek we çap etmek üçin Adobe Reader ýa-da Foxit PDF Reader bilen açyň.",
+            ["tk-TM"] = "Doldurylan ŞAHSY KAGYZY göçürildi. Görmek we çap etmek üçin Adobe Reader ýa-da Foxit PDF Reader bilen açyň.",
             ["ru-RU"] = "Заполненная форма заявления скачана. Откройте файл в Adobe Reader или Foxit PDF Reader.",
         },
         ["ApplicationItemDocumentCopies.Preview.ApplicationFormZipDownloaded"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "A ZIP with one filled application form per selected line was downloaded (PDF_Form folder). Open each PDF in Adobe Reader or Foxit PDF Reader.",
             ["tr-TR"] = "Seçilen her satır için bir doldurulmuş başvuru formu içeren ZIP indirildi (PDF_Form klasörü). Her PDF'yi Adobe Reader veya Foxit PDF Reader ile açın.",
-            ["tk-TM"] = "Saýlanan her setir üçin bir doldurylan ýüztutma blanky bolan ZIP göçürildi (PDF_Form papkasy). Her PDF-i Adobe Reader ýa-da Foxit PDF Reader bilen açyň.",
+            ["tk-TM"] = "Saýlanan her setir üçin bir doldurylan ŞAHSY KAGYZY bolan ZIP göçürildi (PDF_Form papkasy). Her PDF-i Adobe Reader ýa-da Foxit PDF Reader bilen açyň.",
             ["ru-RU"] = "Скачан ZIP с одной заполненной формой на каждую выбранную позицию (папка PDF_Form). Откройте каждый PDF в Adobe Reader или Foxit PDF Reader.",
         },
         ["ApplicationItemDocumentCopies.Preview.Error"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -842,8 +842,15 @@ public static partial class VisaUiMessageCatalog
         {
             ["en-US"] = "Application form",
             ["tr-TR"] = "Başvuru formu",
-            ["tk-TM"] = "Ýüztutma blanky",
+            ["tk-TM"] = "ŞAHSY KAGYZY",
             ["ru-RU"] = "Форма заявления",
+        },
+        ["ApplicationItemDocumentCopies.Slot.ApplicationForm.WorkPermit"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Application form (work permit)",
+            ["tr-TR"] = "Başvuru formu (çalışma izni)",
+            ["tk-TM"] = "ŞAHSY KAGYZY (iş rugsady)",
+            ["ru-RU"] = "Форма заявления (разрешение на работу)",
         },
         ["ApplicationItemDocumentCopies.Slot.Education.Current"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -940,8 +947,15 @@ public static partial class VisaUiMessageCatalog
         {
             ["en-US"] = "Filled visa application form from template.",
             ["tr-TR"] = "Şablondan doldurulmuş vize başvuru formu.",
-            ["tk-TM"] = "Şablondan doldurylan wiza ýüztutma blanky.",
+            ["tk-TM"] = "Şablondan doldurylan ŞAHSY KAGYZY.",
             ["ru-RU"] = "Заполненная форма заявления на визу из шаблона.",
+        },
+        ["ApplicationItemDocumentCopies.Summary.ApplicationForm.WorkPermit"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Filled visa application form when the case produces a work permit.",
+            ["tr-TR"] = "Çalışma izni üreten başvuru için doldurulmuş vize formu.",
+            ["tk-TM"] = "Iş rugsady döredýän ýüztutma üçin doldurylan ŞAHSY KAGYZY.",
+            ["ru-RU"] = "Заполненная форма заявления, когда дело оформляет разрешение на работу.",
         },
         ["ApplicationItemDocumentCopies.Summary.ApplicationFormLines"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

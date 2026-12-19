@@ -1,4 +1,5 @@
 using Visa2026.Module.BusinessObjects;
+using Visa2026.Module.Services;
 using Visa2026.Module.Services.ApplicationItemLinkedDocuments;
 using Visa2026.Module.Services.HeaderLinkedDocuments;
 using Visa2026.Module.Services.WordReports;
@@ -169,6 +170,9 @@ public sealed class DocumentCopiesSlotRequest
     /// Used when the catalog already lives in the officer case workspace tab.
     /// </summary>
     public bool OpenPreviewOnly { get; init; }
+
+    /// <summary>Which application form to fill when <see cref="FocusSlotKey"/> is the application form.</summary>
+    public ApplicationFormVariant ApplicationFormVariant { get; init; }
 }
 
 public sealed class ProgressLettersSlotRequest
@@ -376,6 +380,9 @@ public sealed class DocumentCopiesInlinePreviewRequest
     /// <see cref="SlotKey"/> is <c>Family:{family}</c>.
     /// </summary>
     public string? FamilyKey { get; init; }
+
+    /// <summary>Which application form to fill when <see cref="SlotKey"/> is the application form.</summary>
+    public ApplicationFormVariant ApplicationFormVariant { get; init; }
 }
 
 public sealed class ProgressLettersInlinePreviewRequest
