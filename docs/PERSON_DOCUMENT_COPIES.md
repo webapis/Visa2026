@@ -65,7 +65,7 @@ Uses the same **elevated card** shell as Resminamalar / other document copies ([
    - **Visas** — nested under owning passport (or sub-rows indented under passport section).
    - **Education**, **Medical records**, **Addresses of residence**, **Work permit items**, **Invitation items**, **Rejections** (product decision per section).
    - **Person documents** / **Family relation documents** — role-dependent (see §Visibility).
-3. **Row actions** — **Preview** when `*Document` files exist; readiness hint when empty.
+3. **Row actions** — **Preview** when `*Document` files exist; readiness hint when empty. Work-permit copy preview PDFs carry grouped bookmarks: the work-permit number, then each person’s full name. A click jumps to the first page of that permit’s copy.
 4. **Footer (v1)** — **Refresh** + optional **gear** (per-file names). **No Download package** in v1.
 
 ### Inline preview (exclusive mode)

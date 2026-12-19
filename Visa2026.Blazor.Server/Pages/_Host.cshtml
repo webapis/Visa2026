@@ -70,6 +70,7 @@
     <link href="css/officer-shell-host.css" asp-append-version="true" rel="stylesheet" />
     <link href="css/scrollbars.css" asp-append-version="true" rel="stylesheet" />
     <script src="~/js/date-edit-no-wheel.js" asp-append-version="true"></script>
+    <script src="~/js/pdf-bookmark-pane.js" asp-append-version="true"></script>
 </head>
 <body>
     <component type="typeof(SplashScreen)" render-mode="Static" param-Caption='""' param-ImagePath='"images/CalikLogo.png"' param-ContentType="@calikSplashContentType" />
@@ -499,11 +500,29 @@
                 var blob = new Blob([bytes], { type: "application/pdf" });
                 var baseUrl = URL.createObjectURL(blob);
                 var zoom = Number(zoomPercent);
-                if (zoom > 0) {
-                    return baseUrl + "#zoom=" + Math.round(zoom);
+                var hash = zoom > 0
+                    ? "zoom=" + Math.round(zoom)
+                    : (fitPage ? "view=Fit" : "view=FitH");
+                if (pdfHasOutlines(bytes)) {
+                    hash = "pagemode=bookmarks&navpanes=1&" + hash;
                 }
-                return baseUrl + (fitPage ? "#view=Fit" : "#view=FitH");
+                return baseUrl + "#" + hash;
             };
+
+            function pdfHasOutlines(bytes) {
+                function scan(start, end) {
+                    var text = "";
+                    for (var i = start; i < end; i++) {
+                        text += String.fromCharCode(bytes[i]);
+                    }
+                    return text.indexOf("/Outlines") >= 0;
+                }
+                var windowSize = Math.min(bytes.length, 65536);
+                if (scan(0, windowSize)) {
+                    return true;
+                }
+                return bytes.length > windowSize && scan(bytes.length - windowSize, bytes.length);
+            }
 
             window.visaDocumentCopyPreview.revokePdfBlobUrl = function (url) {
                 if (!url) {
@@ -540,7 +559,7 @@
                 shell.style.height = viewerHeight + "px";
                 shell.style.minHeight = viewerHeight + "px";
                 shell.style.maxHeight = viewerHeight + "px";
-                iframe.style.width = "100%";
+                iframe.style.width = shell.classList.contains("visa-pdf-bookmarks-open") ? "" : "100%";
                 iframe.style.height = viewerHeight + "px";
                 iframe.style.border = "0";
             };
@@ -1221,7 +1240,7 @@
                 shell.style.height = viewerHeight + "px";
                 shell.style.minHeight = viewerHeight + "px";
                 shell.style.maxHeight = viewerHeight + "px";
-                iframe.style.width = "100%";
+                iframe.style.width = shell.classList.contains("visa-pdf-bookmarks-open") ? "" : "100%";
                 iframe.style.height = viewerHeight + "px";
                 iframe.style.border = "0";
             };

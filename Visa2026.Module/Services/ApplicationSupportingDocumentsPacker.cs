@@ -13,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.Localization;
+using Visa2026.Module.Services.ApplicationItemLinkedDocuments;
 
 namespace Visa2026.Module.Services;
 
@@ -189,6 +190,7 @@ public static class ApplicationSupportingDocumentsPacker
         List<MemoryStream>? currentVisaPdfMergeSlices,
         List<MemoryStream>? currentWorkPermitPdfMergeSlices,
         HashSet<Guid>? workPermitIdsContributedToCurrentBatchMerge,
+        WorkPermitCurrentCopyBookmarkSink? currentWorkPermitCopyBookmarks,
         List<MemoryStream>? batchDiplomaPdfMergeSlices,
         bool emitIndividualZipEntries,
         string packagingCulture,
@@ -218,7 +220,7 @@ public static class ApplicationSupportingDocumentsPacker
 
         if (batch.IncludeWorkPermitCopies && item.Person.IsEmployee
             && (emitIndividualZipEntries || currentWorkPermitPdfMergeSlices != null))
-            await AppendWorkPermitAsync(objectSpace, archive, reservedZipPaths, zipInnerRoot, item, itemSlug, emitIndividualZipEntries, currentWorkPermitPdfMergeSlices, workPermitIdsContributedToCurrentBatchMerge, packagingCulture, packagingNotes, logger, cancellationToken).ConfigureAwait(false);
+            await AppendWorkPermitAsync(objectSpace, archive, reservedZipPaths, zipInnerRoot, item, itemSlug, emitIndividualZipEntries, currentWorkPermitPdfMergeSlices, workPermitIdsContributedToCurrentBatchMerge, currentWorkPermitCopyBookmarks, packagingCulture, packagingNotes, logger, cancellationToken).ConfigureAwait(false);
 
         if (emitIndividualZipEntries && batch.IncludeInvitationCopies)
             await AppendInvitationAsync(objectSpace, archive, reservedZipPaths, zipInnerRoot, item, itemSlug, packagingCulture, packagingNotes, logger, cancellationToken).ConfigureAwait(false);
@@ -453,7 +455,8 @@ public static class ApplicationSupportingDocumentsPacker
         CancellationToken cancellationToken,
         string packagingCulture,
         List<string>? packagingNotes,
-        string packagingMergeFailureLabel)
+        string packagingMergeFailureLabel,
+        IReadOnlyList<WorkPermitCopyBookmarkGroup>? workPermitCopyBookmarks = null)
     {
         if (sources == null || sources.Count < 1)
             return;
@@ -465,6 +468,13 @@ public static class ApplicationSupportingDocumentsPacker
 
             using var merged = new MemoryStream();
             SupportingDocumentsPdfSharpHelper.MergePdfStreams(sources, merged);
+            if (workPermitCopyBookmarks is { Count: > 0 })
+            {
+                byte[] bookmarked = WorkPermitCopyPdfOutlines.Apply(merged.ToArray(), workPermitCopyBookmarks);
+                merged.SetLength(0);
+                merged.Write(bookmarked, 0, bookmarked.Length);
+            }
+
             merged.Position = 0;
 
             string rel = ZipEntryPath(zipInnerRoot, relativeFilePath);
@@ -606,7 +616,8 @@ public static class ApplicationSupportingDocumentsPacker
         string packagingCulture,
         List<string>? packagingNotes,
         ILogger logger,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        WorkPermitCurrentCopyBookmarkSink? workPermitCopyBookmarks = null)
     {
         if (sources == null || sources.Count < 1)
             return Task.CompletedTask;
@@ -623,7 +634,8 @@ public static class ApplicationSupportingDocumentsPacker
             cancellationToken,
             packagingCulture,
             packagingNotes,
-            "WorkPermit/CurrentWorkPermits.pdf");
+            "WorkPermit/CurrentWorkPermits.pdf",
+            workPermitCopyBookmarks?.Groups);
     }
 
     private static async Task AppendPassportAsync(
@@ -1171,6 +1183,7 @@ public static class ApplicationSupportingDocumentsPacker
         bool emitIndividualZipEntries,
         List<MemoryStream>? currentWorkPermitPdfMergeSlices,
         HashSet<Guid>? workPermitIdsContributedToCurrentBatchMerge,
+        WorkPermitCurrentCopyBookmarkSink? currentWorkPermitCopyBookmarks,
         string packagingCulture,
         List<string>? packagingNotes,
         ILogger logger,
@@ -1187,10 +1200,10 @@ public static class ApplicationSupportingDocumentsPacker
                 item.ID);
 
         if (curWp != null)
-            await WriteWorkPermitSlotAsync(os, archive, reservedZipPaths, zipInnerRoot, itemSlug, curWp, "Current", emitIndividualZipEntries, currentWorkPermitPdfMergeSlices, workPermitIdsContributedToCurrentBatchMerge, packagingCulture, packagingNotes, logger, cancellationToken).ConfigureAwait(false);
+            await WriteWorkPermitSlotAsync(os, archive, reservedZipPaths, zipInnerRoot, itemSlug, curWp, "Current", emitIndividualZipEntries, currentWorkPermitPdfMergeSlices, workPermitIdsContributedToCurrentBatchMerge, currentWorkPermitCopyBookmarks, packagingCulture, packagingNotes, logger, cancellationToken).ConfigureAwait(false);
 
         if (prevWp != null && !duplicateWp)
-            await WriteWorkPermitSlotAsync(os, archive, reservedZipPaths, zipInnerRoot, itemSlug, prevWp, "Previous", emitIndividualZipEntries, null, null, packagingCulture, packagingNotes, logger, cancellationToken).ConfigureAwait(false);
+            await WriteWorkPermitSlotAsync(os, archive, reservedZipPaths, zipInnerRoot, itemSlug, prevWp, "Previous", emitIndividualZipEntries, null, null, null, packagingCulture, packagingNotes, logger, cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task WriteWorkPermitSlotAsync(
@@ -1204,6 +1217,7 @@ public static class ApplicationSupportingDocumentsPacker
         bool emitIndividualZipEntries,
         List<MemoryStream>? currentWorkPermitPdfMergeSlices,
         HashSet<Guid>? workPermitIdsContributedToCurrentBatchMerge,
+        WorkPermitCurrentCopyBookmarkSink? currentWorkPermitCopyBookmarks,
         string packagingCulture,
         List<string>? packagingNotes,
         ILogger logger,
@@ -1282,6 +1296,7 @@ public static class ApplicationSupportingDocumentsPacker
                 && TryCreateMergeSlicePdfStream(content, ext, "CurrentWorkPermits", logger, out var slice))
             {
                 currentWorkPermitPdfMergeSlices!.Add(slice);
+                currentWorkPermitCopyBookmarks?.NoteSlice(os, slice, workPermit);
                 workPermitIdsContributedToCurrentBatchMerge?.Add(workPermit.ID);
                 mergeSlicesThisSlot++;
             }

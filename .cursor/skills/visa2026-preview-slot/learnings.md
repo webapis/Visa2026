@@ -30,6 +30,14 @@ Purpose: **shell, layout, occupants, catalog card UX, JS/CSS** — not Resminama
 
 ## Entries
 
+### 2026-12-19 — PDF bookmark list opens beside the preview (DocumentCopies)
+
+- **Symptom**: Work-permit copy Preview did not show the bookmark list when the PDF opened.
+- **Fix**: If the preview PDF has outlines, the slot viewer opens a bookmark list on the left. Permit number is the group; people on that permit are the children. A click jumps to that page.
+- **Test**: Isolated host, case 11/-007, Work Permit section Preview. List was visible with 1344 / Volkan Betos and the later permits. Clicking a name set the iframe to that page.
+- **Prevent**: Do not leave bookmark visibility to the Chrome PDF sidebar. Hard-refresh after `_Host.cshtml`, `site.css`, or `pdf-bookmark-pane.js`.
+- **Cross-skill**: preview-slot | visa2026-document-copies
+
 ### 2026-10-24 — Report Dashboard Excel bundle Preview in slot
 
 - **Symptom**: Officers needed to preview one subreport Excel (print layout) without Create file.

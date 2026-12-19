@@ -89,8 +89,11 @@ public sealed class ApplicationItemDocumentCopyPdfMerger
 
         var layout = printLayout ?? DocumentCopyPrintLayout.DefaultFor(slotKey);
         bool composeVisaWithPassport = DocumentCopyPrintLayout.IsVisaKey(slotKey);
+        bool addWorkPermitBookmarks = WorkPermitCopyPdfOutlines.IsWorkPermitCopySlot(slotKey);
         var passportBytesByVisa = new Dictionary<Guid, byte[]?>();
         var pdfStreams = new List<MemoryStream>();
+        var mergedEntries = new List<ApplicationItemLinkedDocumentFileEntry>();
+        var mergedPageCounts = new List<int>();
         try
         {
             foreach (var entry in entries)
@@ -98,6 +101,7 @@ public sealed class ApplicationItemDocumentCopyPdfMerger
                 if (!TryLoadFileContent(objectSpace, entry.File.FileDataId, out var fileContent, out var fileNameForExt))
                     continue;
 
+                MemoryStream? slice = null;
                 if (composeVisaWithPassport
                     && snapshots.TryGetValue(entry.ApplicationItemId, out var snapshot)
                     && TryLoadLatestPassportForVisaFile(
@@ -109,14 +113,22 @@ public sealed class ApplicationItemDocumentCopyPdfMerger
                         out var passportBytes)
                     && TryCreateVisaBesidePassportStream(passportBytes, fileContent, layout, out var paired))
                 {
-                    pdfStreams.Add(paired);
-                    continue;
+                    slice = paired;
+                }
+                else if (TryCreateMergeSlicePdfStream(fileContent, fileNameForExt, slotKey, layout, out var pdfStream))
+                {
+                    slice = pdfStream;
                 }
 
-                if (!TryCreateMergeSlicePdfStream(fileContent, fileNameForExt, slotKey, layout, out var pdfStream))
+                if (slice == null)
                     continue;
 
-                pdfStreams.Add(pdfStream);
+                pdfStreams.Add(slice);
+                if (addWorkPermitBookmarks)
+                {
+                    mergedEntries.Add(entry);
+                    mergedPageCounts.Add(WorkPermitCopyPdfOutlines.CountPdfPages(slice));
+                }
             }
 
             if (pdfStreams.Count == 0)
@@ -125,6 +137,16 @@ public sealed class ApplicationItemDocumentCopyPdfMerger
             using var merged = new MemoryStream();
             SupportingDocumentsPdfSharpHelper.MergePdfStreams(pdfStreams, merged);
             content = merged.ToArray();
+            if (addWorkPermitBookmarks)
+            {
+                var groups = WorkPermitCopyPdfOutlines.BuildRosterGroups(
+                    people,
+                    snapshots,
+                    mergedEntries,
+                    mergedPageCounts);
+                content = WorkPermitCopyPdfOutlines.Apply(content, groups);
+            }
+
             fileName = BuildMergedFileName(entries, slotLabel);
             return content.Length > 0;
         }

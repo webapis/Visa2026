@@ -90,6 +90,8 @@ public sealed class HeaderDocumentCopyPdfMerger
             using var merged = new MemoryStream();
             SupportingDocumentsPdfSharpHelper.MergePdfStreams(pdfStreams, merged);
             content = merged.ToArray();
+            if (family == HeaderDocumentCopiesFamily.WorkPermit)
+                content = WithWorkPermitCopyBookmarks(objectSpace, parentId, snapshot.HeaderTitle, content);
             fileName = BuildMergedFileName(files, recordLabel);
             return content.Length > 0;
         }
@@ -164,6 +166,8 @@ public sealed class HeaderDocumentCopyPdfMerger
             using var merged = new MemoryStream();
             SupportingDocumentsPdfSharpHelper.MergePdfStreams(pdfStreams, merged);
             content = merged.ToArray();
+            if (family == HeaderDocumentCopiesFamily.WorkPermit)
+                content = WithWorkPermitCopyBookmarks(objectSpace, parentId, snapshot.HeaderTitle, content);
             fileName = SanitizeFileName(string.IsNullOrWhiteSpace(headerLabel) ? "document-copies" : headerLabel) + ".pdf";
             return content.Length > 0;
         }
@@ -246,6 +250,23 @@ public sealed class HeaderDocumentCopyPdfMerger
             foreach (var stream in streams)
                 stream.Dispose();
         }
+    }
+
+    private static byte[] WithWorkPermitCopyBookmarks(
+        IObjectSpace objectSpace,
+        Guid workPermitId,
+        string? workPermitNumber,
+        byte[] content)
+    {
+        if (content == null || content.Length == 0 || workPermitId == Guid.Empty)
+            return content ?? Array.Empty<byte>();
+
+        var workPermit = objectSpace.GetObjectByKey<WorkPermit>(workPermitId);
+        return WorkPermitCopyPdfOutlines.Apply(
+            content,
+            [
+                WorkPermitCopyPdfOutlines.GroupFromWorkPermit(objectSpace, workPermit, 0, workPermitNumber),
+            ]);
     }
 
     private IObjectSpace? CreateObjectSpace(HeaderDocumentCopiesFamily family) =>

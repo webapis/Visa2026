@@ -14,6 +14,8 @@ Officer-facing **right-side panel** for inline catalogs and document preview. Re
 
 **Design rule:** **one occupant at a time** — last `Open*` wins; `@key` on panel remounts local state (`_previewActive`, catalog selection).
 
+When a preview PDF contains bookmarks, the slot viewer opens with that list visible beside the PDF. Work-permit copy previews use this for the permit number and the people on that permit.
+
 ## Shell behaviour
 
 - **Layout:** `#visa-app-shell` CSS grid — main app `1fr` + slot width (`--visa-preview-slot-width`, default ~50vw).

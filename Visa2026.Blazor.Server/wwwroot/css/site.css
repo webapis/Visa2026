@@ -2838,6 +2838,64 @@ a.app-item-doc-copies__action-btn[data-visa-download-pc-setup] {
     overflow: hidden;
 }
 
+.app-item-doc-copies-preview__viewer-shell.visa-pdf-bookmarks-open,
+.report-package-inline-preview__viewer-shell.visa-pdf-bookmarks-open {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+}
+
+.visa-pdf-bookmark-pane {
+    flex: 0 0 220px;
+    width: 220px;
+    max-width: 42%;
+    overflow: auto;
+    border-right: 1px solid var(--app-item-doc-copies-border, rgba(127, 127, 127, 0.35));
+    background: var(--dxbl-body-bg, #1f2430);
+    color: var(--dxbl-body-color, #e8eaed);
+}
+
+.visa-pdf-bookmark-pane__list {
+    display: flex;
+    flex-direction: column;
+    padding: 0.4rem 0;
+}
+
+.visa-pdf-bookmark-pane__item {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    padding: 0.28rem 0.6rem;
+    cursor: pointer;
+}
+
+.visa-pdf-bookmark-pane__item--group {
+    font-weight: 650;
+}
+
+.visa-pdf-bookmark-pane__item--child {
+    font-weight: 400;
+    opacity: 0.92;
+}
+
+.visa-pdf-bookmark-pane__item:hover,
+.visa-pdf-bookmark-pane__item:focus-visible {
+    background: rgba(127, 127, 127, 0.18);
+    outline: none;
+}
+
+.visa-pdf-bookmarks-open .app-item-doc-copies-preview__iframe {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+}
+
 .app-item-doc-copies-preview__state {
     display: flex;
     align-items: center;

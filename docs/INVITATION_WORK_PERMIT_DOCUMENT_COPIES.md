@@ -168,7 +168,7 @@ Reuse the same **elevated card** UX as Person / ApplicationItem document copies 
    - **From parent:** parent identifier, key dates, linked **`Application`** (required on `Rejection` / `BorderZone`; optional on work permit / invitation).
 2. **Documents section** — one catalog row per `*Document` on the parent:
    - Label: file name and/or `Description` when set.
-   - **Preview** when `File` is non-empty; empty-file readiness hint when the parent has no rows yet (same as invitation with zero uploads).
+   - **Preview** when `File` is non-empty; empty-file readiness hint when the parent has no rows yet (same as invitation with zero uploads). Work-permit copy preview PDFs carry grouped bookmarks: the work-permit number, then each person’s full name. A click jumps to the first page of that permit’s copy.
 3. **Items roster** — when opened from **parent** (no context item), optional read-only list of linked `*Items` (person, dates, flags). When opened from **item**, skip roster or collapse to “other employees on this permit” link-only — avoid duplicating the ListView the officer came from.
 4. **Footer (v1)** — **Refresh** + optional **gear** (per-file metadata). **No Download package**.
 

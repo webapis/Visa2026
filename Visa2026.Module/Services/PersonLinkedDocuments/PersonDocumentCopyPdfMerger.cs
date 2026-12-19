@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.Services;
+using Visa2026.Module.Services.ApplicationItemLinkedDocuments;
 
 using Visa2026.Module.Localization;
 
@@ -75,6 +76,14 @@ public sealed class PersonDocumentCopyPdfMerger
                 ? PersonDocumentCopiesProfileSectionFilter.PersonSectionLabel(sectionId)
                 : sectionLabel.Trim();
 
+            bool workPermitSection = string.Equals(
+                PersonDocumentCopiesProfileSectionFilter.NormalizeCatalogSectionId(sectionId),
+                PersonDocumentCopiesProfileSectionFilter.SectionWorkPermits,
+                StringComparison.OrdinalIgnoreCase);
+            var workPermitGroups = new List<WorkPermitCopyBookmarkGroup>();
+            var seenWorkPermitIds = new HashSet<Guid>();
+            int pageCursor = 0;
+
             foreach (var personId in personIds.Where(id => id != Guid.Empty).Distinct())
             {
                 var person = objectSpace.GetObjectByKey<Person>(personId);
@@ -103,7 +112,8 @@ public sealed class PersonDocumentCopyPdfMerger
                             record.RecordLabel,
                             out var recordPdf,
                             out _,
-                            layoutForRecord)
+                            layoutForRecord,
+                            applyWorkPermitBookmarks: false)
                         || recordPdf == null
                         || recordPdf.Length == 0)
                     {
@@ -117,17 +127,39 @@ public sealed class PersonDocumentCopyPdfMerger
                                 record.RecordLabel,
                                 out recordPdf,
                                 out _,
-                                DocumentCopyPrintLayout.DefaultFor(passportKey))
+                                DocumentCopyPrintLayout.DefaultFor(passportKey),
+                                applyWorkPermitBookmarks: false)
                             && recordPdf != null
                             && recordPdf.Length > 0)
                         {
-                            pdfStreams.Add(new MemoryStream(recordPdf));
+                            var passportStream = new MemoryStream(recordPdf);
+                            pdfStreams.Add(passportStream);
+                            if (workPermitSection)
+                                pageCursor += WorkPermitCopyPdfOutlines.CountPdfPages(passportStream);
                         }
 
                         continue;
                     }
 
-                    pdfStreams.Add(new MemoryStream(recordPdf));
+                    var recordStream = new MemoryStream(recordPdf);
+                    pdfStreams.Add(recordStream);
+                    if (workPermitSection)
+                    {
+                        int pages = WorkPermitCopyPdfOutlines.CountPdfPages(recordStream);
+                        if (pages > 0
+                            && TryGetWorkPermit(objectSpace, record, out var workPermit)
+                            && seenWorkPermitIds.Add(workPermit.ID))
+                        {
+                            workPermitGroups.Add(WorkPermitCopyPdfOutlines.GroupFromWorkPermit(
+                                objectSpace,
+                                workPermit,
+                                pageCursor,
+                                record.SourceCaption));
+                        }
+
+                        if (pages > 0)
+                            pageCursor += pages;
+                    }
                 }
 
                 // No scan for this person + document type → printable placeholder page.
@@ -147,6 +179,8 @@ public sealed class PersonDocumentCopyPdfMerger
                     {
                         placeholder.Position = 0;
                         pdfStreams.Add(placeholder);
+                        if (workPermitSection)
+                            pageCursor += WorkPermitCopyPdfOutlines.CountPdfPages(placeholder);
                     }
                     else
                     {
@@ -161,6 +195,8 @@ public sealed class PersonDocumentCopyPdfMerger
             using var merged = new MemoryStream();
             SupportingDocumentsPdfSharpHelper.MergePdfStreams(pdfStreams, merged);
             content = merged.ToArray();
+            if (workPermitSection)
+                content = WorkPermitCopyPdfOutlines.Apply(content, workPermitGroups);
             var safeLabel = string.IsNullOrWhiteSpace(sectionLabel) ? sectionId : sectionLabel;
             foreach (var c in Path.GetInvalidFileNameChars())
                 safeLabel = safeLabel.Replace(c, '_');
@@ -252,7 +288,8 @@ public sealed class PersonDocumentCopyPdfMerger
         string recordLabel,
         out byte[]? content,
         out string? fileName,
-        DocumentCopyPrintLayout? printLayout = null)
+        DocumentCopyPrintLayout? printLayout = null,
+        bool applyWorkPermitBookmarks = true)
     {
         content = null;
         fileName = null;
@@ -364,6 +401,20 @@ public sealed class PersonDocumentCopyPdfMerger
             using var merged = new MemoryStream();
             SupportingDocumentsPdfSharpHelper.MergePdfStreams(pdfStreams, merged);
             content = merged.ToArray();
+            if (applyWorkPermitBookmarks
+                && TryGetWorkPermit(objectSpace, record, out var workPermit))
+            {
+                content = WorkPermitCopyPdfOutlines.Apply(
+                    content,
+                    [
+                        WorkPermitCopyPdfOutlines.GroupFromWorkPermit(
+                            objectSpace,
+                            workPermit,
+                            0,
+                            record.SourceCaption),
+                    ]);
+            }
+
             fileName = BuildMergedFileName(files, recordLabel);
             return content.Length > 0;
         }
@@ -372,6 +423,28 @@ public sealed class PersonDocumentCopyPdfMerger
             foreach (var stream in pdfStreams)
                 stream.Dispose();
         }
+    }
+
+    private static bool TryGetWorkPermit(
+        IObjectSpace objectSpace,
+        PersonLinkedDocumentRecord record,
+        out WorkPermit workPermit)
+    {
+        workPermit = null!;
+        if (objectSpace == null
+            || record?.SourceObjectType != typeof(WorkPermitItem)
+            || record.SourceObjectId is not Guid itemId
+            || itemId == Guid.Empty)
+        {
+            return false;
+        }
+
+        var item = objectSpace.GetObjectByKey<WorkPermitItem>(itemId);
+        if (item?.WorkPermit == null)
+            return false;
+
+        workPermit = objectSpace.GetObject(item.WorkPermit);
+        return workPermit != null && workPermit.ID != Guid.Empty;
     }
 
     /// <summary>

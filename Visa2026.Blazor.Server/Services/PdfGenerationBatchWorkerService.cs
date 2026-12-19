@@ -198,6 +198,7 @@ public sealed class PdfGenerationBatchWorkerService : BackgroundService
             List<MemoryStream>? currentVisaPdfMergeSlices = batch.IncludeVisaCopies && includeMergedPdfs ? new List<MemoryStream>() : null;
             List<MemoryStream>? currentWorkPermitPdfMergeSlices = batch.IncludeWorkPermitCopies && includeMergedPdfs ? new List<MemoryStream>() : null;
             HashSet<Guid>? workPermitIdsContributedToCurrentBatchMerge = batch.IncludeWorkPermitCopies && includeMergedPdfs ? new HashSet<Guid>() : null;
+            WorkPermitCurrentCopyBookmarkSink? currentWorkPermitCopyBookmarks = batch.IncludeWorkPermitCopies && includeMergedPdfs ? new WorkPermitCurrentCopyBookmarkSink() : null;
             var photoSheetPeople = new List<PersonPhotoSheetPerson>();
             List<MemoryStream>? batchDiplomaPdfMergeSlices = batch.IncludeDiplomaFiles && includeMergedPdfs ? new List<MemoryStream>() : null;
             bool flatDiplomaMergedLinePath = batch.SupportingZipMergeOption == PdfSupportingZipMergeOption.MergedPdfSummariesOnly;
@@ -273,6 +274,7 @@ public sealed class PdfGenerationBatchWorkerService : BackgroundService
                             currentVisaPdfMergeSlices,
                             currentWorkPermitPdfMergeSlices,
                             workPermitIdsContributedToCurrentBatchMerge,
+                            currentWorkPermitCopyBookmarks,
                             batchDiplomaPdfMergeSlices,
                             emitIndividualSupporting,
                             packagingCulture,
@@ -342,7 +344,8 @@ public sealed class PdfGenerationBatchWorkerService : BackgroundService
                             packagingCulture,
                             packagingNotes,
                             logger,
-                            stoppingToken);
+                            stoppingToken,
+                            currentWorkPermitCopyBookmarks);
                     }
 
                     if (batchDiplomaPdfMergeSlices is { Count: > 0 })
