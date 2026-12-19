@@ -25,6 +25,36 @@ Purpose: **XFA fill, PdfFormMapping rules, template, gates, converters** — not
 
 ## Entries
 
+### 2026-12-19 — Standard form field 23 single-letter uppercase (mapping)
+
+- **Symptom**: Standard Application form field 23 Wezipesi wrote digraphs, for example `ş` → `SH` and `ç` → `CH`.
+- **Try**: `NormalizePdfText` still ran on `_23` when the form variant was Standard.
+- **Test**: `PdfMappingHelperTests.MapApplicationData_StandardForm_UppercasesPositionWithSingleLetters` and `PdfWorkPermitFormFieldDisplayTests.FillForm_Standard_FoldsPositionToSingleLetters`. Filled `_23` was `ABATLAYYS ISLERI BOYUNCA GOZEGCI`.
+- **Root cause**: The standard form used the digraph normalizer for the position field.
+- **Fix**: Standard form field 23 uses the same single-letter uppercase fold as work-permit field 35. Other standard-form text fields keep the digraph normalizer. Work-permit field 23 still keeps Turkmen letters.
+- **Prevent**: Apply the single-letter fold only to the field the officer named. Do not change the rest of the standard form unless asked.
+- **Cross-skill**: document-copies
+
+### 2026-12-19 — Work-permit field 23 uppercase and stay fields from Linked Record Address 1 (mapping)
+
+- **Symptom**: Application form (work permit) field 23 needed uppercase Turkmen letters. Fields 33, 34, and 35 stayed empty even though Linked Record showed Address 1 for each person.
+- **Try**: PDF hydration copied only the case Address 1 note. Linked Record also falls back to the linked residence line (region + city + street). Case `10/-2032` had no note and an empty case default, so stay fields had no text.
+- **Test**: `PdfMappingHelperTests.MapApplicationData_WorkPermitForm_KeepsPositionTextAndFoldsStayAddress`, `MapApplicationData_WorkPermitForm_StayFieldsFromPersonAddress1Only`, and `PdfWorkPermitFormFieldDisplayTests.FillForm_WorkPermit_KeepsPositionTextAndFoldsStayAddress`. Filled datasets: `_23` uppercase with `ÝŞÇ`, `_33` `BN`, `_34` `BN15`, `_35` the folded Address 1 line.
+- **Root cause**: Stay fields read the note and case default only. Field 23 kept the stored mixed case after the earlier work-permit change.
+- **Fix**: Hydrate Address 1 with the same Linked Record resolver. On the work-permit form, 33 and 34 come from that person's Address 1, 35 is that Address 1 only, and 23 is uppercase with Turkmen letters kept.
+- **Prevent**: PDF Address 1 must use the same Linked Record text the officer sees. Do not require a separate address note when the linked residence already supplies the line.
+- **Cross-skill**: document-copies
+
+### 2026-12-19 — Work-permit field 23 original position and field 35 single-letter fold (mapping)
+
+- **Symptom**: Application form (work permit) field 23 Wezipesi showed the position as uppercase ASCII digraphs, for example `TURBINA(LM6000)TEHNIKI HYZMAT WE ABATLAYYSH ISHLERI BOYUNCHA GOZEGCHI`. Field 35 Boljak salgysy used the same digraphs (`ş` → `SH`, `ç` → `CH`).
+- **Try**: `NormalizePdfText` ran on every mapped string, including `_23` and the stay-address overwrite of `_35`.
+- **Test**: `PdfMappingHelperTests.MapApplicationData_WorkPermitForm_KeepsPositionTextAndFoldsStayAddress`, `MapApplicationData_StandardForm_UppercasesPositionWithDigraphs`, and `PdfWorkPermitFormFieldDisplayTests.FillForm_WorkPermit_KeepsPositionTextAndFoldsStayAddress`. Filled work-permit XFA datasets kept `_23` as stored and `_35` as `ASGABAT SAHERI, 10 YYL KOCESI`.
+- **Root cause**: One normalizer uppercased and expanded Turkmen/Turkish letters for every application-form field.
+- **Fix**: `ApplicationFilledFormPdfGenerator` passes `ApplicationFormVariant`. On the work-permit form, `_23` keeps the stored position text, and `_35` folds each special letter to one uppercase Latin letter (`ç`→`C`, `ş`→`S`, `ý`→`Y`, `ň`→`N`, `ž`→`Z`). The standard form still uses the digraph uppercase path.
+- **Prevent**: Pass the form variant into `MapApplicationData` for work-permit fill. Field 35 is overwritten in `SetInvitationStayField`, so the fold must run there as well as in the mapping loop.
+- **Cross-skill**: document-copies
+
 ### 2026-11-28 — Fields 33–35 from Address 1 free text (mapping)
 
 - **Symptom**: PDF 33 Welaýaty and 34 Şäheri stayed empty. They were filled from Region and City business objects. Address 1 is now one free-text line that already contains the region and city.

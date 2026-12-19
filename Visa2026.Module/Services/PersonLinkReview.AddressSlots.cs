@@ -38,11 +38,14 @@ public static partial class PersonLinkReview
         return new[] { slot1, slot2 };
     }
 
-    internal static PersonLinkReviewLine Address1TextNoteLine(
-        IObjectSpace objectSpace,
+    /// <summary>
+    /// Address 1 text shown on Linked Record for this person: case note, saved person address,
+    /// linked residence (region + city + street), then the case default.
+    /// </summary>
+    internal static string? ResolveAddress1Text(
+        IObjectSpace? objectSpace,
         ApplicationProfileInstance application,
-        Person person,
-        string label)
+        Person person)
     {
         string? text = null;
         if (objectSpace != null && application.ID != Guid.Empty && person.ID != Guid.Empty)
@@ -72,6 +75,16 @@ public static partial class PersonLinkReview
         if (string.IsNullOrWhiteSpace(text))
             text = CaseAddressAutocomplete.NormalizeDisplay(application.Address1DefaultText);
 
+        return string.IsNullOrWhiteSpace(text) ? null : text;
+    }
+
+    internal static PersonLinkReviewLine Address1TextNoteLine(
+        IObjectSpace objectSpace,
+        ApplicationProfileInstance application,
+        Person person,
+        string label)
+    {
+        var text = ResolveAddress1Text(objectSpace, application, person);
         var summary = string.IsNullOrWhiteSpace(text) ? "—" : text!;
         return new PersonLinkReviewLine
         {

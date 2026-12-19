@@ -174,7 +174,14 @@ public static class ApplicationFilledFormPdfGenerator
             foreach (var item in validItems)
             {
                 var data = new Dictionary<string, object>();
-                PdfMappingHelper.MapApplicationData(data, item.ApplicationProfileInstance, item, objectSpace, null, mappings);
+                PdfMappingHelper.MapApplicationData(
+                    data,
+                    item.ApplicationProfileInstance,
+                    item,
+                    objectSpace,
+                    null,
+                    mappings,
+                    formVariant: variant);
 
                 using var memoryStream = new MemoryStream();
                 pdfFillerService.FillForm(templatePath, memoryStream, data);

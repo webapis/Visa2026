@@ -47,10 +47,67 @@ namespace Visa2026.Module.Services
             return s.ToUpperInvariant();
         }
 
-        private static object NormalizePdfValue(object value)
+        /// <summary>
+        /// One Latin letter per Turkish or Turkmen character, then uppercase.
+        /// ç→C, ş→S, ý→Y, ň→N, ž→Z. Digraphs such as SH and CH are not used.
+        /// </summary>
+        private static string FoldPdfTextSingleLetter(string value)
         {
-            return value is string s ? NormalizePdfText(s) : value;
+            if (string.IsNullOrWhiteSpace(value)) return value;
+
+            var s = value
+                .Replace("ı", "I").Replace("İ", "I")
+                .Replace("ç", "c").Replace("Ç", "C")
+                .Replace("ş", "s").Replace("Ş", "S")
+                .Replace("ğ", "g").Replace("Ğ", "G")
+                .Replace("ü", "u").Replace("Ü", "U")
+                .Replace("ö", "o").Replace("Ö", "O")
+                .Replace("ä", "a").Replace("Ä", "A")
+                .Replace("ž", "z").Replace("Ž", "Z")
+                .Replace("ň", "n").Replace("Ň", "N")
+                .Replace("ý", "y").Replace("Ý", "Y");
+
+            return s.ToUpperInvariant();
         }
+
+        /// <summary>
+        /// Work-permit field 23: uppercase the stored position and keep Turkmen letters.
+        /// </summary>
+        private static string UppercaseKeepingLetters(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return value;
+
+            return value
+                .Replace("ı", "I").Replace("İ", "I")
+                .ToUpperInvariant();
+        }
+
+        private static object NormalizePdfValue(object value, string fieldKey, ApplicationFormVariant formVariant)
+        {
+            if (value is not string s)
+                return value;
+
+            if (formVariant == ApplicationFormVariant.WorkPermit)
+            {
+                if (IsWorkPositionField(fieldKey))
+                    return UppercaseKeepingLetters(s);
+
+                if (IsStayAddressField(fieldKey))
+                    return FoldPdfTextSingleLetter(s);
+            }
+            else if (IsWorkPositionField(fieldKey))
+            {
+                return FoldPdfTextSingleLetter(s);
+            }
+
+            return NormalizePdfText(s);
+        }
+
+        private static bool IsWorkPositionField(string fieldKey) =>
+            string.Equals(fieldKey, WorkPositionKey, StringComparison.Ordinal);
+
+        private static bool IsStayAddressField(string fieldKey) =>
+            string.Equals(fieldKey, InvitationStayAddressKey, StringComparison.Ordinal);
 
         /// <summary>
         /// Resolves a display label to the raw XFA choiceList code using the
@@ -279,7 +336,8 @@ namespace Visa2026.Module.Services
             IObjectSpace objectSpace,
             ILogger logger = null,
             IList<PdfFormMappingDefinition> mappings = null,
-            ICollection<string> pdfVisibilityGateNotes = null)
+            ICollection<string> pdfVisibilityGateNotes = null,
+            ApplicationFormVariant formVariant = ApplicationFormVariant.Standard)
         {
             // --- DEBUGGING ---
             // Set to true to bypass database image and use a generated demo image instead.
@@ -335,7 +393,7 @@ namespace Visa2026.Module.Services
 
                         if (val != null)
                         {
-                            val = NormalizePdfValue(val);
+                            val = NormalizePdfValue(val, mapping.PdfFieldKey, formVariant);
                             data[mapping.PdfFieldKey] = val;
                             Log(mapping.PdfFieldKey, $"Dynamic Mapping: {mapping.Description}", val);
                         }
@@ -347,12 +405,13 @@ namespace Visa2026.Module.Services
                 }
             }
 
-            ApplyInvitationStayFields(data, application, item, objectSpace);
+            ApplyInvitationStayFields(data, application, item, objectSpace, formVariant);
             RememberVisaDegreeLocalizationKey(data, application);
 
             logger?.LogDebug("PDF mapping complete. Total keys added to data dictionary: {Count}.", data.Count);
         }
 
+        internal const string WorkPositionKey = "topmostSubform[0].Page1[0]._23[0]";
         internal const string InvitationStayRegionKey = "topmostSubform[0].Page2[0]._33[0]";
         internal const string InvitationStayCityKey = "topmostSubform[0].Page2[0]._34[0]";
         internal const string InvitationStayAddressKey = "topmostSubform[0].Page2[0]._35[0]";
@@ -366,7 +425,8 @@ namespace Visa2026.Module.Services
             Dictionary<string, object> data,
             ApplicationProfileInstance application,
             ApplicationRosterMergeLine? item,
-            IObjectSpace? objectSpace)
+            IObjectSpace? objectSpace,
+            ApplicationFormVariant formVariant)
         {
             var profile = application?.ApplicationProfile;
             if (profile == null)
@@ -376,12 +436,15 @@ namespace Visa2026.Module.Services
             {
                 var address1 = FirstStayText(item?.Address1Text, application.Address1DefaultText);
                 var address2 = FirstStayText(item?.Address2Text, application.Address2DefaultText);
-                SetInvitationStayField(data, InvitationStayAddressKey, PdfStayAddressFromFreeText.Combine(address2, address1));
+                var stayAddress = formVariant == ApplicationFormVariant.WorkPermit
+                    ? address1
+                    : PdfStayAddressFromFreeText.Combine(address2, address1);
+                SetInvitationStayField(data, InvitationStayAddressKey, stayAddress, formVariant);
 
                 var catalog = PdfStayAddressFromFreeText.ResolveCatalog(objectSpace);
                 var codes = PdfStayAddressFromFreeText.Extract(address1, catalog.Regions, catalog.Cities);
-                SetInvitationStayField(data, InvitationStayRegionKey, codes.RegionCode);
-                SetInvitationStayField(data, InvitationStayCityKey, codes.CityCode);
+                SetInvitationStayField(data, InvitationStayRegionKey, codes.RegionCode, formVariant);
+                SetInvitationStayField(data, InvitationStayCityKey, codes.CityCode, formVariant);
                 return;
             }
 
@@ -391,9 +454,9 @@ namespace Visa2026.Module.Services
 #pragma warning restore CS0618
 
             var stay = application.InvitationAddress;
-            SetInvitationStayField(data, InvitationStayRegionKey, stay?.Region?.PdfForm_Code);
-            SetInvitationStayField(data, InvitationStayCityKey, stay?.City?.PdfForm_Code);
-            SetInvitationStayField(data, InvitationStayAddressKey, InvitationAddressText.StayAddress(stay));
+            SetInvitationStayField(data, InvitationStayRegionKey, stay?.Region?.PdfForm_Code, formVariant);
+            SetInvitationStayField(data, InvitationStayCityKey, stay?.City?.PdfForm_Code, formVariant);
+            SetInvitationStayField(data, InvitationStayAddressKey, InvitationAddressText.StayAddress(stay), formVariant);
         }
 
         private static void RememberVisaDegreeLocalizationKey(Dictionary<string, object> data, ApplicationProfileInstance application)
@@ -414,7 +477,11 @@ namespace Visa2026.Module.Services
             return first.Length > 0 ? first : CaseAddressAutocomplete.NormalizeDisplay(fallback);
         }
 
-        private static void SetInvitationStayField(Dictionary<string, object> data, string key, string? value)
+        private static void SetInvitationStayField(
+            Dictionary<string, object> data,
+            string key,
+            string? value,
+            ApplicationFormVariant formVariant)
         {
             if (string.IsNullOrWhiteSpace(value))
             {
@@ -422,7 +489,7 @@ namespace Visa2026.Module.Services
                 return;
             }
 
-            data[key] = NormalizePdfValue(value);
+            data[key] = NormalizePdfValue(value, key, formVariant);
         }
 
         private static object GetValueByPath(object obj, string path)

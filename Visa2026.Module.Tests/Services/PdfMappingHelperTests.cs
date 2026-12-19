@@ -285,6 +285,114 @@ public class PdfMappingHelperTests
     }
 
     [Fact]
+    public void MapApplicationData_WorkPermitForm_KeepsPositionTextAndFoldsStayAddress()
+    {
+        const string position = "Turbina (LM6000) tehniki hyzmat we abatlaýyş işleri boýunça gözegçi";
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile { RequireAddress1 = true },
+            Address1DefaultText = "Aşgabat şäheri, 10 ýyl köçesi",
+        };
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Person = new Person { IsEmployee = true },
+            CurrentPositionHistory = new EmployeePositionHistory
+            {
+                Position = new Position { NameTm = position },
+            },
+        };
+        var data = new Dictionary<string, object>();
+        var mappings = new List<PdfFormMappingDefinition>
+        {
+            new()
+            {
+                PdfFieldKey = PdfMappingHelper.WorkPositionKey,
+                MappingMode = PdfMappingMode.Property,
+                PropertyPath = "CurrentPositionHistory.Position.NameTm",
+            },
+        };
+
+        PdfMappingHelper.MapApplicationData(
+            data,
+            application,
+            item,
+            objectSpace: null,
+            logger: null,
+            mappings,
+            formVariant: ApplicationFormVariant.WorkPermit);
+
+        Assert.Equal("TURBINA (LM6000) TEHNIKI HYZMAT WE ABATLAÝYŞ IŞLERI BOÝUNÇA GÖZEGÇI", data[PdfMappingHelper.WorkPositionKey]);
+        Assert.Equal("ASGABAT SAHERI, 10 YYL KOCESI", data[PdfMappingHelper.InvitationStayAddressKey]);
+    }
+
+    [Fact]
+    public void MapApplicationData_WorkPermitForm_StayFieldsFromPersonAddress1Only()
+    {
+        const string address1 = "Balkan welaýatynyň, Türkmenbaşy etraby, T-başy-Garabogaz awtomobil ýol-ň 6-7-nji km.günbatar tarapynda ýerleşýän Çalyk Enerji UÝJ";
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile { RequireAddress1 = true },
+            Address1DefaultText = "Aşgabat şäheri, 10 ýyl köçesi",
+            Address2DefaultText = "Jaý 4",
+        };
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Address1Text = address1,
+            Address2Text = "Jaý 9",
+        };
+        var data = new Dictionary<string, object>();
+
+        PdfMappingHelper.MapApplicationData(
+            data,
+            application,
+            item,
+            objectSpace: null,
+            logger: null,
+            mappings: Array.Empty<PdfFormMappingDefinition>(),
+            formVariant: ApplicationFormVariant.WorkPermit);
+
+        Assert.Equal("BN", data[PdfMappingHelper.InvitationStayRegionKey]);
+        Assert.Equal("BN15", data[PdfMappingHelper.InvitationStayCityKey]);
+        Assert.Equal(
+            "BALKAN WELAYATYNYN, TURKMENBASY ETRABY, T-BASY-GARABOGAZ AWTOMOBIL YOL-N 6-7-NJI KM.GUNBATAR TARAPYNDA YERLESYAN CALYK ENERJI UYJ",
+            data[PdfMappingHelper.InvitationStayAddressKey]);
+    }
+
+    [Fact]
+    public void MapApplicationData_StandardForm_UppercasesPositionWithSingleLetters()
+    {
+        var application = new ApplicationProfileInstance();
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Person = new Person { IsEmployee = true },
+            CurrentPositionHistory = new EmployeePositionHistory
+            {
+                Position = new Position { NameTm = "abatlaýyş işleri boýunça gözegçi" },
+            },
+        };
+        var data = new Dictionary<string, object>();
+        var mappings = new List<PdfFormMappingDefinition>
+        {
+            new()
+            {
+                PdfFieldKey = PdfMappingHelper.WorkPositionKey,
+                MappingMode = PdfMappingMode.Property,
+                PropertyPath = "CurrentPositionHistory.Position.NameTm",
+            },
+        };
+
+        PdfMappingHelper.MapApplicationData(data, application, item, objectSpace: null, logger: null, mappings);
+
+        Assert.Equal("ABATLAYYS ISLERI BOYUNCA GOZEGCI", data[PdfMappingHelper.WorkPositionKey]);
+    }
+
+    [Fact]
     public void MapApplicationData_KeepsAddressOfResidenceWhenInvitationAddressIsOff()
     {
         var application = new ApplicationProfileInstance
