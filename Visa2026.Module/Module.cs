@@ -116,6 +116,7 @@ namespace Visa2026.Module
                 new DatabaseUpdate.PassportCancellationSchemaUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.PersonPreviousWorkplacesInTurkmenistanSchemaUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.PersonSavedDetailsSchemaUpdater(objectSpace, versionFromDB),
+                new DatabaseUpdate.PersonPhotoPrintSchemaUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.PositionPurposeSchemaUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.PersonExportBatchSchemaUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.EmployeePositionHistoryDocumentSchemaUpdater(objectSpace, versionFromDB),

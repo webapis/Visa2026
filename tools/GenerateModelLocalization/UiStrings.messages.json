@@ -5171,6 +5171,18 @@
     "tk-TM": "Pasport",
     "ru-RU": "Паспорт"
   },
+  "ApplicationItemDocumentCopies.Family.Photos": {
+    "en": "Photos",
+    "tr-TR": "Fotoğraflar",
+    "tk-TM": "Suratlar",
+    "ru-RU": "Фотографии"
+  },
+  "ApplicationItemDocumentCopies.Photo.Record": {
+    "en": "3×4 photo · 4 copies",
+    "tr-TR": "3×4 fotoğraf · 4 adet",
+    "tk-TM": "3×4 surat · 4 nusga",
+    "ru-RU": "Фото 3×4 · 4 шт."
+  },
   "ApplicationItemDocumentCopies.Family.Education": {
     "en": "Education",
     "tr-TR": "Eğitim",

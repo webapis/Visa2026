@@ -11,4 +11,7 @@ public sealed class ApplicationItemLinkedDocumentsLineSnapshot
 
     public IReadOnlyList<ApplicationItemLinkedDocumentGroup> Groups { get; init; } =
         Array.Empty<ApplicationItemLinkedDocumentGroup>();
+
+    /// <summary>True when the person has a photo that can be printed on the 3×4 sheet.</summary>
+    public bool HasPhoto { get; init; }
 }

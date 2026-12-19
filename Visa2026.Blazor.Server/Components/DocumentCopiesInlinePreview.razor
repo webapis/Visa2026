@@ -166,7 +166,8 @@
         !_loading
         && _offerImageDownload
         && _pdfDownloadContent != null
-        && !ApplicationItemDocumentCopiesTypeCatalog.IsApplicationFormPreview(_activeSlotKey, _imageFamilyKey);
+        && !ApplicationItemDocumentCopiesTypeCatalog.IsApplicationFormPreview(_activeSlotKey, _imageFamilyKey)
+        && !ApplicationItemDocumentCopiesTypeCatalog.IsPhotosPreview(_activeSlotKey, _imageFamilyKey);
 
     private bool ShowBatchSummaryAction =>
         !string.IsNullOrWhiteSpace(_activeSlotKey)
@@ -191,8 +192,16 @@
         if (string.IsNullOrWhiteSpace(familyKey))
             ApplicationItemDocumentCopiesTypeCatalog.TryParseFamilyPreviewKey(request.SlotKey, out familyKey);
         _imageFamilyKey = familyKey ?? string.Empty;
-        _offerImageDownload = !ApplicationItemDocumentCopiesTypeCatalog.IsApplicationFormPreview(request.SlotKey, _imageFamilyKey);
+        _offerImageDownload = !ApplicationItemDocumentCopiesTypeCatalog.IsApplicationFormPreview(request.SlotKey, _imageFamilyKey)
+            && !ApplicationItemDocumentCopiesTypeCatalog.IsPhotosPreview(request.SlotKey, _imageFamilyKey);
         _previewHeaderLabel = request.DisplayName;
+
+        if (ApplicationItemDocumentCopiesTypeCatalog.IsPhotosPreview(request.SlotKey, request.FamilyKey))
+        {
+            _printLayoutKey = string.Empty;
+            await LoadCurrentPdfAsync();
+            return;
+        }
 
         if (ApplicationItemDocumentCopiesTypeCatalog.IsApplicationFormPreview(request.SlotKey, request.FamilyKey))
         {
@@ -225,6 +234,22 @@
             _previewHeaderLabel,
             () =>
             {
+                if (ApplicationItemDocumentCopiesTypeCatalog.IsPhotosPreview(_activeSlotKey, _imageFamilyKey))
+                {
+                    var photoCopies = ApplicationItemDocumentCopiesTypeCatalog.TryParseFamilyPreviewKey(_activeSlotKey, out _)
+                        ? PersonPhotoSheetPdfBuilder.CopiesPerPerson
+                        : 1;
+                    if (!FileAccess.TryGetPhotoSheetPdf(
+                            ApplicationItemIds,
+                            out var photoResult,
+                            ApplicationProfileInstanceId,
+                            copiesPerPerson: photoCopies)
+                        || photoResult == null)
+                        return (null, null, PreviewError);
+
+                    return (photoResult.Content, photoResult.FileName, null);
+                }
+
                 if (!string.IsNullOrWhiteSpace(_imageFamilyKey))
                 {
                     if (!FileAccess.TryGetMergedFamilyPdf(

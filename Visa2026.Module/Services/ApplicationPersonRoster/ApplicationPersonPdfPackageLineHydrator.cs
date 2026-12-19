@@ -28,6 +28,7 @@ public static class ApplicationProfileInstancePersonPdfPackageLineHydrator
         var trackedApplication = objectSpace.GetObject(application) ?? application;
         var trackedPerson = objectSpace.GetObject(person) ?? person;
         _ = trackedPerson?.Photo;
+        _ = trackedPerson?.PhotoPrint;
 
         var item = new ApplicationRosterMergeLine
         {

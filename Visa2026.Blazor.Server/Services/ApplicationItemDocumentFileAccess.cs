@@ -229,6 +229,56 @@ public sealed class ApplicationItemDocumentFileAccess
         return true;
     }
 
+    public bool TryGetPhotoSheetPdf(
+        IReadOnlyList<Guid> applicationPersonIds,
+        out ApplicationItemDocumentFileResult? result,
+        Guid applicationId = default,
+        int copiesPerPerson = PersonPhotoSheetPdfBuilder.CopiesPerPerson)
+    {
+        result = null;
+        if (applicationPersonIds == null || applicationPersonIds.Count == 0)
+            return false;
+
+        var rowIds = applicationPersonIds
+            .Where(id => id != Guid.Empty)
+            .Distinct()
+            .ToList();
+        if (rowIds.Count == 0)
+            return false;
+
+        using var objectSpace = nonSecuredObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+        if (!ApplicationRosterHelper.TryLoadSharedApplicationPeople(
+                objectSpace,
+                rowIds,
+                applicationId,
+                out var application,
+                out var people)
+            || application == null
+            || people.Count == 0)
+        {
+            return false;
+        }
+
+        var sheetPeople = people
+            .Select(person => new PersonPhotoSheetPerson
+            {
+                FullName = ApplicationItemDocumentCopiesPersonCatalog.DisplayPersonName(person.FullName),
+                PhotoBytes = person.PhotoPrint is { Length: > 0 } ? person.PhotoPrint : person.Photo,
+            })
+            .ToList();
+
+        if (!PersonPhotoSheetPdfBuilder.TryBuild(sheetPeople, out var pdf, copiesPerPerson) || pdf.Length == 0)
+            return false;
+
+        result = new ApplicationItemDocumentFileResult
+        {
+            Content = pdf,
+            FileName = "Photos_3x4.pdf",
+            ContentType = "application/pdf",
+        };
+        return true;
+    }
+
     public bool TryGetImageDownload(
         IReadOnlyList<Guid> applicationPersonIds,
         string slotKey,

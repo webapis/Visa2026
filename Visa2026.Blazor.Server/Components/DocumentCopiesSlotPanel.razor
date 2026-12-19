@@ -275,10 +275,11 @@
 
     private bool FamilyHasFiles(string familyKey)
     {
-        var files = ApplicationItemDocumentCopiesTypeCatalog.CollectFamilyFiles(
-            // lines not cached; use merged groups fallback via rebuild
-            RebuildLinesForFamilyCheck(),
-            familyKey);
+        var lines = RebuildLinesForFamilyCheck();
+        if (string.Equals(familyKey, ApplicationItemDocumentCopiesTypeCatalog.PhotosFamily, StringComparison.OrdinalIgnoreCase))
+            return lines.Any(line => line.HasPhoto);
+
+        var files = ApplicationItemDocumentCopiesTypeCatalog.CollectFamilyFiles(lines, familyKey);
         return files.Any(f => f.File?.HasContent == true);
     }
 

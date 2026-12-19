@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Document copies — Photos catalog prototype</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #1b1d21; color: #e8eaed; font-family: "Segoe UI", Arial, sans-serif; }
+    .app { display: grid; grid-template-columns: 220px 1fr; min-height: 900px; }
+    .nav { background: #16181c; border-right: 1px solid #2c3036; padding: 18px 12px; }
+    .nav h1 { margin: 0 0 4px; font-size: 18px; font-weight: 650; }
+    .nav .sub { color: #9aa0a6; font-size: 12px; margin-bottom: 16px; }
+    .nav a { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 6px; color: #d2d5d9; text-decoration: none; font-size: 13px; margin-bottom: 2px; }
+    .nav a.on { background: #243044; color: #fff; box-shadow: inset 3px 0 0 #3d8bfd; }
+    .badge { min-width: 18px; height: 18px; border-radius: 9px; background: #c2410c; color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; padding: 0 5px; }
+    .main { padding: 16px 22px 24px; }
+    .chips { display: flex; gap: 8px; margin: 10px 0 16px; }
+    .chip { background: #2a2e35; border: 1px solid #3a4048; border-radius: 16px; padding: 4px 10px; font-size: 12px; }
+    .panel { background: #22252b; border: 1px solid #32363e; border-radius: 10px; padding: 14px 16px 8px; max-width: 980px; }
+    .panel h2 { margin: 0; font-size: 20px; }
+    .filter { color: #9aa0a6; font-size: 12px; margin: 8px 0 12px; }
+    .sec { border: 1px solid #343941; border-radius: 8px; margin-bottom: 8px; background: #1e2126; }
+    .head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+    .ico { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; }
+    .title { font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+    .sum { color: #9aa0a6; font-size: 12px; }
+    .grow { flex: 1; }
+    .btn { border: 0; border-radius: 6px; padding: 5px 10px; font-size: 12px; }
+    .preview { background: #6d4aff; color: #fff; }
+    .open { background: #2c3138; color: #e8eaed; border: 1px solid #454b54; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px 12px; font-size: 13px; border-top: 1px solid #2e333a; }
+    th { color: #9aa0a6; font-weight: 600; }
+    .ready { background: #163526; color: #7ddea2; border-radius: 10px; padding: 2px 8px; font-size: 12px; }
+    .miss { background: #3a2414; color: #fdba74; border-radius: 10px; padding: 2px 8px; font-size: 12px; }
+    tr.missing td { background: #2a2118; }
+    .link { color: #c4b5fd; background: none; border: 0; font-size: 13px; }
+    .foot { display: flex; justify-content: space-between; color: #9aa0a6; font-size: 12px; padding: 10px 4px 6px; }
+    .foot span b { color: #c4b5fd; font-weight: 600; }
+    .note { margin-top: 12px; max-width: 980px; color: #b7bdc6; font-size: 12px; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="nav">
+      <h1>Çalyşyk Almak</h1>
+      <div class="sub">11 / 2008 · In process</div>
+      <a href="#">Overview</a>
+      <a href="#">People &amp; links</a>
+      <a href="#">Progress</a>
+      <a href="#">Application result</a>
+      <a class="on" href="#">Document copies <span class="badge">3</span></a>
+      <a href="#">Template prompts</a>
+      <a href="#">SLA &amp; deadlines</a>
+    </aside>
+    <main class="main">
+      <div class="chips">
+        <span class="chip">Hanyýew Sako</span>
+        <span class="chip">Eldar Daýanç</span>
+        <span class="chip">+5</span>
+      </div>
+      <section class="panel">
+        <h2>Document copies</h2>
+        <div class="filter">People of: All people</div>
+
+        <div class="sec">
+          <div class="head">
+            <span class="ico" style="background:#2563eb">P</span>
+            <div><div class="title">PASSPORT</div><div class="sum">6 of 7 ready</div></div>
+            <span class="grow"></span>
+            <button class="btn preview">Preview</button>
+            <button class="btn open">Open</button>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="head">
+            <span class="ico" style="background:#7c3aed">H</span>
+            <div><div class="title">PHOTOS</div><div class="sum">6 of 7 ready</div></div>
+            <span class="grow"></span>
+            <button class="btn preview">Preview</button>
+            <button class="btn open">Close</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Person</th><th>Record</th><th>Files</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Hanyýew Sako Lenorýewiç</td><td>3×4 photo · 4 copies</td><td>1</td><td><span class="ready">Ready</span></td><td><button class="link">Preview</button></td></tr>
+              <tr><td>Myradow Ahmet Gurbanowiç</td><td>3×4 photo · 4 copies</td><td>1</td><td><span class="ready">Ready</span></td><td><button class="link">Preview</button></td></tr>
+              <tr><td>Hanmyradow Saly Lenorýewiç</td><td>3×4 photo · 4 copies</td><td>1</td><td><span class="ready">Ready</span></td><td><button class="link">Preview</button></td></tr>
+              <tr><td>Ödäýew Daýanç Myradowiç</td><td>3×4 photo · 4 copies</td><td>1</td><td><span class="ready">Ready</span></td><td><button class="link">Preview</button></td></tr>
+              <tr><td>Nurgeldiýewa Şirin Amanowna</td><td>3×4 photo · 4 copies</td><td>1</td><td><span class="ready">Ready</span></td><td><button class="link">Preview</button></td></tr>
+              <tr><td>Orazow Oraz Şiriýewiç</td><td>3×4 photo · 4 copies</td><td>1</td><td><span class="ready">Ready</span></td><td><button class="link">Preview</button></td></tr>
+              <tr class="missing"><td>Annaýewa Gülnar Begenjowna</td><td>3×4 photo · 4 copies</td><td>—</td><td><span class="miss">Missing</span></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sec">
+          <div class="head">
+            <span class="ico" style="background:#0f766e">E</span>
+            <div><div class="title">EDUCATION</div><div class="sum">7 of 7 ready</div></div>
+            <span class="grow"></span>
+            <button class="btn preview">Preview</button>
+            <button class="btn open">Open</button>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="head">
+            <span class="ico" style="background:#15803d">A</span>
+            <div><div class="title">ADDRESS</div><div class="sum">0 of 7 ready</div></div>
+            <span class="grow"></span>
+            <button class="btn preview">Preview</button>
+            <button class="btn open">Open</button>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="head">
+            <span class="ico" style="background:#6d28d9">V</span>
+            <div><div class="title">VISA</div><div class="sum">7 of 7 ready</div></div>
+            <span class="grow"></span>
+            <button class="btn preview">Preview</button>
+            <button class="btn open">Open</button>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="head">
+            <span class="ico" style="background:#0e7490">F</span>
+            <div><div class="title">APPLICATION FORM</div><div class="sum">7 of 7 ready</div></div>
+            <span class="grow"></span>
+            <button class="btn open">Open</button>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="head">
+            <span class="ico" style="background:#0e7490">W</span>
+            <div><div class="title">APPLICATION FORM (WORK PERMIT)</div><div class="sum">7 of 7 ready</div></div>
+            <span class="grow"></span>
+            <button class="btn open">Open</button>
+          </div>
+        </div>
+        <div class="foot">
+          <span>Scanned files for 7 selected people. Photos with no image stay off the printed sheet.</span>
+          <span><b>Download package</b> · <b>Package options</b> · <b>Refresh</b></span>
+        </div>
+      </section>
+      <p class="note">Prototype. Section Preview opens the A4 photo sheet for every selected person who has a photo. A person row Preview opens that person’s four copies. Annaýewa Gülnar has no photo, so the row is Missing and she is left off the sheet.</p>
+    </main>
+  </div>
+</body>
+</html>

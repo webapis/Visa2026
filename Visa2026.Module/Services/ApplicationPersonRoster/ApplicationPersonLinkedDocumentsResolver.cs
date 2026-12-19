@@ -54,11 +54,13 @@ public static class ApplicationPersonLinkedDocumentsResolver
         person = objectSpace.GetObject(person);
         application = objectSpace.GetObject(application);
         var snapshot = Resolve(objectSpace, application, person);
+        var photo = person.PhotoPrint is { Length: > 0 } ? person.PhotoPrint : person.Photo;
         return new ApplicationItemLinkedDocumentsLineSnapshot
         {
             ApplicationItemId = person.ID,
             LineLabel = ApplicationItemDocumentCopiesPersonCatalog.DisplayPersonName(person.FullName),
-            Groups = snapshot.Groups
+            Groups = snapshot.Groups,
+            HasPhoto = photo is { Length: > 0 }
         };
     }
 

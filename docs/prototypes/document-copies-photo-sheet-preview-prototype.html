@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Document copies — Photos A4 sheet prototype</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #1b1d21; color: #e8eaed; font-family: "Segoe UI", Arial, sans-serif; }
+    .bar { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: #16181c; border-bottom: 1px solid #2c3036; }
+    .bar strong { font-size: 14px; }
+    .bar span { color: #9aa0a6; font-size: 12px; }
+    .stage { display: flex; justify-content: center; padding: 18px 16px 28px; }
+    .sheet {
+      width: 210mm;
+      height: 297mm;
+      background: #fff;
+      color: #111;
+      padding: 6mm 8mm 5mm;
+      box-shadow: 0 8px 28px rgba(0,0,0,.45);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 36mm);
+      grid-auto-rows: 55.5mm;
+      column-gap: 3.2mm;
+      row-gap: 1.4mm;
+      justify-content: center;
+    }
+    .tile {
+      width: 36mm;
+      height: 55.5mm;
+      border: 0.25mm dashed #9aa0a6;
+      padding: 2.4mm 3mm 1.4mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #fff;
+    }
+    .photo {
+      width: 30mm;
+      height: 40mm;
+      border: 0.2mm solid #d0d5dd;
+      overflow: hidden;
+      position: relative;
+      background: #dbe4ee;
+    }
+    .photo .bg { position: absolute; inset: 0; }
+    .photo .head {
+      position: absolute; left: 50%; top: 7.2mm; width: 13.5mm; height: 16mm;
+      margin-left: -6.75mm; border-radius: 46% 46% 42% 42%;
+    }
+    .photo .hair {
+      position: absolute; left: 50%; top: 5.4mm; width: 14.2mm; height: 8mm;
+      margin-left: -7.1mm; border-radius: 50% 50% 40% 40%;
+    }
+    .photo .body {
+      position: absolute; left: 50%; bottom: 0; width: 22mm; height: 14mm;
+      margin-left: -11mm; border-radius: 10mm 10mm 0 0;
+    }
+    .name {
+      width: 30mm;
+      height: 8.2mm;
+      margin-top: 1.2mm;
+      text-align: center;
+      font-size: 6.2pt;
+      line-height: 1.15;
+      font-weight: 600;
+      color: #111;
+      overflow: hidden;
+    }
+    .caption { width: 210mm; margin: 10px auto 0; color: #b7bdc6; font-size: 12px; line-height: 1.45; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <strong>Document preview: Photos — 6 people</strong>
+    <span>A4 portrait · 3×4 cm · 4 copies each · Close</span>
+  </div>
+  <div class="stage">
+    <div>
+      <div class="sheet" id="sheet">
+        <div class="grid" id="grid"></div>
+      </div>
+      <p class="caption">Prototype page 1. Each dashed box is one cut piece: 3×4 cm photo, white padding for scissors, full name in the padding under the photo. Same person repeats four times, left to right, then the next person. Annaýewa Gülnar has no photo and is not printed.</p>
+    </div>
+  </div>
+  <script>
+    const people = [
+      { name: "Hanyýew Sako Lenorýewiç", skin: "#e0b089", hair: "#2b2118", shirt: "#3d4f6f", bg: "#c5d4e4" },
+      { name: "Myradow Ahmet Gurbanowiç", skin: "#d7a57a", hair: "#1c1a17", shirt: "#5b4636", bg: "#d5ddd4" },
+      { name: "Hanmyradow Saly Lenorýewiç", skin: "#c9956c", hair: "#3a2a22", shirt: "#2f4a3c", bg: "#d9d3c7" },
+      { name: "Ödäýew Daýanç Myradowiç", skin: "#e6bc96", hair: "#241c16", shirt: "#4a3d62", bg: "#d3dbe6" },
+      { name: "Nurgeldiýewa Şirin Amanowna", skin: "#e2b394", hair: "#4a3024", shirt: "#6b3d4a", bg: "#e4d8d4" },
+      { name: "Orazow Oraz Şiriýewiç", skin: "#d2a07c", hair: "#1a1614", shirt: "#31485c", bg: "#d0d8d2" }
+    ];
+    const grid = document.getElementById("grid");
+    for (const person of people) {
+      for (let copy = 0; copy < 4; copy++) {
+        const tile = document.createElement("div");
+        tile.className = "tile";
+        tile.innerHTML =
+          '<div class="photo">' +
+            '<div class="bg" style="background:' + person.bg + '"></div>' +
+            '<div class="body" style="background:' + person.shirt + '"></div>' +
+            '<div class="head" style="background:' + person.skin + '"></div>' +
+            '<div class="hair" style="background:' + person.hair + '"></div>' +
+          '</div>' +
+          '<div class="name">' + person.name + '</div>';
+        grid.appendChild(tile);
+      }
+    }
+  </script>
+</body>
+</html>

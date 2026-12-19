@@ -15,6 +15,8 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
 
     public const string ApplicationFormFamily = "ApplicationForm";
     public const string ApplicationFormSlotKey = "ApplicationForm";
+    public const string PhotosFamily = "Photos";
+    public const string PhotosSlotKey = "Photos";
 
     private static readonly string[] FamilyOrder =
     [
@@ -42,6 +44,9 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
         if (string.Equals(slotKey, ApplicationFormSlotKey, StringComparison.Ordinal))
             return ApplicationFormFamily;
 
+        if (string.Equals(slotKey, PhotosSlotKey, StringComparison.Ordinal))
+            return PhotosFamily;
+
         if (slotKey.StartsWith("AddressOfResidence.", StringComparison.Ordinal))
             return "AddressOfResidence";
 
@@ -66,6 +71,7 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
         "BorderZone" => VisaUiMessages.Get("ApplicationItemDocumentCopies.Family.BorderZone", cultureName),
         "FamilyRelationship" => VisaUiMessages.Get("ApplicationItemDocumentCopies.Family.FamilyRelationship", cultureName),
         ApplicationFormFamily => VisaUiMessages.Get("ApplicationItemDocumentCopies.Family.ApplicationForm", cultureName),
+        PhotosFamily => VisaUiMessages.Get("ApplicationItemDocumentCopies.Family.Photos", cultureName),
         _ => familyKey,
     };
 
@@ -80,6 +86,7 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
         "MedicalRecord" => "MedicalRecords",
         "FamilyRelationship" => "FamilyRelationDocuments",
         ApplicationFormFamily => "ApplicationForm",
+        PhotosFamily => "Passports",
         _ => "Documents",
     };
 
@@ -203,8 +210,54 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
             })
             .ToList();
 
+        var photos = BuildPhotosSection(lines);
+        var passportIndex = sections.FindIndex(section =>
+            string.Equals(section.FamilyKey, "Passport", StringComparison.Ordinal));
+        sections.Insert(passportIndex >= 0 ? passportIndex + 1 : 0, photos);
+
         sections.Add(BuildApplicationFormSection(lines));
         return sections;
+    }
+
+    public static bool IsPhotosPreview(string? slotKey, string? familyKey = null)
+    {
+        if (string.Equals(familyKey, PhotosFamily, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(slotKey, PhotosSlotKey, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(slotKey, PhotosFamily, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return TryParseFamilyPreviewKey(slotKey, out var parsed)
+            && string.Equals(parsed, PhotosFamily, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static ApplicationItemDocumentCopiesTypeSection BuildPhotosSection(
+        IReadOnlyList<ApplicationItemLinkedDocumentsLineSnapshot> lines)
+    {
+        var record = VisaUiMessages.Get("ApplicationItemDocumentCopies.Photo.Record");
+        var rows = lines
+            .Where(line => line != null && line.ApplicationItemId != Guid.Empty)
+            .Select(line => new ApplicationItemDocumentCopiesTypeRow
+            {
+                PersonId = line.ApplicationItemId,
+                PersonName = ApplicationItemDocumentCopiesPersonCatalog.DisplayPersonName(line.LineLabel),
+                RecordLabel = record,
+                SlotKey = PhotosSlotKey,
+                FileCount = line.HasPhoto ? 1 : 0,
+                IsReady = line.HasPhoto,
+            })
+            .ToList();
+
+        return new ApplicationItemDocumentCopiesTypeSection
+        {
+            FamilyKey = PhotosFamily,
+            Title = FamilyTitle(PhotosFamily),
+            NavIconKey = NavIconKey(PhotosFamily),
+            Rows = rows,
+            ReadyCount = rows.Count(row => row.IsReady),
+            TotalCount = rows.Count,
+        };
     }
 
     private static ApplicationItemDocumentCopiesTypeSection BuildApplicationFormSection(

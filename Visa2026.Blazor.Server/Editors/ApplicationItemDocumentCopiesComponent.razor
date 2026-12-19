@@ -1051,6 +1051,12 @@
             return;
         }
 
+        if (ApplicationItemDocumentCopiesTypeCatalog.IsPhotosPreview(row.SlotKey, section.FamilyKey))
+        {
+            await PreviewPhotoSheetAsync(row.PersonId, row.PersonName);
+            return;
+        }
+
         var line = PersonLines.FirstOrDefault(item => item.ApplicationItemId == row.PersonId);
         if (line == null)
             return;
@@ -1174,6 +1180,49 @@
                 await _previewDialog!.OpenMergedSlotAsync(group.SlotKey, slotLabel);
             }
 
+            previewSucceeded = true;
+        }
+        finally
+        {
+            if (previewSucceeded)
+                await WaitRemainingPreviewProgressTimeAsync(progressStartedUtc);
+
+            _previewLoadingKey = null;
+            _previewStatusMessage = string.Empty;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task PreviewPhotoSheetAsync(Guid personId, string personName)
+    {
+        if (personId == Guid.Empty || IsAnyPreviewLoading)
+            return;
+
+        if (!UseInlinePreview || !OnInlinePreviewRequested.HasDelegate)
+            return;
+
+        var title = ApplicationItemDocumentCopiesTypeCatalog.FamilyTitle(
+            ApplicationItemDocumentCopiesTypeCatalog.PhotosFamily);
+        var displayName = string.IsNullOrWhiteSpace(personName) ? title : $"{personName} — {title}";
+        var loadingKey = PersonPreviewKey(personId, ApplicationItemDocumentCopiesTypeCatalog.PhotosSlotKey);
+        _previewLoadingKey = loadingKey;
+        _previewStatusMessage = FormatMsg("ApplicationReportPackage.Preview.Downloading", displayName);
+        await InvokeAsync(StateHasChanged);
+        await Task.Yield();
+        await Task.Delay(100);
+
+        var progressStartedUtc = DateTime.UtcNow;
+        var previewSucceeded = false;
+        try
+        {
+            await OnInlinePreviewRequested.InvokeAsync(new DocumentCopiesInlinePreviewRequest
+            {
+                SlotKey = ApplicationItemDocumentCopiesTypeCatalog.PhotosSlotKey,
+                FamilyKey = ApplicationItemDocumentCopiesTypeCatalog.PhotosFamily,
+                DisplayName = displayName,
+                PackageOptions = _packageOptions,
+                ApplicationProfileInstancePersonIds = [personId],
+            });
             previewSucceeded = true;
         }
         finally

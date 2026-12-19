@@ -554,6 +554,16 @@ namespace Visa2026.Module.BusinessObjects
 		[ImageEditor(ListViewImageEditorCustomHeight = 75, DetailViewImageEditorFixedHeight = 150)]
 		public virtual byte[] Photo { get; set; }
 
+        /// <summary>
+        /// Print-quality 3 cm × 4 cm crop (300 DPI) for the Document copies photo sheet.
+        /// <see cref="Photo"/> stays the small mail-merge image.
+        /// </summary>
+        [Browsable(false)]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        public virtual byte[] PhotoPrint { get; set; }
+
         [ImmediatePostData]
         [Description("Employee, family member, or temporary visitor (short-stay invitation).")]
         [ModelDefault("AllowEdit", "False")]
@@ -869,17 +879,47 @@ namespace Visa2026.Module.BusinessObjects
 
             FamilyMemberDefaultEducation.Ensure(ObjectSpaceHelper.Get(this), this);
 
-            if (Photo != null && Photo.Length > 0)
+            SyncPassportPhotos();
+        }
+
+        private void SyncPassportPhotos()
+        {
+            if (Photo == null || Photo.Length == 0)
             {
-                // Crop to 3:4 passport ratio and resize to match the mail merge template frame.
-                // Target: 3 cm × 4 cm at 96 DPI = 113 × 151 px.
-                // DevExpress mail merge renders images at their actual pixel size,
-                // so these dimensions must match the <<Photo>> frame in the template.
-                Photo = ProcessPassportPhoto(Photo, 113, 151);
+                PhotoPrint = null;
+                return;
+            }
+
+            // A new upload is any image that is not already the 113×151 mail-merge crop.
+            // Keep PhotoPrint when the officer saves the person again without replacing the photo.
+            if (!IsMailMergePhoto(Photo))
+            {
+                // 3 cm × 4 cm at 300 DPI.
+                PhotoPrint = ProcessPassportPhoto(Photo, 354, 472, 300f);
+            }
+
+            // Crop to 3:4 passport ratio and resize to match the mail merge template frame.
+            // Target: 3 cm × 4 cm at 96 DPI = 113 × 151 px.
+            // DevExpress mail merge renders images at their actual pixel size,
+            // so these dimensions must match the <<Photo>> frame in the template.
+            Photo = ProcessPassportPhoto(Photo, 113, 151, 96f);
+        }
+
+        private static bool IsMailMergePhoto(byte[] imageBytes)
+        {
+            try
+            {
+                using var ms = new MemoryStream(imageBytes);
+                using var img = Image.FromStream(ms);
+                return img.Width == 113 && img.Height == 151;
+            }
+            catch
+            {
+                return false;
             }
         }
 
-        private byte[] ProcessPassportPhoto(byte[] imageBytes, int targetWidth, int targetHeight)
+        private byte[] ProcessPassportPhoto(byte[] imageBytes, int targetWidth, int targetHeight, float dpi = 96f)
         {
             try
             {
@@ -911,8 +951,7 @@ namespace Visa2026.Module.BusinessObjects
                         using (Bitmap newImg = new Bitmap(targetWidth, targetHeight))
                         {
                             // Set explicit DPI so the document renders at exactly the right physical size.
-                            // 96 DPI matches the template frame dimensions (3 cm × 4 cm).
-                            newImg.SetResolution(96f, 96f);
+                            newImg.SetResolution(dpi, dpi);
 
                             using (Graphics g = Graphics.FromImage(newImg))
                             {

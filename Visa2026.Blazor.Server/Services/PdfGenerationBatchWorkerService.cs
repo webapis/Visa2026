@@ -17,6 +17,7 @@ using Microsoft.Extensions.Logging;
 using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.Localization;
 using Visa2026.Module.Services;
+using Visa2026.Module.Services.ApplicationItemLinkedDocuments;
 using Visa2026.Module.Services.ApplicationPersonRoster;
 using Visa2026.Module.Services.RuntimeLogging;
 
@@ -197,6 +198,7 @@ public sealed class PdfGenerationBatchWorkerService : BackgroundService
             List<MemoryStream>? currentVisaPdfMergeSlices = batch.IncludeVisaCopies && includeMergedPdfs ? new List<MemoryStream>() : null;
             List<MemoryStream>? currentWorkPermitPdfMergeSlices = batch.IncludeWorkPermitCopies && includeMergedPdfs ? new List<MemoryStream>() : null;
             HashSet<Guid>? workPermitIdsContributedToCurrentBatchMerge = batch.IncludeWorkPermitCopies && includeMergedPdfs ? new HashSet<Guid>() : null;
+            var photoSheetPeople = new List<PersonPhotoSheetPerson>();
             List<MemoryStream>? batchDiplomaPdfMergeSlices = batch.IncludeDiplomaFiles && includeMergedPdfs ? new List<MemoryStream>() : null;
             bool flatDiplomaMergedLinePath = batch.SupportingZipMergeOption == PdfSupportingZipMergeOption.MergedPdfSummariesOnly;
 
@@ -218,6 +220,16 @@ public sealed class PdfGenerationBatchWorkerService : BackgroundService
                             continue;
 
                         packagingApplicationProfileInstanceId ??= item.ApplicationProfileInstance?.ID;
+                        if (item.Person != null)
+                        {
+                            photoSheetPeople.Add(new PersonPhotoSheetPerson
+                            {
+                                FullName = item.Person.FullName ?? string.Empty,
+                                PhotoBytes = item.Person.PhotoPrint is { Length: > 0 }
+                                    ? item.Person.PhotoPrint
+                                    : item.Person.Photo,
+                            });
+                        }
 
                         var data = new Dictionary<string, object>();
                         var itemVisibilityNotes = new List<string>();
@@ -344,6 +356,19 @@ public sealed class PdfGenerationBatchWorkerService : BackgroundService
                             packagingNotes,
                             logger,
                             stoppingToken);
+                    }
+
+                    if (PersonPhotoSheetPdfBuilder.TryBuild(photoSheetPeople, out var photoSheetPdf)
+                        && photoSheetPdf.Length > 0)
+                    {
+                        var photoEntryName = ApplicationSupportingDocumentsPacker.ReserveZipEntryPath(
+                            usedZipEntryPaths,
+                            "Photos_3x4.pdf");
+                        var photoEntry = archive.CreateEntry(photoEntryName, CompressionLevel.Fastest);
+                        await using (var photoStream = photoEntry.Open())
+                        {
+                            await photoStream.WriteAsync(photoSheetPdf, stoppingToken).ConfigureAwait(false);
+                        }
                     }
 
                     packagingTextForBatch = ApplicationSupportingDocumentsPacker.BuildPackagingNotesText(

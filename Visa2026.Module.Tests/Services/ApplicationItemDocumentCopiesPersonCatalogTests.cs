@@ -196,18 +196,22 @@ public class ApplicationItemDocumentCopiesTypeCatalogTests
                 Group($"Visa.{Guid.NewGuid():N}", "Visa B222", hasFile: false)),
         ]);
 
-        Assert.Equal(new[] { "Passport", "Education", "Visa", "ApplicationForm" }, sections.Select(s => s.FamilyKey));
+        Assert.Equal(new[] { "Passport", "Photos", "Education", "Visa", "ApplicationForm" }, sections.Select(s => s.FamilyKey));
         Assert.Equal(
             ApplicationItemDocumentCopiesTypeCatalog.FamilyTitle("Passport"),
             sections[0].Title);
         Assert.Equal(2, sections[0].ReadyCount);
         Assert.Equal(2, sections[0].TotalCount);
-        Assert.Equal(0, sections[1].ReadyCount);
-        Assert.Equal(1, sections[1].TotalCount);
-        Assert.Equal(1, sections[2].ReadyCount);
-        Assert.Equal(2, sections[2].TotalCount);
+        Assert.Equal(0, sections[2].ReadyCount);
+        Assert.Equal(1, sections[2].TotalCount);
+        Assert.Equal(1, sections[3].ReadyCount);
+        Assert.Equal(2, sections[3].TotalCount);
         Assert.Equal("Andy Pramasta", sections[0].Rows[0].PersonName);
         Assert.Equal("K1450236", sections[0].Rows[0].RecordLabel);
+        var photos = sections.Single(section => section.FamilyKey == "Photos");
+        Assert.Equal(0, photos.ReadyCount);
+        Assert.Equal(2, photos.TotalCount);
+        Assert.All(photos.Rows, row => Assert.False(row.IsReady));
         Assert.Equal("ApplicationForm", sections[^1].FamilyKey);
         Assert.Equal(2, sections[^1].ReadyCount);
         Assert.Equal(2, sections[^1].TotalCount);

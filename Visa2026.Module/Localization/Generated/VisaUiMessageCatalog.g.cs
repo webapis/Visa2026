@@ -383,6 +383,13 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Pasport",
             ["ru-RU"] = "Паспорт",
         },
+        ["ApplicationItemDocumentCopies.Family.Photos"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Photos",
+            ["tr-TR"] = "Fotoğraflar",
+            ["tk-TM"] = "Suratlar",
+            ["ru-RU"] = "Фотографии",
+        },
         ["ApplicationItemDocumentCopies.Family.Rejection"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Rejection",
@@ -424,6 +431,13 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Bu kategori için bu kalemde kayıt seçilmedi.",
             ["tk-TM"] = "Bu kategori üçin bu setirde ýazgy saýlanmady.",
             ["ru-RU"] = "Для этой категории в позиции не выбрана запись.",
+        },
+        ["ApplicationItemDocumentCopies.Photo.Record"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "3×4 photo · 4 copies",
+            ["tr-TR"] = "3×4 fotoğraf · 4 adet",
+            ["tk-TM"] = "3×4 surat · 4 nusga",
+            ["ru-RU"] = "Фото 3×4 · 4 шт.",
         },
         ["ApplicationItemDocumentCopies.Hint.NoFiles"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

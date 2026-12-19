@@ -25,6 +25,26 @@ Purpose: **dialog UX, scan preview, package enqueue, readiness, toast** — not 
 
 ## Entries
 
+### 2026-12-19 — PHOTOS header Preview opened the missing-scan pane (preview)
+
+- **Symptom**: Preview on a Photos person row opened the sheet, but Preview on the PHOTOS section header showed the missing-scan message for `Photos — N people`.
+- **Try**: Person preview used slot `Photos`. Section preview used `Family:Photos`. The preview-only slot treated a family with no scan files as missing.
+- **Test**: Officer screenshot after F5: PHOTOS header Preview opened `Photos_3x4.pdf`. Page 1 showed four copies of each ready person, left to right, full name under the photo. The person marked Missing was omitted. Viewer showed 2 pages.
+- **Root cause**: `FamilyHasFiles` looked only for uploaded scans. Photos is generated, so `Family:Photos` failed that check and never built the sheet.
+- **Fix**: For family `Photos`, the slot treats the preview as ready when any selected person has a photo, then builds the sheet. A person-row Preview prints that person once. Section Preview and the package sheet still print four copies.
+- **Prevent**: A generated family has no scan files. Do not send its `Family:` preview through the missing-scan check.
+- **Cross-skill**: document-copies | visa2026-preview-slot
+
+### 2026-12-19 — Photos sheet on case Document copies (preview | package)
+
+- **Symptom**: Officers needed printable 3×4 cm photos for people on an Application Profile instance, cut and stuck onto documents.
+- **Try**: Case Document copies had Passport, Education, Address, Visa, and Application form only. Person.Photo is stored at 113×151 for mail merge.
+- **Test**: `PersonPhotoSheetPdfBuilderTests` and `ApplicationItemDocumentCopiesTypeCatalogTests` passed. Isolated Blazor Debug build succeeded. Rendered sheet: four dashed cut boxes, 3×4 photo, full name in the padding under the photo, person with no photo omitted. Case workspace UI was not open in this session.
+- **Root cause**: No generated photo section existed, and the saved photo was too small for print.
+- **Fix**: Photos section after Passport. Preview builds an A4 portrait sheet, four copies per person, left to right. Missing photo stays off the sheet. Download package writes `Photos_3x4.pdf`. New uploads also store `Person.PhotoPrint` at 300 DPI; existing small photos are used until the photo is uploaded again.
+- **Prevent**: Do not print only the 113×151 mail-merge photo when a print crop exists. Do not put a person with no photo on the sheet. Keep Photos visible even when the profile family filter lists scan types only.
+- **Cross-skill**: document-copies | visa2026-preview-slot
+
 ### 2026-10-29 — Turkmen UI still showed English Document copies labels (UX)
 
 - **Symptom**: With UI culture `tk-TM`, case workspace Document copies kept English: title, subtitle, PASSPORT/EDUCATION/ADDRESS/APPLICATION FORM, Person column, and header family label "Invitation". Employees top tab also stayed English.
