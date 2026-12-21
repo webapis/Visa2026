@@ -5579,3 +5579,11 @@ Read **before** Application Profile work; **append** after verified fixes and sl
 - **Officer**: On Çakylygy üýtgetmek, leave Active on — the changed source invitation stays in the list. Other profiles still hide changed invitations under Active.
 - **Prevent**: Do not treat “linked on this case” alone as Active for all profiles; the exception is change-invitation source only.
 - **Verify**: `CanLinkInvitationItem_AllowChangedAsSource_*`, `AllowsChangedInvitationAsLinkSource_*`, `InvitationChoices_ChangedStaysActiveWhenAllowChangedAsSource`; isolated Module.Tests.
+
+### 2026-12-21 — Invitation expiry is issued date plus 3 months minus 1 day
+
+- **Need**: Production letter issued 21.12.2026 showed 20.03.2027; the form gave 21.03.2027 (flat days). Stored data (3,154 invitations): about 76% match "+3 months − 1 day"; every September/April 2026 row is a 90-day gap, which flat days cannot explain.
+- **Fix**: `Invitation.ExpirationFromIssued` = `IssuedDate.AddMonths(3).AddDays(-1)` (`ExpirationOffsetMonths`). New `InvitationExpirationFollowsIssuedController` recalculates Expiration Date when Issued Date changes in the XAF Invitation detail view (the compose slot panel already did). Saved invitations keep their stored date.
+- **Officer**: Stop F5, rebuild, hard-refresh. New invitation issued 21.12.2026 → Expiration Date 20.03.2027. Edit Issued Date in Täze Çakylyk → Expiration moves.
+- **Prevent**: Do not use a flat day count. Keep the rule on `Invitation.ExpirationFromIssued`.
+- **Cross-skill**: —

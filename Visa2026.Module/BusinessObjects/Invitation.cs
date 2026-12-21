@@ -102,14 +102,17 @@ namespace Visa2026.Module.BusinessObjects
         public virtual DateTime? VisaEndDate { get; set; }
 
         /// <summary>
-        /// Calendar days from <see cref="IssuedDate"/> to the invitation letter expiry.
+        /// Calendar months from <see cref="IssuedDate"/> to the invitation letter expiry (minus one day).
         /// Visa period on the case is a separate lookup and does not change this offset.
         /// </summary>
-        public const int ExpirationOffsetDays = 91;
+        public const int ExpirationOffsetMonths = 3;
 
-        /// <summary>Invitation letter expiry for an issued date (<see cref="ExpirationOffsetDays"/> calendar days later).</summary>
+        /// <summary>
+        /// Invitation letter expiry for an issued date: <see cref="ExpirationOffsetMonths"/> calendar months later, minus one day
+        /// (21.12.2026 → 20.03.2027), as on the ministry letter.
+        /// </summary>
         public static DateTime ExpirationFromIssued(DateTime issuedDate) =>
-            issuedDate.Date.AddDays(ExpirationOffsetDays);
+            issuedDate.Date.AddMonths(ExpirationOffsetMonths).AddDays(-1);
 
         /// <summary>Invitation letter expiry (legacy Möhleti tamamlanýan sene / DateOfExpire).</summary>
         [RuleRequiredField]
