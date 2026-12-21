@@ -333,6 +333,22 @@ namespace Visa2026.Module.BusinessObjects
         public virtual string WorkPermittedLocations { get; set; }
 
         /// <summary>
+        /// Linked Records requested work-permit location for this person on this case.
+        /// Application form field 37 Hereket çägi prints this text.
+        /// </summary>
+        [VisibleInDetailView(false), VisibleInListView(false)]
+        [MaxLength(500)]
+        public string RequestedWorkPermitLocation { get; set; }
+
+        /// <summary>
+        /// Linked Records requested border-zone location for this person on this case.
+        /// Application form field 31 Barjak serhet ýakalary prints this text.
+        /// </summary>
+        [VisibleInDetailView(false), VisibleInListView(false)]
+        [MaxLength(500)]
+        public string RequestedBorderZoneLocation { get; set; }
+
+        /// <summary>
         /// Copies <see cref="Person"/>'s current document links into this item when <see cref="Person"/> changes.
         /// Mirrors <see cref="Visa2026.Module.DatabaseUpdate.SyncRulesUpdater"/> "Pull * from Person" rules so behavior does not
         /// depend on the current user having read access to <see cref="SyncRule"/>.

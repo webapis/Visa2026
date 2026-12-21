@@ -99,6 +99,13 @@ public static class ApplicationProfileInstancePersonPdfPackageLineHydrator
                     trackedApplication.ID,
                     personId,
                     ApplicationProfileInstancePersonRequestedLocationKind.BorderZone));
+            ApplyRequestedWorkPermitLocation(
+                item,
+                CasePersonRequestedLocation.GetLocations(
+                    objectSpace,
+                    trackedApplication.ID,
+                    personId,
+                    ApplicationProfileInstancePersonRequestedLocationKind.WorkPermit));
         }
 
         return item;
@@ -115,6 +122,20 @@ public static class ApplicationProfileInstancePersonPdfPackageLineHydrator
         if (string.IsNullOrWhiteSpace(trimmed) || trimmed == "—")
             return;
         item.BorderZoneLocation = trimmed;
+        item.RequestedBorderZoneLocation = trimmed;
+    }
+
+    /// <summary>
+    /// People-grid Requested work permit location is the case↔person requested location,
+    /// not the issued <see cref="WorkPermitItem.WorkPermittedLocations"/>.
+    /// </summary>
+    public static void ApplyRequestedWorkPermitLocation(ApplicationRosterMergeLine item, string? requestedLocations)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        var trimmed = requestedLocations?.Trim();
+        if (string.IsNullOrWhiteSpace(trimmed) || trimmed == "—")
+            return;
+        item.RequestedWorkPermitLocation = trimmed;
     }
 
     private static void AssignAddresses(

@@ -51,6 +51,8 @@ internal static class PdfFormMappingSeedCatalog
         new("topmostSubform[0].Page1[0]._14[0]", PdfMappingMode.Property, "CurrentPassport.IssuedCountry.Code", "Passport Issued Country"),
         new("topmostSubform[0].Page2[0]._26[0]", PdfMappingMode.Property, "Application.VisaCategory.PdfForm_Code", "Visa Category"),
         new("topmostSubform[0].Page2[0]._30[0]", PdfMappingMode.Property, "Pdf_LastIssuedVisaSummary", "30. Last issued visa (degree, type, number, validity)"),
+        new("topmostSubform[0].Page2[0]._31[0]", PdfMappingMode.Property, "RequestedBorderZoneLocation", "31. Barjak serhet ýakalary"),
+        new("topmostSubform[0].Page2[0]._38[0]", PdfMappingMode.Property, "RequestedWorkPermitLocation", "37. Hereket çägi (WP)"),
         new("topmostSubform[0].Page2[0]._33[0]", PdfMappingMode.Property, "CurrentAddressOfResidence.Region.PdfForm_Code", "Region of stay"),
         new("topmostSubform[0].Page2[0]._34[0]", PdfMappingMode.Property, "CurrentAddressOfResidence.City.PdfForm_Code", "District of stay"),
         new("topmostSubform[0].Page2[0]._35[0]", PdfMappingMode.Property, "CurrentAddressOfResidence.FullAddress", "Stay address"),

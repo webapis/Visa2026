@@ -83,6 +83,57 @@ public class PdfWorkPermitFormFieldDisplayTests
         }
     }
 
+    [Theory]
+    [InlineData(ApplicationFormVariant.Standard)]
+    [InlineData(ApplicationFormVariant.WorkPermit)]
+    public void FillForm_PrintsLinkedRecordsRequestedLocations(ApplicationFormVariant variant)
+    {
+        var application = new ApplicationProfileInstance();
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Person = new Person { IsEmployee = true },
+            RequestedBorderZoneLocation = "Garabogaz şäheri",
+            RequestedWorkPermitLocation = "Mary şäheri",
+        };
+        var data = new Dictionary<string, object>();
+        PdfMappingHelper.MapApplicationData(
+            data,
+            application,
+            item,
+            objectSpace: null,
+            logger: null,
+            mappings: Array.Empty<PdfFormMappingDefinition>(),
+            formVariant: variant);
+
+        var templatePath = ApplicationFilledFormPdfGenerator.ResolveTemplatePath(
+            "Resources/Visa_Application_TM_QR_08.pdf",
+            variant,
+            out var temporaryPath);
+        Assert.False(string.IsNullOrWhiteSpace(templatePath));
+
+        try
+        {
+            var filler = new PdfFormFillerService(new CollectingLogger());
+            using var output = new MemoryStream();
+            filler.FillForm(templatePath!, output, data);
+            output.Position = 0;
+
+            var pdf = new PdfDocument();
+            pdf.LoadFromStream(output);
+            var form = (PdfFormWidget)pdf.Form;
+            var datasets = form.XFAForm.XmlDatasets;
+            Assert.Equal("GARABOGAZ SAHERI", NodeText(datasets, "_31"));
+            Assert.Equal("MARY SAHERI", NodeText(datasets, "_38"));
+        }
+        finally
+        {
+            if (!string.IsNullOrWhiteSpace(temporaryPath) && File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+        }
+    }
+
     [Fact]
     public void FillForm_Standard_FoldsPositionToSingleLetters()
     {

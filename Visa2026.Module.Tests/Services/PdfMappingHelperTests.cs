@@ -254,7 +254,7 @@ public class PdfMappingHelperTests
         Assert.Equal("AH", data[PdfMappingHelper.InvitationStayRegionKey]);
         Assert.Equal("AH47", data[PdfMappingHelper.InvitationStayCityKey]);
         Assert.Equal(
-            "JAY 4, AHAL WELAYATYNYNG GOKDEPE ETRABY, YYLDYZ MYHMANHANASY",
+            "JAY 4, AHAL WELAYATYNYN GOKDEPE ETRABY, YYLDYZ MYHMANHANASY",
             data[PdfMappingHelper.InvitationStayAddressKey]);
     }
 
@@ -281,7 +281,7 @@ public class PdfMappingHelperTests
 
         Assert.Equal("AS", data[PdfMappingHelper.InvitationStayRegionKey]);
         Assert.Equal("AS69", data[PdfMappingHelper.InvitationStayCityKey]);
-        Assert.Equal("ASHGABAT SHAHERI, 10 YYL KOCHESI", data[PdfMappingHelper.InvitationStayAddressKey]);
+        Assert.Equal("ASGABAT SAHERI, 10 YYL KOCESI", data[PdfMappingHelper.InvitationStayAddressKey]);
     }
 
     [Fact]
@@ -436,7 +436,7 @@ public class PdfMappingHelperTests
     {
         var data = MapSurname("Aýal", "female", "Öýlenen", "married", "Garaşşyýewa");
 
-        Assert.Equal("GARASHSHYYEWA", data[PdfMappingHelper.PreviousSurnameKey]);
+        Assert.Equal("GARASSYYEWA", data[PdfMappingHelper.PreviousSurnameKey]);
     }
 
     [Fact]
@@ -445,6 +445,63 @@ public class PdfMappingHelperTests
         var data = MapSurname("Erkek", "male", "Öýlenen", "married", "Karan");
 
         Assert.False(data.ContainsKey(PdfMappingHelper.PreviousSurnameKey));
+    }
+
+    [Theory]
+    [InlineData(ApplicationFormVariant.Standard)]
+    [InlineData(ApplicationFormVariant.WorkPermit)]
+    public void MapApplicationData_PrintsLinkedRecordsRequestedLocations(ApplicationFormVariant variant)
+    {
+        var application = new ApplicationProfileInstance();
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Person = new Person { IsEmployee = true },
+            RequestedBorderZoneLocation = "Garabogaz şäheri",
+            RequestedWorkPermitLocation = "Mary welayatynyň, Mary şäheri, Marguş myhmanhanasy",
+        };
+        var data = new Dictionary<string, object>();
+
+        PdfMappingHelper.MapApplicationData(
+            data,
+            application,
+            item,
+            objectSpace: null,
+            logger: null,
+            mappings: Array.Empty<PdfFormMappingDefinition>(),
+            formVariant: variant);
+
+        Assert.Equal("GARABOGAZ SAHERI", data[PdfMappingHelper.RequestedBorderZoneKey]);
+        Assert.Equal(
+            "MARY WELAYATYNYN, MARY SAHERI, MARGUS MYHMANHANASY",
+            data[PdfMappingHelper.RequestedWorkPermitLocationKey]);
+    }
+
+    [Fact]
+    public void MapApplicationData_LeavesRequestedLocationFieldsEmptyWhenLinkedRecordsAreBlank()
+    {
+        var application = new ApplicationProfileInstance();
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Person = new Person { IsEmployee = true },
+            RequestedBorderZoneLocation = "Ýok",
+            RequestedWorkPermitLocation = "  ",
+        };
+        var data = new Dictionary<string, object>();
+
+        PdfMappingHelper.MapApplicationData(
+            data,
+            application,
+            item,
+            objectSpace: null,
+            logger: null,
+            mappings: Array.Empty<PdfFormMappingDefinition>());
+
+        Assert.False(data.ContainsKey(PdfMappingHelper.RequestedBorderZoneKey));
+        Assert.False(data.ContainsKey(PdfMappingHelper.RequestedWorkPermitLocationKey));
     }
 
     [Fact]

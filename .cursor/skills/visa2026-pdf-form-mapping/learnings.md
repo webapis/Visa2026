@@ -25,6 +25,33 @@ Purpose: **XFA fill, PdfFormMapping rules, template, gates, converters** — not
 
 ## Entries
 
+### 2026-12-21 — Fields 31 and 37 from Linked Records locations (mapping)
+
+- **Symptom**: Application form field 31 Barjak serhet ýakalary and field 37 Hereket çägi stayed empty. Linked Records already stored Requested border zone location and Requested work permit location.
+- **Try**: XFA dump of both templates showed `_31` tooltip `Barjak serhet ýakalary` and `_38` tooltip `Hereket çägi`. `_37` is the inviting visa line, printed as field 38.
+- **Test**: `PdfMappingHelperTests.MapApplicationData_PrintsLinkedRecordsRequestedLocations`, `MapApplicationData_LeavesRequestedLocationFieldsEmptyWhenLinkedRecordsAreBlank`, `PdfWorkPermitFormFieldDisplayTests.FillForm_PrintsLinkedRecordsRequestedLocations`, and `RequestedBorderZoneMergeLineTests`. Both templates filled `_31` as `GARABOGAZ SAHERI` and `_38` as `MARY SAHERI`. Empty or `Ýok` left those keys empty. 28 mapping and fill tests passed.
+- **Root cause**: Fill did not write the person Linked Records requested locations onto the application form.
+- **Fix**: PDF hydration copies the person requested border-zone and work-permit locations. Both forms print field 31 from the border-zone value and field 37 from the work-permit value, with the single-letter uppercase fold.
+- **Prevent**: Trust the XFA tooltip. Printed field 37 is XFA `_38`, not `_37`. Read Linked Records requested locations, not Case summary or the issued work-permit item.
+- **Cross-skill**: pdf-form-mapping
+
+### 2026-12-21 — Work-permit field 23 keeps Turkmen letters again (mapping)
+
+- **Symptom**: Application form (work permit) field 23 Wezipesi printed single-letter ASCII (ABATLAYYS) after the fold on every field.
+- **Fix**: On the work-permit form only, _23 is uppercased with Turkmen letters kept (ABATLAÝYŞ IŞLERI BOÝUNÇA GÖZEGÇI). Every other field keeps the single-letter fold.
+- **Test**: PdfMappingHelperTests.MapApplicationData_WorkPermitForm_KeepsPositionTextAndFoldsStayAddress and PdfWorkPermitFormFieldDisplayTests.FillForm_WorkPermit_KeepsPositionTextAndFoldsStayAddress.
+- **Prevent**: A global fold must exclude work-permit _23. This supersedes the line "That includes work-permit field 23" in the entry below.
+- **Cross-skill**: pdf-form-mapping
+### 2026-12-21 — Single-letter fold on both application forms (mapping)
+
+- **Symptom**: Both application forms printed extra letters for Turkmen and Turkish characters, for example `ş` as `SH` and `ç` as `CH`, on text fields such as 15, 21, and 22.
+- **Try**: `NormalizePdfText` expanded those letters into digraphs, then uppercased. Work-permit field 23 kept the stored Turkmen letters.
+- **Test**: `PdfMappingHelperTests` and `PdfWorkPermitFormFieldDisplayTests`. Standard stay address `Aşgabat şäheri, 10 ýyl köçesi` filled as `ASGABAT SAHERI, 10 YYL KOCESI`. Married-woman surname at birth `Garaşşyýewa` filled `_02` as `GARASSYYEWA`. Work-permit `_23` filled as `TURBINA (LM6000) TEHNIKI HYZMAT WE ABATLAYYS ISLERI BOYUNCA GOZEGCI`. Work-permit `_35` filled `Çalyk` as `CALYK`. 34 mapping and fill tests passed.
+- **Root cause**: The default fill path used digraph expansion for most text fields.
+- **Fix**: Every application-form text field now folds each special letter to one uppercase Latin letter (`ç`→`C`, `ş`→`S`, `ý`→`Y`, `ň`→`N`, `ž`→`Z`). That includes work-permit field 23.
+- **Prevent**: Keep one Latin letter per special character on both forms. Do not expand `ş` to `SH` or `ç` to `CH`.
+- **Cross-skill**: pdf-form-mapping
+
 ### 2026-12-21 — Comma and space between parents and stay address on item 49 (mapping)
 
 - **Symptom**: Item 49 printed the parent line and the item 35 address with only a space between them, so the address ran straight on from the parent text.
