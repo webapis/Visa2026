@@ -73,7 +73,9 @@ public static class PersonIntakeFieldLabels
     {
         PersonPendingTargets.FirstName => "First name",
         PersonPendingTargets.LastName => "Last name",
+        PersonPendingTargets.PreviousSurname => "Surname at birth",
         PersonPendingTargets.MiddleName => "Father's name",
+        PersonPendingTargets.UnderageParentInformation => "Father and mother",
         PersonPendingTargets.DateOfBirth => "Date of birth",
         PersonPendingTargets.Age => "Age",
         PersonPendingTargets.Gender => "Gender",

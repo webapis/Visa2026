@@ -405,16 +405,74 @@ namespace Visa2026.Module.Services
                 }
             }
 
+            ApplyPreviousSurname(data, item, formVariant);
             ApplyInvitationStayFields(data, application, item, objectSpace, formVariant);
+            ApplyUnderageParentFields(data, item, formVariant);
             RememberVisaDegreeLocalizationKey(data, application);
 
             logger?.LogDebug("PDF mapping complete. Total keys added to data dictionary: {Count}.", data.Count);
         }
 
+        internal const string PreviousSurnameKey = "topmostSubform[0].Page1[0]._02[0]";
+        internal const string UnderageParentsLineKey = "topmostSubform[0].Page1[0]._181[0]";
+        internal const string UnderageParentsDetailKey = "topmostSubform[0].Page2[0]._49[0]";
         internal const string WorkPositionKey = "topmostSubform[0].Page1[0]._23[0]";
         internal const string InvitationStayRegionKey = "topmostSubform[0].Page2[0]._33[0]";
         internal const string InvitationStayCityKey = "topmostSubform[0].Page2[0]._34[0]";
         internal const string InvitationStayAddressKey = "topmostSubform[0].Page2[0]._35[0]";
+
+        /// <summary>
+        /// Field 2 is the surname at birth. Print it only for a woman who is married or divorced.
+        /// </summary>
+        private static void ApplyPreviousSurname(
+            Dictionary<string, object> data,
+            ApplicationRosterMergeLine? item,
+            ApplicationFormVariant formVariant)
+        {
+            var person = item?.Person;
+            if (!PersonPreviousSurname.IsShown(person) || string.IsNullOrWhiteSpace(person!.PreviousSurname))
+            {
+                data.Remove(PreviousSurnameKey);
+                return;
+            }
+
+            data[PreviousSurnameKey] = NormalizePdfValue(person.PreviousSurname, PreviousSurnameKey, formVariant);
+        }
+
+        /// <summary>
+        /// Standard form only. An underage family member prints father and mother on the line under item 18
+        /// and on item 49. Item 49 prints that parent line, then a comma and space, then the stay address from item 35.
+        /// </summary>
+        private static void ApplyUnderageParentFields(
+            Dictionary<string, object> data,
+            ApplicationRosterMergeLine? item,
+            ApplicationFormVariant formVariant)
+        {
+            if (formVariant != ApplicationFormVariant.Standard)
+                return;
+
+            var person = item?.Person;
+            if (!PersonUnderageParents.IsShown(person))
+                return;
+
+            var parents = PersonUnderageParents.FormatLine(person);
+            if (!string.IsNullOrWhiteSpace(parents))
+            {
+                data[UnderageParentsLineKey] = NormalizePdfValue(parents, UnderageParentsLineKey, formVariant);
+                data.Remove(PdfFormMappingFamilyFieldKeys.Line2Key);
+                data.Remove(PdfFormMappingFamilyFieldKeys.Line3Key);
+            }
+
+            var address = data.TryGetValue(InvitationStayAddressKey, out var stay) ? stay?.ToString() : null;
+            var detail = PersonUnderageParents.FormatDetail(parents, address);
+            if (string.IsNullOrWhiteSpace(detail))
+            {
+                data.Remove(UnderageParentsDetailKey);
+                return;
+            }
+
+            data[UnderageParentsDetailKey] = NormalizePdfValue(detail, UnderageParentsDetailKey, formVariant);
+        }
 
         /// <summary>
         /// Fields 33–34: region and city codes inferred from Address 1 free text.

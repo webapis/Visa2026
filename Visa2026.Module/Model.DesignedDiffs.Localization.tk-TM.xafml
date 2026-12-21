@@ -1631,6 +1631,8 @@
         <Member Name="IsArchived" Caption="Arhiwlendi" />
         <Member Name="IsEmployee" Caption="Işgär" />
         <Member Name="LastName" Caption="Familiýasy" />
+        <Member Name="PreviousSurname" Caption="Doglan wagtyndaky familiýasy" />
+        <Member Name="UnderageParentInformation" Caption="Kakasy we ejesi" />
         <Member Name="MaritalStatus" Caption="Maşgala ýagdaýy" />
         <Member Name="MedicalRecords" Caption="Saglyk ýazgylary" />
         <Member Name="MiddleName" Caption="Atasynyň ady" />

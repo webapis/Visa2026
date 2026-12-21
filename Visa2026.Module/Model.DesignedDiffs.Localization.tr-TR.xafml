@@ -1630,6 +1630,8 @@
         <Member Name="IsArchived" Caption="Arşivlendi" />
         <Member Name="IsEmployee" Caption="Çalışan" />
         <Member Name="LastName" Caption="Soyad" />
+        <Member Name="PreviousSurname" Caption="Doğumdaki soyadı" />
+        <Member Name="UnderageParentInformation" Caption="Baba ve anne" />
         <Member Name="MaritalStatus" Caption="Medeni Hal" />
         <Member Name="MedicalRecords" Caption="Sağlık Kayıtları" />
         <Member Name="MiddleName" Caption="İkinci Ad" />

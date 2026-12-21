@@ -1630,6 +1630,8 @@
         <Member Name="IsArchived" Caption="В архиве" />
         <Member Name="IsEmployee" Caption="Сотрудник" />
         <Member Name="LastName" Caption="Фамилия" />
+        <Member Name="PreviousSurname" Caption="Фамилия при рождении" />
+        <Member Name="UnderageParentInformation" Caption="Отец и мать" />
         <Member Name="MaritalStatus" Caption="Семейное положение" />
         <Member Name="MedicalRecords" Caption="Мед. записи" />
         <Member Name="MiddleName" Caption="Отчество" />

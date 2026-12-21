@@ -430,4 +430,113 @@ public class PdfMappingHelperTests
 
         Assert.Equal("LB", data[PdfMappingHelper.InvitationStayRegionKey]);
     }
+
+    [Fact]
+    public void MapApplicationData_FillsSurnameAtBirth_ForAMarriedWoman()
+    {
+        var data = MapSurname("Aýal", "female", "Öýlenen", "married", "Garaşşyýewa");
+
+        Assert.Equal("GARASHSHYYEWA", data[PdfMappingHelper.PreviousSurnameKey]);
+    }
+
+    [Fact]
+    public void MapApplicationData_OmitsSurnameAtBirth_ForAMarriedMan()
+    {
+        var data = MapSurname("Erkek", "male", "Öýlenen", "married", "Karan");
+
+        Assert.False(data.ContainsKey(PdfMappingHelper.PreviousSurnameKey));
+    }
+
+    [Fact]
+    public void MapApplicationData_StandardForm_PrintsUnderageParentsAndStayAddress()
+    {
+        var data = MapUnderageParents(ApplicationFormVariant.Standard);
+
+        Assert.Equal(
+            "KAKASY SONER TEMURHAN 28.05.1989, EJESI DILEK TEMURHAN 18.10.1989, TUR.",
+            data[PdfMappingHelper.UnderageParentsLineKey]);
+        var stayAddress = data[PdfMappingHelper.InvitationStayAddressKey]?.ToString();
+        Assert.False(string.IsNullOrWhiteSpace(stayAddress));
+        Assert.Equal(
+            "KAKASY SONER TEMURHAN 28.05.1989, EJESI DILEK TEMURHAN 18.10.1989, TUR., " + stayAddress,
+            data[PdfMappingHelper.UnderageParentsDetailKey]?.ToString());
+    }
+
+    [Fact]
+    public void MapApplicationData_WorkPermitForm_DoesNotPrintUnderageParents()
+    {
+        var data = MapUnderageParents(ApplicationFormVariant.WorkPermit);
+
+        Assert.False(data.ContainsKey(PdfMappingHelper.UnderageParentsLineKey));
+        Assert.False(data.ContainsKey(PdfMappingHelper.UnderageParentsDetailKey));
+    }
+
+    private static Dictionary<string, object> MapUnderageParents(ApplicationFormVariant variant)
+    {
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile { RequireAddress1 = true },
+        };
+        var child = new Person
+        {
+            DateOfBirth = new DateTime(2014, 9, 12),
+            UnderageParentInformation = "KAKASY Soner Temurhan 28.05.1989, EJESI Dilek Temurhan 18.10.1989, TUR.",
+        };
+        PersonRoleHelper.ApplyRole(child, PersonRecordRole.FamilyMember);
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Person = child,
+            Address1Text = "Aşgabat şäheriniň 1971-nji köçesi",
+        };
+        var data = new Dictionary<string, object>();
+        PdfMappingHelper.MapApplicationData(
+            data,
+            application,
+            item,
+            objectSpace: null,
+            logger: null,
+            mappings: new List<PdfFormMappingDefinition>(),
+            formVariant: variant);
+        return data;
+    }
+
+    private static Dictionary<string, object> MapSurname(
+        string genderCode,
+        string genderKey,
+        string maritalCode,
+        string maritalKey,
+        string previousSurname)
+    {
+        var application = new ApplicationProfileInstance();
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Person = new Person
+            {
+                PreviousSurname = previousSurname,
+                Gender = new Gender { Code = genderCode, LocalizationKey = genderKey },
+                MaritalStatus = new MaritalStatus { Code = maritalCode, LocalizationKey = maritalKey },
+            },
+        };
+        var data = new Dictionary<string, object>();
+        PdfMappingHelper.MapApplicationData(
+            data,
+            application,
+            item,
+            objectSpace: null,
+            logger: null,
+            mappings: new List<PdfFormMappingDefinition>
+            {
+                new()
+                {
+                    PdfFieldKey = PdfMappingHelper.PreviousSurnameKey,
+                    MappingMode = PdfMappingMode.Property,
+                    PropertyPath = "Person.PreviousSurname",
+                },
+            });
+        return data;
+    }
 }

@@ -66,10 +66,17 @@ public static class PersonIntakeStepCatalog
             PersonPendingTargets.DateOfBirth,
             PersonPendingTargets.Age
         };
+        identityFields.Add(PersonPendingTargets.MaritalStatus);
         if (employee)
-        {
-            identityFields.Add(PersonPendingTargets.MaritalStatus);
             identityFields.Add(PersonPendingTargets.VisaApplicationFamilyMembersText);
+        if (PersonPreviousSurname.IsShown(person))
+        {
+            var lastNameIndex = identityFields.IndexOf(PersonPendingTargets.LastName);
+            identityFields.Insert(lastNameIndex + 1, PersonPendingTargets.PreviousSurname);
+        }
+        if (PersonUnderageParents.IsShown(person))
+        {
+            identityFields.Add(PersonPendingTargets.UnderageParentInformation);
         }
         identityFields.Add(PersonPendingTargets.Nationality);
         if (!employee)

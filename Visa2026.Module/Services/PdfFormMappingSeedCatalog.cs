@@ -29,6 +29,7 @@ internal static class PdfFormMappingSeedCatalog
         new("topmostSubform[0].Page1[0].L12[0]", PdfMappingMode.Property, "Application.Application_Company_Email", "Company Email"),
         new("topmostSubform[0].Page1[0].IP[1].#field[0]", PdfMappingMode.Constant, null, "Legal Entity Checkbox", "true"),
         new("topmostSubform[0].Page1[0]._01[0]", PdfMappingMode.Property, "Person.LastName", "Last Name"),
+        new("topmostSubform[0].Page1[0]._02[0]", PdfMappingMode.Property, "Person.PreviousSurname", "2. Surname at birth"),
         new("topmostSubform[0].Page1[0]._03[0]", PdfMappingMode.Property, "Person.FirstName", "First Name"),
         new("topmostSubform[0].Page1[0]._04[0]", PdfMappingMode.Property, "Person.DateOfBirth", "Date of Birth"),
         new("topmostSubform[0].Page1[0]._05[0]", PdfMappingMode.Property, "Person.Gender.PdfForm_Code", "Gender"),

@@ -25,6 +25,66 @@ Purpose: **XFA fill, PdfFormMapping rules, template, gates, converters** — not
 
 ## Entries
 
+### 2026-12-21 — Comma and space between parents and stay address on item 49 (mapping)
+
+- **Symptom**: Item 49 printed the parent line and the item 35 address with only a space between them, so the address ran straight on from the parent text.
+- **Try**: Officer asked for a space between the parent information and the address, and a comma separating them.
+- **Test**: `PersonUnderageParentsTests.FormatDetail_SeparatesParentsAndAddressWithCommaAndSpace` and `PdfMappingHelperTests.MapApplicationData_StandardForm_PrintsUnderageParentsAndStayAddress`. Item 49 printed `KAKASY SONER TEMURHAN 28.05.1989, EJESI DILEK TEMURHAN 18.10.1989, TUR., ` plus the `_35` address. Item 18 stayed the parent line only.
+- **Root cause**: `FormatDetail` joined the two parts with a single space.
+- **Fix**: Item 49 now prints parent information, then `, `, then the stay address.
+- **Prevent**: Keep the comma-and-space separator on item 49. Item 18 stays the parent line without the address.
+- **Cross-skill**: pdf-form-mapping
+
+### 2026-12-21 — Restore one parent-information property for both parents (mapping)
+
+- **Symptom**: Father and mother were stored in two Person properties and printed on two item 18 lines.
+- **Try**: Officer confirmed the earlier single property for both parents was correct. The sample form prints both parents on the first line under item 18 and on item 49.
+- **Test**: `PersonUnderageParentsTests` and `PdfMappingHelperTests.MapApplicationData_StandardForm_PrintsUnderageParentsAndStayAddress`. Standard form printed `KAKASY SONER TEMURHAN 28.05.1989, EJESI DILEK TEMURHAN 18.10.1989, TUR.` on `_181` and the same line plus the `_35` address on `_49`. Work-permit fill left those keys empty. Person Intake for an underage family member lists `UnderageParentInformation` only.
+- **Root cause**: The two-property change did not match the sample form, which keeps both parents on one line.
+- **Fix**: Restored optional `Person.UnderageParentInformation`. Shown only for a family member under 18. Fill prints that one line under item 18 and on item 49, with the item 35 address after it.
+- **Prevent**: Keep both parents in one intake property. Print that stored line as written.
+- **Cross-skill**: pdf-form-mapping
+
+### 2026-12-21 — Separate father and mother properties for an underage family member (mapping)
+
+- **Symptom**: Person Intake stored father and mother in one `UnderageParentInformation` field. The standard form prints those details on separate lines under item 18.
+- **Try**: XFA dump showed `_181` and `_182` are the first two Maşgala ýagdaýy lines, and `_49` is the single underage parent line.
+- **Test**: `PersonUnderageParentsTests` and `PdfMappingHelperTests.MapApplicationData_StandardForm_PrintsUnderageParentsAndStayAddress`. Standard form printed father on `_181`, mother on `_182`, and both parents plus the `_35` address on `_49`. Work-permit fill left those keys empty. Person Intake for an underage family member lists `FatherInformation` and `MotherInformation`.
+- **Root cause**: One stored parent line cannot feed the two item 18 fields separately.
+- **Fix**: Optional `Person.FatherInformation` and `Person.MotherInformation`. Shown only for a family member under 18. Fill writes father to `_181`, mother to `_182`, and both plus the item 35 address to `_49`.
+- **Prevent**: Keep father and mother as two Person properties. Item 18 has separate lines; item 49 is one field and still concatenates both parents with the stay address.
+- **Cross-skill**: pdf-form-mapping
+
+### 2026-12-21 — One parent-information field for an underage family member (mapping)
+
+- **Symptom**: Person Intake showed separate father and mother surname, first name, birth date, and citizenship fields for an underage family member.
+- **Try**: Officer asked for one property that holds the parent line.
+- **Test**: `PersonUnderageParentsTests` and `PdfMappingHelperTests.MapApplicationData_StandardForm_PrintsUnderageParentsAndStayAddress`. Standard form still printed `KAKASY SONER TEMURHAN 28.05.1989, EJESI DILEK TEMURHAN 18.10.1989, TUR.` on `_181` and the same line plus the `_35` address on `_49`. Work-permit fill left those keys empty. Person Intake for an underage family member lists `UnderageParentInformation` only.
+- **Root cause**: The first underage-parent design stored eight structured parent fields. The printed form needs one free-text line.
+- **Fix**: Optional `Person.UnderageParentInformation` (max 500). Shown only for a family member under 18. Fill prints that text under item 18 and on item 49, with the item 35 address after it.
+- **Prevent**: Keep parent details as one intake property. Do not split father and mother into separate Person columns.
+- **Cross-skill**: pdf-form-mapping
+
+### 2026-12-21 — Underage family member parents on standard form (mapping)
+
+- **Symptom**: An underage family member form left the line under item 18 and item 49 empty. Person Intake had no father or mother fields.
+- **Try**: XFA dump showed `_181` is the line under Maşgala ýagdaýy, `_49` is `Kämillik ýaşyna ýetmedikler...`, and `_35` is `Boljak salgysy`.
+- **Test**: `PersonUnderageParentsTests` and `PdfMappingHelperTests.MapApplicationData_StandardForm_PrintsUnderageParentsAndStayAddress`. Standard form printed `KAKASY SONER TEMURHAN 28.05.1989, EJESI DILEK TEMURHAN 18.10.1989, TUR.` on `_181` and the same line plus the `_35` address on `_49`. Work-permit fill left those keys empty.
+- **Root cause**: No parent columns on `Person`, and fill did not write the underage parent line.
+- **Fix**: Optional father and mother surname, first name, birth date, and citizenship. Shown only for a family member under 18. Standard form writes that line under item 18 and on item 49, with the item 35 address after it.
+- **Prevent**: Use the printed item numbers from the form tooltip. `_49` is the underage parent line, not an accompanying passport number.
+- **Cross-skill**: pdf-form-mapping
+
+### 2026-12-21 — Application form field 2 surname at birth (mapping)
+
+- **Symptom**: Application form field 2, Doglan wagtyndaky familiýasy, stayed empty. Person Intake had no property for it. The old field reference called `_02` a patronymic.
+- **Try**: Spire dump of `Visa_Application_TM_QR_08.pdf` showed `_02` tooltip `Doglan wagtyndaky familiýasy (ozalky familiýa(lary) sy)`. `_01` is Familiýasy and `_03` is Ady.
+- **Test**: `PersonPreviousSurnameTests` and `PdfMappingHelperTests.MapApplicationData_FillsSurnameAtBirth_ForAMarriedWoman` / `MapApplicationData_OmitsSurnameAtBirth_ForAMarriedMan`. Married woman `Garaşşyýewa` filled `_02` as `GARASHSHYYEWA`. A married man with a stored value left `_02` empty.
+- **Root cause**: No `Person.PreviousSurname` column, and fill-time seed mappings skipped `_02`. Stored gender and marital keys are lowercase (`female`, `married`, `divorced`).
+- **Fix**: Optional `Person.PreviousSurname`. Shown on Person Intake and the Person form only for a woman whose marital status is Married or Divorced. Family-member intake also shows marital status so that condition can be set. Fill writes `_02` only when that person qualifies.
+- **Prevent**: Match gender and marital status through the resolved lookup key, case-insensitive. Do not treat `_02` as patronymic.
+- **Cross-skill**: pdf-form-mapping
+
 ### 2026-12-19 — Standard form field 23 single-letter uppercase (mapping)
 
 - **Symptom**: Standard Application form field 23 Wezipesi wrote digraphs, for example `ş` → `SH` and `ç` → `CH`.

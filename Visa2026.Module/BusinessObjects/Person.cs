@@ -37,6 +37,10 @@ namespace Visa2026.Module.BusinessObjects
     [Appearance("FamilyRelationDocumentsFamilyMemberOnly", Visibility = DevExpress.ExpressApp.Editors.ViewItemVisibility.Hide, Criteria = "PersonRole != ##Enum#Visa2026.Module.BusinessObjects.PersonRecordRole,FamilyMember#", Context = "DetailView", TargetItems = "FamilyRelationDocuments")]
     [Appearance("FamilyRelationDocumentsFamilyMemberOnly_Layout", AppearanceItemType = "LayoutItem", Visibility = DevExpress.ExpressApp.Editors.ViewItemVisibility.Hide, Criteria = "PersonRole != ##Enum#Visa2026.Module.BusinessObjects.PersonRecordRole,FamilyMember#", Context = "DetailView", TargetItems = "FamilyRelationDocuments")]
     [Appearance("VisaFamilyManualTextEmployeeOnly", AppearanceItemType = "ViewItem", Visibility = DevExpress.ExpressApp.Editors.ViewItemVisibility.Hide, Criteria = PersonRoleHelper.NotEmployeeCriteria, Context = "DetailView", TargetItems = "VisaApplicationFamilyMembersText")]
+    [Appearance("PreviousSurnameWomanMarriedOrDivorced", Visibility = DevExpress.ExpressApp.Editors.ViewItemVisibility.Hide, Criteria = "ShowPreviousSurname = False", Context = "DetailView", TargetItems = "PreviousSurname")]
+    [Appearance("PreviousSurnameWomanMarriedOrDivorced_Layout", AppearanceItemType = "LayoutItem", Visibility = DevExpress.ExpressApp.Editors.ViewItemVisibility.Hide, Criteria = "ShowPreviousSurname = False", Context = "DetailView", TargetItems = "PreviousSurname")]
+    [Appearance("UnderageParentFields", Visibility = DevExpress.ExpressApp.Editors.ViewItemVisibility.Hide, Criteria = "ShowUnderageParentFields = False", Context = "DetailView", TargetItems = "UnderageParentInformation")]
+    [Appearance("UnderageParentFields_Layout", AppearanceItemType = "LayoutItem", Visibility = DevExpress.ExpressApp.Editors.ViewItemVisibility.Hide, Criteria = "ShowUnderageParentFields = False", Context = "DetailView", TargetItems = "UnderageParentInformation")]
     [Appearance("VisaFamilyManualTextEmployeeOnly_Layout", AppearanceItemType = "LayoutItem", TargetItems = "VisaApplicationFamilyMembersText", Visibility = DevExpress.ExpressApp.Editors.ViewItemVisibility.Hide, Criteria = PersonRoleHelper.NotEmployeeCriteria, Context = "DetailView")]
     [Appearance("PersonIncompleteTab_HideWhenComplete", AppearanceItemType = "LayoutItem", Visibility = DevExpress.ExpressApp.Editors.ViewItemVisibility.Hide, Criteria = "IsDataIncomplete = False", Context = "DetailView", TargetItems = "IncompleteData")]
     [SupportsOptionalDetailFields]
@@ -79,6 +83,29 @@ namespace Visa2026.Module.BusinessObjects
         [RuleRequiredField(TargetCriteria = RequiredWhenActiveCriteria)]
         [ModelDefault("CustomCSSClassName", "e2e-person-last-name")]
         public virtual string LastName { get; set; }
+
+        [MaxLength(100)]
+        [XafDisplayName("Surname at birth")]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("CustomCSSClassName", "e2e-person-previous-surname")]
+        public virtual string PreviousSurname { get; set; }
+
+        /// <summary>Surname at birth is shown for a woman who is married or divorced.</summary>
+        [NotMapped]
+        [Browsable(false)]
+        public bool ShowPreviousSurname => PersonPreviousSurname.IsShown(this);
+
+        /// <summary>Parent details are shown for a family member under 18.</summary>
+        [NotMapped]
+        [Browsable(false)]
+        public bool ShowUnderageParentFields => PersonUnderageParents.IsShown(this);
+
+        [MaxLength(500)]
+        [XafDisplayName("Father and mother")]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        public virtual string UnderageParentInformation { get; set; }
 
         [MaxLength(100)]
         public virtual string MiddleName { get; set; }
@@ -362,10 +389,12 @@ namespace Visa2026.Module.BusinessObjects
         [ModelDefault("CustomCSSClassName", "e2e-person-country-of-birth")]
         public virtual Country CountryOfBirth { get; set; }
 
+        [ImmediatePostData]
         [RuleRequiredField(TargetCriteria = PersonPendingTargets.UnlessPendingGender)]
         [ModelDefault("CustomCSSClassName", "e2e-person-gender")]
         public virtual Gender Gender { get; set; }
 
+        [ImmediatePostData]
         [RuleRequiredField(TargetCriteria = PersonPendingTargets.EmployeeUnlessPendingMaritalStatus)]
         [ModelDefault("CustomCSSClassName", "e2e-person-marital-status")]
         public virtual MaritalStatus MaritalStatus { get; set; }

@@ -1413,6 +1413,12 @@ else
             case PersonPendingTargets.LastName:
                 AddQuietText(builder, ref seq, css, locked, Person.LastName, value => Person.LastName = value);
                 break;
+            case PersonPendingTargets.PreviousSurname:
+                AddQuietText(builder, ref seq, css, locked, Person.PreviousSurname, value => Person.PreviousSurname = value);
+                break;
+            case PersonPendingTargets.UnderageParentInformation:
+                AddQuietText(builder, ref seq, css, locked, Person.UnderageParentInformation, value => Person.UnderageParentInformation = value);
+                break;
             case PersonPendingTargets.MiddleName:
                 AddQuietText(builder, ref seq, css, locked, Person.MiddleName, value => Person.MiddleName = value);
                 break;
