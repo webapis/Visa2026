@@ -1536,6 +1536,7 @@ namespace Visa2026.Module.BusinessObjects
                 b.Property(x => x.IncludeInvitationCopies).HasDefaultValue(true);
                 b.Property(x => x.IncludeFamilyRelationshipCopies).HasDefaultValue(true);
                 b.Property(x => x.PhotoCopiesPerPerson).HasDefaultValue(1);
+                b.Property(x => x.PhotoSizeCode).HasDefaultValue(0);
             });
 
             modelBuilder.Entity<BusinessObjects.Operations.ApplicationRuntimeLog>(b =>

@@ -434,10 +434,17 @@ public static partial class VisaUiMessageCatalog
         },
         ["ApplicationItemDocumentCopies.Photo.Record"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "3×4 photo",
-            ["tr-TR"] = "3×4 fotoğraf",
-            ["tk-TM"] = "3×4 surat",
-            ["ru-RU"] = "Фото 3×4",
+            ["en-US"] = "Photo",
+            ["tr-TR"] = "Fotoğraf",
+            ["tk-TM"] = "Surat",
+            ["ru-RU"] = "Фото",
+        },
+        ["ApplicationItemDocumentCopies.Photo.SizeLabel"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Photo size",
+            ["tr-TR"] = "Fotoğraf boyutu",
+            ["tk-TM"] = "Suratyň ölçegi",
+            ["ru-RU"] = "Размер фото",
         },
         ["ApplicationItemDocumentCopies.Photo.CopiesLabel"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

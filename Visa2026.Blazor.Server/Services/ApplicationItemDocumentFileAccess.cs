@@ -233,7 +233,8 @@ public sealed class ApplicationItemDocumentFileAccess
         IReadOnlyList<Guid> applicationPersonIds,
         out ApplicationItemDocumentFileResult? result,
         Guid applicationId = default,
-        int copiesPerPerson = PersonPhotoSheetPdfBuilder.CopiesPerPerson)
+        int copiesPerPerson = PersonPhotoSheetPdfBuilder.CopiesPerPerson,
+        int photoSizeCode = (int)PersonPhotoSheetSizes.Default)
     {
         result = null;
         if (applicationPersonIds == null || applicationPersonIds.Count == 0)
@@ -267,17 +268,19 @@ public sealed class ApplicationItemDocumentFileAccess
             })
             .ToList();
 
+        var sizeInfo = PersonPhotoSheetSizes.Get(photoSizeCode);
         if (!PersonPhotoSheetPdfBuilder.TryBuild(
                 sheetPeople,
                 out var pdf,
-                PersonPhotoSheetPdfBuilder.ClampCopies(copiesPerPerson))
+                PersonPhotoSheetPdfBuilder.ClampCopies(copiesPerPerson),
+                sizeInfo.Size)
             || pdf.Length == 0)
             return false;
 
         result = new ApplicationItemDocumentFileResult
         {
             Content = pdf,
-            FileName = "Photos_3x4.pdf",
+            FileName = $"Photos_{sizeInfo.FileKey}.pdf",
             ContentType = "application/pdf",
         };
         return true;

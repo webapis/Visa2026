@@ -247,7 +247,8 @@
                             ApplicationItemIds,
                             out var photoResult,
                             ApplicationProfileInstanceId,
-                            copiesPerPerson: PersonPhotoSheetPdfBuilder.ClampCopies(_packageOptions.PhotoCopiesPerPerson))
+                            copiesPerPerson: PersonPhotoSheetPdfBuilder.ClampCopies(_packageOptions.PhotoCopiesPerPerson),
+                            photoSizeCode: _packageOptions.PhotoSizeCode)
                         || photoResult == null)
                         return (null, null, PreviewError);
 

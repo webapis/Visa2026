@@ -32,6 +32,9 @@ public sealed class ApplicationItemDocumentPackageOptions
     /// <summary>3×4 photos printed for each person on this Document copies screen. Default 1, maximum 3.</summary>
     public int PhotoCopiesPerPerson { get; set; } = PersonPhotoSheetPdfBuilder.CopiesPerPerson;
 
+    /// <summary>Photo size on the Photos sheet (<see cref="PersonPhotoSheetSize"/> code). Default 3×4 cm.</summary>
+    public int PhotoSizeCode { get; set; } = (int)PersonPhotoSheetSizes.Default;
+
     public bool ShowMergedDiplomaOption =>
         IncludeDiplomaFiles
         && SupportingZipMergeOption != PdfSupportingZipMergeOption.IndividualFilesOnly;
@@ -52,6 +55,7 @@ public sealed class ApplicationItemDocumentPackageOptions
         IncludeInvitationCopies = true;
         IncludeFamilyRelationshipCopies = true;
         PhotoCopiesPerPerson = PersonPhotoSheetPdfBuilder.CopiesPerPerson;
+        PhotoSizeCode = (int)PersonPhotoSheetSizes.Default;
     }
 
     public void ApplyTo(PdfBatchEnqueueOptions target)
@@ -68,5 +72,6 @@ public sealed class ApplicationItemDocumentPackageOptions
         target.IncludeInvitationCopies = IncludeInvitationCopies;
         target.IncludeFamilyRelationshipCopies = IncludeFamilyRelationshipCopies;
         target.PhotoCopiesPerPerson = PersonPhotoSheetPdfBuilder.ClampCopies(PhotoCopiesPerPerson);
+        target.PhotoSizeCode = (int)PersonPhotoSheetSizes.Normalize(PhotoSizeCode);
     }
 }

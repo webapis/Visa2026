@@ -40,6 +40,7 @@ public class PdfGenerationBatch : BaseObject
         IncludeInvitationCopies = true;
         IncludeFamilyRelationshipCopies = true;
         PhotoCopiesPerPerson = 1;
+        PhotoSizeCode = 0;
     }
 
     [NotMapped]
@@ -109,8 +110,11 @@ public class PdfGenerationBatch : BaseObject
 
     public virtual bool IncludeFamilyRelationshipCopies { get; set; }
 
-    /// <summary>3×4 photos printed for each person in <c>Photos_3x4.pdf</c>. Default 1, maximum 3.</summary>
+    /// <summary>Photos printed for each person in the Photos sheet PDF. Default 1, maximum 3.</summary>
     public virtual int PhotoCopiesPerPerson { get; set; }
+
+    /// <summary>Photo size of the Photos sheet (<c>PersonPhotoSheetSize</c> code). Default 0 = 3×4 cm.</summary>
+    public virtual int PhotoSizeCode { get; set; }
 
     [RuleRequiredField]
     [MaxLength(512)]

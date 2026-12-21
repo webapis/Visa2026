@@ -5178,10 +5178,16 @@
     "ru-RU": "Фотографии"
   },
   "ApplicationItemDocumentCopies.Photo.Record": {
-    "en": "3×4 photo",
-    "tr-TR": "3×4 fotoğraf",
-    "tk-TM": "3×4 surat",
-    "ru-RU": "Фото 3×4"
+    "en": "Photo",
+    "tr-TR": "Fotoğraf",
+    "tk-TM": "Surat",
+    "ru-RU": "Фото"
+  },
+  "ApplicationItemDocumentCopies.Photo.SizeLabel": {
+    "en": "Photo size",
+    "tr-TR": "Fotoğraf boyutu",
+    "tk-TM": "Suratyň ölçegi",
+    "ru-RU": "Размер фото"
   },
   "ApplicationItemDocumentCopies.Photo.CopiesLabel": {
     "en": "Photos per person",

@@ -3,8 +3,8 @@ using Npgsql;
 namespace Visa2026.Module.DatabaseUpdate;
 
 /// <summary>
-/// Idempotent PostgreSQL column for the Document copies photo count
-/// <see cref="BusinessObjects.PdfGenerationBatch.PhotoCopiesPerPerson"/>.
+/// Idempotent PostgreSQL columns for the Document copies photo count and size
+/// (<see cref="BusinessObjects.PdfGenerationBatch.PhotoCopiesPerPerson"/>, <see cref="BusinessObjects.PdfGenerationBatch.PhotoSizeCode"/>).
 /// Host-start heal when ModuleUpdater is skipped (ModuleInfo already current).
 /// </summary>
 public static class PdfGenerationBatchPhotoCopiesSchemaSql
@@ -21,6 +21,13 @@ public static class PdfGenerationBatchPhotoCopiesSchemaSql
             WHERE table_schema = 'public' AND table_name = 'PdfGenerationBatches' AND column_name = 'PhotoCopiesPerPerson')
           THEN
             ALTER TABLE "PdfGenerationBatches" ADD COLUMN "PhotoCopiesPerPerson" integer NOT NULL DEFAULT 1;
+          END IF;
+
+          IF NOT EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = 'PdfGenerationBatches' AND column_name = 'PhotoSizeCode')
+          THEN
+            ALTER TABLE "PdfGenerationBatches" ADD COLUMN "PhotoSizeCode" integer NOT NULL DEFAULT 0;
           END IF;
         END $$;
         """;

@@ -75,6 +75,17 @@
                                 <div class="doc-copies-catalog__section-head-actions" @onclick:stopPropagation="true">
                                     @if (string.Equals(typeSection.FamilyKey, ApplicationItemDocumentCopiesTypeCatalog.PhotosFamily, StringComparison.Ordinal))
                                     {
+                                        <div class="doc-copies-catalog__photo-copies">
+                                            <label class="doc-copies-catalog__photo-copies-label" for="doc-copies-photo-size">@PhotoSizeLabel</label>
+                                            <select id="doc-copies-photo-size"
+                                                    class="doc-copies-catalog__photo-size"
+                                                    @onchange="OnPhotoSizeChanged">
+                                                @foreach (var sizeInfo in PersonPhotoSheetSizes.All)
+                                                {
+                                                    <option value="@((int)sizeInfo.Size)" selected="@((int)PersonPhotoSheetSizes.Normalize(_packageOptions.PhotoSizeCode) == (int)sizeInfo.Size)">@sizeInfo.Label</option>
+                                                }
+                                            </select>
+                                        </div>
                                         <div class="doc-copies-catalog__photo-copies" role="group" aria-label="@PhotoCopiesLabel">
                                             <span class="doc-copies-catalog__photo-copies-label">@PhotoCopiesLabel</span>
                                             <div class="doc-copies-catalog__photo-copies-seg">
@@ -810,12 +821,19 @@
         {
             _photoCopiesInstanceId = ApplicationProfileInstanceId;
             _packageOptions.PhotoCopiesPerPerson = PersonPhotoSheetPdfBuilder.CopiesPerPerson;
+            _packageOptions.PhotoSizeCode = (int)PersonPhotoSheetSizes.Default;
         }
     }
 
     private void SetPhotoCopiesPerPerson(int copiesPerPerson)
     {
         _packageOptions.PhotoCopiesPerPerson = PersonPhotoSheetPdfBuilder.ClampCopies(copiesPerPerson);
+    }
+
+    private void OnPhotoSizeChanged(ChangeEventArgs e)
+    {
+        if (e.Value != null && int.TryParse(e.Value.ToString(), out var code))
+            _packageOptions.PhotoSizeCode = (int)PersonPhotoSheetSizes.Normalize(code);
     }
 
     private void ResetCollapsedSections()
@@ -894,6 +912,8 @@
     private string HintNoFiles => Msg("ApplicationItemDocumentCopies.Hint.NoFiles");
     private string ActionPreview => Msg("ApplicationItemDocumentCopies.Action.Preview");
     private string PhotoCopiesLabel => Msg("ApplicationItemDocumentCopies.Photo.CopiesLabel");
+
+    private string PhotoSizeLabel => Msg("ApplicationItemDocumentCopies.Photo.SizeLabel");
     private string ActionOpen => Msg("PersonDocumentCopies.Action.Open");
     private string ActionClose => Msg("ApplicationItemDocumentCopies.Action.Close");
     private string SectionExpandLabel => Msg("PersonDocumentCopies.Section.Expand");
@@ -1523,8 +1543,10 @@
     private Task ResetPackageOptionsAsync()
     {
         var photoCopies = PersonPhotoSheetPdfBuilder.ClampCopies(_packageOptions.PhotoCopiesPerPerson);
+        var photoSize = _packageOptions.PhotoSizeCode;
         _packageOptions.ResetToDefaults();
         _packageOptions.PhotoCopiesPerPerson = photoCopies;
+        _packageOptions.PhotoSizeCode = photoSize;
         return Task.CompletedTask;
     }
 

@@ -151,8 +151,10 @@
             : string.Empty;
         var photoCopies = PersonPhotoSheetPdfBuilder.ClampCopies(
             Request?.PackageOptions?.PhotoCopiesPerPerson ?? PersonPhotoSheetPdfBuilder.CopiesPerPerson);
+        var photoSize = (int)PersonPhotoSheetSizes.Normalize(
+            Request?.PackageOptions?.PhotoSizeCode ?? (int)PersonPhotoSheetSizes.Default);
         var stateKey = Request?.OpenPreviewOnly == true && !string.IsNullOrWhiteSpace(Request.FocusSlotKey)
-            ? $"{occupantKey}|preview:{Request.FocusSlotKey.Trim()}{formVariant}|photos:{photoCopies}"
+            ? $"{occupantKey}|preview:{Request.FocusSlotKey.Trim()}{formVariant}|photos:{photoCopies}|size:{photoSize}"
             : occupantKey;
 
         if (!string.Equals(_boundOccupantKey, stateKey, StringComparison.Ordinal))

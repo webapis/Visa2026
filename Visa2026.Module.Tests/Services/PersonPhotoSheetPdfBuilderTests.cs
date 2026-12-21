@@ -65,6 +65,42 @@ public class PersonPhotoSheetPdfBuilderTests
     }
 
     [Fact]
+    public void Sizes_DefaultIsThreeByFour_AndUnknownCodeFallsBack()
+    {
+        Assert.Equal(PersonPhotoSheetSize.Cm3x4, PersonPhotoSheetSizes.Default);
+        Assert.Equal(PersonPhotoSheetSize.Cm3x4, PersonPhotoSheetSizes.Normalize(99));
+        var info = PersonPhotoSheetSizes.Get(0);
+        Assert.Equal(30, info.WidthMm);
+        Assert.Equal(40, info.HeightMm);
+    }
+
+    [Fact]
+    public void TryBuild_EverySize_ProducesPdf()
+    {
+        var people = new[]
+        {
+            new PersonPhotoSheetPerson { FullName = "Hanyýew Sako Lenorýewiç", PhotoBytes = TinyPng },
+        };
+
+        foreach (var info in PersonPhotoSheetSizes.All)
+        {
+            Assert.True(PersonPhotoSheetPdfBuilder.TryBuild(people, out var pdf, 1, info.Size), info.Label);
+            Assert.StartsWith("%PDF", Encoding.ASCII.GetString(pdf, 0, 4));
+        }
+    }
+
+    [Fact]
+    public void PageCount_LargerPhotosNeedMorePages()
+    {
+        var small = PersonPhotoSheetPdfBuilder.PageCount(20, 1, PersonPhotoSheetSize.Cm2x3);
+        var standard = PersonPhotoSheetPdfBuilder.PageCount(20, 1, PersonPhotoSheetSize.Cm3x4);
+        var large = PersonPhotoSheetPdfBuilder.PageCount(20, 1, PersonPhotoSheetSize.Cm5x5);
+        Assert.Equal(1, standard);
+        Assert.True(small <= standard);
+        Assert.True(large > standard);
+    }
+
+    [Fact]
     public void PhotosPreview_RecognizesFamilyAndSlotKeys()
     {
         Assert.True(ApplicationItemDocumentCopiesTypeCatalog.IsPhotosPreview("Photos"));

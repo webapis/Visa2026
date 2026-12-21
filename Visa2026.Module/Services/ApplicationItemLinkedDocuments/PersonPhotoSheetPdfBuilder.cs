@@ -7,7 +7,7 @@ using PdfSharpCore.Pdf;
 namespace Visa2026.Module.Services.ApplicationItemLinkedDocuments;
 
 /// <summary>
-/// A4 portrait sheet of 3×4 cm person photos for Document copies.
+/// A4 portrait sheet of person photos for Document copies. Default size is 3×4 cm (see <see cref="PersonPhotoSheetSize"/>).
 /// Each person is repeated the chosen number of times, left to right. Default is one photo per person.
 /// The dashed box is the scissors cut. The full name sits in the padding under the photo.
 /// </summary>
@@ -25,28 +25,46 @@ public static class PersonPhotoSheetPdfBuilder
     private const double MarginLeftMm = 8;
     private const double MarginTopMm = 6;
     private const double MarginBottomMm = 5;
-    private const double TileWidthMm = 36;
-    private const double TileHeightMm = 55.5;
     private const double GapXMm = 3.2;
     private const double GapYMm = 1.4;
-    private const double PhotoWidthMm = 30;
-    private const double PhotoHeightMm = 40;
+    private const double TileSidePadMm = 3;
     private const double PhotoTopPadMm = 2.4;
     private const double NameTopGapMm = 1.2;
-    private const int Columns = 5;
+    private const double NameAreaMm = 13.1;
+
+    private readonly record struct Layout(
+        double PhotoWidthMm,
+        double PhotoHeightMm,
+        double TileWidthMm,
+        double TileHeightMm,
+        int Columns,
+        int RowsPerPage);
+
+    private static Layout CreateLayout(PersonPhotoSheetSize size)
+    {
+        var info = PersonPhotoSheetSizes.Get(size);
+        var tileWidth = info.WidthMm + 2 * TileSidePadMm;
+        var tileHeight = PhotoTopPadMm + info.HeightMm + NameAreaMm;
+        var usableWidth = PageWidthMm - 2 * MarginLeftMm;
+        var columns = Math.Max(1, (int)Math.Floor((usableWidth + GapXMm) / (tileWidth + GapXMm)));
+        var usableHeight = PageHeightMm - MarginTopMm - MarginBottomMm;
+        var rows = Math.Max(1, (int)Math.Floor((usableHeight + GapYMm) / (tileHeight + GapYMm)));
+        return new Layout(info.WidthMm, info.HeightMm, tileWidth, tileHeight, columns, rows);
+    }
 
     public static bool TryBuild(
         IReadOnlyList<PersonPhotoSheetPerson>? people,
         out byte[] pdf,
-        int copiesPerPerson = CopiesPerPerson)
+        int copiesPerPerson = CopiesPerPerson,
+        PersonPhotoSheetSize size = PersonPhotoSheetSizes.Default)
     {
         pdf = Array.Empty<byte>();
         var tiles = ExpandTiles(people, copiesPerPerson);
         if (tiles.Count == 0)
             return false;
 
-        var rowsPerPage = RowsPerPage();
-        var tilesPerPage = Columns * rowsPerPage;
+        var layout = CreateLayout(size);
+        var tilesPerPage = layout.Columns * layout.RowsPerPage;
         if (tilesPerPage <= 0)
             return false;
 
@@ -63,7 +81,7 @@ public static class PersonPhotoSheetPdfBuilder
                 using var gfx = XGraphics.FromPdfPage(page);
                 var count = Math.Min(tilesPerPage, tiles.Count - offset);
                 for (var i = 0; i < count; i++)
-                    DrawTile(gfx, tiles[offset + i], i, streams, images);
+                    DrawTile(gfx, layout, tiles[offset + i], i, streams, images);
             }
 
             using var output = new MemoryStream();
@@ -80,13 +98,17 @@ public static class PersonPhotoSheetPdfBuilder
         }
     }
 
-    public static int PageCount(int printablePeople)
+    public static int PageCount(
+        int printablePeople,
+        int copiesPerPerson = CopiesPerPerson,
+        PersonPhotoSheetSize size = PersonPhotoSheetSizes.Default)
     {
         if (printablePeople <= 0)
             return 0;
 
-        var tiles = printablePeople * CopiesPerPerson;
-        var perPage = Columns * RowsPerPage();
+        var tiles = printablePeople * ClampCopies(copiesPerPerson);
+        var layout = CreateLayout(size);
+        var perPage = layout.Columns * layout.RowsPerPage;
         return (tiles + perPage - 1) / perPage;
     }
 
@@ -111,36 +133,30 @@ public static class PersonPhotoSheetPdfBuilder
         return tiles;
     }
 
-    private static int RowsPerPage()
-    {
-        var usable = PageHeightMm - MarginTopMm - MarginBottomMm;
-        var stride = TileHeightMm + GapYMm;
-        return Math.Max(1, (int)Math.Floor((usable + GapYMm) / stride));
-    }
-
     private static void DrawTile(
         XGraphics gfx,
+        Layout layout,
         PersonPhotoSheetPerson person,
         int indexOnPage,
         List<MemoryStream> streams,
         List<XImage> images)
     {
-        var col = indexOnPage % Columns;
-        var row = indexOnPage / Columns;
-        var gridWidth = Columns * TileWidthMm + (Columns - 1) * GapXMm;
+        var col = indexOnPage % layout.Columns;
+        var row = indexOnPage / layout.Columns;
+        var gridWidth = layout.Columns * layout.TileWidthMm + (layout.Columns - 1) * GapXMm;
         var originX = (PageWidthMm - gridWidth) / 2.0;
-        var x = Mm(originX + col * (TileWidthMm + GapXMm));
-        var y = Mm(MarginTopMm + row * (TileHeightMm + GapYMm));
-        var tileW = Mm(TileWidthMm);
-        var tileH = Mm(TileHeightMm);
+        var x = Mm(originX + col * (layout.TileWidthMm + GapXMm));
+        var y = Mm(MarginTopMm + row * (layout.TileHeightMm + GapYMm));
+        var tileW = Mm(layout.TileWidthMm);
+        var tileH = Mm(layout.TileHeightMm);
 
         var cutPen = new XPen(XColors.Gray, 0.4) { DashStyle = XDashStyle.Dash };
         gfx.DrawRectangle(cutPen, x, y, tileW, tileH);
 
-        var photoX = x + (tileW - Mm(PhotoWidthMm)) / 2.0;
+        var photoX = x + (tileW - Mm(layout.PhotoWidthMm)) / 2.0;
         var photoY = y + Mm(PhotoTopPadMm);
-        var photoW = Mm(PhotoWidthMm);
-        var photoH = Mm(PhotoHeightMm);
+        var photoW = Mm(layout.PhotoWidthMm);
+        var photoH = Mm(layout.PhotoHeightMm);
 
         try
         {
@@ -148,7 +164,7 @@ public static class PersonPhotoSheetPdfBuilder
             streams.Add(stream);
             var image = XImage.FromStream(() => stream);
             images.Add(image);
-            gfx.DrawImage(image, photoX, photoY, photoW, photoH);
+            DrawImageCover(gfx, image, photoX, photoY, photoW, photoH);
         }
         catch
         {
@@ -164,8 +180,36 @@ public static class PersonPhotoSheetPdfBuilder
             photoX,
             photoY + photoH + Mm(NameTopGapMm),
             photoW,
-            Mm(TileHeightMm - PhotoTopPadMm - PhotoHeightMm - NameTopGapMm - 1.2));
+            Mm(NameAreaMm - NameTopGapMm - 1.2));
         DrawWrappedName(gfx, name, font, nameRect);
+    }
+
+    /// <summary>Fills the box with the photo, centered. The overflow is cropped when the photo ratio differs from the box.</summary>
+    private static void DrawImageCover(XGraphics gfx, XImage image, double x, double y, double width, double height)
+    {
+        var imageWidth = (double)image.PixelWidth;
+        var imageHeight = (double)image.PixelHeight;
+        if (imageWidth <= 0 || imageHeight <= 0)
+        {
+            gfx.DrawImage(image, x, y, width, height);
+            return;
+        }
+
+        var scale = Math.Max(width / imageWidth, height / imageHeight);
+        var drawW = imageWidth * scale;
+        var drawH = imageHeight * scale;
+        if (Math.Abs(drawW - width) < 0.01 && Math.Abs(drawH - height) < 0.01)
+        {
+            gfx.DrawImage(image, x, y, width, height);
+            return;
+        }
+
+        var drawX = x + (width - drawW) / 2.0;
+        var drawY = y + (height - drawH) / 2.0;
+        var state = gfx.Save();
+        gfx.IntersectClip(new XRect(x, y, width, height));
+        gfx.DrawImage(image, drawX, drawY, drawW, drawH);
+        gfx.Restore(state);
     }
 
     private static void DrawWrappedName(XGraphics gfx, string name, XFont font, XRect rect)

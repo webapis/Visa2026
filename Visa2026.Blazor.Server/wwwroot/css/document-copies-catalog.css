@@ -451,6 +451,18 @@
   white-space: nowrap;
 }
 
+.doc-copies-catalog__photo-size {
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--dcc-border);
+  border-radius: 6px;
+  background: var(--dcc-surface);
+  color: var(--dcc-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
 .doc-copies-catalog__photo-copies-seg {
   display: inline-flex;
   border: 1px solid var(--dcc-border);
