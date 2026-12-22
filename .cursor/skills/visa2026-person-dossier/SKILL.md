@@ -101,7 +101,7 @@ disable-model-invocation: false
 ## Modelling traps (short)
 
 1. **No `Person.Visas`** — flatten `Passports` → `Visas`; current via `PersonCurrentItems.GetCurrentVisa`.
-2. **No `Registration` collection** — Applications vs TravelHistories vs AddressesOfResidence.
+2. **No `Registration` collection** — Applications vs TravelHistories vs Person Intake Address 1 (`Address1Text`). AddressOfResidence is not the dossier residence source.
 3. **`Person.Photo` is `byte[]`** — data URI; no FileData round trip.
 4. Non-persistent host: chrome controller = plain `ViewController` on `View.Id`; re-hide CRUD in `OnViewControlsCreated`.
 

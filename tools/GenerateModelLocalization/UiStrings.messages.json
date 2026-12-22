@@ -438,10 +438,10 @@
     "ru-RU": "История должностей"
   },
   "PersonDossier.Section.addresses": {
-    "en": "Addresses of residence",
-    "tr-TR": "İkamet adresleri",
-    "tk-TM": "Ýaşaýyş salgylary",
-    "ru-RU": "Адреса проживания"
+    "en": "Address of residence",
+    "tr-TR": "İkamet adresi",
+    "tk-TM": "Ýaşaýyş salgysy",
+    "ru-RU": "Адрес проживания"
   },
   "PersonDossier.Section.travel": {
     "en": "Travel history",

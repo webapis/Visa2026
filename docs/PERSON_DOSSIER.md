@@ -89,7 +89,7 @@ employment block.
 | Business trips | `ApplicationProfile` with action family Business trip | Tab after Registration, always shown. Departure and arrival. Same columns and progress as Invitations. |
 | Education | `Person.Educations` | Employee only |
 | Position history | `Person.PositionHistory` | Employee only. On screen, the tab after Education. |
-| Addresses of residence | `Person.AddressesOfResidence` | Registration/lodging. On screen, the tab after Position history. |
+| Address of residence | `Person.Address1Text` | Person Intake Address 1. One row. Blank Address 1 shows as missing. On screen, the tab after Position history. AddressOfResidence is not shown here. |
 | Travel history | `Person.TravelHistories` | In/out movement. On screen, the tab after Addresses of residence. |
 | Medical records | `Person.MedicalRecords` | |
 | Family members | `Person.FamilyMembers` | On screen, the tab after Addresses of residence. The tab stays when this person has no family member (count 0). Each row shows the member's current passport, invitation, and visa (number and state; the latest document when none is current) and one link labeled Family relation documents. That link previews every relationship-document copy for the member in one PDF. Under the table, Active processes, Invitations, Visas, and Border zones list each family member's own cases, with the member's name and the same columns and progress as the employee's tabs. |
@@ -239,8 +239,8 @@ Three things that will bite an implementer:
 
 1. **Visas hang off `Passport`, not `Person`.** There is no `Person.Visas`. The Visas tab lists the visa-issuing case, and the visa number on that row is read from `Passport.Visas`. "Current visa" must survive a passport replacement (`PersonCurrentItems.GetCurrentVisa(Person)` already handles this).
 2. **There is no `Registration` collection on `Person`.** Registration lives on `ApplicationItem`;
-   physical movement is `TravelHistories`; lodging is `AddressesOfResidence`. The dossier merges
-   these for the reader, but they are three sources.
+   physical movement is `TravelHistories`; the residence address on the dossier is Person Intake
+   `Address1Text`. AddressOfResidence is not the dossier residence source.
 3. **`Person.Photo` is `byte[]`**, already cropped to a 3:4 passport ratio (113x151 PNG) in
    `Person.OnSaving()`. Render as a base64 data URI; do not add a `FileData` round trip.
 

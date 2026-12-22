@@ -14952,10 +14952,10 @@ public static partial class VisaUiMessageCatalog
         },
         ["PersonDossier.Section.addresses"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "Addresses of residence",
-            ["tr-TR"] = "İkamet adresleri",
-            ["tk-TM"] = "Ýaşaýyş salgylary",
-            ["ru-RU"] = "Адреса проживания",
+            ["en-US"] = "Address of residence",
+            ["tr-TR"] = "İkamet adresi",
+            ["tk-TM"] = "Ýaşaýyş salgysy",
+            ["ru-RU"] = "Адрес проживания",
         },
         ["PersonDossier.Section.applications"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

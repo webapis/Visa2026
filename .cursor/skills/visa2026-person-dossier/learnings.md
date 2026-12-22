@@ -213,3 +213,10 @@ Newest entries at the **bottom**. Read before dossier work; append after verifie
 - **Fix**: `.person-dossier__sections` is a one-column grid sized to the widest table. Each section and its table stretch to that width. Identity, tiles, and the toolbar use `width: 0; min-width: 100%` so they follow that width and do not make the column wider. The column still stops at the pane.
 - **Verified**: Stylesheet only. The live dossier was not opened in this session.
 - **Prevent**: Do not set `width: fit-content` on `.person-dossier__section`. That makes each card only as wide as its own rows.
+
+### 2026-12-22 — Dossier residence tab uses Person Intake Address 1
+
+- **Ask**: The Addresses of residence tab should show Address 1 from Person Intake, not `AddressOfResidence`. Officer chose tab only; the Registration tile stays on `GetCurrentAddressOfResidence`.
+- **Fix**: `BuildAddresses` emits one row from `Person.Address1Text`. Blank Address 1 shows `-` and **Not on file**, and the tab stays. Section label is **Address of residence** / **Ýaşaýyş salgysy**.
+- **Verified**: `PersonDossierAddressesSectionTests` (2 passed). Isolated Module.Tests Debug build succeeded. The live dossier was not opened in this session.
+- **Prevent**: Do not read `Person.AddressesOfResidence` for this dossier tab. Do not change the Registration tile unless asked.

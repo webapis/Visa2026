@@ -202,7 +202,7 @@ public static class PersonDossierResolver
         section.Records.Count > 0
         || section.SectionId is "activeProcesses" or "byApplication" or "visas" or "workPermits"
             or "borderZones" or "workPermitLocations" or "rejections" or "registration" or "businessTrips"
-            or "familyMembers";
+            or "familyMembers" or "addresses";
 
     private static IEnumerable<PersonDossierSection> BuildSections(IObjectSpace objectSpace, Person person)
     {
@@ -1192,37 +1192,29 @@ public static class PersonDossierResolver
             ["Position", "Department", "From", "To"], records);
     }
 
-    private static PersonDossierSection BuildAddresses(Person person)
+    /// <summary>
+    /// Residence address is Person Intake Address 1. AddressOfResidence is not used.
+    /// </summary>
+    internal static PersonDossierSection BuildAddresses(Person person)
     {
-        var current = PersonCurrentItems.GetCurrentAddressOfResidence(person);
+        var address1 = person.Address1Text?.Trim() ?? string.Empty;
+        var hasAddress = address1.Length > 0;
 
-        var records = Safe(person.AddressesOfResidence)
-            .Select(address =>
+        var records = new List<PersonDossierRecord>
+        {
+            new()
             {
-                var status = Classify(address.ExpirationDate, false, address.DaysRemaining);
-                return new PersonDossierRecord
-                {
-                    RecordKey = $"AddressOfResidence:{address.ID}",
-                    SourceObjectId = address.ID,
-                    SourceObjectType = typeof(AddressOfResidence),
-                    IsCurrent = current != null && current.ID == address.ID,
-                    Cells =
-                    [
-                        address.Type == null
-                            ? string.Empty
-                            : LOr($"ResidenceType.{address.Type}", address.Type.ToString()!),
-                        Describe(address.City),
-                        address.FullAddress ?? string.Empty,
-                        FormatDate(address.ExpirationDate),
-                    ],
-                    StatusLabel = status.Label,
-                    StatusCssClass = status.CssClass,
-                };
-            })
-            .ToList();
+                RecordKey = $"PersonAddress1:{person.ID}",
+                SourceObjectId = person.ID,
+                SourceObjectType = typeof(Person),
+                IsCurrent = hasAddress,
+                Cells = [hasAddress ? address1 : L("Status.None")],
+                StatusLabel = hasAddress ? string.Empty : L("Status.Missing"),
+                StatusCssClass = string.Empty,
+            },
+        };
 
-        return Section("addresses", 60,
-            ["Type", "City", "Address", "Expiry"], records);
+        return Section("addresses", 60, ["Address"], records);
     }
 
     private static PersonDossierSection BuildTravelHistory(Person person)
