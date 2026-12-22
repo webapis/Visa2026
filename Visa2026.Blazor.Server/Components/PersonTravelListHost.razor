@@ -1,0 +1,59 @@
+@namespace Visa2026.Blazor.Server.Components
+@implements IDisposable
+
+<div class="visa-roster-list-head">
+    @if (!string.IsNullOrWhiteSpace(Model.Hint))
+    {
+        <p class="visa-addr1-hint">@Model.Hint</p>
+    }
+    <PersonTravelListTabs Model="Model.Tabs" />
+</div>
+<PersonTravelEditorDialog Open="@Model.EditorOpen"
+                          Title="@Model.EditorTitle"
+                          PersonName="@Model.PersonName"
+                          PersonalNumber="@Model.PersonalNumber"
+                          TravelDate="@Model.TravelDate"
+                          Movement="@Model.Movement"
+                          Customs="@Model.Customs"
+                          Reason="@Model.Reason"
+                          CanEdit="@Model.CanEdit"
+                          Error="@Model.Error"
+                          CustomsSuggestions="@Model.CustomsSuggestions"
+                          ReasonSuggestions="@Model.ReasonSuggestions"
+                          OnCancel="Model.OnCancel"
+                          OnSave="Model.OnSave"
+                          AddCustoms="Model.AddCustoms"
+                          RenameCustoms="Model.RenameCustoms"
+                          AddReason="Model.AddReason"
+                          RenameReason="Model.RenameReason" />
+
+@code {
+    private PersonTravelListHostModel? subscribed;
+
+    [Parameter, EditorRequired]
+    public PersonTravelListHostModel Model { get; set; } = default!;
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(subscribed, Model))
+            return;
+
+        if (subscribed != null)
+            subscribed.Changed -= OnModelChanged;
+
+        subscribed = Model;
+        if (subscribed != null)
+            subscribed.Changed += OnModelChanged;
+    }
+
+    public void Dispose()
+    {
+        if (subscribed != null)
+        {
+            subscribed.Changed -= OnModelChanged;
+            subscribed = null;
+        }
+    }
+
+    private void OnModelChanged() => _ = InvokeAsync(StateHasChanged);
+}

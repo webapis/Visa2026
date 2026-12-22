@@ -416,17 +416,195 @@ namespace Visa2026.Module.BusinessObjects
         /// Last saved Linked Records Address 1 for this person (one-to-one plain text).
         /// Autofills Address 1 in the Linked Records dialog and is refreshed when the officer saves it there,
         /// only for profiles with <see cref="ApplicationProfile.SyncPersonSavedDetails"/>.
-        /// Read-only cache on Person Intake; entered only in the Linked Records dialog.
+        /// Read-only cache on Person Intake. Officers set it on Employee addresses / Family member addresses,
+        /// or in the Linked Records dialog.
         /// Not part of the legacy <see cref="AddressesOfResidence"/> list.
         /// </summary>
         [MaxLength(500)]
         [XafDisplayName("Address 1")]
-        [ToolTip("Saved Address 1 from Linked Records. Autofills the Linked Records dialog on profiles that use it. Read-only here.")]
+        [ToolTip("Saved Address 1. Set it on Employee addresses or Family member addresses, or in Linked Records. Autofills the Linked Records dialog on profiles that use it. Read-only on Person Intake.")]
         [VisibleInListView(false)]
         [VisibleInLookupListView(false)]
         [VisibleInDetailView(false)]
         [ModelDefault("CustomCSSClassName", "e2e-person-address1-text")]
         public virtual string Address1Text { get; set; }
+
+        /// <summary>
+        /// Last country leave or arrival date, copied from the latest External travel history.
+        /// Read-only on Person Intake Saved data. Officers record travel on Employee travel / Family member travel.
+        /// </summary>
+        [XafDisplayName("Last travel date")]
+        [ToolTip("Last country leave or arrival. Recorded on Employee travel or Family member travel. Read-only on Person Intake.")]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [VisibleInDetailView(false)]
+        [ModelDefault("DisplayFormat", "{0:dd.MM.yyyy}")]
+        [ModelDefault("AllowEdit", "False")]
+        public virtual DateTime? LastTravelDate { get; set; }
+
+        /// <summary>Last country movement: Entry or Exit. See <see cref="LastTravelDate"/>.</summary>
+        [XafDisplayName("Entry or leave")]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [VisibleInDetailView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        public virtual MovementType? LastTravelMovement { get; set; }
+
+        /// <summary>Customs post of the last country leave or arrival.</summary>
+        [MaxLength(200)]
+        [XafDisplayName("Customs")]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [VisibleInDetailView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        public virtual string LastTravelCustomsText { get; set; }
+
+        /// <summary>Reason of the last country leave or arrival (Travel Notes).</summary>
+        [MaxLength(500)]
+        [XafDisplayName("Reason")]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [VisibleInDetailView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        public virtual string LastTravelReason { get; set; }
+
+        /// <summary>Employee / Family member travel: localized Entry or Leave for the last country movement.</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Entry or leave")]
+        public string TravelListMovement => PersonTravelListColumns.Movement(this);
+
+        /// <summary>Employee / Family member travel: last column that opens Record travel.</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Record travel")]
+        public string TravelListRecord => string.Empty;
+
+        /// <summary>
+        /// Employee / Family member addresses: last country travel as one value
+        /// (date, entry or leave, customs, reason), separated by commas.
+        /// </summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Last travel")]
+        public string AddressListLastTravel => PersonTravelListColumns.Summary(this);
+
+        /// <summary>Employee / Family member addresses: Department. Family uses the sponsor.</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Department")]
+        public string AddressListProject => PersonAddressListColumns.Project(this);
+
+        /// <summary>Employee / Family member addresses: Company (subcontractor).</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Company")]
+        public string AddressListFirmasi => PersonAddressListColumns.Firmasi(this);
+
+        /// <summary>Employee / Family member addresses: current passport number (aktiv personeller).</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Current passport no")]
+        public string AddressListPassportNumber => PersonAddressListColumns.PassportNumber(this);
+
+        /// <summary>Employee / Family member addresses: current passport end date.</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Passport end date")]
+        public string AddressListPassportEnd => PersonAddressListColumns.PassportEnd(this);
+
+        /// <summary>Employee / Family member addresses: visa-report position. Family adds sponsor and relationship.</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Position")]
+        public string AddressListPosition => PersonAddressListColumns.Position(this);
+
+        /// <summary>Employee / Family member addresses: requested visa period. Hidden on the address lists.</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Requested visa period")]
+        public string AddressListVisaDuration => PersonAddressListColumns.VisaDuration(this);
+
+        /// <summary>Employee addresses: current work-permit end. Hidden on family member addresses.</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Work permit end date")]
+        public string AddressListWorkPermitEnd => PersonAddressListColumns.WorkPermitEnd(this);
+
+        /// <summary>Employee / Family member addresses: current visa number.</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Visa number")]
+        public string AddressListVisaNumber => PersonAddressListColumns.VisaNumber(this);
+
+        /// <summary>Employee / Family member addresses: current visa expiration date.</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Visa expiration date")]
+        public string AddressListVisaEnd => PersonAddressListColumns.VisaEnd(this);
+
+        /// <summary>Employee / Family member addresses: days until the current visa ends. Hidden on the address lists.</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Visa days remaining")]
+        public string AddressListVisaDaysRemaining => PersonAddressListColumns.VisaDaysRemaining(this);
+
+        /// <summary>Employee / Family member addresses: notes. Hidden on the address lists.</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Notes")]
+        public string AddressListNotes => string.Empty;
+
+        /// <summary>Employee / Family member addresses: current residence city and street.</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Current address")]
+        public string AddressListResidence => PersonAddressListColumns.Residence(this);
 
         /// <summary>
         /// Last saved Linked Records requested work permit location (comma-separated chips).

@@ -215,6 +215,8 @@ namespace Visa2026.Module
             updaters.Add(new DatabaseUpdate.ApplicationRuntimeLogModelUpdater());
             updaters.Add(new DatabaseUpdate.ApplicationRuntimeLogViewsUpdater());
             updaters.Add(new DatabaseUpdate.PersonListViewActionColumnsUpdater());
+            updaters.Add(new DatabaseUpdate.PersonAddressListViewSync());
+            updaters.Add(new DatabaseUpdate.PersonTravelListViewSync());
             updaters.Add(new DatabaseUpdate.HeaderDocumentCopiesListViewColumnUpdater());
         }
         protected override IEnumerable<Type> GetRegularTypes()

@@ -1049,6 +1049,162 @@
         <ColumnInfo Id="Photo" Removed="True" />
       </Columns>
     </ListView>
+    <ListView Id="Person_ListView_Employees_Addresses" Caption="Employee addresses" DetailViewID="Person_DetailView_Employee" DataAccessMode="Server" PageSize="50" ShowAllRows="False" VirtualScrollingEnabled="False">
+      <Columns>
+        <ColumnInfo Id="AddressListProject" Index="0" Width="140" Caption="Department" />
+        <ColumnInfo Id="AddressListFirmasi" Index="1" Width="140" Caption="Company" />
+        <ColumnInfo Id="FullName" Index="2" Width="180" Caption="Full Name" />
+        <ColumnInfo Id="AddressListPassportNumber" Index="3" Width="130" Caption="Current passport no" />
+        <ColumnInfo Id="AddressListPassportEnd" Index="4" Width="130" Caption="Passport end date" />
+        <ColumnInfo Id="AddressListPosition" Index="5" Width="180" Caption="Position" />
+        <ColumnInfo Id="AddressListWorkPermitEnd" Index="6" Width="130" Caption="Work permit end date" />
+        <ColumnInfo Id="AddressListVisaNumber" Index="7" Width="120" Caption="Visa number" />
+        <ColumnInfo Id="AddressListVisaEnd" Index="8" Width="120" Caption="Visa expiration date" />
+        <ColumnInfo Id="AddressListLastTravel" Index="9" Width="280" Caption="Last travel" />
+        <ColumnInfo Id="Address1Text" Index="10" Width="260" Caption="Address 1" />
+        <ColumnInfo Id="AddressListResidence" Removed="True" />
+        <ColumnInfo Id="DateOfBirth" Removed="True" />
+        <ColumnInfo Id="AddressListVisaDuration" Removed="True" />
+        <ColumnInfo Id="AddressListVisaDaysRemaining" Removed="True" />
+        <ColumnInfo Id="AddressListNotes" Removed="True" />
+        <ColumnInfo Id="PersonalNumber" Removed="True" />
+        <ColumnInfo Id="DossierListLink" Removed="True" />
+        <ColumnInfo Id="DocumentCopiesListLink" Removed="True" />
+        <ColumnInfo Id="EmployeeListActivePassport" Removed="True" />
+        <ColumnInfo Id="Age" Removed="True" />
+        <ColumnInfo Id="Gender" Removed="True" />
+        <ColumnInfo Id="MaritalStatus" Removed="True" />
+        <ColumnInfo Id="Nationality" Removed="True" />
+        <ColumnInfo Id="ProjectContract" Removed="True" />
+        <ColumnInfo Id="Subcontractor" Removed="True" />
+        <ColumnInfo Id="EmployeeListEducationPlace" Removed="True" />
+        <ColumnInfo Id="EmployeeListEducationProfession" Removed="True" />
+        <ColumnInfo Id="EmployeeListPositionName" Removed="True" />
+        <ColumnInfo Id="EmployeeListActualPositionName" Removed="True" />
+        <ColumnInfo Id="EmployeeListDepartmentName" Removed="True" />
+        <ColumnInfo Id="EmployeeListActiveVisaNumbers" Removed="True" />
+        <ColumnInfo Id="EmployeeListActiveWorkPermitNumbers" Removed="True" />
+        <ColumnInfo Id="EmployeeListActiveInvitationNumbers" Removed="True" />
+        <ColumnInfo Id="EmployeeListResidenceAddress" Removed="True" />
+        <ColumnInfo Id="EmployeeListCvCopies" Removed="True" />
+        <ColumnInfo Id="CurrentPositionHistory" Removed="True" />
+        <ColumnInfo Id="IsArchived" Removed="True" />
+        <ColumnInfo Id="BirthPlace" Removed="True" />
+        <ColumnInfo Id="CountryOfBirth" Removed="True" />
+        <ColumnInfo Id="CurrentRejectionItem" Removed="True" />
+        <ColumnInfo Id="Email" Removed="True" />
+        <ColumnInfo Id="FirstName" Removed="True" />
+        <ColumnInfo Id="ForeignAddress" Removed="True" />
+        <ColumnInfo Id="ForeignAddressCountry" Removed="True" />
+        <ColumnInfo Id="HireDate" Removed="True" />
+        <ColumnInfo Id="ID" Removed="True" />
+        <ColumnInfo Id="LastName" Removed="True" />
+        <ColumnInfo Id="MiddleName" Removed="True" />
+        <ColumnInfo Id="Photo" Removed="True" />
+        <ColumnInfo Id="Relationship" Removed="True" />
+        <ColumnInfo Id="SponsoringEmployee" Removed="True" />
+      </Columns>
+    </ListView>
+    <ListView Id="Person_ListView_FamilyMembers_Addresses" Caption="Family member addresses" DetailViewID="Person_DetailView_FamilyMember" DataAccessMode="Server" PageSize="50" ShowAllRows="False" VirtualScrollingEnabled="False">
+      <Columns>
+        <ColumnInfo Id="AddressListProject" Index="0" Width="140" Caption="Department" />
+        <ColumnInfo Id="AddressListFirmasi" Index="1" Width="140" Caption="Company" />
+        <ColumnInfo Id="FullName" Index="2" Width="180" Caption="Full Name" />
+        <ColumnInfo Id="AddressListPassportNumber" Index="3" Width="130" Caption="Current passport no" />
+        <ColumnInfo Id="AddressListPassportEnd" Index="4" Width="130" Caption="Passport end date" />
+        <ColumnInfo Id="AddressListPosition" Index="5" Width="180" Caption="Position" />
+        <ColumnInfo Id="AddressListVisaNumber" Index="6" Width="120" Caption="Visa number" />
+        <ColumnInfo Id="AddressListVisaEnd" Index="7" Width="120" Caption="Visa expiration date" />
+        <ColumnInfo Id="AddressListLastTravel" Index="8" Width="280" Caption="Last travel" />
+        <ColumnInfo Id="Address1Text" Index="9" Width="260" Caption="Address 1" />
+        <ColumnInfo Id="AddressListResidence" Removed="True" />
+        <ColumnInfo Id="DateOfBirth" Removed="True" />
+        <ColumnInfo Id="AddressListVisaDuration" Removed="True" />
+        <ColumnInfo Id="AddressListVisaDaysRemaining" Removed="True" />
+        <ColumnInfo Id="AddressListNotes" Removed="True" />
+        <ColumnInfo Id="AddressListWorkPermitEnd" Removed="True" />
+        <ColumnInfo Id="PersonalNumber" Removed="True" />
+        <ColumnInfo Id="DossierListLink" Removed="True" />
+        <ColumnInfo Id="DocumentCopiesListLink" Removed="True" />
+        <ColumnInfo Id="Age" Removed="True" />
+        <ColumnInfo Id="Gender" Removed="True" />
+        <ColumnInfo Id="Nationality" Removed="True" />
+        <ColumnInfo Id="ProjectContract" Removed="True" />
+        <ColumnInfo Id="Subcontractor" Removed="True" />
+        <ColumnInfo Id="Relationship" Removed="True" />
+        <ColumnInfo Id="SponsoringEmployee" Removed="True" />
+        <ColumnInfo Id="EmployeeListEducationPlace" Removed="True" />
+        <ColumnInfo Id="EmployeeListEducationProfession" Removed="True" />
+        <ColumnInfo Id="EmployeeListActivePassport" Removed="True" />
+        <ColumnInfo Id="EmployeeListActiveVisaNumbers" Removed="True" />
+        <ColumnInfo Id="EmployeeListActiveWorkPermitNumbers" Removed="True" />
+        <ColumnInfo Id="EmployeeListActiveInvitationNumbers" Removed="True" />
+        <ColumnInfo Id="EmployeeListResidenceAddress" Removed="True" />
+        <ColumnInfo Id="EmployeeListFamilyProofCopies" Removed="True" />
+        <ColumnInfo Id="IsArchived" Removed="True" />
+        <ColumnInfo Id="BirthPlace" Removed="True" />
+        <ColumnInfo Id="CountryOfBirth" Removed="True" />
+        <ColumnInfo Id="CurrentRejectionItem" Removed="True" />
+        <ColumnInfo Id="Email" Removed="True" />
+        <ColumnInfo Id="FirstName" Removed="True" />
+        <ColumnInfo Id="ForeignAddress" Removed="True" />
+        <ColumnInfo Id="ForeignAddressCountry" Removed="True" />
+        <ColumnInfo Id="HireDate" Removed="True" />
+        <ColumnInfo Id="ID" Removed="True" />
+        <ColumnInfo Id="LastName" Removed="True" />
+        <ColumnInfo Id="MaritalStatus" Removed="True" />
+        <ColumnInfo Id="MiddleName" Removed="True" />
+        <ColumnInfo Id="Photo" Removed="True" />
+      </Columns>
+    </ListView>
+    <ListView Id="Person_ListView_Employees_Travel" Caption="Employee travel" DetailViewID="Person_DetailView_Employee" DataAccessMode="Server" PageSize="50" ShowAllRows="False" VirtualScrollingEnabled="False">
+      <Columns>
+        <ColumnInfo Id="AddressListProject" Index="0" Width="140" Caption="Department" />
+        <ColumnInfo Id="AddressListFirmasi" Index="1" Width="140" Caption="Company" />
+        <ColumnInfo Id="FullName" Index="2" Width="180" Caption="Full Name" />
+        <ColumnInfo Id="AddressListPassportNumber" Index="3" Width="130" Caption="Current passport no" />
+        <ColumnInfo Id="AddressListPassportEnd" Index="4" Width="130" Caption="Passport end date" />
+        <ColumnInfo Id="AddressListPosition" Index="5" Width="180" Caption="Position" />
+        <ColumnInfo Id="AddressListWorkPermitEnd" Index="6" Width="130" Caption="Work permit end date" />
+        <ColumnInfo Id="AddressListVisaNumber" Index="7" Width="120" Caption="Visa number" />
+        <ColumnInfo Id="AddressListVisaEnd" Index="8" Width="120" Caption="Visa expiration date" />
+        <ColumnInfo Id="LastTravelDate" Index="9" Width="120" Caption="Last travel date" />
+        <ColumnInfo Id="TravelListMovement" Index="10" Width="110" Caption="Entry or leave" />
+        <ColumnInfo Id="LastTravelCustomsText" Index="11" Width="180" Caption="Customs" />
+        <ColumnInfo Id="LastTravelReason" Index="12" Width="180" Caption="Reason" />
+        <ColumnInfo Id="TravelListRecord" Index="13" Width="90" Caption="Record travel" />
+        <ColumnInfo Id="Address1Text" Removed="True" />
+        <ColumnInfo Id="AddressListResidence" Removed="True" />
+        <ColumnInfo Id="DateOfBirth" Removed="True" />
+        <ColumnInfo Id="PersonalNumber" Removed="True" />
+        <ColumnInfo Id="DossierListLink" Removed="True" />
+        <ColumnInfo Id="DocumentCopiesListLink" Removed="True" />
+      </Columns>
+    </ListView>
+    <ListView Id="Person_ListView_FamilyMembers_Travel" Caption="Family member travel" DetailViewID="Person_DetailView_FamilyMember" DataAccessMode="Server" PageSize="50" ShowAllRows="False" VirtualScrollingEnabled="False">
+      <Columns>
+        <ColumnInfo Id="AddressListProject" Index="0" Width="140" Caption="Department" />
+        <ColumnInfo Id="AddressListFirmasi" Index="1" Width="140" Caption="Company" />
+        <ColumnInfo Id="FullName" Index="2" Width="180" Caption="Full Name" />
+        <ColumnInfo Id="AddressListPassportNumber" Index="3" Width="130" Caption="Current passport no" />
+        <ColumnInfo Id="AddressListPassportEnd" Index="4" Width="130" Caption="Passport end date" />
+        <ColumnInfo Id="AddressListPosition" Index="5" Width="180" Caption="Position" />
+        <ColumnInfo Id="AddressListVisaNumber" Index="6" Width="120" Caption="Visa number" />
+        <ColumnInfo Id="AddressListVisaEnd" Index="7" Width="120" Caption="Visa expiration date" />
+        <ColumnInfo Id="LastTravelDate" Index="8" Width="120" Caption="Last travel date" />
+        <ColumnInfo Id="TravelListMovement" Index="9" Width="110" Caption="Entry or leave" />
+        <ColumnInfo Id="LastTravelCustomsText" Index="10" Width="180" Caption="Customs" />
+        <ColumnInfo Id="LastTravelReason" Index="11" Width="180" Caption="Reason" />
+        <ColumnInfo Id="TravelListRecord" Index="12" Width="90" Caption="Record travel" />
+        <ColumnInfo Id="Address1Text" Removed="True" />
+        <ColumnInfo Id="AddressListWorkPermitEnd" Removed="True" />
+        <ColumnInfo Id="AddressListResidence" Removed="True" />
+        <ColumnInfo Id="DateOfBirth" Removed="True" />
+        <ColumnInfo Id="PersonalNumber" Removed="True" />
+        <ColumnInfo Id="DossierListLink" Removed="True" />
+        <ColumnInfo Id="DocumentCopiesListLink" Removed="True" />
+      </Columns>
+    </ListView>
     <ListView Id="Person_ListView_TemporaryVisitors" DetailViewID="Person_DetailView_TemporaryVisitor" DataAccessMode="Server" PageSize="50" ShowAllRows="False" VirtualScrollingEnabled="False">
       <Columns>
         <ColumnInfo Id="FullName" Index="2" Width="140" />

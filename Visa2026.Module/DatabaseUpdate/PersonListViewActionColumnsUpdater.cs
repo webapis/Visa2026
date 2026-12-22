@@ -54,6 +54,8 @@ public sealed class PersonListViewActionColumnsUpdater : ModelNodesGeneratorUpda
         }
 
         PersonIncompleteRosterListViewSync.EnsureAll(views);
+        PersonAddressListViewSync.EnsureAll(views);
+        PersonTravelListViewSync.EnsureAll(views);
     }
 
     /// <summary>

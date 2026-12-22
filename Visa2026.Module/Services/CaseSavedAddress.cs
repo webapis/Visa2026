@@ -7,7 +7,7 @@ using Visa2026.Module.BusinessObjects;
 namespace Visa2026.Module.Services;
 
 /// <summary>
-/// Officer-added Address 1, Address 2, and Purpose suggestions (tenant-wide per field). No AddressOfResidence catalog.
+/// Officer-added Address 1, Address 2, Purpose, and Travel reason suggestions (tenant-wide per field). No AddressOfResidence catalog.
 /// </summary>
 /// <remarks>
 /// Suggestions are reusable across all applications — not scoped by Application Profile,
@@ -29,7 +29,12 @@ public static class CaseSavedAddress
         CaseAddressAutocomplete.NormalizeDisplay(text, MaxTextLength(field));
 
     private static string EmptyMessage(ApplicationProfileSavedAddressField field) =>
-        field == ApplicationProfileSavedAddressField.Purpose ? "Enter a purpose." : "Enter an address.";
+        field switch
+        {
+            ApplicationProfileSavedAddressField.Purpose => "Enter a purpose.",
+            ApplicationProfileSavedAddressField.TravelReason => "Enter a reason.",
+            _ => "Enter an address.",
+        };
 
     private static string LengthMessage(ApplicationProfileSavedAddressField field) =>
         $"Use at most {MaxTextLength(field)} characters.";

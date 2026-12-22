@@ -12,6 +12,7 @@ using DevExpress.ExpressApp.Model;
 using DevExpress.Persistent.Base;
 using DevExpress.Persistent.BaseImpl.EF;
 using DevExpress.Persistent.Validation;
+using Visa2026.Module.Services;
 
 namespace Visa2026.Module.BusinessObjects
 {
@@ -109,6 +110,12 @@ namespace Visa2026.Module.BusinessObjects
         public override void OnSaving()
         {
             base.OnSaving();
+            PersonLastTravelSync.Apply(Person);
+        }
+
+        public virtual void OnDeleting()
+        {
+            PersonLastTravelSync.Apply(Person, excluding: this);
         }
 
         /// <summary>

@@ -23,6 +23,9 @@ namespace Visa2026.Module.DatabaseUpdate
             if (navigationItems["People"] is IModelNavigationItem legacyPeopleGroup)
                 legacyPeopleGroup.Remove();
 
+            PersonAddressListViewSync.EnsureAll(modelViews);
+            PersonTravelListViewSync.EnsureAll(modelViews);
+
             EnsurePersonRosterGroupNavigation(
                 navigationItems,
                 modelViews,
@@ -194,6 +197,36 @@ namespace Visa2026.Module.DatabaseUpdate
                 allNav.Remove();
             if (group.Items[PersonRosterListViewIds.NavIncomplete] is IModelNavigationItem incompleteNav)
                 incompleteNav.Remove();
+
+            var addressViewId = string.Equals(groupNavId, PersonRosterListViewIds.NavEmployees, StringComparison.Ordinal)
+                ? PersonRosterListViewIds.EmployeesAddresses
+                : PersonRosterListViewIds.FamilyMembersAddresses;
+            var addressCaption = string.Equals(groupNavId, PersonRosterListViewIds.NavEmployees, StringComparison.Ordinal)
+                ? "Employee addresses"
+                : "Family member addresses";
+            if (modelViews[addressViewId] is IModelListView addressView)
+            {
+                var addressNav = group.Items[PersonRosterListViewIds.NavAddresses]
+                    ?? group.Items.AddNode<IModelNavigationItem>(PersonRosterListViewIds.NavAddresses);
+                addressNav.Caption = addressCaption;
+                addressNav.View = addressView;
+                addressNav.Index = 0;
+            }
+
+            var travelViewId = string.Equals(groupNavId, PersonRosterListViewIds.NavEmployees, StringComparison.Ordinal)
+                ? PersonRosterListViewIds.EmployeesTravel
+                : PersonRosterListViewIds.FamilyMembersTravel;
+            var travelCaption = string.Equals(groupNavId, PersonRosterListViewIds.NavEmployees, StringComparison.Ordinal)
+                ? "Employee travel"
+                : "Family member travel";
+            if (modelViews[travelViewId] is IModelListView travelView)
+            {
+                var travelNav = group.Items[PersonRosterListViewIds.NavTravel]
+                    ?? group.Items.AddNode<IModelNavigationItem>(PersonRosterListViewIds.NavTravel);
+                travelNav.Caption = travelCaption;
+                travelNav.View = travelView;
+                travelNav.Index = 1;
+            }
         }
         private static void EnsureTopLevelPersonNavigation(
             IModelNavigationItems navigationItems,

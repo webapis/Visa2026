@@ -16,6 +16,10 @@ public static class PersonPendingTargets
     public const string ForeignAddress = "Person.ForeignAddress";
     public const string ForeignAddressCountry = "Person.ForeignAddressCountry";
     public const string Address1 = "Person.Address1Text";
+    public const string LastTravelDate = "Person.LastTravelDate";
+    public const string LastTravelMovement = "Person.LastTravelMovement";
+    public const string LastTravelCustoms = "Person.LastTravelCustomsText";
+    public const string LastTravelReason = "Person.LastTravelReason";
     public const string WorkPermitLocation = "Person.WorkPermitLocationText";
     public const string BorderZoneLocation = "Person.BorderZoneLocationText";
     public const string ProjectContract = "Person.ProjectContract";

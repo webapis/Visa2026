@@ -122,7 +122,7 @@
         @if (ShowCatalogActions && ShowAdd && Enabled && !ReadOnly && !_suggestionsFailed)
         {
             <button type="button"
-                    class="cw-addr-ac__add"
+                    class="cw-addr-ac__add no-loading-indicator"
                     title="Add new"
                     aria-label="@($"Add new {FieldName}")"
                     @onclick="OpenAddDialogAsync">
@@ -210,6 +210,7 @@
     private string _dialogMode = "add";
     private string _dialogInitial = string.Empty;
     private string? _dialogSaveError;
+    private bool _popupPlaced;
 
     private string SelectedText => CaseAddressAutocomplete.NormalizeDisplay(_pendingSelection ?? Value);
     private bool HasSelection => !string.IsNullOrEmpty(SelectedText);
@@ -249,15 +250,18 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         // Case summary uses CSS multi-column; fixed popup avoids rebalancing when the list opens.
+        // Skip JS when the list is already closed so the Address 1 dialog does not keep XAF waiting.
         if (_listOpen && _hits.Count > 0)
         {
             try { await Js.InvokeVoidAsync("visaLocPopup.place", _listId, _inputId); }
             catch { /* page script missing during a partial render */ }
+            _popupPlaced = true;
         }
-        else
+        else if (_popupPlaced)
         {
             try { await Js.InvokeVoidAsync("visaLocPopup.clear", _listId); }
             catch { /* page script missing during a partial render */ }
+            _popupPlaced = false;
         }
 
         if (!_focusEditAfterSelect)

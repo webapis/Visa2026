@@ -292,6 +292,13 @@
       "caption": { "tr-TR": "Kişi", "tk-TM": "Adam", "ru-RU": "Лицо" },
       "members": {
         "Address1Text": { "tr-TR": "Adres 1", "tk-TM": "Salgy 1", "ru-RU": "Адрес 1" },
+        "AddressListLastTravel": { "tr-TR": "Son seyahat", "tk-TM": "Soňky syýahat", "ru-RU": "Последняя поездка" },
+        "LastTravelDate": { "tr-TR": "Son seyahat tarihi", "tk-TM": "Soňky syýahat senesi", "ru-RU": "Дата последней поездки" },
+        "LastTravelMovement": { "tr-TR": "Giriş veya çıkış", "tk-TM": "Giriş ýa-da çykyş", "ru-RU": "Въезд или выезд" },
+        "LastTravelCustomsText": { "tr-TR": "Gümrük", "tk-TM": "Gümrük", "ru-RU": "Таможня" },
+        "LastTravelReason": { "tr-TR": "Neden", "tk-TM": "Sebäp", "ru-RU": "Причина" },
+        "TravelListMovement": { "tr-TR": "Giriş veya çıkış", "tk-TM": "Giriş ýa-da çykyş", "ru-RU": "Въезд или выезд" },
+        "TravelListRecord": { "tr-TR": "Seyahat kaydet", "tk-TM": "Syýahat ýaz", "ru-RU": "Записать поездку" },
         "WorkPermitLocationText": { "tr-TR": "Talep edilen iş izni yeri", "tk-TM": "Soralýan iş rugsady ýeri", "ru-RU": "Запрашиваемое место разрешения на работу" },
         "BorderZoneLocationText": { "tr-TR": "Talep edilen sınır bölgesi yeri", "tk-TM": "Soralýan serhet sebiti ýeri", "ru-RU": "Запрашиваемая пограничная зона" },
         "FirstName": { "tr-TR": "Ad", "tk-TM": "Ady", "ru-RU": "Имя" },

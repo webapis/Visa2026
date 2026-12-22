@@ -247,6 +247,10 @@ else
                         @foreach (var saved in new[]
                         {
                             (Key: PersonPendingTargets.Address1, Value: Person.Address1Text),
+                            (Key: PersonPendingTargets.LastTravelDate, Value: PersonTravelListColumns.LastDate(Person)),
+                            (Key: PersonPendingTargets.LastTravelMovement, Value: PersonTravelListColumns.Movement(Person)),
+                            (Key: PersonPendingTargets.LastTravelCustoms, Value: PersonTravelListColumns.Customs(Person)),
+                            (Key: PersonPendingTargets.LastTravelReason, Value: PersonTravelListColumns.Reason(Person)),
                             (Key: PersonPendingTargets.WorkPermitLocation, Value: Person.WorkPermitLocationText),
                             (Key: PersonPendingTargets.BorderZoneLocation, Value: Person.BorderZoneLocationText),
                         })

@@ -18,5 +18,6 @@ public class CaseSavedAddressTests
         Assert.Equal(700, CaseSavedAddress.MaxTextLength(ApplicationProfileSavedAddressField.Purpose));
         Assert.Equal(500, CaseSavedAddress.MaxTextLength(ApplicationProfileSavedAddressField.Address1));
         Assert.Equal(500, CaseSavedAddress.MaxTextLength(ApplicationProfileSavedAddressField.Address2));
+        Assert.Equal(500, CaseSavedAddress.MaxTextLength(ApplicationProfileSavedAddressField.TravelReason));
     }
 }

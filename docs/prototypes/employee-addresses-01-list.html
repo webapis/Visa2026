@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Employee addresses list (prototype)</title>
+<style>
+  :root {
+    --bg: #1f2228; --rail: #191c21; --panel: #262a31; --row: #23272e; --row2: #2a2f37;
+    --line: #3a404c; --text: #e8eaef; --muted: #9aa3b2; --blue: #3b82f6; --plus: #d7dbe3;
+    --sel: #2d3340; --font: "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #121418; color: var(--text); font: 13px/1.35 var(--font); }
+  .app { width: 1456px; height: 840px; display: grid; grid-template-columns: 220px 1fr; background: var(--bg); }
+  .rail { background: var(--rail); border-right: 1px solid #2c313a; padding: 14px 10px; }
+  .brand { display: flex; align-items: center; gap: 8px; padding: 4px 8px 16px; font-weight: 700; }
+  .logo { width: 28px; height: 28px; border-radius: 4px; background: #fff; color: #c41230; display: grid; place-items: center; font-size: 9px; font-weight: 800; }
+  .nav a { display: block; color: #c9ced8; text-decoration: none; padding: 8px 10px; border-radius: 6px; margin-bottom: 2px; }
+  .nav a.child { padding-left: 22px; font-size: 12.5px; }
+  .nav a.active { background: #2a3140; color: #fff; box-shadow: inset 3px 0 0 #7c5cff; }
+  .main { display: flex; flex-direction: column; min-width: 0; }
+  .top { height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-bottom: 1px solid #2c313a; }
+  .top h1 { margin: 0; font-size: 16px; font-weight: 650; }
+  .who { color: var(--muted); font-size: 12px; }
+  .body { padding: 14px 18px 18px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tab { border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.04); color: inherit; border-radius: 6px; padding: 5px 10px; }
+  .tab.on { border-color: #a78bfa; box-shadow: inset 0 -2px 0 #a78bfa; background: rgba(167,139,250,.12); }
+  .hint { color: var(--muted); margin: 0 0 10px; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #333844; vertical-align: middle; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; background: #21252c; }
+  tr:nth-child(even) td { background: var(--row2); }
+  td.addr { width: 52%; }
+  .plus { width: 28px; height: 28px; border: 1px solid #5b6474; border-radius: 6px; background: #2c323c; color: var(--plus); font-size: 18px; line-height: 1; cursor: pointer; }
+  .addr-text { color: #dce7ff; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  .empty { color: var(--muted); }
+  .foot { margin-top: 10px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <div class="brand"><div class="logo">ÇALIK</div> Visa2026</div>
+      <nav class="nav">
+        <a href="#">Report Dashboard</a>
+        <a href="#">Employees</a>
+        <a class="child active" href="#">Employee addresses</a>
+        <a href="#">Family Members</a>
+        <a class="child" href="#">Family member addresses</a>
+        <a href="#">Application Profile Instances</a>
+        <a href="#">Invitations</a>
+        <a href="#">Work Permits</a>
+      </nav>
+    </aside>
+    <section class="main">
+      <header class="top">
+        <h1>Employee addresses</h1>
+        <div class="who">Officer · Saved data Address 1</div>
+      </header>
+      <div class="body">
+        <div class="tabs">
+          <button class="tab on">All 3236</button>
+          <button class="tab">Empty Address 1 3234</button>
+          <button class="tab">Filled 2</button>
+        </div>
+        <p class="hint">Set Address 1 here for every employee. Empty cells show +. Click a filled Address 1 to change it. The value is the same Address 1 shown on Person Intake, Saved data.</p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:28%">Full name</th>
+              <th style="width:20%">Personal number</th>
+              <th>Address 1</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Yasemin Karadip</td>
+              <td>18710958054</td>
+              <td class="addr"><button class="plus" title="Set Address 1">+</button></td>
+            </tr>
+            <tr>
+              <td>Hüseyin ABAĞA</td>
+              <td>50140497482</td>
+              <td class="addr"><button class="plus" title="Set Address 1">+</button></td>
+            </tr>
+            <tr>
+              <td>Mehmet ABAY</td>
+              <td>41785085974</td>
+              <td class="addr"><button class="plus" title="Set Address 1">+</button></td>
+            </tr>
+            <tr>
+              <td>Mümin Abbaz</td>
+              <td>17842596158</td>
+              <td class="addr"><button class="plus" title="Set Address 1">+</button></td>
+            </tr>
+            <tr>
+              <td>Yasin Algül</td>
+              <td>14303688766</td>
+              <td class="addr"><span class="addr-text">Ahal welaýatynyň, Akbugdaý etraby, aýlow awtomobil ýolunyň D/G-G/D tarapynda ýerleşýän Çalyk Enerji UÝJ</span></td>
+            </tr>
+            <tr>
+              <td>Andy Pramasta</td>
+              <td>1A74J13871CXQU</td>
+              <td class="addr"><span class="addr-text">Ahal welaýatynyň, Akbugdaý etraby, aýlow awtomobil ýolunyň D/G-G/D tarapynda ýerleşýän Çalyk Enerji UÝJ</span></td>
+            </tr>
+            <tr>
+              <td>Rızvan Abdullayev</td>
+              <td>3R7Y8ZP</td>
+              <td class="addr"><button class="plus" title="Set Address 1">+</button></td>
+            </tr>
+            <tr>
+              <td>Erdem Abidinoğlu</td>
+              <td>39334353148</td>
+              <td class="addr"><button class="plus" title="Set Address 1">+</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="foot">Last column is Address 1. One person at a time. Existing application Linked Records keep their own Address 1.</div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

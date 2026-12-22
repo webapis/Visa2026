@@ -1,0 +1,215 @@
+@namespace Visa2026.Blazor.Server.Components
+@using Visa2026.Blazor.Server.Editors
+@using Visa2026.Module.BusinessObjects
+@using Visa2026.Module.Services
+@inject IJSRuntime Js
+
+@if (Open)
+{
+    <div class="visa-addr1-dlg-backdrop no-loading-indicator" @onclick="CancelAsync"></div>
+    <div class="visa-addr1-dlg visa-travel-dlg no-loading-indicator" role="dialog" aria-modal="true" aria-labelledby="@_titleId" aria-busy="@(_saving ? "true" : "false")" @onclick:stopPropagation="true">
+        <header class="visa-addr1-dlg__head">
+            <h2 id="@_titleId">@Title</h2>
+            <button type="button" class="visa-addr1-dlg__x no-loading-indicator" aria-label="Close" disabled="@_saving" @onclick="CancelAsync">×</button>
+        </header>
+        <p class="visa-addr1-dlg__sub">@PersonName · Personal number @PersonalNumber</p>
+        <div class="visa-travel-dlg__fields">
+            <label class="visa-travel-dlg__label">
+                Travel date
+                <OfficerDateEdit Date="@_date"
+                                 DateChanged="OnDateChanged"
+                                 CssClass="visa-travel-dlg__date no-loading-indicator"
+                                 Enabled="@(CanEdit && !_saving)"
+                                 ReadOnly="@(!CanEdit || _saving)" />
+            </label>
+            <label class="visa-travel-dlg__label">
+                Entry or leave
+                <select class="visa-travel-dlg__input no-loading-indicator"
+                        disabled="@(!CanEdit || _saving)"
+                        value="@_movement"
+                        @onchange="OnMovementChanged">
+                    <option value="@MovementType.Exit">Leave</option>
+                    <option value="@MovementType.Entry">Entry</option>
+                </select>
+            </label>
+            <div class="visa-travel-dlg__label">
+                Customs
+                <AddressAutocompleteField Value="@_customs"
+                                          FieldName="Customs"
+                                          DialogKind="customs"
+                                          ItemNoun="customs post"
+                                          ItemNounPlural="customs posts"
+                                          MaxLength="200"
+                                          Required="true"
+                                          SingleLine="true"
+                                          Enabled="@(CanEdit && !_saving)"
+                                          ReadOnly="@(!CanEdit || _saving)"
+                                          BrowseOnFocus="@(CanEdit && !_saving)"
+                                          Suggestions="@CustomsSuggestions"
+                                          Placeholder="Start typing a customs post"
+                                          EmptyHint="Start typing to search customs posts. Use the + button to add a new one."
+                                          ShowAdd="@(CanEdit && !_saving)"
+                                          ValueChanged="OnCustomsChanged"
+                                          AddSaved="OnAddCustoms"
+                                          RenameSaved="OnRenameCustoms" />
+            </div>
+            <div class="visa-travel-dlg__label">
+                Reason
+                <AddressAutocompleteField Value="@_reason"
+                                          FieldName="Reason"
+                                          DialogKind="reason"
+                                          ItemNoun="reason"
+                                          ItemNounPlural="reasons"
+                                          MaxLength="@PersonTravelSaver.ReasonMaxLength"
+                                          Required="false"
+                                          Enabled="@(CanEdit && !_saving)"
+                                          ReadOnly="@(!CanEdit || _saving)"
+                                          BrowseOnFocus="@(CanEdit && !_saving)"
+                                          Suggestions="@ReasonSuggestions"
+                                          Placeholder="Start typing a reason"
+                                          EmptyHint="Start typing to search saved reasons. Use the + button to add a new one."
+                                          ShowAdd="@(CanEdit && !_saving)"
+                                          ValueChanged="OnReasonChanged"
+                                          AddSaved="OnAddReason"
+                                          RenameSaved="OnRenameReason" />
+            </div>
+        </div>
+        @if (!string.IsNullOrEmpty(Error))
+        {
+            <p class="visa-addr1-dlg__err" role="alert">@Error</p>
+        }
+        <footer class="visa-addr1-dlg__foot">
+            <button type="button" class="visa-addr1-dlg__btn no-loading-indicator" disabled="@_saving" @onclick="CancelAsync">Cancel</button>
+            @if (CanEdit)
+            {
+                <button type="button"
+                        class="visa-addr1-dlg__btn visa-addr1-dlg__btn--primary no-loading-indicator @(_saving ? "is-saving" : null)"
+                        aria-busy="@(_saving ? "true" : "false")"
+                        disabled="@_saving"
+                        @onclick="SaveAsync">
+                    @if (_saving)
+                    {
+                        <span class="visa-addr1-dlg__btn-spin" role="status" aria-hidden="true"></span>
+                    }
+                    Save
+                </button>
+            }
+        </footer>
+    </div>
+}
+
+@code {
+    private readonly string _titleId = "visa-travel-title-" + Guid.NewGuid().ToString("N")[..8];
+    private DateTime? _date = DateTime.Today;
+    private MovementType _movement = MovementType.Exit;
+    private string? _customs;
+    private string? _reason;
+    private bool _wasOpen;
+    private bool _saving;
+
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public string Title { get; set; } = "Record travel";
+    [Parameter] public string PersonName { get; set; } = string.Empty;
+    [Parameter] public string PersonalNumber { get; set; } = string.Empty;
+    [Parameter] public DateTime TravelDate { get; set; } = DateTime.Today;
+    [Parameter] public MovementType Movement { get; set; } = MovementType.Exit;
+    [Parameter] public string? Customs { get; set; }
+    [Parameter] public string? Reason { get; set; }
+    [Parameter] public bool CanEdit { get; set; } = true;
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public IReadOnlyList<CaseAddressAutocomplete.SavedEntry> CustomsSuggestions { get; set; } =
+        Array.Empty<CaseAddressAutocomplete.SavedEntry>();
+    [Parameter] public IReadOnlyList<CaseAddressAutocomplete.SavedEntry> ReasonSuggestions { get; set; } =
+        Array.Empty<CaseAddressAutocomplete.SavedEntry>();
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public EventCallback<PersonTravelSaveRequest> OnSave { get; set; }
+    [Parameter] public EventCallback<string> AddCustoms { get; set; }
+    [Parameter] public EventCallback<(string Previous, string Next)> RenameCustoms { get; set; }
+    [Parameter] public EventCallback<string> AddReason { get; set; }
+    [Parameter] public EventCallback<(string Previous, string Next)> RenameReason { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (Open && !_wasOpen)
+        {
+            _date = TravelDate.Year > 1900 ? TravelDate.Date : DateTime.Today;
+            _movement = Movement is MovementType.Entry or MovementType.Exit ? Movement : MovementType.Exit;
+            _customs = Customs;
+            _reason = Reason;
+            _saving = false;
+        }
+        if (!Open)
+            _saving = false;
+        _wasOpen = Open;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!Open)
+            return;
+
+        try { await Js.InvokeVoidAsync("visaAddr1Ui.hideLoading"); }
+        catch { /* host script missing during a partial render */ }
+    }
+
+    private Task OnDateChanged(DateTime? value)
+    {
+        _date = value?.Date;
+        return Task.CompletedTask;
+    }
+
+    private void OnMovementChanged(ChangeEventArgs e)
+    {
+        if (Enum.TryParse<MovementType>(e.Value?.ToString(), out var parsed))
+            _movement = parsed;
+    }
+
+    private Task OnCustomsChanged(string? value)
+    {
+        _customs = value;
+        return Task.CompletedTask;
+    }
+
+    private Task OnReasonChanged(string? value)
+    {
+        _reason = value;
+        return Task.CompletedTask;
+    }
+
+    private Task OnAddCustoms(string text) => AddCustoms.InvokeAsync(text);
+
+    private Task OnRenameCustoms((string Previous, string Next) pair) => RenameCustoms.InvokeAsync(pair);
+
+    private Task OnAddReason(string text) => AddReason.InvokeAsync(text);
+
+    private Task OnRenameReason((string Previous, string Next) pair) => RenameReason.InvokeAsync(pair);
+
+    private Task CancelAsync()
+    {
+        if (_saving)
+            return Task.CompletedTask;
+        return OnCancel.InvokeAsync();
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_saving || !CanEdit)
+            return;
+
+        _saving = true;
+        await InvokeAsync(StateHasChanged);
+        await Task.Yield();
+        try
+        {
+            await OnSave.InvokeAsync(new PersonTravelSaveRequest(
+                _date ?? DateTime.MinValue,
+                _movement,
+                _customs,
+                _reason));
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

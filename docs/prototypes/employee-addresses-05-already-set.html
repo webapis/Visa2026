@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Employee addresses — Address 1 already set (prototype)</title>
+<style>
+  :root {
+    --bg: #1f2228; --rail: #191c21; --panel: #262a31;
+    --line: #3a404c; --text: #e8eaef; --muted: #9aa3b2; --font: "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #121418; color: var(--text); font: 13px/1.35 var(--font); }
+  .app { width: 1456px; height: 840px; display: grid; grid-template-columns: 220px 1fr; background: var(--bg); position: relative; }
+  .rail { background: var(--rail); border-right: 1px solid #2c313a; padding: 14px 10px; }
+  .brand { display: flex; align-items: center; gap: 8px; padding: 4px 8px 16px; font-weight: 700; }
+  .logo { width: 28px; height: 28px; border-radius: 4px; background: #fff; color: #c41230; display: grid; place-items: center; font-size: 9px; font-weight: 800; }
+  .nav a { display: block; color: #c9ced8; text-decoration: none; padding: 8px 10px; border-radius: 6px; margin-bottom: 2px; }
+  .nav a.child { padding-left: 22px; font-size: 12.5px; }
+  .nav a.active { background: #2a3140; color: #fff; box-shadow: inset 3px 0 0 #7c5cff; }
+  .main { display: flex; flex-direction: column; min-width: 0; }
+  .top { height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-bottom: 1px solid #2c313a; }
+  .top h1 { margin: 0; font-size: 16px; font-weight: 650; }
+  .who { color: var(--muted); font-size: 12px; }
+  .body { padding: 14px 18px 18px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tab { border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.04); color: inherit; border-radius: 6px; padding: 5px 10px; }
+  .tab.on { border-color: #a78bfa; box-shadow: inset 0 -2px 0 #a78bfa; background: rgba(167,139,250,.12); }
+  .hint { color: var(--muted); margin: 0 0 10px; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); }
+  th, td { text-align: left; padding: 12px; border-bottom: 1px solid #333844; vertical-align: middle; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; background: #21252c; }
+  td.addr { width: 56%; }
+  .addr-text { color: #dce7ff; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  .row-on td { background: #2d3546; }
+  .foot { margin-top: 10px; color: var(--muted); font-size: 12px; }
+  .overlay { position: absolute; inset: 0; background: rgba(8,10,14,.42); display: grid; place-items: center; }
+  .dlg { width: 680px; background: #2b3038; border: 1px solid #4a5160; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+  .dlg header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 8px; }
+  .dlg h2 { margin: 0; font-size: 16px; }
+  .sub { margin: 0 16px 12px; color: var(--muted); }
+  .field { padding: 0 16px 8px; }
+  .ac-row { display: flex; gap: 8px; align-items: flex-start; }
+  .selected { position: relative; flex: 1; min-height: 88px; border: 1px solid #17804f; border-radius: 8px; background: #1f232b; padding: 10px 36px 10px 10px; color: #e8eaef; }
+  .selected .txt { display: block; padding-right: 8px; }
+  .pen { display: inline-block; margin-left: 6px; opacity: .8; }
+  .clear { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: rgba(127,127,140,.25); color: #fff; }
+  .add { width: 34px; height: 34px; border: 1px solid #6b7384; border-radius: 8px; background: #1f232b; color: #fff; font-size: 20px; }
+  .status { margin-top: 6px; color: #3dd68c; font-size: 12px; }
+  footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px 16px; }
+  .btn { border: 1px solid #5b6474; background: #343b48; color: #fff; border-radius: 6px; padding: 7px 12px; }
+  .btn.primary { background: #6d4aff; border-color: #6d4aff; }
+  .dim { filter: brightness(.58); }
+</style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail dim">
+      <div class="brand"><div class="logo">ÇALIK</div> Visa2026</div>
+      <nav class="nav">
+        <a href="#">Report Dashboard</a>
+        <a href="#">Employees</a>
+        <a class="child active" href="#">Employee addresses</a>
+        <a href="#">Family Members</a>
+        <a class="child" href="#">Family member addresses</a>
+        <a href="#">Application Profile Instances</a>
+        <a href="#">Invitations</a>
+        <a href="#">Work Permits</a>
+      </nav>
+    </aside>
+    <section class="main dim">
+      <header class="top">
+        <h1>Employee addresses</h1>
+        <div class="who">Officer · Saved data Address 1</div>
+      </header>
+      <div class="body">
+        <div class="tabs">
+          <button class="tab">All 3236</button>
+          <button class="tab">Empty Address 1 3234</button>
+          <button class="tab on">Filled 2</button>
+        </div>
+        <p class="hint">Address 1 is already set. Click the address text to change it. There is no + button on a filled cell.</p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:24%">Full name</th>
+              <th style="width:20%">Personal number</th>
+              <th>Address 1</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-on">
+              <td>Yasin Algül</td>
+              <td>14303688766</td>
+              <td class="addr"><span class="addr-text">Ahal welaýatynyň, Akbugdaý etraby, aýlow awtomobil ýolunyň D/G-G/D tarapynda ýerleşýän Çalyk Enerji UÝJ</span></td>
+            </tr>
+            <tr>
+              <td>Andy Pramasta</td>
+              <td>1A74J13871CXQU</td>
+              <td class="addr"><span class="addr-text">Ahal welaýatynyň, Akbugdaý etraby, aýlow awtomobil ýolunyň D/G-G/D tarapynda ýerleşýän Çalyk Enerji UÝJ</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="foot">Filled tab lists only employees whose Address 1 is already saved.</div>
+      </div>
+    </section>
+    <div class="overlay">
+      <div class="dlg" role="dialog" aria-label="Address 1">
+        <header>
+          <h2>Address 1</h2>
+          <span>✕</span>
+        </header>
+        <p class="sub">Yasin Algül · Personal number 14303688766 · Address 1 already set</p>
+        <div class="field">
+          <div class="ac-row">
+            <div class="selected">
+              <span class="txt">Ahal welaýatynyň, Akbugdaý etraby, aýlow awtomobil ýolunyň D/G-G/D tarapynda ýerleşýän Çalyk Enerji UÝJ <span class="pen">✎</span></span>
+              <button class="clear" title="Clear Address 1">×</button>
+            </div>
+            <button class="add" title="Add new">+</button>
+          </div>
+          <div class="status">Saved address. Click it to edit, or × to choose another.</div>
+        </div>
+        <footer>
+          <button class="btn">Cancel</button>
+          <button class="btn primary">Save</button>
+        </footer>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

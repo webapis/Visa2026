@@ -63,3 +63,14 @@ window.visaLocPopup = (function () {
 
   return { place: place, clear: clear };
 })();
+
+window.visaAddr1Ui = window.visaAddr1Ui || {};
+window.visaAddr1Ui.hideLoading = function () {
+  try {
+    if (window.xaf && window.xaf.loadingIndicator && typeof window.xaf.loadingIndicator.hide === "function") {
+      window.xaf.loadingIndicator.hide();
+    }
+  } catch (e) { /* host indicator missing during a partial render */ }
+  var overlay = document.getElementById("xaf-loading");
+  if (overlay) overlay.classList.remove("show");
+};

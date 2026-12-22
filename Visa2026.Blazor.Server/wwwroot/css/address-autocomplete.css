@@ -279,3 +279,142 @@
   -webkit-text-fill-color: color-mix(in srgb, var(--ap-ink, var(--os-ink, #1a2332)) 48%, transparent);
   opacity: 1;
 }
+
+/* Address 1 list dialog: follow officer dark/light theme.
+   Shared autocomplete tokens default to a light panel, which stays white on the dark list. */
+.visa-addr1-dlg .cw-addr-ac__ta,
+.visa-addr1-dlg .cw-addr-ac__selected,
+.visa-addr1-dlg .cw-addr-ac__add,
+.visa-addr1-dlg .cw-addr-ac__list,
+.visa-addr1-dlg .cw-svd,
+.visa-addr1-dlg .cw-svd__input,
+.visa-addr1-dlg .cw-svd__btn:not(.cw-svd__btn--primary) {
+  background: #1f242c !important;
+  color: #e8eaef !important;
+  -webkit-text-fill-color: #e8eaef;
+  border-color: #4a5160 !important;
+}
+.visa-addr1-dlg .cw-addr-ac__ta::placeholder,
+.visa-addr1-dlg .cw-svd__input::placeholder {
+  color: rgba(232, 234, 239, 0.55) !important;
+  -webkit-text-fill-color: rgba(232, 234, 239, 0.55) !important;
+}
+.visa-addr1-dlg .cw-addr-ac__add:hover,
+.visa-addr1-dlg .cw-addr-ac__option:hover,
+.visa-addr1-dlg .cw-addr-ac__option.is-active,
+.visa-addr1-dlg .cw-svd__btn:not(.cw-svd__btn--primary):hover {
+  background: #343b48 !important;
+}
+.visa-addr1-dlg .cw-addr-ac__status,
+.visa-addr1-dlg .cw-addr-ac__option-meta,
+.visa-addr1-dlg .cw-svd__hint {
+  color: #9aa3b2;
+}
+.visa-addr1-dlg .cw-addr-ac__clear {
+  color: #e8eaef;
+}
+.visa-addr1-dlg .cw-addr-ac__list.is-popup {
+  z-index: 100055;
+}
+.visa-addr1-dlg .cw-svd-backdrop {
+  z-index: 100060;
+}
+.visa-addr1-dlg .cw-svd {
+  z-index: 100070;
+}
+.visa-addr1-dlg .cw-svd__btn--primary {
+  background: #6d4aff;
+  border-color: #6d4aff;
+  color: #fff;
+}
+
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-addr-ac__ta,
+.dxbl-theme-light .visa-addr1-dlg .cw-addr-ac__ta,
+.dxbl-mode-light .visa-addr1-dlg .cw-addr-ac__ta,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-addr-ac__ta,
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-addr-ac__selected,
+.dxbl-theme-light .visa-addr1-dlg .cw-addr-ac__selected,
+.dxbl-mode-light .visa-addr1-dlg .cw-addr-ac__selected,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-addr-ac__selected,
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-addr-ac__add,
+.dxbl-theme-light .visa-addr1-dlg .cw-addr-ac__add,
+.dxbl-mode-light .visa-addr1-dlg .cw-addr-ac__add,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-addr-ac__add,
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-addr-ac__list,
+.dxbl-theme-light .visa-addr1-dlg .cw-addr-ac__list,
+.dxbl-mode-light .visa-addr1-dlg .cw-addr-ac__list,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-addr-ac__list,
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-svd,
+.dxbl-theme-light .visa-addr1-dlg .cw-svd,
+.dxbl-mode-light .visa-addr1-dlg .cw-svd,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-svd,
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-svd__input,
+.dxbl-theme-light .visa-addr1-dlg .cw-svd__input,
+.dxbl-mode-light .visa-addr1-dlg .cw-svd__input,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-svd__input,
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-svd__btn:not(.cw-svd__btn--primary),
+.dxbl-theme-light .visa-addr1-dlg .cw-svd__btn:not(.cw-svd__btn--primary),
+.dxbl-mode-light .visa-addr1-dlg .cw-svd__btn:not(.cw-svd__btn--primary),
+[data-bs-theme="light"] .visa-addr1-dlg .cw-svd__btn:not(.cw-svd__btn--primary) {
+  background: #fff !important;
+  color: #1a2332 !important;
+  -webkit-text-fill-color: #1a2332;
+  border-color: #c5cdd8 !important;
+}
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-addr-ac__ta::placeholder,
+.dxbl-theme-light .visa-addr1-dlg .cw-addr-ac__ta::placeholder,
+.dxbl-mode-light .visa-addr1-dlg .cw-addr-ac__ta::placeholder,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-addr-ac__ta::placeholder,
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-svd__input::placeholder,
+.dxbl-theme-light .visa-addr1-dlg .cw-svd__input::placeholder,
+.dxbl-mode-light .visa-addr1-dlg .cw-svd__input::placeholder,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-svd__input::placeholder {
+  color: rgba(26, 35, 50, 0.48) !important;
+  -webkit-text-fill-color: rgba(26, 35, 50, 0.48) !important;
+}
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-addr-ac__add:hover,
+.dxbl-theme-light .visa-addr1-dlg .cw-addr-ac__add:hover,
+.dxbl-mode-light .visa-addr1-dlg .cw-addr-ac__add:hover,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-addr-ac__add:hover,
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-addr-ac__option:hover,
+.dxbl-theme-light .visa-addr1-dlg .cw-addr-ac__option:hover,
+.dxbl-mode-light .visa-addr1-dlg .cw-addr-ac__option:hover,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-addr-ac__option:hover,
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-addr-ac__option.is-active,
+.dxbl-theme-light .visa-addr1-dlg .cw-addr-ac__option.is-active,
+.dxbl-mode-light .visa-addr1-dlg .cw-addr-ac__option.is-active,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-addr-ac__option.is-active,
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-svd__btn:not(.cw-svd__btn--primary):hover,
+.dxbl-theme-light .visa-addr1-dlg .cw-svd__btn:not(.cw-svd__btn--primary):hover,
+.dxbl-mode-light .visa-addr1-dlg .cw-svd__btn:not(.cw-svd__btn--primary):hover,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-svd__btn:not(.cw-svd__btn--primary):hover {
+  background: #eef1f5 !important;
+}
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-addr-ac__status,
+.dxbl-theme-light .visa-addr1-dlg .cw-addr-ac__status,
+.dxbl-mode-light .visa-addr1-dlg .cw-addr-ac__status,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-addr-ac__status,
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-addr-ac__option-meta,
+.dxbl-theme-light .visa-addr1-dlg .cw-addr-ac__option-meta,
+.dxbl-mode-light .visa-addr1-dlg .cw-addr-ac__option-meta,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-addr-ac__option-meta,
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-svd__hint,
+.dxbl-theme-light .visa-addr1-dlg .cw-svd__hint,
+.dxbl-mode-light .visa-addr1-dlg .cw-svd__hint,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-svd__hint {
+  color: rgba(26, 35, 50, 0.65);
+}
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-addr-ac__clear,
+.dxbl-theme-light .visa-addr1-dlg .cw-addr-ac__clear,
+.dxbl-mode-light .visa-addr1-dlg .cw-addr-ac__clear,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-addr-ac__clear {
+  color: #1a2332;
+}
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg .cw-svd__btn--primary,
+.dxbl-theme-light .visa-addr1-dlg .cw-svd__btn--primary,
+.dxbl-mode-light .visa-addr1-dlg .cw-svd__btn--primary,
+[data-bs-theme="light"] .visa-addr1-dlg .cw-svd__btn--primary {
+  background: #1f63c6;
+  border-color: #1f63c6;
+  color: #fff;
+}

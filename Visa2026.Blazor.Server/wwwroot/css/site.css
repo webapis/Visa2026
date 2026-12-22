@@ -8496,3 +8496,358 @@ button.state-preview-doc {
 .dxbl-theme-fluent-mode-light .pi-dlg__err {
     color: #b42318;
 }
+/* Employee / Family member addresses: Address 1 plus, filled text, editor dialog */
+.visa-addr1-hint {
+    margin: 0 0 0.35rem;
+    color: rgba(232, 234, 239, 0.72);
+    font-size: 0.82rem;
+    line-height: 1.35;
+}
+.visa-addr1-head-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+}
+.visa-addr1-export {
+    flex: 0 0 auto;
+    margin: 0 0 0.2rem;
+    padding: 0.28rem 0.7rem;
+    border: 1px solid #5b6474;
+    border-radius: 6px;
+    background: #2c323c;
+    color: #d7dbe3;
+    font-size: 0.82rem;
+    line-height: 1.3;
+    cursor: pointer;
+}
+.visa-addr1-export:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+.visa-addr1-export.is-busy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    opacity: 1;
+}
+.visa-addr1-export-spin {
+    width: 0.85rem;
+    height: 0.85rem;
+    box-sizing: border-box;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: visa-roster-search-spin 0.7s linear infinite;
+    flex: 0 0 auto;
+}
+.visa-addr1-export-error {
+    margin: 0.15rem 0 0.35rem;
+    color: #f0a8a8;
+    font-size: 0.82rem;
+}
+.visa-addr1-plus {
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid #5b6474;
+    border-radius: 6px;
+    background: #2c323c;
+    color: #d7dbe3;
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.visa-addr1-plus:hover {
+    border-color: #8b95a8;
+    background: #343b48;
+}
+.visa-addr1-text {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: #dce7ff;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    white-space: normal;
+}
+.visa-addr1-dlg-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 10, 14, 0.45);
+    z-index: 100040;
+}
+.visa-addr1-dlg {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(40rem, calc(100vw - 2rem));
+    background: #2b3038;
+    border: 1px solid #4a5160;
+    border-radius: 10px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    z-index: 100050;
+    color: #e8eaef;
+}
+.visa-addr1-dlg__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.9rem 1rem 0.4rem;
+}
+.visa-addr1-dlg__head h2 {
+    margin: 0;
+    font-size: 1rem;
+}
+.visa-addr1-dlg__x {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.visa-addr1-dlg__sub {
+    margin: 0 1rem 0.75rem;
+    color: #9aa3b2;
+}
+.visa-addr1-dlg__field {
+    padding: 0 1rem 0.5rem;
+}
+.visa-addr1-dlg__err {
+    margin: 0 1rem 0.5rem;
+    color: #f97066;
+}
+.visa-addr1-dlg__foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem 1rem;
+}
+.visa-addr1-dlg__btn {
+    border: 1px solid #5b6474;
+    background: #343b48;
+    color: #fff;
+    border-radius: 6px;
+    padding: 0.4rem 0.75rem;
+    cursor: pointer;
+}
+.visa-addr1-dlg__btn--primary {
+    background: #6d4aff;
+    border-color: #6d4aff;
+}
+.visa-addr1-dlg__btn:disabled {
+    opacity: 0.7;
+    cursor: default;
+}
+.visa-addr1-dlg__btn.is-saving {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+}
+.visa-addr1-dlg__btn-spin {
+    width: 0.9rem;
+    height: 0.9rem;
+    box-sizing: border-box;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: visa-roster-search-spin 0.7s linear infinite;
+    flex: 0 0 auto;
+}
+.dxbl-theme-fluent-mode-light .visa-addr1-hint,
+.dxbl-theme-light .visa-addr1-hint,
+.dxbl-mode-light .visa-addr1-hint,
+[data-bs-theme="light"] .visa-addr1-hint {
+    color: rgba(26, 35, 50, 0.7);
+}
+.dxbl-theme-fluent-mode-light .visa-addr1-plus,
+.dxbl-theme-light .visa-addr1-plus,
+.dxbl-mode-light .visa-addr1-plus,
+[data-bs-theme="light"] .visa-addr1-plus {
+    border-color: #c5cdd8;
+    background: #f4f6f8;
+    color: #1a2332;
+}
+.dxbl-theme-fluent-mode-light .visa-addr1-export,
+.dxbl-theme-light .visa-addr1-export,
+.dxbl-mode-light .visa-addr1-export,
+[data-bs-theme="light"] .visa-addr1-export {
+    border-color: #c5cdd8;
+    background: #f4f6f8;
+    color: #1a2332;
+}
+.dxbl-theme-fluent-mode-light .visa-addr1-export-spin,
+.dxbl-theme-light .visa-addr1-export-spin,
+.dxbl-mode-light .visa-addr1-export-spin,
+[data-bs-theme="light"] .visa-addr1-export-spin {
+    border-color: rgba(26, 35, 50, 0.25);
+    border-top-color: #1a2332;
+}
+.dxbl-theme-fluent-mode-light .visa-addr1-export-error,
+.dxbl-theme-light .visa-addr1-export-error,
+.dxbl-mode-light .visa-addr1-export-error,
+[data-bs-theme="light"] .visa-addr1-export-error {
+    color: #b42318;
+}
+.dxbl-theme-fluent-mode-light .visa-addr1-text,
+.dxbl-theme-light .visa-addr1-text,
+.dxbl-mode-light .visa-addr1-text,
+[data-bs-theme="light"] .visa-addr1-text {
+    color: #1f4fbf;
+}
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg,
+.dxbl-theme-light .visa-addr1-dlg,
+.dxbl-mode-light .visa-addr1-dlg,
+[data-bs-theme="light"] .visa-addr1-dlg {
+    background: #fff;
+    border-color: #d5dbe3;
+    color: #1a2332;
+}
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg__sub,
+.dxbl-theme-light .visa-addr1-dlg__sub,
+.dxbl-mode-light .visa-addr1-dlg__sub,
+[data-bs-theme="light"] .visa-addr1-dlg__sub {
+    color: rgba(26, 35, 50, 0.65);
+}
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg__btn,
+.dxbl-theme-light .visa-addr1-dlg__btn,
+.dxbl-mode-light .visa-addr1-dlg__btn,
+[data-bs-theme="light"] .visa-addr1-dlg__btn {
+    background: #eef1f5;
+    border-color: #c5cdd8;
+    color: #1a2332;
+}
+.dxbl-theme-fluent-mode-light .visa-addr1-dlg__btn--primary,
+.dxbl-theme-light .visa-addr1-dlg__btn--primary,
+.dxbl-mode-light .visa-addr1-dlg__btn--primary,
+[data-bs-theme="light"] .visa-addr1-dlg__btn--primary {
+    background: #1f63c6;
+    border-color: #1f63c6;
+    color: #fff;
+}
+.visa-travel-dlg {
+    max-height: calc(100vh - 2rem);
+    overflow: auto;
+}
+.visa-travel-dlg__fields {
+    display: grid;
+    gap: 0.65rem;
+    padding: 0 1rem 0.5rem;
+}
+.visa-travel-dlg__label {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.82rem;
+    color: #c5cdd8;
+}
+.visa-travel-dlg__input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #5b6474;
+    border-radius: 6px;
+    background: #232830;
+    color: #e8eaef;
+    padding: 0.4rem 0.5rem;
+}
+.visa-travel-dlg .officer-date-edit-host,
+.visa-travel-dlg .officer-date-edit,
+.visa-travel-dlg .officer-date-edit-host .dxbl-date-edit {
+    width: 100%;
+}
+.visa-travel-dlg .officer-date-edit-host .dxbl-text-edit {
+    background: #232830;
+    color: #e8eaef;
+    border: 1px solid #5b6474;
+    border-radius: 6px;
+    min-height: 2.25rem;
+}
+.visa-travel-dlg .officer-date-edit-host .dxbl-text-edit input {
+    background: transparent;
+    color: #e8eaef;
+    -webkit-text-fill-color: #e8eaef;
+}
+.visa-travel-dlg .officer-date-edit-host .dxbl-text-edit .dxbl-btn,
+.visa-travel-dlg .officer-date-edit-host .dxbl-text-edit .dxbl-edit-btn {
+    color: #c5cdd8;
+    background: transparent;
+    border: 0;
+}
+body:has(.visa-travel-dlg) .dxbl-dropdown,
+body:has(.visa-travel-dlg) .dxbl-popup:not(.xafPopup) {
+    z-index: 100080;
+}
+.visa-travel-history {
+    padding: 0.5rem 0.75rem 0.75rem 2.2rem;
+}
+.visa-travel-history__empty {
+    margin: 0;
+    color: #9aa3b2;
+    font-size: 0.85rem;
+}
+.visa-travel-history__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+.visa-travel-history__table th,
+.visa-travel-history__table td {
+    text-align: left;
+    padding: 0.28rem 0.5rem;
+    border-bottom: 1px solid #3d4552;
+    vertical-align: top;
+}
+.visa-travel-history__table td:last-child {
+    width: 4.5rem;
+    white-space: nowrap;
+}
+.dxbl-theme-fluent-mode-light .visa-travel-dlg__label,
+.dxbl-theme-light .visa-travel-dlg__label,
+.dxbl-mode-light .visa-travel-dlg__label,
+[data-bs-theme="light"] .visa-travel-dlg__label {
+    color: rgba(26, 35, 50, 0.75);
+}
+.dxbl-theme-fluent-mode-light .visa-travel-dlg__input,
+.dxbl-theme-light .visa-travel-dlg__input,
+.dxbl-mode-light .visa-travel-dlg__input,
+[data-bs-theme="light"] .visa-travel-dlg__input {
+    background: #fff;
+    border-color: #c5cdd8;
+    color: #1a2332;
+}
+.dxbl-theme-fluent-mode-light .visa-travel-dlg .officer-date-edit-host .dxbl-text-edit,
+.dxbl-theme-light .visa-travel-dlg .officer-date-edit-host .dxbl-text-edit,
+.dxbl-mode-light .visa-travel-dlg .officer-date-edit-host .dxbl-text-edit,
+[data-bs-theme="light"] .visa-travel-dlg .officer-date-edit-host .dxbl-text-edit {
+    background: #fff;
+    color: #1a2332;
+    border-color: #c5cdd8;
+}
+.dxbl-theme-fluent-mode-light .visa-travel-dlg .officer-date-edit-host .dxbl-text-edit input,
+.dxbl-theme-light .visa-travel-dlg .officer-date-edit-host .dxbl-text-edit input,
+.dxbl-mode-light .visa-travel-dlg .officer-date-edit-host .dxbl-text-edit input,
+[data-bs-theme="light"] .visa-travel-dlg .officer-date-edit-host .dxbl-text-edit input {
+    color: #1a2332;
+    -webkit-text-fill-color: #1a2332;
+}
+.dxbl-theme-fluent-mode-light .visa-travel-history__empty,
+.dxbl-theme-light .visa-travel-history__empty,
+.dxbl-mode-light .visa-travel-history__empty,
+[data-bs-theme="light"] .visa-travel-history__empty {
+    color: rgba(26, 35, 50, 0.65);
+}
+.dxbl-theme-fluent-mode-light .visa-travel-history__table th,
+.dxbl-theme-light .visa-travel-history__table th,
+.dxbl-mode-light .visa-travel-history__table th,
+[data-bs-theme="light"] .visa-travel-history__table th,
+.dxbl-theme-fluent-mode-light .visa-travel-history__table td,
+.dxbl-theme-light .visa-travel-history__table td,
+.dxbl-mode-light .visa-travel-history__table td,
+[data-bs-theme="light"] .visa-travel-history__table td {
+    border-bottom-color: #d5dbe3;
+}

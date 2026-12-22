@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Employee addresses editor (prototype)</title>
+<style>
+  :root {
+    --bg: #1f2228; --rail: #191c21; --panel: #262a31; --row2: #2a2f37;
+    --line: #3a404c; --text: #e8eaef; --muted: #9aa3b2; --font: "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #121418; color: var(--text); font: 13px/1.35 var(--font); }
+  .app { width: 1456px; height: 840px; display: grid; grid-template-columns: 220px 1fr; background: var(--bg); position: relative; }
+  .rail { background: var(--rail); border-right: 1px solid #2c313a; padding: 14px 10px; }
+  .brand { display: flex; align-items: center; gap: 8px; padding: 4px 8px 16px; font-weight: 700; }
+  .logo { width: 28px; height: 28px; border-radius: 4px; background: #fff; color: #c41230; display: grid; place-items: center; font-size: 9px; font-weight: 800; }
+  .nav a { display: block; color: #c9ced8; text-decoration: none; padding: 8px 10px; border-radius: 6px; margin-bottom: 2px; }
+  .nav a.child { padding-left: 22px; font-size: 12.5px; }
+  .nav a.active { background: #2a3140; color: #fff; box-shadow: inset 3px 0 0 #7c5cff; }
+  .main { display: flex; flex-direction: column; min-width: 0; filter: brightness(.55); }
+  .top { height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-bottom: 1px solid #2c313a; }
+  .top h1 { margin: 0; font-size: 16px; }
+  .body { padding: 14px 18px; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #333844; }
+  th { color: var(--muted); font-size: 12px; background: #21252c; }
+  .plus { width: 28px; height: 28px; border: 1px solid #5b6474; border-radius: 6px; background: #2c323c; color: #d7dbe3; font-size: 18px; }
+  .overlay { position: absolute; inset: 0; background: rgba(8,10,14,.45); display: grid; place-items: center; }
+  .dlg { width: 640px; background: #2b3038; border: 1px solid #4a5160; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+  .dlg header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 8px; }
+  .dlg h2 { margin: 0; font-size: 16px; }
+  .sub { margin: 0 16px 12px; color: var(--muted); }
+  .field { padding: 0 16px 8px; }
+  .row { display: flex; gap: 8px; align-items: flex-start; }
+  .box { flex: 1; min-height: 88px; border: 1px solid #6b7384; border-radius: 8px; background: #1f232b; padding: 8px 10px; color: #c5cad3; }
+  .add { width: 34px; height: 34px; border: 1px solid #6b7384; border-radius: 8px; background: #1f232b; color: #fff; font-size: 20px; }
+  .status { margin-top: 6px; color: var(--muted); font-size: 12px; }
+  .list { margin-top: 6px; border: 1px solid #4a5160; border-radius: 8px; overflow: hidden; background: #232833; }
+  .opt { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; border-bottom: 1px solid #343b48; }
+  .opt.on { background: #31415c; }
+  .meta { color: #9eb6d8; white-space: nowrap; }
+  mark { background: #f5c451; color: #1a1a1a; padding: 0 1px; }
+  footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px 16px; }
+  .btn { border: 1px solid #5b6474; background: #343b48; color: #fff; border-radius: 6px; padding: 7px 12px; }
+  .btn.primary { background: #6d4aff; border-color: #6d4aff; }
+</style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <div class="brand"><div class="logo">ÇALIK</div> Visa2026</div>
+      <nav class="nav">
+        <a href="#">Report Dashboard</a>
+        <a href="#">Employees</a>
+        <a class="child active" href="#">Employee addresses</a>
+        <a href="#">Family Members</a>
+        <a class="child" href="#">Family member addresses</a>
+      </nav>
+    </aside>
+    <section class="main">
+      <header class="top"><h1>Employee addresses</h1></header>
+      <div class="body">
+        <table>
+          <thead><tr><th>Full name</th><th>Personal number</th><th>Address 1</th></tr></thead>
+          <tbody>
+            <tr><td>Yasemin Karadip</td><td>18710958054</td><td><button class="plus">+</button></td></tr>
+            <tr><td>Hüseyin ABAĞA</td><td>50140497482</td><td><button class="plus">+</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <div class="overlay">
+      <div class="dlg" role="dialog" aria-label="Address 1">
+        <header>
+          <h2>Address 1</h2>
+          <span>✕</span>
+        </header>
+        <p class="sub">Yasemin Karadip · Personal number 18710958054</p>
+        <div class="field">
+          <div class="row">
+            <div class="box">Ahal Akbugday</div>
+            <button class="add" title="Add new">+</button>
+          </div>
+          <div class="list">
+            <div class="opt on"><span><mark>Ahal</mark> welaýatynyň, <mark>Akbugdaý</mark> etraby, aýlow awtomobil ýolunyň D/G-G/D tarapynda ýerleşýän Çalyk Enerji UÝJ</span><span class="meta">Used 27×</span></div>
+            <div class="opt"><span>Aşgabat şäheri Tegeran köçesi</span><span class="meta">Used 5×</span></div>
+            <div class="opt"><span>Balkan welaýatynyň, Türkmenbaşy etraby, T-başy-Garabogaz awtomobil ýol-ň 6-7-nji km</span><span class="meta">Used 8×</span></div>
+          </div>
+          <div class="status">3 saved addresses match. Pick one from the list.</div>
+        </div>
+        <footer>
+          <button class="btn">Cancel</button>
+          <button class="btn primary">Save</button>
+        </footer>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

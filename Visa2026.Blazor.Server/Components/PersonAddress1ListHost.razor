@@ -1,0 +1,92 @@
+@namespace Visa2026.Blazor.Server.Components
+@implements IDisposable
+
+<div class="visa-roster-list-head">
+    @if (!string.IsNullOrWhiteSpace(Model.Hint))
+    {
+        <p class="visa-addr1-hint">@Model.Hint</p>
+    }
+    <div class="visa-addr1-head-row">
+        <PersonAddressListTabs Model="Model.Tabs" />
+        <button type="button"
+                class="visa-addr1-export no-loading-indicator @(_exporting || Model.ExportBusy ? "is-busy" : null)"
+                aria-busy="@(_exporting || Model.ExportBusy ? "true" : "false")"
+                disabled="@(_exporting || Model.ExportBusy)"
+                @onclick="ExportAsync">
+            @if (_exporting || Model.ExportBusy)
+            {
+                <span class="visa-addr1-export-spin" role="status" aria-hidden="true"></span>
+                <span>@Model.ExportBusyLabel</span>
+            }
+            else
+            {
+                @Model.ExportLabel
+            }
+        </button>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.ExportError))
+    {
+        <p class="visa-addr1-export-error">@Model.ExportError</p>
+    }
+</div>
+<PersonAddress1EditorDialog Open="@Model.EditorOpen"
+                            PersonName="@Model.PersonName"
+                            PersonalNumber="@Model.PersonalNumber"
+                            Value="@Model.Address1"
+                            CanEdit="@Model.CanEdit"
+                            Error="@Model.Error"
+                            Suggestions="@Model.Suggestions"
+                            OnCancel="Model.OnCancel"
+                            OnSave="Model.OnSave"
+                            AddSaved="Model.AddSaved"
+                            RenameSaved="Model.RenameSaved" />
+
+@code {
+    private PersonAddress1ListHostModel? subscribed;
+    private bool _exporting;
+
+    [Parameter, EditorRequired]
+    public PersonAddress1ListHostModel Model { get; set; } = default!;
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(subscribed, Model))
+            return;
+
+        if (subscribed != null)
+            subscribed.Changed -= OnModelChanged;
+
+        subscribed = Model;
+        if (subscribed != null)
+            subscribed.Changed += OnModelChanged;
+    }
+
+    public void Dispose()
+    {
+        if (subscribed != null)
+        {
+            subscribed.Changed -= OnModelChanged;
+            subscribed = null;
+        }
+    }
+
+    private void OnModelChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private async Task ExportAsync()
+    {
+        if (_exporting || Model.ExportBusy)
+            return;
+
+        _exporting = true;
+        await InvokeAsync(StateHasChanged);
+        await Task.Yield();
+        try
+        {
+            await Model.OnExport.InvokeAsync();
+        }
+        finally
+        {
+            _exporting = false;
+        }
+    }
+}

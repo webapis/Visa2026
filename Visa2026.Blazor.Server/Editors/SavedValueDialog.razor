@@ -57,18 +57,26 @@
 
     private bool IsLocation => string.Equals(Kind, "location", StringComparison.OrdinalIgnoreCase);
     private bool IsPurpose => string.Equals(Kind, "purpose", StringComparison.OrdinalIgnoreCase);
+    private bool IsReason => string.Equals(Kind, "reason", StringComparison.OrdinalIgnoreCase);
+    private bool IsCustoms => string.Equals(Kind, "customs", StringComparison.OrdinalIgnoreCase);
     private bool IsEdit => string.Equals(Mode, "edit", StringComparison.OrdinalIgnoreCase);
     private int MaxLength => IsLocation
         ? CaseLocationAutocomplete.MaxLength
-        : IsPurpose ? CaseAddressAutocomplete.PurposeMaxLength : CaseAddressAutocomplete.MaxLength;
-    private int InputRows => IsLocation ? 2 : 4;
-    private string Noun => IsLocation ? "location" : IsPurpose ? "purpose" : "address";
-    private string InputLabel => IsLocation ? "Location name" : IsPurpose ? "Purpose" : "Address";
-    private string EmptyMessage => IsPurpose ? "Enter a purpose." : IsLocation ? "Enter a location." : "Enter an address.";
+        : IsCustoms ? 200
+        : IsPurpose ? CaseAddressAutocomplete.PurposeMaxLength
+        : CaseAddressAutocomplete.MaxLength;
+    private int InputRows => IsLocation || IsCustoms ? 2 : 4;
+    private string Noun => IsLocation ? "location" : IsCustoms ? "customs post" : IsReason ? "reason" : IsPurpose ? "purpose" : "address";
+    private string InputLabel => IsLocation ? "Location name" : IsCustoms ? "Customs" : IsReason ? "Reason" : IsPurpose ? "Purpose" : "Address";
+    private string EmptyMessage => IsReason ? "Enter a reason." : IsCustoms ? "Enter a customs post." : IsPurpose ? "Enter a purpose." : IsLocation ? "Enter a location." : "Enter an address.";
     private string Title => IsEdit ? $"Edit {FieldName}" : $"Add {FieldName}";
     private string PrimaryLabel => IsEdit
         ? "Save changes"
-        : (IsLocation ? "Add location" : IsPurpose ? "Add purpose" : "Add address");
+        : IsCustoms ? "Add customs post"
+        : IsReason ? "Add reason"
+        : IsLocation ? "Add location"
+        : IsPurpose ? "Add purpose"
+        : "Add address";
     private string Hint => IsEdit
         ? $"Used {(UseCount <= 0 ? 0 : UseCount)}×. Renaming changes this {Noun} wherever it is selected."
             + (IsLocation ? string.Empty : " Line breaks become spaces.")

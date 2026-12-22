@@ -5,7 +5,7 @@ using DevExpress.ExpressApp.Updating;
 namespace Visa2026.Module.DatabaseUpdate;
 
 /// <summary>
-/// Ensures <see cref="BusinessObjects.Person.Address1Text"/> exists before EF queries Person (PostgreSQL).
+/// Ensures Person saved-detail and last-travel columns exist before EF queries Person (PostgreSQL).
 /// </summary>
 public sealed class PersonSavedDetailsSchemaUpdater : ModuleUpdater
 {
@@ -17,18 +17,21 @@ public sealed class PersonSavedDetailsSchemaUpdater : ModuleUpdater
     public override void UpdateDatabaseBeforeUpdateSchema()
     {
         base.UpdateDatabaseBeforeUpdateSchema();
-        ApplySchemaSql();
+        ApplySchemaSql(backfill: false);
     }
 
     public override void UpdateDatabaseAfterUpdateSchema()
     {
         base.UpdateDatabaseAfterUpdateSchema();
-        ApplySchemaSql();
+        ApplySchemaSql(backfill: true);
     }
 
-    private void ApplySchemaSql()
+    private void ApplySchemaSql(bool backfill)
     {
-        if (DatabaseProviderDetector.IsPostgreSql(ObjectSpace))
-            ExecuteNonQueryCommand(PersonSavedDetailsSchemaSql.EnsureColumnsPostgres, false);
+        if (!DatabaseProviderDetector.IsPostgreSql(ObjectSpace))
+            return;
+        ExecuteNonQueryCommand(PersonSavedDetailsSchemaSql.EnsureColumnsPostgres, false);
+        if (backfill)
+            ExecuteNonQueryCommand(PersonSavedDetailsSchemaSql.BackfillLastTravelPostgres, false);
     }
 }

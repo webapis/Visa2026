@@ -750,8 +750,12 @@ IF @sql IS NOT NULL AND LEN(@sql) > 0
 
             // Top-level person lists (legacy-style; not under People). Temporary visitors stay off the left menu.
             EnsureNavigationPermission(role, @"Application/NavigationItems/Items/Employees", SecurityPermissionState.Allow);
+            EnsureNavigationPermission(role, @"Application/NavigationItems/Items/Employees/Items/Addresses", SecurityPermissionState.Allow);
+            EnsureNavigationPermission(role, @"Application/NavigationItems/Items/Employees/Items/Travel", SecurityPermissionState.Allow);
             EnsureNavigationPermission(role, EmployeeSearchViewIds.PermissionPath, SecurityPermissionState.Allow);
             EnsureNavigationPermission(role, @"Application/NavigationItems/Items/FamilyMembers", SecurityPermissionState.Allow);
+            EnsureNavigationPermission(role, @"Application/NavigationItems/Items/FamilyMembers/Items/Addresses", SecurityPermissionState.Allow);
+            EnsureNavigationPermission(role, @"Application/NavigationItems/Items/FamilyMembers/Items/Travel", SecurityPermissionState.Allow);
             EnsureNavigationPermission(role, @"Application/NavigationItems/Items/TemporaryVisitors", SecurityPermissionState.Deny);
             EnsureNavigationPermission(role, @"Application/NavigationItems/Items/People", SecurityPermissionState.Deny);
 
