@@ -209,6 +209,7 @@ public static class ReportDashboardPostgresViewsHealSql
                         && ViewDefinitionContains(connection, viewName, "RegistrationKind")
                         && ViewDefinitionContains(connection, viewName, "Relationships\" rel")
                         && ViewDefinitionContains(connection, viewName, "CONCAT_WS(' · '")
+                        && ViewDefinitionContains(connection, viewName, "Address1Text")
                         && !WorkPermitCancellationStillRequiresIssued(connection, viewName)))
                 && (viewName != "vw_rd_visa_uzatilanlar"
                     || (ColumnExists(connection, viewName, "SecondLastApprovalDate")
@@ -409,8 +410,13 @@ public static class ReportDashboardPostgresViewsHealSql
                         && ViewDefinitionContains(connection, viewName, "fm.\"FirstName\"")
                         && ViewDefinitionContains(connection, viewName, "VisaCategoryLabel")))
                 && (viewName != "vw_rd_work_permit_calisma_izni_listesi"
-                    || (ColumnExists(connection, viewName, "DepartmentLabel")
-                        || ColumnExists(connection, viewName, "departmentlabel")))
+                    || ((ColumnExists(connection, viewName, "DepartmentLabel")
+                            || ColumnExists(connection, viewName, "departmentlabel"))
+                        && ViewDefinitionContains(connection, viewName, "Address1Text")))
+                && (viewName != "vw_rd_registration_oturum_sayisi"
+                    || ViewDefinitionContains(connection, viewName, "Address1Text"))
+                && (viewName != "vw_rd_registration_oturum_sayisi_fm"
+                    || ViewDefinitionContains(connection, viewName, "Address1Text"))
                 && (viewName != "vw_rd_work_permit_kota_oranimiz"
                     || ViewDefinitionContains(connection, viewName, "vw_rd_invitation_in_process")))
                 continue;

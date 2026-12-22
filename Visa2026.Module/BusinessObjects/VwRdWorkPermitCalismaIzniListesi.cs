@@ -95,8 +95,7 @@ public class VwRdWorkPermitCalismaIzniListesi
 
     [NotMapped]
     [ModelDefault("Caption", "Mevcut Adresi")]
-    public string AddressLabel =>
-        AddressOfResidenceReportText.CityAndStreet(AddressRegionTm, AddressCityTm, AddressStreet);
+    public string AddressLabel => AddressStreet?.Trim() ?? string.Empty;
 
     [NotMapped]
     [ModelDefault("Caption", "NOT")]

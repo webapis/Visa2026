@@ -1,6 +1,7 @@
 -- Report Dashboard: Oturum sayısı (FM) — PostgreSQL.
 -- Family members with an active valid visa (one person once). No work-permit join.
--- Rows = department (PROJECT from sponsor). Columns = region + kamp(Lodging) / adres.
+-- Rows = department (PROJECT from sponsor). Columns = region + kamp / adres from Person Address 1 text.
+-- Kamp when Address 1 contains UÝJ / UYJ. Blank Address 1 is not counted.
 DROP VIEW IF EXISTS vw_rd_registration_oturum_sayisi_fm;
 CREATE VIEW vw_rd_registration_oturum_sayisi_fm AS
 WITH people AS (
@@ -8,25 +9,16 @@ WITH people AS (
         v."PersonOid",
         COALESCE(NULLIF(BTRIM(dept."Name"), ''), '(No department)') AS "DepartmentLabel",
         CASE
-            WHEN COALESCE(reg."LocalizationKey", '') = 'BN'
-              OR COALESCE(reg."NameTm", '') ILIKE '%Balkan%'
-              OR COALESCE(reg."Name", '') ILIKE '%Balkan%' THEN 'BN'
-            WHEN COALESCE(reg."LocalizationKey", '') = 'AS'
-              OR COALESCE(reg."NameTm", '') ILIKE '%Aşgabat%'
-              OR COALESCE(reg."NameTm", '') ILIKE '%Asgabat%'
-              OR COALESCE(reg."Name", '') ILIKE '%Ashgabat%' THEN 'AS'
-            WHEN COALESCE(reg."LocalizationKey", '') = 'AH'
-              OR COALESCE(reg."NameTm", '') ILIKE '%Ahal%'
-              OR COALESCE(reg."Name", '') ILIKE '%Ahal%' THEN 'AH'
-            WHEN COALESCE(reg."LocalizationKey", '') = 'LB'
-              OR COALESCE(reg."NameTm", '') ILIKE '%Lebap%'
-              OR COALESCE(reg."Name", '') ILIKE '%Lebap%' THEN 'LB'
-            WHEN COALESCE(reg."LocalizationKey", '') = 'MR'
-              OR COALESCE(reg."NameTm", '') ILIKE '%Mary%'
-              OR COALESCE(reg."Name", '') ILIKE '%Mary%' THEN 'MR'
+            WHEN COALESCE(p."Address1Text", '') ILIKE '%Balkan%' THEN 'BN'
+            WHEN COALESCE(p."Address1Text", '') ILIKE '%Aşgabat%'
+              OR COALESCE(p."Address1Text", '') ILIKE '%Asgabat%'
+              OR COALESCE(p."Address1Text", '') ILIKE '%Ashgabat%' THEN 'AS'
+            WHEN COALESCE(p."Address1Text", '') ILIKE '%Ahal%' THEN 'AH'
+            WHEN COALESCE(p."Address1Text", '') ILIKE '%Lebap%' THEN 'LB'
+            WHEN COALESCE(p."Address1Text", '') ILIKE '%Mary%' THEN 'MR'
             ELSE NULL
         END AS "RegionCode",
-        CASE WHEN addr."Type" = 0 THEN TRUE ELSE FALSE END AS "IsKamp"
+        (BTRIM(COALESCE(p."Address1Text", '')) ~* 'U[ÝY]J') AS "IsKamp"
     FROM vw_rd_visa_active_by_project v
     INNER JOIN "People" p
         ON p."ID" = v."PersonOid" AND COALESCE(p."GCRecord", 0) = 0
@@ -55,22 +47,6 @@ WITH people AS (
             dept_eph."ID" DESC
         LIMIT 1
     ) dept ON TRUE
-    LEFT JOIN LATERAL (
-        SELECT ad."Type", ad."RegionID"
-        FROM "AddressesOfResidence" ad
-        WHERE ad."PersonID" = p."ID"
-          AND COALESCE(ad."GCRecord", 0) = 0
-        ORDER BY
-            CASE
-                WHEN ad."ExpirationDate" IS NULL OR (ad."ExpirationDate")::date >= CURRENT_DATE THEN 0
-                ELSE 1
-            END,
-            ad."ExpirationDate" DESC NULLS FIRST,
-            ad."ID" DESC
-        LIMIT 1
-    ) addr ON TRUE
-    LEFT JOIN "Regions" reg
-        ON reg."ID" = addr."RegionID" AND COALESCE(reg."GCRecord", 0) = 0
     WHERE COALESCE(v."PersonRoleCode", 0) = 1
       AND COALESCE(v."IsOneLastValidPerPerson", FALSE) = TRUE
       AND COALESCE(v."IsArchived", FALSE) = FALSE

@@ -1,6 +1,7 @@
 -- Report Dashboard: çalışma izni listesi — PostgreSQL.
 -- Same people as A. Maglumat. PROJECT is the department. Firması is the subcontractor.
 -- Mesleki Görevleri is the visa-report position already on the active view.
+-- Mevcut Adresi is Person Address 1 (Address1Text); blank Address 1 stays empty.
 DROP VIEW IF EXISTS vw_rd_work_permit_calisma_izni_listesi;
 CREATE VIEW vw_rd_work_permit_calisma_izni_listesi AS
 SELECT
@@ -21,9 +22,9 @@ SELECT
     a."ExpirationDate"                                                      AS "WorkPermitEndDate",
     a."VisaNumber"                                                          AS "VisaNumber",
     a."VisaEndDate"                                                         AS "VisaEndDate",
-    a."AddressRegionTm"                                                     AS "AddressRegionTm",
-    a."AddressCityTm"                                                       AS "AddressCityTm",
-    a."AddressStreet"                                                       AS "AddressStreet",
+    ''                                                                      AS "AddressRegionTm",
+    ''                                                                      AS "AddressCityTm",
+    COALESCE(NULLIF(BTRIM(p."Address1Text"), ''), '')                       AS "AddressStreet",
     a."ProjectName"                                                         AS "ProjectName",
     a."ProjectNameRaw"                                                      AS "ProjectNameRaw",
     a."ProjectNameTm"                                                       AS "ProjectNameTm",

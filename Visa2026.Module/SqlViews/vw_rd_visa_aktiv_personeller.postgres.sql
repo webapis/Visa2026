@@ -1,6 +1,7 @@
 -- Report Dashboard: aktiv personeller — PostgreSQL.
 -- One row per person on Active Visa (latest current visa).
 -- PROJECT is the department. Firması is the subcontractor.
+-- Mevcut Adresi is Person Address 1 (Address1Text); blank Address 1 stays empty.
 -- A missing current work permit leaves the permit end empty.
 -- A visa linked to a cancellation instance (ActionFamily Cancellation)
 -- or a check-out instance (Registration + CheckOut, including check_out_internal)
@@ -84,9 +85,9 @@ SELECT
     END                                                                     AS "VisaStartDate",
     a."ExpirationDate"                                                      AS "VisaEndDate",
     period_fmt."VisaPeriodLabel"                                            AS "VisaPeriodLabel",
-    COALESCE(NULLIF(BTRIM(reg."NameTm"), ''), '')                           AS "AddressRegionTm",
-    COALESCE(NULLIF(BTRIM(city."NameTm"), ''), '')                          AS "AddressCityTm",
-    COALESCE(NULLIF(BTRIM(addr."FullAddress"), ''), '')                     AS "AddressStreet",
+    ''                                                                      AS "AddressRegionTm",
+    ''                                                                      AS "AddressCityTm",
+    COALESCE(NULLIF(BTRIM(p."Address1Text"), ''), '')                       AS "AddressStreet",
     a."ProjectName"                                                         AS "ProjectName",
     a."ProjectNameRaw"                                                      AS "ProjectNameRaw",
     a."ProjectNameTm"                                                       AS "ProjectNameTm",
@@ -218,22 +219,4 @@ LEFT JOIN LATERAL (
         dept_eph."ID" DESC
     LIMIT 1
 ) dept ON TRUE
-LEFT JOIN LATERAL (
-    SELECT ad."FullAddress", ad."RegionID", ad."CityID"
-    FROM "AddressesOfResidence" ad
-    WHERE ad."PersonID" = p."ID"
-      AND COALESCE(ad."GCRecord", 0) = 0
-    ORDER BY
-        CASE
-            WHEN ad."ExpirationDate" IS NULL OR (ad."ExpirationDate")::date >= CURRENT_DATE THEN 0
-            ELSE 1
-        END,
-        ad."ExpirationDate" DESC NULLS FIRST,
-        ad."ID" DESC
-    LIMIT 1
-) addr ON TRUE
-LEFT JOIN "Regions" reg
-    ON reg."ID" = addr."RegionID" AND COALESCE(reg."GCRecord", 0) = 0
-LEFT JOIN "Cities" city
-    ON city."ID" = addr."CityID" AND COALESCE(city."GCRecord", 0) = 0
 WHERE a.aktiv_rn = 1;

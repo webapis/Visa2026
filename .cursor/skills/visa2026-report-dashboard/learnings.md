@@ -1,3 +1,15 @@
+## 2026-12-22 — Mevcut Adresi and Oturum from Address 1
+
+**Ask:** çalışma izni listesi, aktiv personeller, and Oturum sayısı should use Person intake Address 1. Blank Address 1 stays empty (no residence fallback). Oturum classifies from Address 1 text.
+
+**Now:** `vw_rd_work_permit_calisma_izni_listesi` and `vw_rd_visa_aktiv_personeller` put `People.Address1Text` in `AddressStreet`; AddressLabel returns that text. `vw_rd_registration_oturum_sayisi` / `_fm` set RegionCode from Mary/Balkan/Ahal/Lebap/Aşgabat in Address 1 and IsKamp when the text matches `U[ÝY]J`. Blank Address 1 is not counted. Maglumat still uses residence. Heal recreates the four views until the definition contains `Address1Text`.
+
+**Prevent:** Do not fall back to AddressesOfResidence for these three reports. Do not point Maglumat address columns at Address 1.
+
+**Verify:** Prod Khonkin Mevcut Adresi = Address1Text (Mary wel…UÝJ). Çalışma 35/194 and aktiv emp 35/242 have a non-blank address; Oturum emp 191→35, FM 53→3.
+
+**Files:** `vw_rd_work_permit_calisma_izni_listesi.postgres.sql`, `vw_rd_visa_aktiv_personeller.postgres.sql`, `vw_rd_registration_oturum_sayisi.postgres.sql`, `vw_rd_registration_oturum_sayisi_fm.postgres.sql`, `VwRdWorkPermitCalismaIzniListesi.cs`, `VwRdVisaAktivPersoneller.cs`, `ReportDashboardPostgresViewsHealSql.cs`, `REPORT_DASHBOARD.md`
+
 ## 2026-12-19 — çalışma reverted after prod app restart
 
 **Ask:** aktiv showed Khonkin A1758166; çalışma Excel still A1711608.
