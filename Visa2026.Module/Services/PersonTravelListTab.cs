@@ -76,20 +76,20 @@ public static class PersonTravelListTab
         if (familyMembers)
         {
             return turkish
-                ? "Her aile üyesi için ülkeden çıkış ve giriş kaydedin. Satırı açınca seyahat geçmişi görünür ve bir kaydı düzenleyebilirsiniz. Son seyahat, Kişi Girişi Kayıtlı verilerde salt okunur gösterilir."
+                ? "Her aile üyesi için ülkeden çıkış ve giriş kaydedin. Satırı açınca seyahat geçmişi görünür; bir kaydı düzenleyebilir veya silebilirsiniz. Son seyahat, Kişi Girişi Kayıtlı verilerde salt okunur gösterilir."
                 : turkmen
-                    ? "Her maşgala agzasy üçin ýurtdan çykyş we giriş ýazyň. Setiri açanyňyzda syýahat taryhy görünýär we ýazgyny üýtgedip bilersiňiz. Soňky syýahat Şahsy giriş Saklanan maglumatlarda diňe okamak üçin görkezilýär."
+                    ? "Her maşgala agzasy üçin ýurtdan çykyş we giriş ýazyň. Setiri açanyňyzda syýahat taryhy görünýär; ýazgyny üýtgedip ýa-da pozup bilersiňiz. Soňky syýahat Şahsy giriş Saklanan maglumatlarda diňe okamak üçin görkezilýär."
                     : russian
-                        ? "Запишите выезд и въезд для каждого родственника. Раскройте строку, чтобы увидеть историю поездок и изменить запись. Последняя поездка показана только для чтения в сохранённых данных анкеты."
-                        : "Record country leave and arrival for every family member. Expand a row to see travel history and edit a record. Last travel is shown read-only on Person Intake, Saved data.";
+                        ? "Запишите выезд и въезд для каждого родственника. Раскройте строку, чтобы увидеть историю поездок, изменить или удалить запись. Последняя поездка показана только для чтения в сохранённых данных анкеты."
+                        : "Record country leave and arrival for every family member. Expand a row to see travel history and edit or delete a record. Last travel is shown read-only on Person Intake, Saved data.";
         }
 
         return turkish
-            ? "Her çalışan için ülkeden çıkış ve giriş kaydedin. Satırı açınca seyahat geçmişi görünür ve bir kaydı düzenleyebilirsiniz. Son seyahat, Kişi Girişi Kayıtlı verilerde salt okunur gösterilir."
+            ? "Her çalışan için ülkeden çıkış ve giriş kaydedin. Satırı açınca seyahat geçmişi görünür; bir kaydı düzenleyebilir veya silebilirsiniz. Son seyahat, Kişi Girişi Kayıtlı verilerde salt okunur gösterilir."
             : turkmen
-                ? "Her işgär üçin ýurtdan çykyş we giriş ýazyň. Setiri açanyňyzda syýahat taryhy görünýär we ýazgyny üýtgedip bilersiňiz. Soňky syýahat Şahsy giriş Saklanan maglumatlarda diňe okamak üçin görkezilýär."
+                ? "Her işgär üçin ýurtdan çykyş we giriş ýazyň. Setiri açanyňyzda syýahat taryhy görünýär; ýazgyny üýtgedip ýa-da pozup bilersiňiz. Soňky syýahat Şahsy giriş Saklanan maglumatlarda diňe okamak üçin görkezilýär."
                 : russian
-                    ? "Запишите выезд и въезд для каждого сотрудника. Раскройте строку, чтобы увидеть историю поездок и изменить запись. Последняя поездка показана только для чтения в сохранённых данных анкеты."
-                    : "Record country leave and arrival for every employee. Expand a row to see travel history and edit a record. Last travel is shown read-only on Person Intake, Saved data.";
+                    ? "Запишите выезд и въезд для каждого сотрудника. Раскройте строку, чтобы увидеть историю поездок, изменить или удалить запись. Последняя поездка показана только для чтения в сохранённых данных анкеты."
+                    : "Record country leave and arrival for every employee. Expand a row to see travel history and edit or delete a record. Last travel is shown read-only on Person Intake, Saved data.";
     }
 }

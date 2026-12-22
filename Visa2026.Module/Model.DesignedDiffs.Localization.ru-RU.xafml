@@ -3175,10 +3175,7 @@
         <ColumnInfo Id="AddressListVisaNumber" Caption="Номер визы" />
         <ColumnInfo Id="AddressListWorkPermitEnd" Caption="Срок действия разрешения на работу" />
         <ColumnInfo Id="FullName" Caption="ФИО" />
-        <ColumnInfo Id="LastTravelCustomsText" Caption="Таможня" />
-        <ColumnInfo Id="LastTravelDate" Caption="Дата последней поездки" />
-        <ColumnInfo Id="LastTravelReason" Caption="Причина" />
-        <ColumnInfo Id="TravelListMovement" Caption="Въезд или выезд" />
+        <ColumnInfo Id="AddressListLastTravel" Caption="Последняя поездка" />
         <ColumnInfo Id="TravelListRecord" Caption="Записать поездку" />
       </Columns>
     </ListView>
@@ -3192,10 +3189,7 @@
         <ColumnInfo Id="AddressListVisaEnd" Caption="Срок действия визы" />
         <ColumnInfo Id="AddressListVisaNumber" Caption="Номер визы" />
         <ColumnInfo Id="FullName" Caption="ФИО" />
-        <ColumnInfo Id="LastTravelCustomsText" Caption="Таможня" />
-        <ColumnInfo Id="LastTravelDate" Caption="Дата последней поездки" />
-        <ColumnInfo Id="LastTravelReason" Caption="Причина" />
-        <ColumnInfo Id="TravelListMovement" Caption="Въезд или выезд" />
+        <ColumnInfo Id="AddressListLastTravel" Caption="Последняя поездка" />
         <ColumnInfo Id="TravelListRecord" Caption="Записать поездку" />
       </Columns>
     </ListView>

@@ -8782,6 +8782,17 @@ body:has(.visa-travel-dlg) .dxbl-dropdown,
 body:has(.visa-travel-dlg) .dxbl-popup:not(.xafPopup) {
     z-index: 100080;
 }
+.dxbl-grid td.visa-travel-wrap,
+.dxbl-grid td.visa-travel-wrap .dxbl-grid-cell-content,
+.dxbl-grid th.visa-travel-wrap .dxbl-grid-header-content,
+.dxbl-grid th.visa-travel-wrap .dxbl-grid-header-content > span {
+    white-space: normal !important;
+    overflow-wrap: normal;
+    word-break: normal;
+    text-overflow: unset;
+    vertical-align: top;
+    height: auto;
+}
 .visa-travel-history {
     padding: 0.5rem 0.75rem 0.75rem 2.2rem;
 }
@@ -8802,9 +8813,18 @@ body:has(.visa-travel-dlg) .dxbl-popup:not(.xafPopup) {
     border-bottom: 1px solid #3d4552;
     vertical-align: top;
 }
-.visa-travel-history__table td:last-child {
-    width: 4.5rem;
+.visa-travel-history__table td:first-child {
+    width: 8.5rem;
     white-space: nowrap;
+}
+.visa-travel-history__delete {
+    margin-left: 0.55rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #f0a8a8;
+    cursor: pointer;
+    font: inherit;
 }
 .dxbl-theme-fluent-mode-light .visa-travel-dlg__label,
 .dxbl-theme-light .visa-travel-dlg__label,
@@ -8834,6 +8854,12 @@ body:has(.visa-travel-dlg) .dxbl-popup:not(.xafPopup) {
 [data-bs-theme="light"] .visa-travel-dlg .officer-date-edit-host .dxbl-text-edit input {
     color: #1a2332;
     -webkit-text-fill-color: #1a2332;
+}
+.dxbl-theme-fluent-mode-light .visa-travel-history__delete,
+.dxbl-theme-light .visa-travel-history__delete,
+.dxbl-mode-light .visa-travel-history__delete,
+[data-bs-theme="light"] .visa-travel-history__delete {
+    color: #b42318;
 }
 .dxbl-theme-fluent-mode-light .visa-travel-history__empty,
 .dxbl-theme-light .visa-travel-history__empty,

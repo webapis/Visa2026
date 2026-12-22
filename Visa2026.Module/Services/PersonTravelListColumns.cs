@@ -21,7 +21,7 @@ public static class PersonTravelListColumns
     public static string Reason(Person? person) =>
         person?.LastTravelReason?.Trim() ?? string.Empty;
 
-    /// <summary>Address lists: date, entry or leave, customs, and reason on one line.</summary>
+    /// <summary>Address and travel lists: date, entry or leave, customs, and reason on one line.</summary>
     public static string Summary(Person? person)
     {
         var parts = new List<string>(4);

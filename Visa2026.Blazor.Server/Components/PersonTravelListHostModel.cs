@@ -19,6 +19,9 @@ public sealed class PersonTravelListHostModel
     public bool CanEdit { get; set; } = true;
     public string? Error { get; set; }
     public string Hint { get; set; } = string.Empty;
+    public bool DeleteOpen { get; set; }
+    public string DeleteSummary { get; set; } = string.Empty;
+    public string? DeleteError { get; set; }
     public IReadOnlyList<CaseAddressAutocomplete.SavedEntry> CustomsSuggestions { get; set; } =
         Array.Empty<CaseAddressAutocomplete.SavedEntry>();
     public IReadOnlyList<CaseAddressAutocomplete.SavedEntry> ReasonSuggestions { get; set; } =
@@ -30,6 +33,8 @@ public sealed class PersonTravelListHostModel
     public EventCallback<(string Previous, string Next)> RenameCustoms { get; set; }
     public EventCallback<string> AddReason { get; set; }
     public EventCallback<(string Previous, string Next)> RenameReason { get; set; }
+    public EventCallback OnDeleteCancel { get; set; }
+    public EventCallback OnDeleteConfirm { get; set; }
 
     public event Action? Changed;
 

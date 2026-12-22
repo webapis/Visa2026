@@ -8,7 +8,7 @@ namespace Visa2026.Module.DatabaseUpdate;
 
 /// <summary>
 /// Employee travel and Family member travel keep the address-list person columns,
-/// then last travel date, Entry or leave, Customs, Reason, and Record travel.
+/// then last travel as one comma-separated column, and Record travel.
 /// Family member travel omits work-permit end. Only people with an active visa are listed.
 /// </summary>
 public sealed class PersonTravelListViewSync : ModelNodesGeneratorUpdater<ModelViewsNodesGenerator>
@@ -88,7 +88,7 @@ public sealed class PersonTravelListViewSync : ModelNodesGeneratorUpdater<ModelV
     {
         var specs = new List<ColumnSpec>
         {
-            new(nameof(Person.AddressListProject), 0, 140),
+            new(nameof(Person.AddressListProject), 0, 160),
             new(nameof(Person.AddressListFirmasi), 1, 140),
             new(nameof(Person.FullName), 2, 180),
             new(nameof(Person.AddressListPassportNumber), 3, 130),
@@ -101,10 +101,7 @@ public sealed class PersonTravelListViewSync : ModelNodesGeneratorUpdater<ModelV
 
         specs.Add(new(nameof(Person.AddressListVisaNumber), index++, 120));
         specs.Add(new(nameof(Person.AddressListVisaEnd), index++, 120));
-        specs.Add(new(nameof(Person.LastTravelDate), index++, 120));
-        specs.Add(new(nameof(Person.TravelListMovement), index++, 110));
-        specs.Add(new(nameof(Person.LastTravelCustomsText), index++, 180));
-        specs.Add(new(nameof(Person.LastTravelReason), index++, 180));
+        specs.Add(new(nameof(Person.AddressListLastTravel), index++, 280));
         specs.Add(new(nameof(Person.TravelListRecord), index, 90));
         return specs.ToArray();
     }

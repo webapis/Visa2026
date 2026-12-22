@@ -3175,10 +3175,7 @@
         <ColumnInfo Id="AddressListVisaNumber" Caption="Vize Numarası" />
         <ColumnInfo Id="AddressListWorkPermitEnd" Caption="Çalışma İzni bittiği tarih" />
         <ColumnInfo Id="FullName" Caption="Adı Soyadı" />
-        <ColumnInfo Id="LastTravelCustomsText" Caption="Gümrük" />
-        <ColumnInfo Id="LastTravelDate" Caption="Son seyahat tarihi" />
-        <ColumnInfo Id="LastTravelReason" Caption="Neden" />
-        <ColumnInfo Id="TravelListMovement" Caption="Giriş veya çıkış" />
+        <ColumnInfo Id="AddressListLastTravel" Caption="Son seyahat" />
         <ColumnInfo Id="TravelListRecord" Caption="Seyahat kaydet" />
       </Columns>
     </ListView>
@@ -3192,10 +3189,7 @@
         <ColumnInfo Id="AddressListVisaEnd" Caption="Vizenin bitiş tarihi" />
         <ColumnInfo Id="AddressListVisaNumber" Caption="Vize Numarası" />
         <ColumnInfo Id="FullName" Caption="Adı Soyadı" />
-        <ColumnInfo Id="LastTravelCustomsText" Caption="Gümrük" />
-        <ColumnInfo Id="LastTravelDate" Caption="Son seyahat tarihi" />
-        <ColumnInfo Id="LastTravelReason" Caption="Neden" />
-        <ColumnInfo Id="TravelListMovement" Caption="Giriş veya çıkış" />
+        <ColumnInfo Id="AddressListLastTravel" Caption="Son seyahat" />
         <ColumnInfo Id="TravelListRecord" Caption="Seyahat kaydet" />
       </Columns>
     </ListView>

@@ -3176,10 +3176,7 @@
         <ColumnInfo Id="AddressListVisaNumber" Caption="Wiza belgisi" />
         <ColumnInfo Id="AddressListWorkPermitEnd" Caption="Iş rugsadynyň gutarýan senesi" />
         <ColumnInfo Id="FullName" Caption="Doly ady" />
-        <ColumnInfo Id="LastTravelCustomsText" Caption="Gümrük" />
-        <ColumnInfo Id="LastTravelDate" Caption="Soňky syýahat senesi" />
-        <ColumnInfo Id="LastTravelReason" Caption="Sebäp" />
-        <ColumnInfo Id="TravelListMovement" Caption="Giriş ýa-da çykyş" />
+        <ColumnInfo Id="AddressListLastTravel" Caption="Soňky syýahat" />
         <ColumnInfo Id="TravelListRecord" Caption="Syýahat ýaz" />
       </Columns>
     </ListView>
@@ -3193,10 +3190,7 @@
         <ColumnInfo Id="AddressListVisaEnd" Caption="Wizanyň gutarýan senesi" />
         <ColumnInfo Id="AddressListVisaNumber" Caption="Wiza belgisi" />
         <ColumnInfo Id="FullName" Caption="Doly ady" />
-        <ColumnInfo Id="LastTravelCustomsText" Caption="Gümrük" />
-        <ColumnInfo Id="LastTravelDate" Caption="Soňky syýahat senesi" />
-        <ColumnInfo Id="LastTravelReason" Caption="Sebäp" />
-        <ColumnInfo Id="TravelListMovement" Caption="Giriş ýa-da çykyş" />
+        <ColumnInfo Id="AddressListLastTravel" Caption="Soňky syýahat" />
         <ColumnInfo Id="TravelListRecord" Caption="Syýahat ýaz" />
       </Columns>
     </ListView>

@@ -487,7 +487,7 @@ namespace Visa2026.Module.BusinessObjects
         public string TravelListRecord => string.Empty;
 
         /// <summary>
-        /// Employee / Family member addresses: last country travel as one value
+        /// Employee / Family member addresses and travel lists: last country travel as one value
         /// (date, entry or leave, customs, reason), separated by commas.
         /// </summary>
         [NotMapped]

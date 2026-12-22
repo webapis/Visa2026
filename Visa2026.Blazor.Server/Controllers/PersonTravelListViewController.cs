@@ -2,6 +2,7 @@ using System.ComponentModel;
 using DevExpress.Blazor;
 using DevExpress.Data.Filtering;
 using DevExpress.ExpressApp;
+using DevExpress.ExpressApp.Blazor.Components.Models;
 using DevExpress.ExpressApp.Blazor.Editors;
 using DevExpress.ExpressApp.Blazor.Editors.Models;
 using DevExpress.ExpressApp.Security;
@@ -24,6 +25,10 @@ namespace Visa2026.Blazor.Server.Controllers;
 public sealed class PersonTravelListViewController : ObjectViewController<ListView, Person>
 {
     private const string ActiveKey = "PersonTravelList";
+    private const string WrapCssClass = "visa-travel-wrap";
+    private const int DepartmentWrapWidthPx = 160;
+    private const int PositionWrapWidthPx = 180;
+    private const int LastTravelWrapWidthPx = 280;
 
     private readonly PersonTravelListHostModel host = new();
     private FilterController? filterController;
@@ -36,6 +41,9 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
     private bool templateCaptured;
     private Guid editorPersonId;
     private Guid editorTravelId;
+    private EventHandler<ComponentInstanceCapturedEventArgs<IGrid>>? gridCapturedHandler;
+    private Action<GridCustomizeElementEventArgs>? customizeElementHandler;
+    private Action<GridCustomizeElementEventArgs>? previousCustomizeElement;
 
     public PersonTravelListViewController()
     {
@@ -62,6 +70,8 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         host.RenameCustoms = EventCallback.Factory.Create<(string Previous, string Next)>(this, RenameCustoms);
         host.AddReason = EventCallback.Factory.Create<string>(this, AddReason);
         host.RenameReason = EventCallback.Factory.Create<(string Previous, string Next)>(this, RenameReason);
+        host.OnDeleteCancel = EventCallback.Factory.Create(this, CloseDelete);
+        host.OnDeleteConfirm = EventCallback.Factory.Create(this, ConfirmDelete);
         host.Hint = PersonTravelListTab.Hint(string.Equals(View?.Id, PersonRosterListViewIds.FamilyMembersTravel, StringComparison.Ordinal));
         ApplyTabCriteria();
         PublishTabs();
@@ -81,7 +91,9 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
 
         RestoreActions();
         RestoreToolbar();
+        RestoreGrid();
         CloseEditorState();
+        CloseDeleteState();
         base.OnDeactivated();
     }
 
@@ -118,6 +130,15 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
 
         foreach (var column in editorGrid.GridDataColumnModels)
         {
+            if (IsWrapColumn(column.FieldName))
+            {
+                var width = WrapWidthPx(column.FieldName);
+                column.Width = width + "px";
+                column.MinWidth = width;
+                if (string.Equals(column.FieldName, nameof(Person.AddressListLastTravel), StringComparison.Ordinal))
+                    column.AllowSort = false;
+            }
+
             if (string.Equals(column.FieldName, nameof(Person.TravelListRecord), StringComparison.Ordinal))
             {
                 column.AllowSort = false;
@@ -127,6 +148,8 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
                     RenderRecordCell(builder, context.DataItem as Person);
             }
         }
+
+        WireWrapGrid(editorGrid);
 
         if (templateCaptured)
             return;
@@ -139,6 +162,87 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
             builder.AddAttribute(1, "Model", host);
             builder.CloseComponent();
         };
+    }
+
+    private void WireWrapGrid(DxGridListEditor editorGrid)
+    {
+        gridCapturedHandler ??= (_, e) => FitWrapColumns(e.ComponentInstance);
+        editorGrid.GridModel.ComponentInstanceCaptured -= gridCapturedHandler;
+        editorGrid.GridModel.ComponentInstanceCaptured += gridCapturedHandler;
+        if (editorGrid.GridModel.ComponentInstance != null)
+            FitWrapColumns(editorGrid.GridModel.ComponentInstance);
+
+        if (customizeElementHandler != null)
+            return;
+
+        previousCustomizeElement = editorGrid.GridModel.CustomizeElement;
+        customizeElementHandler = e =>
+        {
+            previousCustomizeElement?.Invoke(e);
+            MarkWrapColumn(e);
+        };
+        editorGrid.GridModel.CustomizeElement = customizeElementHandler;
+    }
+
+    private void RestoreGrid()
+    {
+        if (View?.Editor is not DxGridListEditor gridListEditor)
+            return;
+
+        if (gridCapturedHandler != null)
+            gridListEditor.GridModel.ComponentInstanceCaptured -= gridCapturedHandler;
+        if (customizeElementHandler != null)
+            gridListEditor.GridModel.CustomizeElement = previousCustomizeElement;
+
+        gridCapturedHandler = null;
+        customizeElementHandler = null;
+        previousCustomizeElement = null;
+    }
+
+    private static void FitWrapColumns(IGrid grid)
+    {
+        grid.BeginUpdate();
+        try
+        {
+            grid.AutoFitColumnWidths();
+            foreach (var column in grid.GetDataColumns())
+            {
+                if (!IsWrapColumn(column.FieldName))
+                    continue;
+
+                var width = WrapWidthPx(column.FieldName);
+                column.Width = width + "px";
+                column.MinWidth = width;
+            }
+        }
+        finally
+        {
+            grid.EndUpdate();
+        }
+    }
+
+    private static void MarkWrapColumn(GridCustomizeElementEventArgs e)
+    {
+        if (e.ElementType != GridElementType.DataCell && e.ElementType != GridElementType.HeaderCell)
+            return;
+        if (e.Column is not IGridDataColumn column || !IsWrapColumn(column.FieldName))
+            return;
+
+        e.CssClass = string.IsNullOrEmpty(e.CssClass) ? WrapCssClass : $"{e.CssClass} {WrapCssClass}";
+    }
+
+    private static bool IsWrapColumn(string? fieldName) =>
+        string.Equals(fieldName, nameof(Person.AddressListProject), StringComparison.Ordinal)
+        || string.Equals(fieldName, nameof(Person.AddressListPosition), StringComparison.Ordinal)
+        || string.Equals(fieldName, nameof(Person.AddressListLastTravel), StringComparison.Ordinal);
+
+    private static int WrapWidthPx(string? fieldName)
+    {
+        if (string.Equals(fieldName, nameof(Person.AddressListProject), StringComparison.Ordinal))
+            return DepartmentWrapWidthPx;
+        if (string.Equals(fieldName, nameof(Person.AddressListLastTravel), StringComparison.Ordinal))
+            return LastTravelWrapWidthPx;
+        return PositionWrapWidthPx;
     }
 
     private void RestoreToolbar()
@@ -190,7 +294,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         builder.AddAttribute(6, "class", "visa-travel-history__table");
         builder.OpenElement(7, "thead");
         builder.OpenElement(8, "tr");
-        foreach (var caption in new[] { "Travel date", "Entry or leave", "Customs", "Reason", "Edit" })
+        foreach (var caption in new[] { "", "Travel date", "Entry or leave", "Customs", "Reason" })
         {
             builder.OpenElement(9, "th");
             builder.AddContent(10, caption);
@@ -204,22 +308,10 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         {
             builder.OpenElement(seq++, "tr");
             builder.OpenElement(seq++, "td");
-            builder.AddContent(seq++, row.TravelDate.ToString("dd.MM.yyyy"));
-            builder.CloseElement();
-            builder.OpenElement(seq++, "td");
-            builder.AddContent(seq++, row.Movement);
-            builder.CloseElement();
-            builder.OpenElement(seq++, "td");
-            builder.AddContent(seq++, row.Customs);
-            builder.CloseElement();
-            builder.OpenElement(seq++, "td");
-            builder.AddContent(seq++, row.Reason);
-            builder.CloseElement();
-            builder.OpenElement(seq++, "td");
+            var travelId = row.Id;
+            var personId = person.ID;
             if (CanRecordTravel())
             {
-                var travelId = row.Id;
-                var personId = person.ID;
                 builder.OpenElement(seq++, "button");
                 builder.AddAttribute(seq++, "type", "button");
                 builder.AddAttribute(seq++, "class", "visa-addr1-text no-loading-indicator");
@@ -230,6 +322,30 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
                 builder.AddContent(seq++, "Edit");
                 builder.CloseElement();
             }
+            if (CanDeleteTravel())
+            {
+                builder.OpenElement(seq++, "button");
+                builder.AddAttribute(seq++, "type", "button");
+                builder.AddAttribute(seq++, "class", "visa-travel-history__delete no-loading-indicator");
+                builder.AddAttribute(seq++, "title", "Delete travel");
+                builder.AddAttribute(seq++, "aria-label", "Delete travel");
+                builder.AddAttribute(seq++, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => AskDelete(personId, travelId)));
+                builder.AddEventStopPropagationAttribute(seq++, "onclick", true);
+                builder.AddContent(seq++, "Delete");
+                builder.CloseElement();
+            }
+            builder.CloseElement();
+            builder.OpenElement(seq++, "td");
+            builder.AddContent(seq++, row.TravelDate.ToString("dd.MM.yyyy"));
+            builder.CloseElement();
+            builder.OpenElement(seq++, "td");
+            builder.AddContent(seq++, row.Movement);
+            builder.CloseElement();
+            builder.OpenElement(seq++, "td");
+            builder.AddContent(seq++, row.Customs);
+            builder.CloseElement();
+            builder.OpenElement(seq++, "td");
+            builder.AddContent(seq++, row.Reason);
             builder.CloseElement();
             builder.CloseElement();
         }
@@ -319,6 +435,91 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
             return false;
         return SecuritySystem.IsGranted(new PermissionRequest(View.ObjectSpace, typeof(TravelHistory), SecurityOperations.Write))
             && SecuritySystem.IsGranted(new PermissionRequest(View.ObjectSpace, typeof(Person), SecurityOperations.Write));
+    }
+
+    private bool CanDeleteTravel()
+    {
+        if (View?.ObjectSpace == null)
+            return false;
+        return SecuritySystem.IsGranted(new PermissionRequest(View.ObjectSpace, typeof(TravelHistory), SecurityOperations.Delete))
+            && SecuritySystem.IsGranted(new PermissionRequest(View.ObjectSpace, typeof(Person), SecurityOperations.Write));
+    }
+
+    private Guid deletePersonId;
+    private Guid deleteTravelId;
+
+    private void AskDelete(Guid personId, Guid travelId)
+    {
+        if (View?.ObjectSpace == null || !CanDeleteTravel())
+            return;
+
+        var person = View.ObjectSpace.GetObjectByKey<Person>(personId);
+        var row = View.ObjectSpace.GetObjectByKey<TravelHistory>(travelId);
+        if (person == null || row == null || row.Person?.ID != person.ID)
+            return;
+
+        deletePersonId = person.ID;
+        deleteTravelId = row.ID;
+        var date = row.TravelDate.Year > 1900 ? row.TravelDate.ToString("dd.MM.yyyy") : string.Empty;
+        var movement = PersonLastTravelSync.MovementLabel(row.MovementType);
+        host.DeleteOpen = true;
+        host.DeleteError = null;
+        host.DeleteSummary = string.Join(" · ", new[] { person.FullName, date, movement }.Where(part => !string.IsNullOrWhiteSpace(part)));
+        host.NotifyChanged();
+    }
+
+    private void CloseDelete()
+    {
+        CloseDeleteState();
+        host.NotifyChanged();
+    }
+
+    private void CloseDeleteState()
+    {
+        deletePersonId = Guid.Empty;
+        deleteTravelId = Guid.Empty;
+        host.DeleteOpen = false;
+        host.DeleteError = null;
+        host.DeleteSummary = string.Empty;
+    }
+
+    private void ConfirmDelete()
+    {
+        if (View?.ObjectSpace == null || deleteTravelId == Guid.Empty)
+            return;
+
+        if (!CanDeleteTravel())
+        {
+            host.DeleteError = "Your role cannot delete travel.";
+            host.NotifyChanged();
+            return;
+        }
+
+        try
+        {
+            var person = View.ObjectSpace.GetObjectByKey<Person>(deletePersonId);
+            var row = View.ObjectSpace.GetObjectByKey<TravelHistory>(deleteTravelId);
+            if (person == null || row == null || row.Person?.ID != person.ID)
+            {
+                host.DeleteError = "This travel record is no longer on the list.";
+                host.NotifyChanged();
+                return;
+            }
+
+            PersonLastTravelSync.Apply(person, excluding: row);
+            View.ObjectSpace.Delete(row);
+            View.ObjectSpace.CommitChanges();
+            View.ObjectSpace.Refresh();
+            CloseDelete();
+            PublishTabs();
+            View.CollectionSource?.Reload();
+            host.NotifyChanged();
+        }
+        catch (Exception ex)
+        {
+            host.DeleteError = ex.Message;
+            host.NotifyChanged();
+        }
     }
 
     private async Task SaveEditor(PersonTravelSaveRequest request)
