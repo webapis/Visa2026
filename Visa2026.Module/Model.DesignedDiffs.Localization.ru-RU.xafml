@@ -1609,6 +1609,7 @@
         <Member Name="TravelListRecord" Caption="Записать поездку" />
         <Member Name="AddressListFirmasi" Caption="Фирма" />
         <Member Name="AddressListNotes" Caption="Примечание" />
+        <Member Name="AddressListPassport" Caption="Паспорт" />
         <Member Name="AddressListPassportEnd" Caption="Срок действия паспорта" />
         <Member Name="AddressListPassportNumber" Caption="Номер текущего паспорта" />
         <Member Name="AddressListPosition" Caption="Должность" />
@@ -1616,8 +1617,10 @@
         <Member Name="AddressListResidence" Caption="Текущий адрес" />
         <Member Name="AddressListVisaDaysRemaining" Caption="Дней до окончания визы" />
         <Member Name="AddressListVisaDuration" Caption="Запрашиваемый срок визы" />
+        <Member Name="AddressListVisa" Caption="Виза" />
         <Member Name="AddressListVisaEnd" Caption="Срок действия визы" />
         <Member Name="AddressListVisaNumber" Caption="Номер визы" />
+        <Member Name="AddressListWorkPermit" Caption="Разрешение на работу" />
         <Member Name="AddressListWorkPermitEnd" Caption="Срок действия разрешения на работу" />
         <Member Name="BorderZoneLocationText" Caption="Запрашиваемая пограничная зона" />
         <Member Name="WorkPermitLocationText" Caption="Запрашиваемое место разрешения на работу" />
@@ -3140,13 +3143,11 @@
         <ColumnInfo Id="Address1Text" Caption="Адрес 1" />
         <ColumnInfo Id="AddressListLastTravel" Caption="Последняя поездка" />
         <ColumnInfo Id="AddressListFirmasi" Caption="Фирма" />
-        <ColumnInfo Id="AddressListPassportEnd" Caption="Срок действия паспорта" />
-        <ColumnInfo Id="AddressListPassportNumber" Caption="Номер текущего паспорта" />
+        <ColumnInfo Id="AddressListPassport" Caption="Паспорт" />
         <ColumnInfo Id="AddressListPosition" Caption="Должность" />
         <ColumnInfo Id="AddressListProject" Caption="Отдел" />
-        <ColumnInfo Id="AddressListVisaEnd" Caption="Срок действия визы" />
-        <ColumnInfo Id="AddressListVisaNumber" Caption="Номер визы" />
-        <ColumnInfo Id="AddressListWorkPermitEnd" Caption="Срок действия разрешения на работу" />
+        <ColumnInfo Id="AddressListVisa" Caption="Виза" />
+        <ColumnInfo Id="AddressListWorkPermit" Caption="Разрешение на работу" />
         <ColumnInfo Id="FullName" Caption="ФИО" />
       </Columns>
     </ListView>
@@ -3155,25 +3156,21 @@
         <ColumnInfo Id="Address1Text" Caption="Адрес 1" />
         <ColumnInfo Id="AddressListLastTravel" Caption="Последняя поездка" />
         <ColumnInfo Id="AddressListFirmasi" Caption="Фирма" />
-        <ColumnInfo Id="AddressListPassportEnd" Caption="Срок действия паспорта" />
-        <ColumnInfo Id="AddressListPassportNumber" Caption="Номер текущего паспорта" />
+        <ColumnInfo Id="AddressListPassport" Caption="Паспорт" />
         <ColumnInfo Id="AddressListPosition" Caption="Должность" />
         <ColumnInfo Id="AddressListProject" Caption="Отдел" />
-        <ColumnInfo Id="AddressListVisaEnd" Caption="Срок действия визы" />
-        <ColumnInfo Id="AddressListVisaNumber" Caption="Номер визы" />
+        <ColumnInfo Id="AddressListVisa" Caption="Виза" />
         <ColumnInfo Id="FullName" Caption="ФИО" />
       </Columns>
     </ListView>
     <ListView Id="Person_ListView_Employees_Travel" Caption="Поездки сотрудников">
       <Columns>
         <ColumnInfo Id="AddressListFirmasi" Caption="Фирма" />
-        <ColumnInfo Id="AddressListPassportEnd" Caption="Срок действия паспорта" />
-        <ColumnInfo Id="AddressListPassportNumber" Caption="Номер текущего паспорта" />
+        <ColumnInfo Id="AddressListPassport" Caption="Паспорт" />
         <ColumnInfo Id="AddressListPosition" Caption="Должность" />
         <ColumnInfo Id="AddressListProject" Caption="Отдел" />
-        <ColumnInfo Id="AddressListVisaEnd" Caption="Срок действия визы" />
-        <ColumnInfo Id="AddressListVisaNumber" Caption="Номер визы" />
-        <ColumnInfo Id="AddressListWorkPermitEnd" Caption="Срок действия разрешения на работу" />
+        <ColumnInfo Id="AddressListVisa" Caption="Виза" />
+        <ColumnInfo Id="AddressListWorkPermit" Caption="Разрешение на работу" />
         <ColumnInfo Id="FullName" Caption="ФИО" />
         <ColumnInfo Id="AddressListLastTravel" Caption="Последняя поездка" />
         <ColumnInfo Id="TravelListRecord" Caption="Записать поездку" />
@@ -3182,12 +3179,10 @@
     <ListView Id="Person_ListView_FamilyMembers_Travel" Caption="Поездки родственников">
       <Columns>
         <ColumnInfo Id="AddressListFirmasi" Caption="Фирма" />
-        <ColumnInfo Id="AddressListPassportEnd" Caption="Срок действия паспорта" />
-        <ColumnInfo Id="AddressListPassportNumber" Caption="Номер текущего паспорта" />
+        <ColumnInfo Id="AddressListPassport" Caption="Паспорт" />
         <ColumnInfo Id="AddressListPosition" Caption="Должность" />
         <ColumnInfo Id="AddressListProject" Caption="Отдел" />
-        <ColumnInfo Id="AddressListVisaEnd" Caption="Срок действия визы" />
-        <ColumnInfo Id="AddressListVisaNumber" Caption="Номер визы" />
+        <ColumnInfo Id="AddressListVisa" Caption="Виза" />
         <ColumnInfo Id="FullName" Caption="ФИО" />
         <ColumnInfo Id="AddressListLastTravel" Caption="Последняя поездка" />
         <ColumnInfo Id="TravelListRecord" Caption="Записать поездку" />

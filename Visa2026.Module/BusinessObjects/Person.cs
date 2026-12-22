@@ -534,6 +534,15 @@ namespace Visa2026.Module.BusinessObjects
         [XafDisplayName("Passport end date")]
         public string AddressListPassportEnd => PersonAddressListColumns.PassportEnd(this);
 
+        /// <summary>Employee / Family member addresses and travel: passport number, then end date on the next line.</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Passport")]
+        public string AddressListPassport => PersonAddressListColumns.PassportSummary(this);
+
         /// <summary>Employee / Family member addresses: visa-report position. Family adds sponsor and relationship.</summary>
         [NotMapped]
         [VisibleInDetailView(false)]
@@ -561,6 +570,15 @@ namespace Visa2026.Module.BusinessObjects
         [XafDisplayName("Work permit end date")]
         public string AddressListWorkPermitEnd => PersonAddressListColumns.WorkPermitEnd(this);
 
+        /// <summary>Employee addresses and travel: work-permit number, then end date on the next line.</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Work permit")]
+        public string AddressListWorkPermit => PersonAddressListColumns.WorkPermitSummary(this);
+
         /// <summary>Employee / Family member addresses: current visa number.</summary>
         [NotMapped]
         [VisibleInDetailView(false)]
@@ -578,6 +596,15 @@ namespace Visa2026.Module.BusinessObjects
         [ModelDefault("AllowEdit", "False")]
         [XafDisplayName("Visa expiration date")]
         public string AddressListVisaEnd => PersonAddressListColumns.VisaEnd(this);
+
+        /// <summary>Employee / Family member addresses and travel: visa number, then expiration date on the next line.</summary>
+        [NotMapped]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [ModelDefault("AllowEdit", "False")]
+        [XafDisplayName("Visa")]
+        public string AddressListVisa => PersonAddressListColumns.VisaSummary(this);
 
         /// <summary>Employee / Family member addresses: days until the current visa ends. Hidden on the address lists.</summary>
         [NotMapped]

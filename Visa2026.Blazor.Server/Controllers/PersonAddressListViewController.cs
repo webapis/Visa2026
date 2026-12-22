@@ -3,6 +3,7 @@ using System.IO;
 using DevExpress.Blazor;
 using DevExpress.Data.Filtering;
 using DevExpress.ExpressApp;
+using DevExpress.ExpressApp.Blazor.Components.Models;
 using DevExpress.ExpressApp.Blazor.Editors;
 using DevExpress.ExpressApp.Blazor.Editors.Models;
 using DevExpress.ExpressApp.Security;
@@ -20,14 +21,19 @@ using Visa2026.Module.Services;
 namespace Visa2026.Blazor.Server.Controllers;
 
 /// <summary>
-/// Employee addresses / Family member addresses: last column is Address 1.
+/// Employee addresses / Family member addresses: first column is Address 1.
 /// Empty cells show +. Clicking + or the saved text opens the address autocomplete editor.
 /// Save writes Person Intake Saved data Address 1 and leaves open cases unchanged.
 /// </summary>
 public sealed class PersonAddressListViewController : ObjectViewController<ListView, Person>
 {
     private const string ActiveKey = "PersonAddressList";
+    private const string WrapCssClass = "visa-travel-wrap";
     private const int Address1ColumnWidthPx = 260;
+    private const int DepartmentWrapWidthPx = 160;
+    private const int PositionWrapWidthPx = 180;
+    private const int LastTravelWrapWidthPx = 280;
+    private const int DocumentWrapWidthPx = 120;
 
     private readonly PersonAddress1ListHostModel host = new();
     private FilterController? filterController;
@@ -39,6 +45,9 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
     private RenderFragment<GridToolbarTemplateContext>? previousToolbarTemplate;
     private bool templateCaptured;
     private Guid editorPersonId;
+    private EventHandler<ComponentInstanceCapturedEventArgs<IGrid>>? gridCapturedHandler;
+    private Action<GridCustomizeElementEventArgs>? customizeElementHandler;
+    private Action<GridCustomizeElementEventArgs>? previousCustomizeElement;
 
     public PersonAddressListViewController()
     {
@@ -87,6 +96,7 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
 
         RestoreActions();
         RestoreToolbar();
+        RestoreGrid();
         CloseEditorState();
         base.OnDeactivated();
     }
@@ -119,11 +129,14 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
 
         foreach (var column in editorGrid.GridDataColumnModels)
         {
-            if (string.Equals(column.FieldName, nameof(Person.AddressListLastTravel), StringComparison.Ordinal))
+            if (IsWrapColumn(column.FieldName))
             {
-                column.AllowSort = false;
-                column.Width = "280px";
-                column.MinWidth = 220;
+                var width = WrapWidthPx(column.FieldName);
+                column.Width = width + "px";
+                column.MinWidth = width;
+                if (IsDocumentWrapColumn(column.FieldName)
+                    || string.Equals(column.FieldName, nameof(Person.AddressListLastTravel), StringComparison.Ordinal))
+                    column.AllowSort = false;
                 continue;
             }
 
@@ -137,6 +150,8 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
                 RenderAddress1Cell(builder, context.DataItem as Person);
         }
 
+        WireWrapGrid(editorGrid);
+
         if (templateCaptured)
             return;
 
@@ -148,6 +163,96 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
             builder.AddAttribute(1, "Model", host);
             builder.CloseComponent();
         };
+    }
+
+    private void WireWrapGrid(DxGridListEditor editorGrid)
+    {
+        gridCapturedHandler ??= (_, e) => FitWrapColumns(e.ComponentInstance);
+        editorGrid.GridModel.ComponentInstanceCaptured -= gridCapturedHandler;
+        editorGrid.GridModel.ComponentInstanceCaptured += gridCapturedHandler;
+        if (editorGrid.GridModel.ComponentInstance != null)
+            FitWrapColumns(editorGrid.GridModel.ComponentInstance);
+
+        if (customizeElementHandler != null)
+            return;
+
+        previousCustomizeElement = editorGrid.GridModel.CustomizeElement;
+        customizeElementHandler = e =>
+        {
+            previousCustomizeElement?.Invoke(e);
+            MarkWrapColumn(e);
+            PersonLastTravelCellAppearance.Apply(e);
+        };
+        editorGrid.GridModel.CustomizeElement = customizeElementHandler;
+    }
+
+    private void RestoreGrid()
+    {
+        if (View?.Editor is not DxGridListEditor gridListEditor)
+            return;
+
+        if (gridCapturedHandler != null)
+            gridListEditor.GridModel.ComponentInstanceCaptured -= gridCapturedHandler;
+        if (customizeElementHandler != null)
+            gridListEditor.GridModel.CustomizeElement = previousCustomizeElement;
+
+        gridCapturedHandler = null;
+        customizeElementHandler = null;
+        previousCustomizeElement = null;
+    }
+
+    private static void FitWrapColumns(IGrid grid)
+    {
+        grid.BeginUpdate();
+        try
+        {
+            grid.AutoFitColumnWidths();
+            foreach (var column in grid.GetDataColumns())
+            {
+                if (!IsWrapColumn(column.FieldName))
+                    continue;
+
+                var width = WrapWidthPx(column.FieldName);
+                column.Width = width + "px";
+                column.MinWidth = width;
+            }
+        }
+        finally
+        {
+            grid.EndUpdate();
+        }
+    }
+
+    private static void MarkWrapColumn(GridCustomizeElementEventArgs e)
+    {
+        if (e.ElementType != GridElementType.DataCell && e.ElementType != GridElementType.HeaderCell)
+            return;
+        if (e.Column is not IGridDataColumn column || !IsWrapColumn(column.FieldName))
+            return;
+
+        e.CssClass = string.IsNullOrEmpty(e.CssClass) ? WrapCssClass : $"{e.CssClass} {WrapCssClass}";
+    }
+
+    private static bool IsWrapColumn(string? fieldName) =>
+        string.Equals(fieldName, nameof(Person.AddressListProject), StringComparison.Ordinal)
+        || string.Equals(fieldName, nameof(Person.AddressListPosition), StringComparison.Ordinal)
+        || string.Equals(fieldName, nameof(Person.AddressListLastTravel), StringComparison.Ordinal)
+        || IsDocumentWrapColumn(fieldName);
+
+    private static bool IsDocumentWrapColumn(string? fieldName) =>
+        string.Equals(fieldName, nameof(Person.AddressListPassport), StringComparison.Ordinal)
+        || string.Equals(fieldName, nameof(Person.AddressListVisa), StringComparison.Ordinal)
+        || string.Equals(fieldName, nameof(Person.AddressListWorkPermit), StringComparison.Ordinal);
+
+    private static int WrapWidthPx(string? fieldName)
+    {
+        if (string.Equals(fieldName, nameof(Person.AddressListProject), StringComparison.Ordinal))
+            return DepartmentWrapWidthPx;
+        if (string.Equals(fieldName, nameof(Person.AddressListPosition), StringComparison.Ordinal))
+            return PositionWrapWidthPx;
+        if (string.Equals(fieldName, nameof(Person.AddressListLastTravel), StringComparison.Ordinal))
+            return LastTravelWrapWidthPx;
+        return DocumentWrapWidthPx;
     }
 
     private void RestoreToolbar()
@@ -455,10 +560,13 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
         yield return person.PersonalNumber ?? string.Empty;
         yield return person.AddressListProject;
         yield return person.AddressListFirmasi;
+        yield return person.AddressListPassport;
         yield return person.AddressListPassportNumber;
         yield return person.AddressListPassportEnd;
         yield return person.AddressListPosition;
+        yield return person.AddressListWorkPermit;
         yield return person.AddressListWorkPermitEnd;
+        yield return person.AddressListVisa;
         yield return person.AddressListVisaNumber;
         yield return person.AddressListVisaEnd;
         yield return person.AddressListLastTravel;

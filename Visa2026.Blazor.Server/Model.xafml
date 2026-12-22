@@ -1051,17 +1051,20 @@
     </ListView>
     <ListView Id="Person_ListView_Employees_Addresses" Caption="Employee addresses" DetailViewID="Person_DetailView_Employee" DataAccessMode="Server" PageSize="50" ShowAllRows="False" VirtualScrollingEnabled="False">
       <Columns>
-        <ColumnInfo Id="AddressListProject" Index="0" Width="140" Caption="Department" />
-        <ColumnInfo Id="AddressListFirmasi" Index="1" Width="140" Caption="Company" />
-        <ColumnInfo Id="FullName" Index="2" Width="180" Caption="Full Name" />
-        <ColumnInfo Id="AddressListPassportNumber" Index="3" Width="130" Caption="Current passport no" />
-        <ColumnInfo Id="AddressListPassportEnd" Index="4" Width="130" Caption="Passport end date" />
+        <ColumnInfo Id="Address1Text" Index="0" Width="260" Caption="Address 1" />
+        <ColumnInfo Id="AddressListProject" Index="1" Width="160" Caption="Department" />
+        <ColumnInfo Id="AddressListFirmasi" Index="2" Width="140" Caption="Company" />
+        <ColumnInfo Id="FullName" Index="3" Width="180" Caption="Full Name" />
+        <ColumnInfo Id="AddressListPassport" Index="4" Width="120" Caption="Passport" />
         <ColumnInfo Id="AddressListPosition" Index="5" Width="180" Caption="Position" />
-        <ColumnInfo Id="AddressListWorkPermitEnd" Index="6" Width="130" Caption="Work permit end date" />
-        <ColumnInfo Id="AddressListVisaNumber" Index="7" Width="120" Caption="Visa number" />
-        <ColumnInfo Id="AddressListVisaEnd" Index="8" Width="120" Caption="Visa expiration date" />
-        <ColumnInfo Id="AddressListLastTravel" Index="9" Width="280" Caption="Last travel" />
-        <ColumnInfo Id="Address1Text" Index="10" Width="260" Caption="Address 1" />
+        <ColumnInfo Id="AddressListWorkPermit" Index="6" Width="120" Caption="Work permit" />
+        <ColumnInfo Id="AddressListVisa" Index="7" Width="120" Caption="Visa" />
+        <ColumnInfo Id="AddressListLastTravel" Index="8" Width="280" Caption="Last travel" />
+        <ColumnInfo Id="AddressListWorkPermitEnd" Removed="True" />
+        <ColumnInfo Id="AddressListPassportNumber" Removed="True" />
+        <ColumnInfo Id="AddressListPassportEnd" Removed="True" />
+        <ColumnInfo Id="AddressListVisaNumber" Removed="True" />
+        <ColumnInfo Id="AddressListVisaEnd" Removed="True" />
         <ColumnInfo Id="AddressListResidence" Removed="True" />
         <ColumnInfo Id="DateOfBirth" Removed="True" />
         <ColumnInfo Id="AddressListVisaDuration" Removed="True" />
@@ -1107,16 +1110,18 @@
     </ListView>
     <ListView Id="Person_ListView_FamilyMembers_Addresses" Caption="Family member addresses" DetailViewID="Person_DetailView_FamilyMember" DataAccessMode="Server" PageSize="50" ShowAllRows="False" VirtualScrollingEnabled="False">
       <Columns>
-        <ColumnInfo Id="AddressListProject" Index="0" Width="140" Caption="Department" />
-        <ColumnInfo Id="AddressListFirmasi" Index="1" Width="140" Caption="Company" />
-        <ColumnInfo Id="FullName" Index="2" Width="180" Caption="Full Name" />
-        <ColumnInfo Id="AddressListPassportNumber" Index="3" Width="130" Caption="Current passport no" />
-        <ColumnInfo Id="AddressListPassportEnd" Index="4" Width="130" Caption="Passport end date" />
+        <ColumnInfo Id="Address1Text" Index="0" Width="260" Caption="Address 1" />
+        <ColumnInfo Id="AddressListProject" Index="1" Width="160" Caption="Department" />
+        <ColumnInfo Id="AddressListFirmasi" Index="2" Width="140" Caption="Company" />
+        <ColumnInfo Id="FullName" Index="3" Width="180" Caption="Full Name" />
+        <ColumnInfo Id="AddressListPassport" Index="4" Width="120" Caption="Passport" />
         <ColumnInfo Id="AddressListPosition" Index="5" Width="180" Caption="Position" />
-        <ColumnInfo Id="AddressListVisaNumber" Index="6" Width="120" Caption="Visa number" />
-        <ColumnInfo Id="AddressListVisaEnd" Index="7" Width="120" Caption="Visa expiration date" />
-        <ColumnInfo Id="AddressListLastTravel" Index="8" Width="280" Caption="Last travel" />
-        <ColumnInfo Id="Address1Text" Index="9" Width="260" Caption="Address 1" />
+        <ColumnInfo Id="AddressListVisa" Index="6" Width="120" Caption="Visa" />
+        <ColumnInfo Id="AddressListLastTravel" Index="7" Width="280" Caption="Last travel" />
+        <ColumnInfo Id="AddressListPassportNumber" Removed="True" />
+        <ColumnInfo Id="AddressListPassportEnd" Removed="True" />
+        <ColumnInfo Id="AddressListVisaNumber" Removed="True" />
+        <ColumnInfo Id="AddressListVisaEnd" Removed="True" />
         <ColumnInfo Id="AddressListResidence" Removed="True" />
         <ColumnInfo Id="DateOfBirth" Removed="True" />
         <ColumnInfo Id="AddressListVisaDuration" Removed="True" />
@@ -1162,14 +1167,17 @@
         <ColumnInfo Id="AddressListProject" Index="0" Width="160" Caption="Department" />
         <ColumnInfo Id="AddressListFirmasi" Index="1" Width="140" Caption="Company" />
         <ColumnInfo Id="FullName" Index="2" Width="180" Caption="Full Name" />
-        <ColumnInfo Id="AddressListPassportNumber" Index="3" Width="130" Caption="Current passport no" />
-        <ColumnInfo Id="AddressListPassportEnd" Index="4" Width="130" Caption="Passport end date" />
-        <ColumnInfo Id="AddressListPosition" Index="5" Width="180" Caption="Position" />
-        <ColumnInfo Id="AddressListWorkPermitEnd" Index="6" Width="130" Caption="Work permit end date" />
-        <ColumnInfo Id="AddressListVisaNumber" Index="7" Width="120" Caption="Visa number" />
-        <ColumnInfo Id="AddressListVisaEnd" Index="8" Width="120" Caption="Visa expiration date" />
-        <ColumnInfo Id="AddressListLastTravel" Index="9" Width="280" Caption="Last travel" />
-        <ColumnInfo Id="TravelListRecord" Index="10" Width="90" Caption="Record travel" />
+        <ColumnInfo Id="AddressListPassport" Index="3" Width="120" Caption="Passport" />
+        <ColumnInfo Id="AddressListPosition" Index="4" Width="180" Caption="Position" />
+        <ColumnInfo Id="AddressListWorkPermit" Index="5" Width="120" Caption="Work permit" />
+        <ColumnInfo Id="AddressListVisa" Index="6" Width="120" Caption="Visa" />
+        <ColumnInfo Id="AddressListLastTravel" Index="7" Width="280" Caption="Last travel" />
+        <ColumnInfo Id="TravelListRecord" Index="8" Width="90" Caption="Record travel" />
+        <ColumnInfo Id="AddressListWorkPermitEnd" Removed="True" />
+        <ColumnInfo Id="AddressListPassportNumber" Removed="True" />
+        <ColumnInfo Id="AddressListPassportEnd" Removed="True" />
+        <ColumnInfo Id="AddressListVisaNumber" Removed="True" />
+        <ColumnInfo Id="AddressListVisaEnd" Removed="True" />
         <ColumnInfo Id="LastTravelDate" Removed="True" />
         <ColumnInfo Id="TravelListMovement" Removed="True" />
         <ColumnInfo Id="LastTravelCustomsText" Removed="True" />
@@ -1187,13 +1195,15 @@
         <ColumnInfo Id="AddressListProject" Index="0" Width="160" Caption="Department" />
         <ColumnInfo Id="AddressListFirmasi" Index="1" Width="140" Caption="Company" />
         <ColumnInfo Id="FullName" Index="2" Width="180" Caption="Full Name" />
-        <ColumnInfo Id="AddressListPassportNumber" Index="3" Width="130" Caption="Current passport no" />
-        <ColumnInfo Id="AddressListPassportEnd" Index="4" Width="130" Caption="Passport end date" />
-        <ColumnInfo Id="AddressListPosition" Index="5" Width="180" Caption="Position" />
-        <ColumnInfo Id="AddressListVisaNumber" Index="6" Width="120" Caption="Visa number" />
-        <ColumnInfo Id="AddressListVisaEnd" Index="7" Width="120" Caption="Visa expiration date" />
-        <ColumnInfo Id="AddressListLastTravel" Index="8" Width="280" Caption="Last travel" />
-        <ColumnInfo Id="TravelListRecord" Index="9" Width="90" Caption="Record travel" />
+        <ColumnInfo Id="AddressListPassport" Index="3" Width="120" Caption="Passport" />
+        <ColumnInfo Id="AddressListPosition" Index="4" Width="180" Caption="Position" />
+        <ColumnInfo Id="AddressListVisa" Index="5" Width="120" Caption="Visa" />
+        <ColumnInfo Id="AddressListLastTravel" Index="6" Width="280" Caption="Last travel" />
+        <ColumnInfo Id="TravelListRecord" Index="7" Width="90" Caption="Record travel" />
+        <ColumnInfo Id="AddressListPassportNumber" Removed="True" />
+        <ColumnInfo Id="AddressListPassportEnd" Removed="True" />
+        <ColumnInfo Id="AddressListVisaNumber" Removed="True" />
+        <ColumnInfo Id="AddressListVisaEnd" Removed="True" />
         <ColumnInfo Id="LastTravelDate" Removed="True" />
         <ColumnInfo Id="TravelListMovement" Removed="True" />
         <ColumnInfo Id="LastTravelCustomsText" Removed="True" />

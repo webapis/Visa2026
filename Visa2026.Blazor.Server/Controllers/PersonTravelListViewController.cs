@@ -29,6 +29,9 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
     private const int DepartmentWrapWidthPx = 160;
     private const int PositionWrapWidthPx = 180;
     private const int LastTravelWrapWidthPx = 280;
+    private const int PassportWrapWidthPx = 120;
+    private const int VisaWrapWidthPx = 120;
+    private const int WorkPermitWrapWidthPx = 120;
 
     private readonly PersonTravelListHostModel host = new();
     private FilterController? filterController;
@@ -135,7 +138,10 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
                 var width = WrapWidthPx(column.FieldName);
                 column.Width = width + "px";
                 column.MinWidth = width;
-                if (string.Equals(column.FieldName, nameof(Person.AddressListLastTravel), StringComparison.Ordinal))
+                if (string.Equals(column.FieldName, nameof(Person.AddressListLastTravel), StringComparison.Ordinal)
+                    || string.Equals(column.FieldName, nameof(Person.AddressListPassport), StringComparison.Ordinal)
+                    || string.Equals(column.FieldName, nameof(Person.AddressListVisa), StringComparison.Ordinal)
+                    || string.Equals(column.FieldName, nameof(Person.AddressListWorkPermit), StringComparison.Ordinal))
                     column.AllowSort = false;
             }
 
@@ -180,6 +186,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         {
             previousCustomizeElement?.Invoke(e);
             MarkWrapColumn(e);
+            PersonLastTravelCellAppearance.Apply(e);
         };
         editorGrid.GridModel.CustomizeElement = customizeElementHandler;
     }
@@ -234,7 +241,10 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
     private static bool IsWrapColumn(string? fieldName) =>
         string.Equals(fieldName, nameof(Person.AddressListProject), StringComparison.Ordinal)
         || string.Equals(fieldName, nameof(Person.AddressListPosition), StringComparison.Ordinal)
-        || string.Equals(fieldName, nameof(Person.AddressListLastTravel), StringComparison.Ordinal);
+        || string.Equals(fieldName, nameof(Person.AddressListLastTravel), StringComparison.Ordinal)
+        || string.Equals(fieldName, nameof(Person.AddressListPassport), StringComparison.Ordinal)
+        || string.Equals(fieldName, nameof(Person.AddressListVisa), StringComparison.Ordinal)
+        || string.Equals(fieldName, nameof(Person.AddressListWorkPermit), StringComparison.Ordinal);
 
     private static int WrapWidthPx(string? fieldName)
     {
@@ -242,6 +252,12 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
             return DepartmentWrapWidthPx;
         if (string.Equals(fieldName, nameof(Person.AddressListLastTravel), StringComparison.Ordinal))
             return LastTravelWrapWidthPx;
+        if (string.Equals(fieldName, nameof(Person.AddressListPassport), StringComparison.Ordinal))
+            return PassportWrapWidthPx;
+        if (string.Equals(fieldName, nameof(Person.AddressListVisa), StringComparison.Ordinal))
+            return VisaWrapWidthPx;
+        if (string.Equals(fieldName, nameof(Person.AddressListWorkPermit), StringComparison.Ordinal))
+            return WorkPermitWrapWidthPx;
         return PositionWrapWidthPx;
     }
 

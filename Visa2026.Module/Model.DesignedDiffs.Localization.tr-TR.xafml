@@ -1609,6 +1609,7 @@
         <Member Name="TravelListRecord" Caption="Seyahat kaydet" />
         <Member Name="AddressListFirmasi" Caption="Firması" />
         <Member Name="AddressListNotes" Caption="NOT" />
+        <Member Name="AddressListPassport" Caption="Pasaport" />
         <Member Name="AddressListPassportEnd" Caption="Pasaport döneminin bitiş tarihi" />
         <Member Name="AddressListPassportNumber" Caption="Mevcut Pasaport No" />
         <Member Name="AddressListPosition" Caption="Mesleki Görevleri" />
@@ -1616,8 +1617,10 @@
         <Member Name="AddressListResidence" Caption="Mevcut Adresi" />
         <Member Name="AddressListVisaDaysRemaining" Caption="Vize bitmesine kalan süre" />
         <Member Name="AddressListVisaDuration" Caption="Başvurulan vize süresi" />
+        <Member Name="AddressListVisa" Caption="Vize" />
         <Member Name="AddressListVisaEnd" Caption="Vizenin bitiş tarihi" />
         <Member Name="AddressListVisaNumber" Caption="Vize Numarası" />
+        <Member Name="AddressListWorkPermit" Caption="Çalışma izni" />
         <Member Name="AddressListWorkPermitEnd" Caption="Çalışma İzni bittiği tarih" />
         <Member Name="BorderZoneLocationText" Caption="Talep edilen sınır bölgesi yeri" />
         <Member Name="WorkPermitLocationText" Caption="Talep edilen iş izni yeri" />
@@ -3139,12 +3142,10 @@
       <Columns>
         <ColumnInfo Id="Address1Text" Caption="Adres 1" />
         <ColumnInfo Id="AddressListLastTravel" Caption="Son seyahat" />
-        <ColumnInfo Id="AddressListPassportEnd" Caption="Pasaport döneminin bitiş tarihi" />
-        <ColumnInfo Id="AddressListPassportNumber" Caption="Mevcut Pasaport No" />
+        <ColumnInfo Id="AddressListPassport" Caption="Pasaport" />
         <ColumnInfo Id="AddressListPosition" Caption="Mesleki Görevleri" />
-        <ColumnInfo Id="AddressListVisaEnd" Caption="Vizenin bitiş tarihi" />
-        <ColumnInfo Id="AddressListVisaNumber" Caption="Vize Numarası" />
-        <ColumnInfo Id="AddressListWorkPermitEnd" Caption="Çalışma İzni bittiği tarih" />
+        <ColumnInfo Id="AddressListVisa" Caption="Vize" />
+        <ColumnInfo Id="AddressListWorkPermit" Caption="Çalışma izni" />
         <ColumnInfo Id="AddressListFirmasi" Caption="Firması" />
         <ColumnInfo Id="AddressListProject" Caption="Departman" />
         <ColumnInfo Id="FullName" Caption="Adı Soyadı" />
@@ -3154,11 +3155,9 @@
       <Columns>
         <ColumnInfo Id="Address1Text" Caption="Adres 1" />
         <ColumnInfo Id="AddressListLastTravel" Caption="Son seyahat" />
-        <ColumnInfo Id="AddressListPassportEnd" Caption="Pasaport döneminin bitiş tarihi" />
-        <ColumnInfo Id="AddressListPassportNumber" Caption="Mevcut Pasaport No" />
+        <ColumnInfo Id="AddressListPassport" Caption="Pasaport" />
         <ColumnInfo Id="AddressListPosition" Caption="Mesleki Görevleri" />
-        <ColumnInfo Id="AddressListVisaEnd" Caption="Vizenin bitiş tarihi" />
-        <ColumnInfo Id="AddressListVisaNumber" Caption="Vize Numarası" />
+        <ColumnInfo Id="AddressListVisa" Caption="Vize" />
         <ColumnInfo Id="AddressListFirmasi" Caption="Firması" />
         <ColumnInfo Id="AddressListProject" Caption="Departman" />
         <ColumnInfo Id="FullName" Caption="Adı Soyadı" />
@@ -3167,13 +3166,11 @@
     <ListView Id="Person_ListView_Employees_Travel" Caption="Çalışan seyahati">
       <Columns>
         <ColumnInfo Id="AddressListFirmasi" Caption="Firması" />
-        <ColumnInfo Id="AddressListPassportEnd" Caption="Pasaport döneminin bitiş tarihi" />
-        <ColumnInfo Id="AddressListPassportNumber" Caption="Mevcut Pasaport No" />
+        <ColumnInfo Id="AddressListPassport" Caption="Pasaport" />
         <ColumnInfo Id="AddressListPosition" Caption="Mesleki Görevleri" />
         <ColumnInfo Id="AddressListProject" Caption="Departman" />
-        <ColumnInfo Id="AddressListVisaEnd" Caption="Vizenin bitiş tarihi" />
-        <ColumnInfo Id="AddressListVisaNumber" Caption="Vize Numarası" />
-        <ColumnInfo Id="AddressListWorkPermitEnd" Caption="Çalışma İzni bittiği tarih" />
+        <ColumnInfo Id="AddressListVisa" Caption="Vize" />
+        <ColumnInfo Id="AddressListWorkPermit" Caption="Çalışma izni" />
         <ColumnInfo Id="FullName" Caption="Adı Soyadı" />
         <ColumnInfo Id="AddressListLastTravel" Caption="Son seyahat" />
         <ColumnInfo Id="TravelListRecord" Caption="Seyahat kaydet" />
@@ -3182,12 +3179,10 @@
     <ListView Id="Person_ListView_FamilyMembers_Travel" Caption="Aile üyesi seyahati">
       <Columns>
         <ColumnInfo Id="AddressListFirmasi" Caption="Firması" />
-        <ColumnInfo Id="AddressListPassportEnd" Caption="Pasaport döneminin bitiş tarihi" />
-        <ColumnInfo Id="AddressListPassportNumber" Caption="Mevcut Pasaport No" />
+        <ColumnInfo Id="AddressListPassport" Caption="Pasaport" />
         <ColumnInfo Id="AddressListPosition" Caption="Mesleki Görevleri" />
         <ColumnInfo Id="AddressListProject" Caption="Departman" />
-        <ColumnInfo Id="AddressListVisaEnd" Caption="Vizenin bitiş tarihi" />
-        <ColumnInfo Id="AddressListVisaNumber" Caption="Vize Numarası" />
+        <ColumnInfo Id="AddressListVisa" Caption="Vize" />
         <ColumnInfo Id="FullName" Caption="Adı Soyadı" />
         <ColumnInfo Id="AddressListLastTravel" Caption="Son seyahat" />
         <ColumnInfo Id="TravelListRecord" Caption="Seyahat kaydet" />

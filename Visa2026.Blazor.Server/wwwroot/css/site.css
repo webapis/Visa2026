@@ -8786,12 +8786,22 @@ body:has(.visa-travel-dlg) .dxbl-popup:not(.xafPopup) {
 .dxbl-grid td.visa-travel-wrap .dxbl-grid-cell-content,
 .dxbl-grid th.visa-travel-wrap .dxbl-grid-header-content,
 .dxbl-grid th.visa-travel-wrap .dxbl-grid-header-content > span {
-    white-space: normal !important;
+    white-space: pre-line !important;
     overflow-wrap: normal;
     word-break: normal;
     text-overflow: unset;
     vertical-align: top;
     height: auto;
+}
+.dxbl-grid td.visa-last-travel--exit,
+.dxbl-grid td.visa-last-travel--exit .dxbl-grid-cell-content {
+    background: #fdba74 !important;
+    color: #7c2d12 !important;
+}
+.dxbl-grid td.visa-last-travel--entry,
+.dxbl-grid td.visa-last-travel--entry .dxbl-grid-cell-content {
+    background: #86efac !important;
+    color: #14532d !important;
 }
 .visa-travel-history {
     padding: 0.5rem 0.75rem 0.75rem 2.2rem;

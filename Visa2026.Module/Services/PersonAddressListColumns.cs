@@ -25,6 +25,10 @@ public static class PersonAddressListColumns
     public static string PassportEnd(Person? person) =>
         FormatDay(PersonCurrentItems.GetCurrentPassport(person)?.ExpirationDate);
 
+    /// <summary>Address and travel lists: passport number, then end date on the next line.</summary>
+    public static string PassportSummary(Person? person) =>
+        JoinNumberAndDate(PassportNumber(person), PassportEnd(person));
+
     public static string Position(Person? person)
     {
         if (person == null)
@@ -50,14 +54,25 @@ public static class PersonAddressListColumns
         return VwRdVisaAktivPersoneller.FormatVisaDurationMonths(visa.StartDate, visa.ExpirationDate);
     }
 
+    public static string WorkPermitNumber(Person? person) =>
+        PersonCurrentItems.GetCurrentWorkPermitItem(person)?.WorkPermitNumber?.Trim() ?? string.Empty;
+
     public static string WorkPermitEnd(Person? person) =>
         FormatDay(PersonCurrentItems.GetCurrentWorkPermitItem(person)?.ExpirationDate);
+
+    /// <summary>Address and travel lists: work-permit number, then end date on the next line.</summary>
+    public static string WorkPermitSummary(Person? person) =>
+        JoinNumberAndDate(WorkPermitNumber(person), WorkPermitEnd(person));
 
     public static string VisaNumber(Person? person) =>
         PersonCurrentItems.GetCurrentVisa(person)?.VisaNumber?.Trim() ?? string.Empty;
 
     public static string VisaEnd(Person? person) =>
         FormatDay(PersonCurrentItems.GetCurrentVisa(person)?.ExpirationDate);
+
+    /// <summary>Address and travel lists: visa number, then expiration date on the next line.</summary>
+    public static string VisaSummary(Person? person) =>
+        JoinNumberAndDate(VisaNumber(person), VisaEnd(person));
 
     public static string VisaDaysRemaining(Person? person) =>
         VwRdWorkPermitCalismaIzniListesi.FormatVisaDaysRemaining(
@@ -98,5 +113,16 @@ public static class PersonAddressListColumns
     {
         var values = parts.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part!.Trim()).ToArray();
         return values.Length == 0 ? string.Empty : string.Join(" · ", values);
+    }
+
+    private static string JoinNumberAndDate(string? number, string? date)
+    {
+        var n = number?.Trim() ?? string.Empty;
+        var d = date?.Trim() ?? string.Empty;
+        if (n.Length == 0)
+            return d;
+        if (d.Length == 0)
+            return n;
+        return n + ",\n" + d;
     }
 }

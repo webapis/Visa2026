@@ -9,7 +9,8 @@ namespace Visa2026.Module.DatabaseUpdate;
 /// <summary>
 /// Employee addresses match aktiv personeller columns, minus notes, birth date, visa period, visa days remaining, and current address.
 /// Family member addresses match aktiv aile üyeleri the same way, and omit work-permit end.
-/// Department replaces PROJECT. Last travel is one comma-separated column. Address 1 is the last column.
+/// Department replaces PROJECT. Passport, visa, and work permit each show number, then expiry on the next line.
+/// Last travel is one comma-separated column. Address 1 is the first column.
 /// Only people with an active visa are listed. Captions come from the model and localization, not this updater.
 /// </summary>
 public sealed class PersonAddressListViewSync : ModelNodesGeneratorUpdater<ModelViewsNodesGenerator>
@@ -89,21 +90,19 @@ public sealed class PersonAddressListViewSync : ModelNodesGeneratorUpdater<Model
     {
         var specs = new List<ColumnSpec>
         {
-            new(nameof(Person.AddressListProject), 0, 140),
-            new(nameof(Person.AddressListFirmasi), 1, 140),
-            new(nameof(Person.FullName), 2, 180),
-            new(nameof(Person.AddressListPassportNumber), 3, 130),
-            new(nameof(Person.AddressListPassportEnd), 4, 130),
+            new(nameof(Person.Address1Text), 0, 260),
+            new(nameof(Person.AddressListProject), 1, 160),
+            new(nameof(Person.AddressListFirmasi), 2, 140),
+            new(nameof(Person.FullName), 3, 180),
+            new(nameof(Person.AddressListPassport), 4, 120),
             new(nameof(Person.AddressListPosition), 5, 180),
         };
         var index = 6;
         if (!familyMembers)
-            specs.Add(new(nameof(Person.AddressListWorkPermitEnd), index++, 130));
+            specs.Add(new(nameof(Person.AddressListWorkPermit), index++, 120));
 
-        specs.Add(new(nameof(Person.AddressListVisaNumber), index++, 120));
-        specs.Add(new(nameof(Person.AddressListVisaEnd), index++, 120));
-        specs.Add(new(nameof(Person.AddressListLastTravel), index++, 280));
-        specs.Add(new(nameof(Person.Address1Text), index, 260));
+        specs.Add(new(nameof(Person.AddressListVisa), index++, 120));
+        specs.Add(new(nameof(Person.AddressListLastTravel), index, 280));
         return specs.ToArray();
     }
 

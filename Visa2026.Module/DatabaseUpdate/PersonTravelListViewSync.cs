@@ -91,16 +91,14 @@ public sealed class PersonTravelListViewSync : ModelNodesGeneratorUpdater<ModelV
             new(nameof(Person.AddressListProject), 0, 160),
             new(nameof(Person.AddressListFirmasi), 1, 140),
             new(nameof(Person.FullName), 2, 180),
-            new(nameof(Person.AddressListPassportNumber), 3, 130),
-            new(nameof(Person.AddressListPassportEnd), 4, 130),
-            new(nameof(Person.AddressListPosition), 5, 180),
+            new(nameof(Person.AddressListPassport), 3, 120),
+            new(nameof(Person.AddressListPosition), 4, 180),
         };
-        var index = 6;
+        var index = 5;
         if (!familyMembers)
-            specs.Add(new(nameof(Person.AddressListWorkPermitEnd), index++, 130));
+            specs.Add(new(nameof(Person.AddressListWorkPermit), index++, 120));
 
-        specs.Add(new(nameof(Person.AddressListVisaNumber), index++, 120));
-        specs.Add(new(nameof(Person.AddressListVisaEnd), index++, 120));
+        specs.Add(new(nameof(Person.AddressListVisa), index++, 120));
         specs.Add(new(nameof(Person.AddressListLastTravel), index++, 280));
         specs.Add(new(nameof(Person.TravelListRecord), index, 90));
         return specs.ToArray();

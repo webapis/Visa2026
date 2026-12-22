@@ -1610,6 +1610,7 @@
         <Member Name="TravelListRecord" Caption="Syýahat ýaz" />
         <Member Name="AddressListFirmasi" Caption="Firma" />
         <Member Name="AddressListNotes" Caption="Bellik" />
+        <Member Name="AddressListPassport" Caption="Pasport" />
         <Member Name="AddressListPassportEnd" Caption="Pasportyň gutarýan senesi" />
         <Member Name="AddressListPassportNumber" Caption="Häzirki pasport belgisi" />
         <Member Name="AddressListPosition" Caption="Wezipesi" />
@@ -1617,8 +1618,10 @@
         <Member Name="AddressListResidence" Caption="Häzirki salgy" />
         <Member Name="AddressListVisaDaysRemaining" Caption="Wizanyň gutarmagyna galan gün" />
         <Member Name="AddressListVisaDuration" Caption="Soralýan wiza möhleti" />
+        <Member Name="AddressListVisa" Caption="Wiza" />
         <Member Name="AddressListVisaEnd" Caption="Wizanyň gutarýan senesi" />
         <Member Name="AddressListVisaNumber" Caption="Wiza belgisi" />
+        <Member Name="AddressListWorkPermit" Caption="Iş rugsady" />
         <Member Name="AddressListWorkPermitEnd" Caption="Iş rugsadynyň gutarýan senesi" />
         <Member Name="BorderZoneLocationText" Caption="Soralýan serhet sebiti ýeri" />
         <Member Name="WorkPermitLocationText" Caption="Soralýan iş rugsady ýeri" />
@@ -3141,13 +3144,11 @@
         <ColumnInfo Id="Address1Text" Caption="Salgy 1" />
         <ColumnInfo Id="AddressListLastTravel" Caption="Soňky syýahat" />
         <ColumnInfo Id="AddressListFirmasi" Caption="Firma" />
-        <ColumnInfo Id="AddressListPassportEnd" Caption="Pasportyň gutarýan senesi" />
-        <ColumnInfo Id="AddressListPassportNumber" Caption="Häzirki pasport belgisi" />
+        <ColumnInfo Id="AddressListPassport" Caption="Pasport" />
         <ColumnInfo Id="AddressListPosition" Caption="Wezipesi" />
         <ColumnInfo Id="AddressListProject" Caption="Bölüm" />
-        <ColumnInfo Id="AddressListVisaEnd" Caption="Wizanyň gutarýan senesi" />
-        <ColumnInfo Id="AddressListVisaNumber" Caption="Wiza belgisi" />
-        <ColumnInfo Id="AddressListWorkPermitEnd" Caption="Iş rugsadynyň gutarýan senesi" />
+        <ColumnInfo Id="AddressListVisa" Caption="Wiza" />
+        <ColumnInfo Id="AddressListWorkPermit" Caption="Iş rugsady" />
         <ColumnInfo Id="FullName" Caption="Doly ady" />
       </Columns>
     </ListView>
@@ -3156,25 +3157,21 @@
         <ColumnInfo Id="Address1Text" Caption="Salgy 1" />
         <ColumnInfo Id="AddressListLastTravel" Caption="Soňky syýahat" />
         <ColumnInfo Id="AddressListFirmasi" Caption="Firma" />
-        <ColumnInfo Id="AddressListPassportEnd" Caption="Pasportyň gutarýan senesi" />
-        <ColumnInfo Id="AddressListPassportNumber" Caption="Häzirki pasport belgisi" />
+        <ColumnInfo Id="AddressListPassport" Caption="Pasport" />
         <ColumnInfo Id="AddressListPosition" Caption="Wezipesi" />
         <ColumnInfo Id="AddressListProject" Caption="Bölüm" />
-        <ColumnInfo Id="AddressListVisaEnd" Caption="Wizanyň gutarýan senesi" />
-        <ColumnInfo Id="AddressListVisaNumber" Caption="Wiza belgisi" />
+        <ColumnInfo Id="AddressListVisa" Caption="Wiza" />
         <ColumnInfo Id="FullName" Caption="Doly ady" />
       </Columns>
     </ListView>
     <ListView Id="Person_ListView_Employees_Travel" Caption="Işgär syýahaty">
       <Columns>
         <ColumnInfo Id="AddressListFirmasi" Caption="Firma" />
-        <ColumnInfo Id="AddressListPassportEnd" Caption="Pasportyň gutarýan senesi" />
-        <ColumnInfo Id="AddressListPassportNumber" Caption="Häzirki pasport belgisi" />
+        <ColumnInfo Id="AddressListPassport" Caption="Pasport" />
         <ColumnInfo Id="AddressListPosition" Caption="Wezipesi" />
         <ColumnInfo Id="AddressListProject" Caption="Bölüm" />
-        <ColumnInfo Id="AddressListVisaEnd" Caption="Wizanyň gutarýan senesi" />
-        <ColumnInfo Id="AddressListVisaNumber" Caption="Wiza belgisi" />
-        <ColumnInfo Id="AddressListWorkPermitEnd" Caption="Iş rugsadynyň gutarýan senesi" />
+        <ColumnInfo Id="AddressListVisa" Caption="Wiza" />
+        <ColumnInfo Id="AddressListWorkPermit" Caption="Iş rugsady" />
         <ColumnInfo Id="FullName" Caption="Doly ady" />
         <ColumnInfo Id="AddressListLastTravel" Caption="Soňky syýahat" />
         <ColumnInfo Id="TravelListRecord" Caption="Syýahat ýaz" />
@@ -3183,12 +3180,10 @@
     <ListView Id="Person_ListView_FamilyMembers_Travel" Caption="Maşgala syýahaty">
       <Columns>
         <ColumnInfo Id="AddressListFirmasi" Caption="Firma" />
-        <ColumnInfo Id="AddressListPassportEnd" Caption="Pasportyň gutarýan senesi" />
-        <ColumnInfo Id="AddressListPassportNumber" Caption="Häzirki pasport belgisi" />
+        <ColumnInfo Id="AddressListPassport" Caption="Pasport" />
         <ColumnInfo Id="AddressListPosition" Caption="Wezipesi" />
         <ColumnInfo Id="AddressListProject" Caption="Bölüm" />
-        <ColumnInfo Id="AddressListVisaEnd" Caption="Wizanyň gutarýan senesi" />
-        <ColumnInfo Id="AddressListVisaNumber" Caption="Wiza belgisi" />
+        <ColumnInfo Id="AddressListVisa" Caption="Wiza" />
         <ColumnInfo Id="FullName" Caption="Doly ady" />
         <ColumnInfo Id="AddressListLastTravel" Caption="Soňky syýahat" />
         <ColumnInfo Id="TravelListRecord" Caption="Syýahat ýaz" />

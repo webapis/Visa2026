@@ -49,5 +49,6 @@ public sealed class ListViewGridColumnFitController : ViewController<ListView>
         View.Id.EndsWith("_LookupListView", StringComparison.Ordinal)
         || PersonLinkedApplicationsColumnWidths.SkipAutoFit(View.Id)
         || PersonRosterListViews.IsRoster(View.Id)
-        || PersonRosterListViewIds.IsTravelList(View.Id);
+        || PersonRosterListViewIds.IsTravelList(View.Id)
+        || PersonRosterListViewIds.IsAddressList(View.Id);
 }
