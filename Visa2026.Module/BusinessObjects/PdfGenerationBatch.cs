@@ -41,6 +41,8 @@ public class PdfGenerationBatch : BaseObject
         IncludeFamilyRelationshipCopies = true;
         PhotoCopiesPerPerson = 1;
         PhotoSizeCode = 0;
+        PhotoWidthMm = 30;
+        PhotoHeightMm = 40;
     }
 
     [NotMapped]
@@ -113,8 +115,14 @@ public class PdfGenerationBatch : BaseObject
     /// <summary>Photos printed for each person in the Photos sheet PDF. Default 1, maximum 3.</summary>
     public virtual int PhotoCopiesPerPerson { get; set; }
 
-    /// <summary>Photo size of the Photos sheet (<c>PersonPhotoSheetSize</c> code). Default 0 = 3×4 cm.</summary>
+    /// <summary>Older preset code of the Photos sheet size. Custom sizes keep 0 and use the millimetre columns.</summary>
     public virtual int PhotoSizeCode { get; set; }
+
+    /// <summary>Photo width of the Photos sheet, in millimetres. Default 30.</summary>
+    public virtual int PhotoWidthMm { get; set; }
+
+    /// <summary>Photo height of the Photos sheet, in millimetres. Default 40.</summary>
+    public virtual int PhotoHeightMm { get; set; }
 
     [RuleRequiredField]
     [MaxLength(512)]

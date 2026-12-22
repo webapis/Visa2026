@@ -234,9 +234,12 @@ public sealed class ApplicationItemDocumentFileAccess
         out ApplicationItemDocumentFileResult? result,
         Guid applicationId = default,
         int copiesPerPerson = PersonPhotoSheetPdfBuilder.CopiesPerPerson,
-        int photoSizeCode = (int)PersonPhotoSheetSizes.Default)
+        int? photoWidthMm = null,
+        int? photoHeightMm = null)
     {
         result = null;
+        photoWidthMm ??= PersonPhotoSheetSize.Default.WidthMm;
+        photoHeightMm ??= PersonPhotoSheetSize.Default.HeightMm;
         if (applicationPersonIds == null || applicationPersonIds.Count == 0)
             return false;
 
@@ -268,19 +271,19 @@ public sealed class ApplicationItemDocumentFileAccess
             })
             .ToList();
 
-        var sizeInfo = PersonPhotoSheetSizes.Get(photoSizeCode);
+        var size = PersonPhotoSheetSize.From(photoWidthMm.Value, photoHeightMm.Value);
         if (!PersonPhotoSheetPdfBuilder.TryBuild(
                 sheetPeople,
                 out var pdf,
                 PersonPhotoSheetPdfBuilder.ClampCopies(copiesPerPerson),
-                sizeInfo.Size)
+                size)
             || pdf.Length == 0)
             return false;
 
         result = new ApplicationItemDocumentFileResult
         {
             Content = pdf,
-            FileName = $"Photos_{sizeInfo.FileKey}.pdf",
+            FileName = $"Photos_{size.FileKey}.pdf",
             ContentType = "application/pdf",
         };
         return true;

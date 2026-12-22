@@ -67,11 +67,13 @@ public class PersonPhotoSheetPdfBuilderTests
     [Fact]
     public void Sizes_DefaultIsThreeByFour_AndUnknownCodeFallsBack()
     {
-        Assert.Equal(PersonPhotoSheetSize.Cm3x4, PersonPhotoSheetSizes.Default);
-        Assert.Equal(PersonPhotoSheetSize.Cm3x4, PersonPhotoSheetSizes.Normalize(99));
-        var info = PersonPhotoSheetSizes.Get(0);
-        Assert.Equal(30, info.WidthMm);
-        Assert.Equal(40, info.HeightMm);
+        Assert.Equal(new PersonPhotoSheetSize(30, 40), PersonPhotoSheetSize.Default);
+        Assert.Equal(PersonPhotoSheetSize.Default, PersonPhotoSheetSize.FromLegacyCode(99));
+        Assert.Equal(new PersonPhotoSheetSize(30, 40), PersonPhotoSheetSize.From(0, 0));
+        Assert.Equal("3×4 cm", PersonPhotoSheetSize.Default.Label);
+        Assert.Equal(new PersonPhotoSheetSize(31, 40), PersonPhotoSheetSize.Default.WithWidthStep(1));
+        Assert.Equal(new PersonPhotoSheetSize(30, 39), PersonPhotoSheetSize.Default.WithHeightStep(-1));
+        Assert.Equal(PersonPhotoSheetSize.MinWidthMm, new PersonPhotoSheetSize(PersonPhotoSheetSize.MinWidthMm, 40).WithWidthStep(-1).WidthMm);
     }
 
     [Fact]
@@ -82,19 +84,22 @@ public class PersonPhotoSheetPdfBuilderTests
             new PersonPhotoSheetPerson { FullName = "Hanyýew Sako Lenorýewiç", PhotoBytes = TinyPng },
         };
 
-        foreach (var info in PersonPhotoSheetSizes.All)
+        foreach (var size in PersonPhotoSheetSize.Presets)
         {
-            Assert.True(PersonPhotoSheetPdfBuilder.TryBuild(people, out var pdf, 1, info.Size), info.Label);
+            Assert.True(PersonPhotoSheetPdfBuilder.TryBuild(people, out var pdf, 1, size), size.Label);
             Assert.StartsWith("%PDF", Encoding.ASCII.GetString(pdf, 0, 4));
         }
+
+        Assert.True(PersonPhotoSheetPdfBuilder.TryBuild(people, out var custom, 1, new PersonPhotoSheetSize(32, 41)));
+        Assert.StartsWith("%PDF", Encoding.ASCII.GetString(custom, 0, 4));
     }
 
     [Fact]
     public void PageCount_LargerPhotosNeedMorePages()
     {
-        var small = PersonPhotoSheetPdfBuilder.PageCount(20, 1, PersonPhotoSheetSize.Cm2x3);
-        var standard = PersonPhotoSheetPdfBuilder.PageCount(20, 1, PersonPhotoSheetSize.Cm3x4);
-        var large = PersonPhotoSheetPdfBuilder.PageCount(20, 1, PersonPhotoSheetSize.Cm5x5);
+        var small = PersonPhotoSheetPdfBuilder.PageCount(20, 1, new PersonPhotoSheetSize(20, 30));
+        var standard = PersonPhotoSheetPdfBuilder.PageCount(20, 1, PersonPhotoSheetSize.Default);
+        var large = PersonPhotoSheetPdfBuilder.PageCount(20, 1, new PersonPhotoSheetSize(50, 50));
         Assert.Equal(1, standard);
         Assert.True(small <= standard);
         Assert.True(large > standard);

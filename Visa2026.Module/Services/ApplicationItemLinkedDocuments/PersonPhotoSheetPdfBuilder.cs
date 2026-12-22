@@ -42,21 +42,21 @@ public static class PersonPhotoSheetPdfBuilder
 
     private static Layout CreateLayout(PersonPhotoSheetSize size)
     {
-        var info = PersonPhotoSheetSizes.Get(size);
-        var tileWidth = info.WidthMm + 2 * TileSidePadMm;
-        var tileHeight = PhotoTopPadMm + info.HeightMm + NameAreaMm;
+        var sizeClamped = PersonPhotoSheetSize.From(size.WidthMm, size.HeightMm);
+        var tileWidth = sizeClamped.WidthMm + 2 * TileSidePadMm;
+        var tileHeight = PhotoTopPadMm + sizeClamped.HeightMm + NameAreaMm;
         var usableWidth = PageWidthMm - 2 * MarginLeftMm;
         var columns = Math.Max(1, (int)Math.Floor((usableWidth + GapXMm) / (tileWidth + GapXMm)));
         var usableHeight = PageHeightMm - MarginTopMm - MarginBottomMm;
         var rows = Math.Max(1, (int)Math.Floor((usableHeight + GapYMm) / (tileHeight + GapYMm)));
-        return new Layout(info.WidthMm, info.HeightMm, tileWidth, tileHeight, columns, rows);
+        return new Layout(sizeClamped.WidthMm, sizeClamped.HeightMm, tileWidth, tileHeight, columns, rows);
     }
 
     public static bool TryBuild(
         IReadOnlyList<PersonPhotoSheetPerson>? people,
         out byte[] pdf,
         int copiesPerPerson = CopiesPerPerson,
-        PersonPhotoSheetSize size = PersonPhotoSheetSizes.Default)
+        PersonPhotoSheetSize size = default)
     {
         pdf = Array.Empty<byte>();
         var tiles = ExpandTiles(people, copiesPerPerson);
@@ -101,7 +101,7 @@ public static class PersonPhotoSheetPdfBuilder
     public static int PageCount(
         int printablePeople,
         int copiesPerPerson = CopiesPerPerson,
-        PersonPhotoSheetSize size = PersonPhotoSheetSizes.Default)
+        PersonPhotoSheetSize size = default)
     {
         if (printablePeople <= 0)
             return 0;

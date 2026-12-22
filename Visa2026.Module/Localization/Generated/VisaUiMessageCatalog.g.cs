@@ -446,6 +446,34 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Suratyň ölçegi",
             ["ru-RU"] = "Размер фото",
         },
+        ["ApplicationItemDocumentCopies.Photo.WidthLabel"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "W",
+            ["tr-TR"] = "G",
+            ["tk-TM"] = "In",
+            ["ru-RU"] = "Ш",
+        },
+        ["ApplicationItemDocumentCopies.Photo.HeightLabel"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "H",
+            ["tr-TR"] = "Y",
+            ["tk-TM"] = "Boý",
+            ["ru-RU"] = "В",
+        },
+        ["ApplicationItemDocumentCopies.Photo.Smaller"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Smaller",
+            ["tr-TR"] = "Küçült",
+            ["tk-TM"] = "Kiçelt",
+            ["ru-RU"] = "Меньше",
+        },
+        ["ApplicationItemDocumentCopies.Photo.Larger"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Larger",
+            ["tr-TR"] = "Büyüt",
+            ["tk-TM"] = "Ulalt",
+            ["ru-RU"] = "Больше",
+        },
         ["ApplicationItemDocumentCopies.Photo.CopiesLabel"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Photos per person",
@@ -15869,10 +15897,10 @@ public static partial class VisaUiMessageCatalog
         },
         ["PersonIntake.Step.SavedData.Hint"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "Read-only. Details saved from application profile instances and reused to fill new cases. Change them there.",
-            ["tr-TR"] = "Salt okunur. Başvuru profili örneklerinden kaydedilen ve yeni dosyaları doldurmak için yeniden kullanılan bilgiler. Orada değiştirin.",
-            ["tk-TM"] = "Diňe okamak. Arza profili ýüzlemelerinden saklanýan we täze işleri doldurmak üçin gaýtadan ulanylýan maglumatlar. Olary şol ýerde üýtgediň.",
-            ["ru-RU"] = "Только чтение. Данные, сохранённые из экземпляров профиля заявки и используемые для заполнения новых дел. Изменяйте их там.",
+            ["en-US"] = "Read-only. Address 1 is set on Employee addresses or Family member addresses, or in Linked Records. Last travel is recorded on Employee travel or Family member travel. Other details are saved from application profile instances.",
+            ["tr-TR"] = "Salt okunur. Adres 1, Çalışan adresleri veya Aile üyesi adresleri listesinde ya da Bağlı kayıtlarda girilir. Son seyahat, Çalışan seyahati veya Aile üyesi seyahati listesinde kaydedilir. Diğer bilgiler başvuru profili örneklerinden kaydedilir.",
+            ["tk-TM"] = "Diňe okamak. Salgy 1 Işgär salgylary ýa-da Maşgala salgylary sanawynda ýa-da Baglanyşykly ýazgylarda girizilýär. Soňky syýahat Işgär syýahaty ýa-da Maşgala syýahaty sanawynda ýazylýar. Beýleki maglumatlar arza profili ýüzlemelerinden saklanýar.",
+            ["ru-RU"] = "Только чтение. Адрес 1 задаётся в списках адресов сотрудников или родственников либо в связанных записях. Последняя поездка записывается в списках поездок сотрудников или родственников. Остальные данные сохраняются из экземпляров профиля заявки.",
         },
         ["PersonIntake.SavedAddress.Empty"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

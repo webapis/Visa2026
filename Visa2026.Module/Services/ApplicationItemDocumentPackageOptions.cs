@@ -32,8 +32,20 @@ public sealed class ApplicationItemDocumentPackageOptions
     /// <summary>3×4 photos printed for each person on this Document copies screen. Default 1, maximum 3.</summary>
     public int PhotoCopiesPerPerson { get; set; } = PersonPhotoSheetPdfBuilder.CopiesPerPerson;
 
-    /// <summary>Photo size on the Photos sheet (<see cref="PersonPhotoSheetSize"/> code). Default 3×4 cm.</summary>
-    public int PhotoSizeCode { get; set; } = (int)PersonPhotoSheetSizes.Default;
+    /// <summary>Photo width on the Photos sheet, in millimetres. Default 30 (3 cm).</summary>
+    public int PhotoWidthMm { get; set; } = PersonPhotoSheetSize.Default.WidthMm;
+
+    /// <summary>Photo height on the Photos sheet, in millimetres. Default 40 (4 cm).</summary>
+    public int PhotoHeightMm { get; set; } = PersonPhotoSheetSize.Default.HeightMm;
+
+    public PersonPhotoSheetSize PhotoSize => PersonPhotoSheetSize.From(PhotoWidthMm, PhotoHeightMm);
+
+    public void SetPhotoSize(PersonPhotoSheetSize size)
+    {
+        var clamped = size.Clamp();
+        PhotoWidthMm = clamped.WidthMm;
+        PhotoHeightMm = clamped.HeightMm;
+    }
 
     public bool ShowMergedDiplomaOption =>
         IncludeDiplomaFiles
@@ -55,7 +67,8 @@ public sealed class ApplicationItemDocumentPackageOptions
         IncludeInvitationCopies = true;
         IncludeFamilyRelationshipCopies = true;
         PhotoCopiesPerPerson = PersonPhotoSheetPdfBuilder.CopiesPerPerson;
-        PhotoSizeCode = (int)PersonPhotoSheetSizes.Default;
+        PhotoWidthMm = PersonPhotoSheetSize.Default.WidthMm;
+        PhotoHeightMm = PersonPhotoSheetSize.Default.HeightMm;
     }
 
     public void ApplyTo(PdfBatchEnqueueOptions target)
@@ -72,6 +85,9 @@ public sealed class ApplicationItemDocumentPackageOptions
         target.IncludeInvitationCopies = IncludeInvitationCopies;
         target.IncludeFamilyRelationshipCopies = IncludeFamilyRelationshipCopies;
         target.PhotoCopiesPerPerson = PersonPhotoSheetPdfBuilder.ClampCopies(PhotoCopiesPerPerson);
-        target.PhotoSizeCode = (int)PersonPhotoSheetSizes.Normalize(PhotoSizeCode);
+        var photoSize = PhotoSize;
+        target.PhotoWidthMm = photoSize.WidthMm;
+        target.PhotoHeightMm = photoSize.HeightMm;
+        target.PhotoSizeCode = photoSize.LegacyCode;
     }
 }

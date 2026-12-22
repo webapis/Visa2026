@@ -361,17 +361,17 @@ public sealed class PdfGenerationBatchWorkerService : BackgroundService
                             stoppingToken);
                     }
 
-                    var photoSizeInfo = PersonPhotoSheetSizes.Get(batch.PhotoSizeCode);
+                    var photoSize = PersonPhotoSheetSize.From(batch.PhotoWidthMm, batch.PhotoHeightMm, batch.PhotoSizeCode);
                     if (PersonPhotoSheetPdfBuilder.TryBuild(
                             photoSheetPeople,
                             out var photoSheetPdf,
                             PersonPhotoSheetPdfBuilder.ClampCopies(batch.PhotoCopiesPerPerson),
-                            photoSizeInfo.Size)
+                            photoSize)
                         && photoSheetPdf.Length > 0)
                     {
                         var photoEntryName = ApplicationSupportingDocumentsPacker.ReserveZipEntryPath(
                             usedZipEntryPaths,
-                            $"Photos_{photoSizeInfo.FileKey}.pdf");
+                            $"Photos_{photoSize.FileKey}.pdf");
                         var photoEntry = archive.CreateEntry(photoEntryName, CompressionLevel.Fastest);
                         await using (var photoStream = photoEntry.Open())
                         {

@@ -1389,3 +1389,19 @@ Promote to [SKILL.md](./SKILL.md) **scenarios** after **2+** hosts.
 - **Fix**: Recreate **prod app only** on the same Hub digest; report that Hub had no newer image.
 - **Prevent**: Compare RepoDigest after pull. When Hub is already current, still recreate if the request is a deploy, and state that no newer image was published. Keep the scan override in the prod `-f` chain.
 - **Skill**: setup-docker-engine
+### 2026-12-21 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1273`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. From `/opt/visa2026-prod`: three `-f` files including scan override, `pull app` then `up -d --force-recreate --no-deps app`. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`.
+- **Test**: Image `sha256:ee5a01824be2` Created `2026-12-21T09:25:09Z` (replaces `c44706b51c89`). Module assembly `1.0.0.1273` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 5 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: When the request names prod, do not recreate the staging app. Keep the scan override in the prod `-f` chain. Health-check from the host (app image may lack `curl`).
+- **Skill**: setup-docker-engine
+### 2026-12-21 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1275`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. From `/opt/visa2026-prod`: three `-f` files including scan override, `pull app` then `up -d --force-recreate --no-deps app`. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`.
+- **Test**: Image `sha256:c8d84c3bf53e` Created `2026-12-21T10:33:09Z` (replaces `ee5a01824be2`). Module assembly `1.0.0.1275` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 5 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: When the request names prod, do not recreate the staging app. Keep the scan override in the prod `-f` chain. Health-check from the host (app image may lack `curl`).
+- **Skill**: setup-docker-engine

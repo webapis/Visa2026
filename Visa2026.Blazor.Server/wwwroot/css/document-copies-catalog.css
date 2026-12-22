@@ -463,6 +463,42 @@
   cursor: pointer;
 }
 
+.doc-copies-catalog__photo-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.doc-copies-catalog__photo-step-name,
+.doc-copies-catalog__photo-step-value {
+  font-size: 12px;
+  color: var(--dcc-text);
+}
+
+.doc-copies-catalog__photo-step-value {
+  min-width: 22px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.doc-copies-catalog__photo-step button {
+  width: 22px;
+  height: 28px;
+  border: 1px solid var(--dcc-border);
+  border-radius: 6px;
+  background: var(--dcc-surface);
+  color: var(--dcc-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.doc-copies-catalog__photo-step button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .doc-copies-catalog__photo-copies-seg {
   display: inline-flex;
   border: 1px solid var(--dcc-border);

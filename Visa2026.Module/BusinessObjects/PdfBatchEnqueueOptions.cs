@@ -68,6 +68,10 @@ public class PdfBatchEnqueueOptions : NonPersistentBaseObject
 
     public virtual int PhotoSizeCode { get; set; }
 
+    public virtual int PhotoWidthMm { get; set; }
+
+    public virtual int PhotoHeightMm { get; set; }
+
     /// <summary>Same defaults as <see cref="PdfGenerationBatch"/> constructor / enqueue product choice.</summary>
     public void ApplyPdfBatchDefaults()
     {
@@ -84,6 +88,8 @@ public class PdfBatchEnqueueOptions : NonPersistentBaseObject
         IncludeFamilyRelationshipCopies = true;
         PhotoCopiesPerPerson = 1;
         PhotoSizeCode = 0;
+        PhotoWidthMm = 30;
+        PhotoHeightMm = 40;
     }
 
     public void CopyTo(PdfGenerationBatch batch)
@@ -100,6 +106,9 @@ public class PdfBatchEnqueueOptions : NonPersistentBaseObject
         batch.IncludeInvitationCopies = IncludeInvitationCopies;
         batch.IncludeFamilyRelationshipCopies = IncludeFamilyRelationshipCopies;
         batch.PhotoCopiesPerPerson = PhotoCopiesPerPerson <= 0 ? 1 : Math.Min(PhotoCopiesPerPerson, 3);
-        batch.PhotoSizeCode = (int)Services.ApplicationItemLinkedDocuments.PersonPhotoSheetSizes.Normalize(PhotoSizeCode);
+        var photoSize = Services.ApplicationItemLinkedDocuments.PersonPhotoSheetSize.From(PhotoWidthMm, PhotoHeightMm, PhotoSizeCode);
+        batch.PhotoWidthMm = photoSize.WidthMm;
+        batch.PhotoHeightMm = photoSize.HeightMm;
+        batch.PhotoSizeCode = photoSize.LegacyCode;
     }
 }

@@ -5189,6 +5189,30 @@
     "tk-TM": "Suratyň ölçegi",
     "ru-RU": "Размер фото"
   },
+  "ApplicationItemDocumentCopies.Photo.WidthLabel": {
+    "en": "W",
+    "tr-TR": "G",
+    "tk-TM": "In",
+    "ru-RU": "Ш"
+  },
+  "ApplicationItemDocumentCopies.Photo.HeightLabel": {
+    "en": "H",
+    "tr-TR": "Y",
+    "tk-TM": "Boý",
+    "ru-RU": "В"
+  },
+  "ApplicationItemDocumentCopies.Photo.Smaller": {
+    "en": "Smaller",
+    "tr-TR": "Küçült",
+    "tk-TM": "Kiçelt",
+    "ru-RU": "Меньше"
+  },
+  "ApplicationItemDocumentCopies.Photo.Larger": {
+    "en": "Larger",
+    "tr-TR": "Büyüt",
+    "tk-TM": "Ulalt",
+    "ru-RU": "Больше"
+  },
   "ApplicationItemDocumentCopies.Photo.CopiesLabel": {
     "en": "Photos per person",
     "tr-TR": "Kişi başına fotoğraf",
