@@ -1,3 +1,17 @@
+## 2026-12-22 — Configure Unlock for locked profiles
+
+- **Need**: Officers must change configuration on a profile that already has cases past office preparation. The wizard was read-only.
+- **Fix**: Configure shows **Unlock**. After confirm, that wizard session can edit and Save. Saved settings apply live to every linked case. **Lock again** restores the lock. Catalog badge stays Config locked. `SuppressLockForCurrentAsyncFlow` covers the save.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open a locked profile → Unlock → confirm → edit → Save. Lock again when finished.
+- **Prevent**: Do not persist the unlock. Do not hide the warning that edits apply to in-process cases.
+- **Verify**: Isolated Blazor + Module.Tests build (session invwpitem01). Lock helper tests passed. localhost:5001 was not running, so the wizard was not clicked.
+## 2026-12-22 — get_invitation_wp Work permit item off
+
+- **Need**: Çakylyk we Iş Rugsatnamasyny Almak should not show Iş rugsady elementi. May produce Work permit stays on.
+- **Fix**: Calik JSON `RequirePersonWorkPermitItem` false. Postgres heal `ClearGetInvitationWpPersonWorkPermitItemPostgres`. Requested WP location ticks stay on when Produce Work permit is on.
+- **Officer**: Restart so catalog sync writes the locked profile. Person data and Linked Records hide the existing work-permit item. Existing linked rows are not deleted.
+- **Prevent**: Do not turn Work permit item back on for `get_invitation_wp`. Extension and cancel templates still link the existing item.
+- **Verify**: Catalog + location-copy tests (session invwpitem01).
 ## 2026-12-19 — Hide Salary and Medical on every profile template
 
 - **Need**: Linked Records still showed Salary and Medical (Medical required/red) on invitation+WP cases. Officer asked to hide both from every application profile template.

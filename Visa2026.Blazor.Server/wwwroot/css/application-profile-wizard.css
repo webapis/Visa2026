@@ -71,6 +71,13 @@
     border: 1px solid #f0d4a8;
     font-size: 0.88rem;
 }
+.ap-wizard__lock-banner p { margin: 0 0 10px; }
+.ap-wizard__lock-confirm { font-weight: 600; }
+.ap-wizard__lock-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
 
 .ap-wizard__status {
     margin-bottom: 12px;

@@ -1078,10 +1078,46 @@
     "ru-RU": "Черновик · сохраните, чтобы опубликовать"
   },
   "ApplicationProfile.Wizard.LockBanner": {
-    "en-US": "This profile is config-locked because a linked application has left office preparation. Configuration stays locked. Use Clone on the profile list to copy it.",
-    "tr-TR": "Bağlı bir başvuru ofis hazırlığını geçtiği için bu profil kilitlendi. Yapılandırma kilitli kalır. Kopyalamak için listedeki Klonla eylemini kullanın.",
-    "tk-TM": "Baglanyşykly ýüztutma edara taýýarlygyny geçendigi üçin bu profil gulplandy. Sazlama gulply galýar. Göçürmek üçin sanawdaky Göçür hereketini ulanyň.",
-    "ru-RU": "Профиль заблокирован: связанная заявка вышла из офисной подготовки. Конфигурация остаётся заблокированной. Чтобы скопировать, используйте Клонировать в списке."
+    "en-US": "This profile is config-locked because a linked application has left office preparation. Unlock to edit. Saved changes apply to every linked case.",
+    "tr-TR": "Bağlı bir başvuru ofis hazırlığını geçtiği için bu profil kilitlendi. Düzenlemek için kilidi açın. Kaydedilen değişiklikler bağlı her başvuruya uygulanır.",
+    "tk-TM": "Baglanyşykly ýüztutma edara taýýarlygyny geçendigi üçin bu profil gulplandy. Üýtgetmek üçin gulpy açyň. Saklanan üýtgeşmeler ähli baglanyşykly ýüztutmalara täsir eder.",
+    "ru-RU": "Профиль заблокирован: связанная заявка вышла из офисной подготовки. Разблокируйте, чтобы изменить. Сохранённые правки применятся ко всем связанным заявкам."
+  },
+  "ApplicationProfile.Wizard.Unlock": {
+    "en-US": "Unlock",
+    "tr-TR": "Kilidi aç",
+    "tk-TM": "Gulpy aç",
+    "ru-RU": "Разблокировать"
+  },
+  "ApplicationProfile.Wizard.UnlockCancel": {
+    "en-US": "Cancel",
+    "tr-TR": "İptal",
+    "tk-TM": "Ýatyr",
+    "ru-RU": "Отмена"
+  },
+  "ApplicationProfile.Wizard.UnlockConfirm": {
+    "en-US": "Unlock this profile? Configuration edits apply live to every linked application, including cases already in process.",
+    "tr-TR": "Bu profilin kilidi açılsın mı? Yapılandırma değişiklikleri, işlemdeki başvurular dahil bağlı her başvuruya anında uygulanır.",
+    "tk-TM": "Bu profiliň gulpyny açmalymy? Sazlama üýtgeşmeleri, eýýäm dowam edýän ýüztutmalar hem goşmak bilen, ähli baglanyşykly ýüztutmalara dessine täsir eder.",
+    "ru-RU": "Разблокировать этот профиль? Правки конфигурации сразу применятся ко всем связанным заявкам, включая уже идущие."
+  },
+  "ApplicationProfile.Wizard.UnlockedBanner": {
+    "en-US": "Configuration is unlocked for this session. Save writes the new settings onto every linked case. Lock again when you are done.",
+    "tr-TR": "Yapılandırma bu oturum için açık. Kaydet, yeni ayarları bağlı her başvuruya yazar. İşiniz bitince yeniden kilitleyin.",
+    "tk-TM": "Sazlama şu sessiýa üçin açyk. Saklamak täze sazlamalary ähli baglanyşykly ýüztutmalara ýazýar. Işiňiz gutaransoň täzeden gulplaň.",
+    "ru-RU": "Конфигурация разблокирована на этот сеанс. Сохранение запишет новые настройки во все связанные заявки. Снова заблокируйте, когда закончите."
+  },
+  "ApplicationProfile.Wizard.UnlockedPill": {
+    "en-US": "Unlocked",
+    "tr-TR": "Kilit açık",
+    "tk-TM": "Gulp açyk",
+    "ru-RU": "Разблокировано"
+  },
+  "ApplicationProfile.Wizard.Relock": {
+    "en-US": "Lock again",
+    "tr-TR": "Yeniden kilitle",
+    "tk-TM": "Täzeden gulpla",
+    "ru-RU": "Снова заблокировать"
   },
   "ApplicationProfile.Wizard.Steps": {
     "en-US": "Steps",

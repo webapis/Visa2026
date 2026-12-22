@@ -15,5 +15,8 @@ public interface IApplicationProfileWizardSession
 
     Guid ApplicationProfileId { get; set; }
 
+    /// <summary>Session unlock of a config-locked profile on Configure. Cleared when the wizard ObjectSpace is recreated.</summary>
+    bool ConfigLockBypassed { get; set; }
+
     ApplicationProfile? GetProfile();
 }

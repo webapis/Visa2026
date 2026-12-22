@@ -18,8 +18,6 @@ public static class CaseWorkPermitLocationCopy
         var profile = application?.ApplicationProfile;
         if (profile == null)
             return false;
-        if (!profile.RequirePersonWorkPermitItem)
-            return false;
         if (profile.ProduceWorkLocation && profile.RequireWorkPermitLocation)
             return true;
         if (!profile.ProduceWorkPermit)

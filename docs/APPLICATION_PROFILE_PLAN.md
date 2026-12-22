@@ -132,13 +132,13 @@ Keep **explicit** profile toggles for readiness + enabling person/roster `{{…}
 | Per-Application values | Unaffected — officers still edit Visa Type, dates, signatories, etc. on each Application |
 | Profile FK on Application | Set **only at create** — never switch afterward (§18) |
 | New Applications on locked profile | **Yes** — still allowed (FK + defaults); profile config remains read-only |
-| Unlock | **Open** — recommendation: auto-unlock when no Applications remain at/above lock state A; optional admin override |
+| Unlock | Configure **Unlock** (session): officer confirms that saved edits apply live to every linked case. Auto-unlock when no Applications remain at/above lock state A. Catalog still shows Config locked. |
 
 ### Still open (narrow)
 
 | # | Topic | Notes |
 |---|--------|------|
-| A | Unlock / admin override | Recommend auto-unlock when no apps at/above lock state A. |
+| A | Unlock / admin override | **Done** — Configure Unlock for the current wizard session, with a live-case warning. Auto-unlock when no apps remain at/above lock state A. |
 | B | Required-to-save vs visible | Undecided. Recommendation: visible = template ∪ workflow; required = separate flag. |
 | C | Derive vs constrain catalog | **Closed for template AI convert** ([`TEMPLATE_AI_CONVERT_ENGINEERING_SPEC.md`](TEMPLATE_AI_CONVERT_ENGINEERING_SPEC.md) `E-D5`): **constrain** — profile-scoped allowed set; unknown names never become mergeable tokens. Still undecided for other placeholder surfaces. |
 | D | Temporary visitor | Real for v1? |

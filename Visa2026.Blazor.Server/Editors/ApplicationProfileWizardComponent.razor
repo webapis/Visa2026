@@ -24,9 +24,13 @@
             </div>
             <div class="ap-wizard__pills">
                 <span class="ap-wizard__pill ap-wizard__pill--on">@Msg("ApplicationProfile.Wizard.LiveConfig")</span>
-                @if (IsReadOnly)
+                @if (ConfigLocked && !ConfigLockBypassed)
                 {
                     <span class="ap-wizard__pill ap-wizard__pill--warn">@Msg("ApplicationProfile.Status.ConfigLocked")</span>
+                }
+                else if (ConfigLocked && ConfigLockBypassed)
+                {
+                    <span class="ap-wizard__pill ap-wizard__pill--warn">@Msg("ApplicationProfile.Wizard.UnlockedPill")</span>
                 }
                 else
                 {
@@ -35,10 +39,33 @@
             </div>
         </header>
 
-        @if (IsReadOnly)
+        @if (ConfigLocked && !ConfigLockBypassed)
         {
             <div class="ap-wizard__lock-banner">
-                @Msg("ApplicationProfile.Wizard.LockBanner")
+                <p>@Msg("ApplicationProfile.Wizard.LockBanner")</p>
+                @if (_unlockConfirmVisible)
+                {
+                    <p class="ap-wizard__lock-confirm">@Msg("ApplicationProfile.Wizard.UnlockConfirm")</p>
+                    <div class="ap-wizard__lock-actions">
+                        <button type="button" class="ap-wizard__btn ap-wizard__btn--secondary" @onclick="CancelUnlock">@Msg("ApplicationProfile.Wizard.UnlockCancel")</button>
+                        <button type="button" class="ap-wizard__btn ap-wizard__btn--primary" @onclick="ConfirmUnlockAsync">@Msg("ApplicationProfile.Wizard.Unlock")</button>
+                    </div>
+                }
+                else
+                {
+                    <div class="ap-wizard__lock-actions">
+                        <button type="button" class="ap-wizard__btn ap-wizard__btn--primary" @onclick="AskUnlock">@Msg("ApplicationProfile.Wizard.Unlock")</button>
+                    </div>
+                }
+            </div>
+        }
+        else if (ConfigLocked && ConfigLockBypassed)
+        {
+            <div class="ap-wizard__lock-banner">
+                <p>@Msg("ApplicationProfile.Wizard.UnlockedBanner")</p>
+                <div class="ap-wizard__lock-actions">
+                    <button type="button" class="ap-wizard__btn ap-wizard__btn--secondary" @onclick="RelockAsync">@Msg("ApplicationProfile.Wizard.Relock")</button>
+                </div>
             </div>
         }
 
@@ -129,14 +156,19 @@
     [Parameter] public string? OwnerViewId { get; set; }
     [Parameter] public bool IsLoading { get; set; }
     [Parameter] public bool IsReadOnly { get; set; }
+    [Parameter] public bool ConfigLocked { get; set; }
+    [Parameter] public bool ConfigLockBypassed { get; set; }
     [Parameter] public string? StatusMessage { get; set; }
     [Parameter] public bool IsStatusError { get; set; }
     [Parameter] public EventCallback InitialLoadRequested { get; set; }
     [Parameter] public EventCallback PublishRequested { get; set; }
+    [Parameter] public EventCallback UnlockRequested { get; set; }
+    [Parameter] public EventCallback RelockRequested { get; set; }
     [Parameter] public ApplicationProfileWizardLookupData Lookups { get; set; } =
         ApplicationProfileWizardLookupData.Empty;
 
     private int _activeStep;
+    private bool _unlockConfirmVisible;
 
     private EventCallback ClearLegsCallback => EventCallback.Factory.Create(this, ClearLegs);
 
@@ -166,6 +198,24 @@
     {
         if (PublishRequested.HasDelegate)
             await PublishRequested.InvokeAsync();
+    }
+
+    private void AskUnlock() => _unlockConfirmVisible = true;
+
+    private void CancelUnlock() => _unlockConfirmVisible = false;
+
+    private async Task ConfirmUnlockAsync()
+    {
+        _unlockConfirmVisible = false;
+        if (UnlockRequested.HasDelegate)
+            await UnlockRequested.InvokeAsync();
+    }
+
+    private async Task RelockAsync()
+    {
+        _unlockConfirmVisible = false;
+        if (RelockRequested.HasDelegate)
+            await RelockRequested.InvokeAsync();
     }
 
     private void ClearLegs()

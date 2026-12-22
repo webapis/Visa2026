@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
+using System.Threading;
 using DevExpress.ExpressApp;
 using DevExpress.ExpressApp.ConditionalAppearance;
 using DevExpress.ExpressApp.DC;
@@ -765,6 +766,23 @@ public class ApplicationProfileProgressStateSetting : BaseObject
 /// <summary>Progress lock state A helpers for <see cref="ApplicationProfile.IsConfigLocked"/>.</summary>
 public static class ApplicationProfileLockHelper
 {
+    private static readonly AsyncLocal<int> UnlockBypassDepth = new();
+
+    /// <summary>
+    /// Session unlock on Configure: nestable; dispose to restore lock checks on this async flow.
+    /// Catalog badges still use <see cref="IsProfileConfigLocked"/>.
+    /// </summary>
+    public static bool IsUnlockBypassed => UnlockBypassDepth.Value > 0;
+
+    public static IDisposable SuppressLockForCurrentAsyncFlow()
+    {
+        UnlockBypassDepth.Value++;
+        return new UnlockBypassScope();
+    }
+
+    public static bool IsConfigurationEditBlocked(ApplicationProfile? profile, IObjectSpace? objectSpace = null) =>
+        !IsUnlockBypassed && IsProfileConfigLocked(profile, objectSpace);
+
     private static readonly string[] UnlockedPrimaryStateCodes =
     [
         "OFFICE_PREPARATION",
@@ -821,7 +839,7 @@ public static class ApplicationProfileLockHelper
         if (objectSpace == null)
             throw new ArgumentNullException(nameof(objectSpace));
 
-        if (!IsProfileConfigLocked(profile, objectSpace))
+        if (!IsConfigurationEditBlocked(profile, objectSpace))
             return;
 
         if (objectSpace.IsNewObject(profile))
@@ -842,7 +860,7 @@ public static class ApplicationProfileLockHelper
         if (parentProfile == null || objectSpace == null)
             return;
 
-        if (!IsProfileConfigLocked(parentProfile, objectSpace))
+        if (!IsConfigurationEditBlocked(parentProfile, objectSpace))
             return;
 
         if (AllowsNestedEditWhenConfigLocked(nested, objectSpace))
@@ -1171,7 +1189,7 @@ public static class ApplicationProfileLockHelper
         if (parentProfile == null || version == null || objectSpace == null)
             return;
 
-        if (!IsProfileConfigLocked(parentProfile, objectSpace))
+        if (!IsConfigurationEditBlocked(parentProfile, objectSpace))
             return;
 
         var remaining = ApplicationProfileApprovalLegVersionHelper.GetOrderedVersions(parentProfile)
@@ -1335,4 +1353,18 @@ public static class ApplicationProfileLockHelper
 #pragma warning restore CS0618
         || !string.Equals(original.ProgressStepVisibility, current.ProgressStepVisibility, StringComparison.Ordinal)
         || !string.Equals(original.ApplicabilityCriteria, current.ApplicabilityCriteria, StringComparison.Ordinal);
+
+    private sealed class UnlockBypassScope : IDisposable
+    {
+        private bool _disposed;
+
+        public void Dispose()
+        {
+            if (_disposed)
+                return;
+            _disposed = true;
+            if (UnlockBypassDepth.Value > 0)
+                UnlockBypassDepth.Value--;
+        }
+    }
 }

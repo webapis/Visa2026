@@ -41,6 +41,8 @@ public class ApplicationProfileWizardPropertyEditor : BlazorPropertyEditorBase, 
         IsLoading = true,
         InitialLoadRequested = EventCallback.Factory.Create(this, LoadAsync),
         PublishRequested = EventCallback.Factory.Create(this, PublishAsync),
+        UnlockRequested = EventCallback.Factory.Create(this, UnlockAsync),
+        RelockRequested = EventCallback.Factory.Create(this, RelockAsync),
     };
 
     protected override void OnCurrentObjectChanged()
@@ -71,9 +73,7 @@ public class ApplicationProfileWizardPropertyEditor : BlazorPropertyEditorBase, 
             model.ObjectSpace = _session?.ObjectSpace;
             model.Profile = profile;
             model.OwnerViewId = VisaPreviewSlotViewHelper.ResolveOwnerViewId(View);
-            model.IsReadOnly = profile != null
-                && _session?.ObjectSpace != null
-                && ApplicationProfileLockHelper.IsProfileConfigLocked(profile, _session.ObjectSpace);
+            ApplyLockState(model, profile);
 
             RefreshLookupData();
         }
@@ -99,11 +99,12 @@ public class ApplicationProfileWizardPropertyEditor : BlazorPropertyEditorBase, 
 
         try
         {
-            ApplicationProfileWizardPersistHelper.Save(_session.ObjectSpace, profile);
+            using (BeginUnlockBypassIfNeeded())
+                ApplicationProfileWizardPersistHelper.Save(_session.ObjectSpace, profile);
             model.Profile = _session.GetProfile() ?? profile;
             model.StatusMessage = VisaUiMessages.Get("ApplicationProfile.Wizard.Saved");
             model.IsStatusError = false;
-            model.IsReadOnly = ApplicationProfileLockHelper.IsProfileConfigLocked(profile, _session.ObjectSpace);
+            ApplyLockState(model, model.Profile ?? profile);
         }
         catch (UserFriendlyException ex)
         {
@@ -168,11 +169,47 @@ public class ApplicationProfileWizardPropertyEditor : BlazorPropertyEditorBase, 
 
         _session.ObjectSpace = null;
         _session.ApplicationProfileId = profileId;
+        _session.ConfigLockBypassed = false;
         if (profileId == Guid.Empty)
             return;
 
         _session.ObjectSpace = _application.CreateObjectSpace(typeof(ApplicationProfile));
     }
+
+    private Task UnlockAsync()
+    {
+        if (_session != null)
+            _session.ConfigLockBypassed = true;
+        ApplyLockState(ComponentModel, ComponentModel?.Profile ?? _session?.GetProfile());
+        return Task.CompletedTask;
+    }
+
+    private Task RelockAsync()
+    {
+        if (_session != null)
+            _session.ConfigLockBypassed = false;
+        ApplyLockState(ComponentModel, ComponentModel?.Profile ?? _session?.GetProfile());
+        return Task.CompletedTask;
+    }
+
+    private void ApplyLockState(ApplicationProfileWizardModel? model, ApplicationProfile? profile)
+    {
+        if (model == null)
+            return;
+
+        var locked = profile != null
+            && _session?.ObjectSpace != null
+            && ApplicationProfileLockHelper.IsProfileConfigLocked(profile, _session.ObjectSpace);
+        var bypassed = locked && _session?.ConfigLockBypassed == true;
+        model.ConfigLocked = locked;
+        model.ConfigLockBypassed = bypassed;
+        model.IsReadOnly = locked && !bypassed;
+    }
+
+    private IDisposable? BeginUnlockBypassIfNeeded() =>
+        _session?.ConfigLockBypassed == true
+            ? ApplicationProfileLockHelper.SuppressLockForCurrentAsyncFlow()
+            : null;
 
     private void RefreshLookupData()
     {

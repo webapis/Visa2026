@@ -65,7 +65,7 @@ To change Person data for a profile, say the **Code** and the field abbr (or lab
 | get_invitation_according_to_wp | İş Rugsatnama görä Çakylyk Almak | Issuance | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | — | — | — | — | — |
 | get_invitation_fm | Çakylyk Almak Maşgala agzasy | Issuance | ✓ | — | ✓ | ✓ | — | — | — | — | — | — | — | — |
 | get_invitation_service_passport | Gulluk Pasporty Üçin Çakylyk Almak | Issuance | ✓ | ✓ | ✓ | ✓ | — | — | — | — | — | — | — | — |
-| get_invitation_wp | Çakylyk we Iş Rugsatnamasyny Almak | Issuance | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | — | — | — | — | — |
+| get_invitation_wp | Çakylyk we Iş Rugsatnamasyny Almak | Issuance | ✓ | ✓ | ✓ | ✓ | — | — | — | — | — | — | — | — |
 | visa_exit | Çykyş  Wiza Resmileşdirmek | Issuance | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | — | — | — | — | — |
 | visa_ext | Wiza Möhletini Uzaltmak | Issuance | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | — | — | — | — | — |
 | visa_ext_according_to_wp | Iş Rugsatnamasyna Görä Wizany Uzaltmak | Issuance | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | — | — | — | — | — |
@@ -105,7 +105,7 @@ To change Person data for a profile, say the **Code** and the field abbr (or lab
 | get_invitation_according_to_wp | İş Rugsatnama görä Çakylyk Almak | Issuance | 1 | 1 | — | — | 1 | — |
 | get_invitation_fm | Çakylyk Almak Maşgala agzasy | Issuance | 1 | 1 | — | — | — | — |
 | get_invitation_service_passport | Gulluk Pasporty Üçin Çakylyk Almak | Issuance | 1 | 1 | — | — | — | — |
-| get_invitation_wp | Çakylyk we Iş Rugsatnamasyny Almak | Issuance | 1 | 1 | — | — | 1 | — |
+| get_invitation_wp | Çakylyk we Iş Rugsatnamasyny Almak | Issuance | 1 | 1 | — | — | — | — |
 | visa_exit | Çykyş  Wiza Resmileşdirmek | Issuance | 1 | 1 | 1 | — | — | — |
 | visa_ext | Wiza Möhletini Uzaltmak | Issuance | 1 | 1 | 1 | — | — | — |
 | visa_ext_according_to_wp | Iş Rugsatnamasyna Görä Wizany Uzaltmak | Issuance | 1 | 1 | 1 | — | 1 | — |
@@ -129,6 +129,7 @@ To change Person data for a profile, say the **Code** and the field abbr (or lab
 - Turning a flag **off** hides it there; existing linked rows on instances are not deleted by a seed change alone.
 - **Visa** (`RequirePersonVisa`) stays visible when the flag is on. On invitation-related profiles (`ProduceInvitation` / May produce Invitation) the Visa Linked Record is **optional**: empty is allowed on Save/Join, same pattern as Address 2. Today that is **Çakylyk Almak** (`get_invitation`); other invitation profiles already hide Visa. Extension, cancel-visa, and registration keep Visa required.
 - **Salary** (`RequirePersonSalary`) and **Medical** (`RequirePersonMedical`) are **off** on every Calik profile. Linked Records and the Person data wizard step hide those rows. Existing linked salary/medical rows on instances are not deleted by this seed change alone.
+- **Work permit item** (`RequirePersonWorkPermitItem`) is **off** on **Çakylyk we Iş Rugsatnamasyny Almak** (`get_invitation_wp`). May produce Work permit stays on. Extension, cancel-WP, and according-to-WP templates still link the existing item.
 - Address of residence is a **single** seed flag (`RequirePersonAddressOfResidence`) plus `PersonAddressOfResidenceMaxCount` (1 or 2). Case summary Address 1 / Address 2 Use fields remain in [`APPLICATION_PROFILE_CASE_FIELDS.md`](APPLICATION_PROFILE_CASE_FIELDS.md) (`RequireAddress1` / `RequireAddress2`).
 - Case / Results & fields Use visibility stays in [`APPLICATION_PROFILE_CASE_FIELDS.md`](APPLICATION_PROFILE_CASE_FIELDS.md).
 - Progress timeline steps stay in [`APPLICATION_PROFILE_PROGRESS_STEPS.md`](APPLICATION_PROFILE_PROGRESS_STEPS.md).

@@ -38,6 +38,30 @@ public class ApplicationProfileLockHelperTests
         profile.Instances = [app];
 
         Assert.True(ApplicationProfileLockHelper.IsProfileConfigLocked(profile));
+        Assert.True(ApplicationProfileLockHelper.IsConfigurationEditBlocked(profile));
+    }
+
+    [Fact]
+    public void UnlockBypass_AllowsEditsWhileProfileStaysLocked()
+    {
+        var profile = new ApplicationProfile();
+        var app = new ApplicationProfileInstance
+        {
+            ApplicationProfile = profile,
+            LatestPrimaryStateCode = "PROCESS_STARTED",
+        };
+        profile.Instances = [app];
+
+        Assert.True(ApplicationProfileLockHelper.IsProfileConfigLocked(profile));
+        using (ApplicationProfileLockHelper.SuppressLockForCurrentAsyncFlow())
+        {
+            Assert.True(ApplicationProfileLockHelper.IsUnlockBypassed);
+            Assert.True(ApplicationProfileLockHelper.IsProfileConfigLocked(profile));
+            Assert.False(ApplicationProfileLockHelper.IsConfigurationEditBlocked(profile));
+        }
+
+        Assert.False(ApplicationProfileLockHelper.IsUnlockBypassed);
+        Assert.True(ApplicationProfileLockHelper.IsConfigurationEditBlocked(profile));
     }
 
     [Fact]

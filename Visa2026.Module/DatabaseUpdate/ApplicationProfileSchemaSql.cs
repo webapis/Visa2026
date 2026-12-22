@@ -857,6 +857,14 @@ public static class ApplicationProfileSchemaSql
           AND COALESCE("RequirePersonAddressOfResidence", false) = true;
         """;
 
+    /// <summary>Çakylyk we Iş Rugsatnamasyny Almak does not link an existing Work permit item.</summary>
+    internal const string ClearGetInvitationWpPersonWorkPermitItemPostgres = """
+        UPDATE "ApplicationProfiles"
+        SET "RequirePersonWorkPermitItem" = false
+        WHERE lower(COALESCE("Code", '')) = 'get_invitation_wp'
+          AND COALESCE("RequirePersonWorkPermitItem", false) = true;
+        """;
+
     internal const string EnsureInstanceAddress1IdPostgres =
         """ALTER TABLE "ApplicationProfileInstances" ADD COLUMN IF NOT EXISTS "Address1Id" uuid NULL;""";
 
@@ -1166,6 +1174,7 @@ public static class ApplicationProfileSchemaSql
         ClearChangeInvitationRequestedLocationsPostgres,
         ClearCancellationRequireAddressPostgres,
         ClearCancellationPersonAddressPostgres,
+        ClearGetInvitationWpPersonWorkPermitItemPostgres,
         EnsureInstanceAddress1IdPostgres,
         EnsureInstanceAddress2IdPostgres,
         EnsureInstanceAddress1DefaultTextPostgres,

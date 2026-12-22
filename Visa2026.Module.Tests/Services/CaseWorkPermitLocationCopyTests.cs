@@ -7,7 +7,7 @@ namespace Visa2026.Module.Tests.Services;
 public class CaseWorkPermitLocationCopyTests
 {
     [Fact]
-    public void IsEnabled_requires_produce_wp_person_wp_item_and_location()
+    public void IsEnabled_requires_produce_wp_and_location_not_person_wp_item()
     {
         var application = new ApplicationProfileInstance
         {
@@ -22,9 +22,8 @@ public class CaseWorkPermitLocationCopyTests
         Assert.True(CaseWorkPermitLocationCopy.IsEnabled(application));
 
         application.ApplicationProfile.RequirePersonWorkPermitItem = false;
-        Assert.False(CaseWorkPermitLocationCopy.IsEnabled(application));
+        Assert.True(CaseWorkPermitLocationCopy.IsEnabled(application));
 
-        application.ApplicationProfile.RequirePersonWorkPermitItem = true;
         application.ApplicationProfile.ProduceWorkPermit = false;
         application.ApplicationProfile.RequireWorkPermitLocation = false;
         Assert.False(CaseWorkPermitLocationCopy.IsEnabled(application));
@@ -72,11 +71,12 @@ public class CaseWorkPermitLocationCopyTests
             },
         };
 
-        Assert.False(CaseWorkPermitLocationCopy.IsEnabled(application));
+        Assert.True(CaseWorkPermitLocationCopy.IsEnabled(application));
         Assert.True(CasePersonRequestedLocation.OfferTick("Mary", "Ahal"));
 
-        application.ApplicationProfile.RequirePersonWorkPermitItem = true;
-        Assert.True(CaseWorkPermitLocationCopy.IsEnabled(application));
+        application.ApplicationProfile.ProduceWorkPermit = false;
+        application.ApplicationProfile.RequireWorkPermitLocation = false;
+        Assert.False(CaseWorkPermitLocationCopy.IsEnabled(application));
     }
 
     [Fact]

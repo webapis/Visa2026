@@ -54,7 +54,7 @@
       "RequirePersonAddressOfResidence": true,
       "RequirePersonVisa": false,
       "RequirePersonInvitationItem": false,
-      "RequirePersonWorkPermitItem": true,
+      "RequirePersonWorkPermitItem": false,
       "RequirePersonBorderZoneItem": false,
       "RequirePersonSalary": false,
       "RequirePersonMedical": false,

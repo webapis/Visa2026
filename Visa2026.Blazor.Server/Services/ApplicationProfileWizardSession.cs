@@ -18,6 +18,8 @@ public sealed class ApplicationProfileWizardSession : IApplicationProfileWizardS
 
     public Guid ApplicationProfileId { get; set; }
 
+    public bool ConfigLockBypassed { get; set; }
+
     public ApplicationProfile? GetProfile()
     {
         if (ObjectSpace == null || ApplicationProfileId == Guid.Empty)

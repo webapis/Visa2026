@@ -24,6 +24,30 @@ public sealed class ApplicationProfileWizardModel : ComponentModelBase
         set => SetPropertyValue(value);
     }
 
+    public bool ConfigLocked
+    {
+        get => GetPropertyValue<bool>();
+        set => SetPropertyValue(value);
+    }
+
+    public bool ConfigLockBypassed
+    {
+        get => GetPropertyValue<bool>();
+        set => SetPropertyValue(value);
+    }
+
+    public EventCallback UnlockRequested
+    {
+        get => GetPropertyValue<EventCallback>();
+        set => SetPropertyValue(value);
+    }
+
+    public EventCallback RelockRequested
+    {
+        get => GetPropertyValue<EventCallback>();
+        set => SetPropertyValue(value);
+    }
+
     public string? StatusMessage
     {
         get => GetPropertyValue<string?>();
