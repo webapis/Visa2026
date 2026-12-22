@@ -50,9 +50,6 @@ FROM "ApplicationProfileInstances" a
 LEFT JOIN "ApplicationProfiles" apf
     ON apf."ID" = a."ApplicationProfileID"
    AND COALESCE(apf."GCRecord", 0) = 0
-LEFT JOIN "ProjectContracts" pc
-    ON pc."ID" = a."ProjectContractID"
-   AND COALESCE(pc."GCRecord", 0) = 0
 LEFT JOIN LATERAL (
     SELECT ap."StateID"
     FROM "ApplicationProfileInstanceProgresses" ap
@@ -74,4 +71,7 @@ LEFT JOIN LATERAL (
 LEFT JOIN "People" first_p
     ON first_p."ID" = first_m2m."PersonId"
    AND COALESCE(first_p."GCRecord", 0) = 0
+LEFT JOIN "ProjectContracts" pc
+    ON pc."ID" = first_p."ProjectContractID"
+   AND COALESCE(pc."GCRecord", 0) = 0
 WHERE COALESCE(a."GCRecord", 0) = 0;

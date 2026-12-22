@@ -2,6 +2,8 @@
 -- Population: invitation-producing applications that do not have an invitation yet,
 -- and whose latest progress is not a completed or rejected state.
 -- One row per person on the application roster.
+-- kota oranımız reads this view; drop it first so DROP of in_process can succeed.
+DROP VIEW IF EXISTS vw_rd_work_permit_kota_oranimiz;
 DROP VIEW IF EXISTS vw_rd_invitation_in_process;
 CREATE VIEW vw_rd_invitation_in_process AS
 SELECT
@@ -29,7 +31,7 @@ SELECT
         )
         ELSE COALESCE(NULLIF(BTRIM(visa_pos."NameTm"), ''), NULLIF(BTRIM(visa_pos."Name"), ''), '')
     END                                                                     AS "PositionLabel",
-    COALESCE(dept."Name", '')                                               AS "DepartmentLabel",
+    COALESCE(NULLIF(BTRIM(person_pc."NameTm"), ''), '')                     AS "DepartmentLabel",
     COALESCE(
         NULLIF(BTRIM(sub."NameTm"), ''),
         NULLIF(BTRIM(sub."Name"), ''),
@@ -142,6 +144,9 @@ LEFT JOIN "People" sp
 LEFT JOIN "ProjectContracts" pc
     ON pc."ID" = a."ProjectContractID"
    AND COALESCE(pc."GCRecord", 0) = 0
+LEFT JOIN "ProjectContracts" person_pc
+    ON person_pc."ID" = p."ProjectContractID"
+   AND COALESCE(person_pc."GCRecord", 0) = 0
 LEFT JOIN "Subcontractors" sub
     ON sub."ID" = p."SubcontractorID"
    AND COALESCE(sub."GCRecord", 0) = 0
@@ -172,31 +177,6 @@ LEFT JOIN "Positions" visa_pos
     ON visa_pos."ID" = cur_pos."PositionID" AND COALESCE(visa_pos."GCRecord", 0) = 0
 LEFT JOIN "Relationships" rel
     ON rel."ID" = p."RelationshipID" AND COALESCE(rel."GCRecord", 0) = 0
-LEFT JOIN LATERAL (
-    SELECT COALESCE(NULLIF(BTRIM(dep."NameTm"), ''), NULLIF(BTRIM(dep."Name"), ''), '') AS "Name"
-    FROM "People" dept_person
-    LEFT JOIN "People" dept_sponsor
-        ON dept_sponsor."ID" = dept_person."SponsoringEmployeeID"
-       AND COALESCE(dept_sponsor."GCRecord", 0) = 0
-    INNER JOIN "EmployeePositionHistories" dept_eph
-        ON dept_eph."PersonID" = CASE
-            WHEN dept_person."PersonRole" = 1 AND dept_sponsor."ID" IS NOT NULL THEN dept_sponsor."ID"
-            ELSE dept_person."ID"
-        END
-       AND COALESCE(dept_eph."GCRecord", 0) = 0
-    LEFT JOIN "Departments" dep
-        ON dep."ID" = dept_eph."DepartmentID"
-       AND COALESCE(dep."GCRecord", 0) = 0
-    WHERE dept_person."ID" = p."ID"
-    ORDER BY
-        CASE
-            WHEN dept_eph."EndDate" IS NULL OR (dept_eph."EndDate")::date >= CURRENT_DATE THEN 0
-            ELSE 1
-        END,
-        dept_eph."StartDate" DESC NULLS LAST,
-        dept_eph."ID" DESC
-    LIMIT 1
-) dept ON TRUE
 LEFT JOIN LATERAL (
     SELECT ap."StateID"
     FROM "ApplicationProfileInstanceProgresses" ap

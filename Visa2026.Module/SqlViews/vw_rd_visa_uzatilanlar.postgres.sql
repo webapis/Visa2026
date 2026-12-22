@@ -1,6 +1,6 @@
 -- Report Dashboard: uzatılanlar — PostgreSQL.
 -- Same people as Visa On Extension. Invitation Process columns, plus the current visa end.
--- Projesi is the department. Firması is the subcontractor. Görevi is the visa-report position.
+-- Projesi is Person Intake Taslama Belgisi. Firması is the subcontractor. Görevi is the visa-report position.
 DROP VIEW IF EXISTS vw_rd_visa_uzatilanlar;
 CREATE VIEW vw_rd_visa_uzatilanlar AS
 SELECT
@@ -22,7 +22,7 @@ SELECT
         )
         ELSE COALESCE(NULLIF(BTRIM(visa_pos."NameTm"), ''), NULLIF(BTRIM(visa_pos."Name"), ''), '')
     END                                                                     AS "PositionLabel",
-    COALESCE(dept."Name", '')                                               AS "DepartmentLabel",
+    COALESCE(NULLIF(BTRIM(pc."NameTm"), ''), '')                            AS "DepartmentLabel",
     COALESCE(
         NULLIF(BTRIM(sub."NameTm"), ''),
         NULLIF(BTRIM(sub."Name"), ''),
@@ -72,6 +72,8 @@ INNER JOIN "ApplicationProfileInstances" a
    AND COALESCE(a."GCRecord", 0) = 0
 INNER JOIN "People" p
     ON p."ID" = b."PersonOid"
+LEFT JOIN "ProjectContracts" pc
+    ON pc."ID" = p."ProjectContractID" AND COALESCE(pc."GCRecord", 0) = 0
 LEFT JOIN "People" sp
     ON sp."ID" = p."SponsoringEmployeeID" AND COALESCE(sp."GCRecord", 0) = 0
    AND COALESCE(p."GCRecord", 0) = 0
@@ -131,31 +133,6 @@ LEFT JOIN "Positions" visa_pos
 LEFT JOIN "Relationships" rel
     ON rel."ID" = p."RelationshipID" AND COALESCE(rel."GCRecord", 0) = 0
    AND COALESCE(visa_pos."GCRecord", 0) = 0
-LEFT JOIN LATERAL (
-    SELECT COALESCE(NULLIF(BTRIM(dep."NameTm"), ''), NULLIF(BTRIM(dep."Name"), ''), '') AS "Name"
-    FROM "People" dept_person
-    LEFT JOIN "People" dept_sponsor
-        ON dept_sponsor."ID" = dept_person."SponsoringEmployeeID"
-       AND COALESCE(dept_sponsor."GCRecord", 0) = 0
-    INNER JOIN "EmployeePositionHistories" dept_eph
-        ON dept_eph."PersonID" = CASE
-            WHEN dept_person."PersonRole" = 1 AND dept_sponsor."ID" IS NOT NULL THEN dept_sponsor."ID"
-            ELSE dept_person."ID"
-        END
-       AND COALESCE(dept_eph."GCRecord", 0) = 0
-    LEFT JOIN "Departments" dep
-        ON dep."ID" = dept_eph."DepartmentID"
-       AND COALESCE(dep."GCRecord", 0) = 0
-    WHERE dept_person."ID" = p."ID"
-    ORDER BY
-        CASE
-            WHEN dept_eph."EndDate" IS NULL OR (dept_eph."EndDate")::date >= CURRENT_DATE THEN 0
-            ELSE 1
-        END,
-        dept_eph."StartDate" DESC NULLS LAST,
-        dept_eph."ID" DESC
-    LIMIT 1
-) dept ON TRUE
 LEFT JOIN LATERAL (
     SELECT BTRIM(legs.mname) AS "Name"
     FROM (

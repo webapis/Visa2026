@@ -9,7 +9,7 @@ namespace Visa2026.Module.Services;
 public static class PersonAddressListColumns
 {
     public static string Project(Person? person) =>
-        LookupTm(PositionHistory(person)?.Department);
+        LookupTm(person?.ProjectContract);
 
     public static string Firmasi(Person? person) =>
         LookupTm(person?.Subcontractor);

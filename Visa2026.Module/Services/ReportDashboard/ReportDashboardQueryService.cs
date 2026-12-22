@@ -950,7 +950,7 @@ public sealed class ReportDashboardQueryService : IReportDashboardQueryService
         }
     }
 
-    /// <summary>aktiv personeller: one person from Active Visa. PROJECT is the department.</summary>
+    /// <summary>aktiv personeller: one person from Active Visa. PROJECT is Person Intake Taslama Belgisi.</summary>
     private static ReportDashboardPanelData LoadVisaAktivPersonellerFromView(
         IObjectSpace objectSpace, PersonRecordRole? role, string projectKey,
         ReportDashboardPersonType personType, string subReport,
@@ -4252,7 +4252,7 @@ public sealed class ReportDashboardQueryService : IReportDashboardQueryService
                 .ToList();
 
             var buckets = list
-                .Select(r => (Label: r.DepartmentLabel ?? "(No department)", Count: r.TotalCount))
+                .Select(r => (Label: r.DepartmentLabel ?? string.Empty, Count: r.TotalCount))
                 .OrderByDescending(g => g.Count)
                 .ToList();
             return BuildPanel(
@@ -4334,7 +4334,7 @@ public sealed class ReportDashboardQueryService : IReportDashboardQueryService
                 .ToList();
 
             var buckets = list
-                .Select(r => (Label: r.DepartmentLabel ?? "(No department)", Count: r.TotalCount))
+                .Select(r => (Label: r.DepartmentLabel ?? string.Empty, Count: r.TotalCount))
                 .OrderByDescending(g => g.Count)
                 .ToList();
             return BuildPanel(
@@ -4396,7 +4396,7 @@ public sealed class ReportDashboardQueryService : IReportDashboardQueryService
                 .ToList();
 
             var buckets = list
-                .Select(r => (Label: r.DepartmentLabel ?? "(No department)", Count: r.ActiveCount + r.InactiveCount))
+                .Select(r => (Label: r.DepartmentLabel ?? string.Empty, Count: r.ActiveCount + r.InactiveCount))
                 .OrderByDescending(g => g.Count)
                 .ToList();
             return BuildPanel(
@@ -4469,7 +4469,7 @@ public sealed class ReportDashboardQueryService : IReportDashboardQueryService
         }
     }
 
-    /// <summary>Çalışma izni listesi: same people as A. Maglumat. PROJECT is the department.</summary>
+    /// <summary>Çalışma izni listesi: same people as A. Maglumat. PROJECT is Person Intake Taslama Belgisi.</summary>
     private static ReportDashboardPanelData LoadWorkPermitCalismaFromView(
         IObjectSpace objectSpace, PersonRecordRole? role, string projectKey,
         ReportDashboardPersonType personType, string subReport,

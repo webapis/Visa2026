@@ -210,11 +210,13 @@ public static class ReportDashboardPostgresViewsHealSql
                         && ViewDefinitionContains(connection, viewName, "Relationships\" rel")
                         && ViewDefinitionContains(connection, viewName, "CONCAT_WS(' · '")
                         && ViewDefinitionContains(connection, viewName, "Address1Text")
+                        && !ViewDefinitionContains(connection, viewName, "Departments")
                         && !WorkPermitCancellationStillRequiresIssued(connection, viewName)))
                 && (viewName != "vw_rd_visa_uzatilanlar"
                     || (ColumnExists(connection, viewName, "SecondLastApprovalDate")
                         && ViewDefinitionContains(connection, viewName, "Relationships\" rel")
-                        && ViewDefinitionContains(connection, viewName, "CONCAT_WS(' · '")))
+                        && ViewDefinitionContains(connection, viewName, "CONCAT_WS(' · '")
+                        && !ViewDefinitionContains(connection, viewName, "Departments")))
                 && (viewName != "vw_rd_visa_on_extension"
                     || (ViewDefinitionContains(connection, viewName, "WorkPermitItems")
                         && ViewDefinitionContains(connection, viewName, "TargetApplicationProfileInstanceId")))
@@ -256,6 +258,8 @@ public static class ReportDashboardPostgresViewsHealSql
         {
             if (ViewExists(connection, viewName)
                 && !ViewDefinitionContains(connection, viewName, "ApplicationItems")
+                && (viewName != "vw_rd_application"
+                    || ViewDefinitionContains(connection, viewName, "first_p.\"ProjectContractID\""))
                 && (viewName != "vw_rd_visa_state"
                     || (!ViewDefinitionContains(connection, viewName, "StartDate\"::date <= CURRENT_DATE")
                         && !ViewDefinitionContains(connection, viewName, "StartDate\")::date <= CURRENT_DATE")
@@ -293,6 +297,7 @@ public static class ReportDashboardPostgresViewsHealSql
                     && ViewDefinitionContains(connection, viewName, "eph.\"PositionID\"")
                     && ViewDefinitionContains(connection, viewName, "Relationships\" rel")
                     && ViewDefinitionContains(connection, viewName, "CONCAT_WS(' · '")
+                    && !ViewDefinitionContains(connection, viewName, "Departments")
                     && !ViewDefinitionContains(connection, viewName, "ApplicationItems"))
                     continue;
 
@@ -306,6 +311,7 @@ public static class ReportDashboardPostgresViewsHealSql
                     && ViewDefinitionContains(connection, viewName, "ActionFamily\" = 1")
                     && ViewDefinitionContains(connection, viewName, "PROCESS_ISSUED")
                     && ViewDefinitionContains(connection, viewName, "DepartmentLabel")
+                    && !ViewDefinitionContains(connection, viewName, "Departments")
                     && !ViewDefinitionContains(connection, viewName, "ApplicationItems"))
                     continue;
 
@@ -323,6 +329,7 @@ public static class ReportDashboardPostgresViewsHealSql
                     && ViewDefinitionContains(connection, viewName, "eph.\"PositionID\"")
                     && ViewDefinitionContains(connection, viewName, "Relationships\" rel")
                     && ViewDefinitionContains(connection, viewName, "CONCAT_WS(' · '")
+                    && !ViewDefinitionContains(connection, viewName, "Departments")
                     && !ViewDefinitionContains(connection, viewName, "ApplicationItems"))
                     continue;
 
@@ -342,6 +349,7 @@ public static class ReportDashboardPostgresViewsHealSql
                     && ViewDefinitionContains(connection, viewName, "eph.\"PositionID\"")
                     && ViewDefinitionContains(connection, viewName, "Relationships\" rel")
                     && ViewDefinitionContains(connection, viewName, "CONCAT_WS(' · '")
+                    && !ViewDefinitionContains(connection, viewName, "Departments")
                     && !ViewDefinitionContains(connection, viewName, "ApplicationItems"))
                     continue;
 
@@ -362,6 +370,8 @@ public static class ReportDashboardPostgresViewsHealSql
                     && ViewDefinitionContains(connection, viewName, "\"Description\"")
                     && ViewDefinitionContains(connection, viewName, "a.\"ProcessNumber\"")
                     && ViewDefinitionContains(connection, viewName, "DepartmentLabel")
+                    && ViewDefinitionContains(connection, viewName, "person_pc")
+                    && !ViewDefinitionContains(connection, viewName, "Departments")
                     && ViewDefinitionContains(connection, viewName, "eph.\"PositionID\"")
                     && ViewDefinitionContains(connection, viewName, "MigrationSubmittedDate")
                     && ViewDefinitionContains(connection, viewName, "IsShortVisaPeriod")
@@ -412,11 +422,16 @@ public static class ReportDashboardPostgresViewsHealSql
                 && (viewName != "vw_rd_work_permit_calisma_izni_listesi"
                     || ((ColumnExists(connection, viewName, "DepartmentLabel")
                             || ColumnExists(connection, viewName, "departmentlabel"))
-                        && ViewDefinitionContains(connection, viewName, "Address1Text")))
+                        && ViewDefinitionContains(connection, viewName, "Address1Text")
+                        && !ViewDefinitionContains(connection, viewName, "Departments")))
                 && (viewName != "vw_rd_registration_oturum_sayisi"
-                    || ViewDefinitionContains(connection, viewName, "Address1Text"))
+                    || (ViewDefinitionContains(connection, viewName, "Address1Text")
+                        && !ViewDefinitionContains(connection, viewName, "Departments")))
                 && (viewName != "vw_rd_registration_oturum_sayisi_fm"
-                    || ViewDefinitionContains(connection, viewName, "Address1Text"))
+                    || (ViewDefinitionContains(connection, viewName, "Address1Text")
+                        && !ViewDefinitionContains(connection, viewName, "Departments")))
+                && (viewName != "vw_rd_work_permit_personel_sayi"
+                    || !ViewDefinitionContains(connection, viewName, "Departments"))
                 && (viewName != "vw_rd_work_permit_kota_oranimiz"
                     || ViewDefinitionContains(connection, viewName, "vw_rd_invitation_in_process")))
                 continue;
@@ -487,6 +502,10 @@ public static class ReportDashboardPostgresViewsHealSql
             return true;
         if (!ColumnExists(connection, "vw_rd_application_direct_migration_on_process_a", "ApplicationTypeLabel")
             && !ColumnExists(connection, "vw_rd_application_direct_migration_on_process_a", "applicationtypelabel"))
+            return true;
+
+        if (ViewDefinitionContains(connection, "vw_rd_application_via_ministry_invitation_on_process", "a.\"ProjectContractID\"")
+            || ViewDefinitionContains(connection, "vw_rd_application_direct_migration_on_process_a", "(No project)"))
             return true;
 
         return false;

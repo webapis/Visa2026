@@ -1,3 +1,15 @@
+## 2026-12-22 — PROJECT / Projesi / Projeler is Person Intake Taslama Belgisi
+
+**Ask:** Officer PROJECT columns (and Application Project) should show Person Intake Taslama Belgisi (`Person.ProjectContract` / `ProjectContracts.NameTm`). Blank stays empty; no department fallback.
+
+**Now:** Invitation Projesi, çalışma / aktiv / aktiv aile PROJECT, uzatımlar Projesi, Personel sayı / Oturum Projeler, and Application Project read the person's contract. Preview/Excel still use `DepartmentLabel` / `ProjectName`; those columns now hold NameTm. Heal recreates the views until department laterals are gone (`person_pc` on in_process; `first_p."ProjectContractID"` on `vw_rd_application`). Recreating `vw_rd_invitation_in_process` drops `vw_rd_work_permit_kota_oranimiz` first. Employee/Family address list PROJECT follows the same contract.
+
+**Prevent:** Do not map these PROJECT columns to last-position department. Do not fall back to department or `(No department)` when Taslama Belgisi is blank. Drop kota before dropping in_process. Maglumat / Sanaw were not in this mapping.
+
+**Verify:** Prod Mehmet Ali Ülger department CS-1 Şatlık, çalışma/aktiv PROJECT TSCD. Ömür Öztaş blank Taslama stays empty while department is TSCD. Officer PROJECT mismatches vs person NameTm: 0. Personel has a blank Projeler row. Application Project mismatches: 0.
+
+**Files:** invitation/çalışma/aktiv/uzatılanlar/oturum/personel/application `vw_rd_*.postgres.sql`, `ReportDashboardPostgresViewsHealSql.cs`, `ReportDashboardQueryService.cs`, `PersonAddressListColumns.cs`, `REPORT_DASHBOARD.md`
+
 ## 2026-12-22 — Mevcut Adresi and Oturum from Address 1
 
 **Ask:** çalışma izni listesi, aktiv personeller, and Oturum sayısı should use Person intake Address 1. Blank Address 1 stays empty (no residence fallback). Oturum classifies from Address 1 text.

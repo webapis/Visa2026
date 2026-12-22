@@ -1,6 +1,6 @@
 -- ApplicationProfileInstance (direct migration) On Process (A).
 -- One row per roster line (ApplicationProfileInstancePerson M2M + legacy ApplicationItem fallback); route = DirectToMigrationService (1).
--- Project from Person.ProjectContract (else sponsor) — not Application.ProjectContract. — PostgreSQL.
+-- Project from Person.ProjectContract (Person Intake Taslama Belgisi). Blank stays empty. — PostgreSQL.
 DROP VIEW IF EXISTS vw_rd_application_direct_migration_on_process_a;
 CREATE VIEW vw_rd_application_direct_migration_on_process_a AS
 WITH {{MINISTRY_ROSTER_CTE}}
@@ -20,13 +20,9 @@ SELECT
         NULLIF(BTRIM(a."ApplicationNumber"), ''),
         ''
     )                                                                       AS "PersonName",
-    COALESCE(
-        NULLIF(BTRIM(pc."NameTm"), ''),
-        NULLIF(BTRIM(spc."NameTm"), ''),
-        '(No project)'
-    )                                                                       AS "ProjectName",
-    COALESCE(pc."NameTm", spc."NameTm", '')                                 AS "ProjectNameRaw",
-    COALESCE(pc."NameTm", spc."NameTm", '')                                 AS "ProjectNameTm",
+    COALESCE(NULLIF(BTRIM(pc."NameTm"), ''), '')                            AS "ProjectName",
+    COALESCE(pc."NameTm", '')                                               AS "ProjectNameRaw",
+    COALESCE(pc."NameTm", '')                                               AS "ProjectNameTm",
     COALESCE(p."PersonRole", 0)                                             AS "PersonRoleCode",
     COALESCE(NULLIF(BTRIM(apf."Name"), ''), '') AS "ApplicationTypeLabel",
     COALESCE(NULLIF(BTRIM(a."FullApplicationNumber"), ''), NULLIF(BTRIM(a."ApplicationNumber"), ''), '') AS "ApplicationNumber",

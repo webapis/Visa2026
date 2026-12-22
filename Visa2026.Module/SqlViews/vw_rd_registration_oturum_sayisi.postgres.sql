@@ -1,13 +1,13 @@
 -- Report Dashboard: Oturum sayısı — PostgreSQL.
 -- Employees with active work permit and active valid visa (one person once).
--- Rows = department (PROJECT). Columns = region + kamp / adres from Person Address 1 text.
+-- Rows = Person Intake Taslama Belgisi. Columns = region + kamp / adres from Person Address 1 text.
 -- Kamp when Address 1 contains UÝJ / UYJ. Blank Address 1 is not counted.
 DROP VIEW IF EXISTS vw_rd_registration_oturum_sayisi;
 CREATE VIEW vw_rd_registration_oturum_sayisi AS
 WITH people AS (
     SELECT
         a."PersonOid",
-        COALESCE(NULLIF(BTRIM(dept."Name"), ''), '(No department)') AS "DepartmentLabel",
+        COALESCE(NULLIF(BTRIM(pc."NameTm"), ''), '') AS "DepartmentLabel",
         CASE
             WHEN COALESCE(p."Address1Text", '') ILIKE '%Balkan%' THEN 'BN'
             WHEN COALESCE(p."Address1Text", '') ILIKE '%Aşgabat%'
@@ -22,35 +22,12 @@ WITH people AS (
     FROM vw_rd_work_permit_active a
     INNER JOIN "People" p
         ON p."ID" = a."PersonOid" AND COALESCE(p."GCRecord", 0) = 0
+    LEFT JOIN "ProjectContracts" pc
+        ON pc."ID" = p."ProjectContractID" AND COALESCE(pc."GCRecord", 0) = 0
     INNER JOIN vw_rd_visa_active_by_project v
         ON v."PersonOid" = a."PersonOid"
        AND COALESCE(v."IsOneLastValidPerPerson", FALSE) = TRUE
        AND COALESCE(v."IsArchived", FALSE) = FALSE
-    LEFT JOIN LATERAL (
-        SELECT COALESCE(NULLIF(BTRIM(dep."NameTm"), ''), NULLIF(BTRIM(dep."Name"), ''), '') AS "Name"
-        FROM "People" dept_person
-        LEFT JOIN "People" dept_sponsor
-            ON dept_sponsor."ID" = dept_person."SponsoringEmployeeID"
-           AND COALESCE(dept_sponsor."GCRecord", 0) = 0
-        INNER JOIN "EmployeePositionHistories" dept_eph
-            ON dept_eph."PersonID" = CASE
-                WHEN dept_person."PersonRole" = 1 AND dept_sponsor."ID" IS NOT NULL THEN dept_sponsor."ID"
-                ELSE dept_person."ID"
-            END
-           AND COALESCE(dept_eph."GCRecord", 0) = 0
-        LEFT JOIN "Departments" dep
-            ON dep."ID" = dept_eph."DepartmentID"
-           AND COALESCE(dep."GCRecord", 0) = 0
-        WHERE dept_person."ID" = p."ID"
-        ORDER BY
-            CASE
-                WHEN dept_eph."EndDate" IS NULL OR (dept_eph."EndDate")::date >= CURRENT_DATE THEN 0
-                ELSE 1
-            END,
-            dept_eph."StartDate" DESC NULLS LAST,
-            dept_eph."ID" DESC
-        LIMIT 1
-    ) dept ON TRUE
     WHERE COALESCE(a."PersonRoleCode", 0) = 0
       AND COALESCE(a."IsArchived", FALSE) = FALSE
 ),

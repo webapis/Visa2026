@@ -19,7 +19,7 @@ SELECT
         NULLIF(BTRIM(a."ApplicationNumber"), ''),
         ''
     )                                                                       AS "PersonName",
-    COALESCE(NULLIF(BTRIM(pc."NameTm"), ''), '(No project)')                AS "ProjectName",
+    COALESCE(NULLIF(BTRIM(pc."NameTm"), ''), '')                            AS "ProjectName",
     COALESCE(pc."NameTm", '')                                               AS "ProjectNameRaw",
     COALESCE(pc."NameTm", '')                                               AS "ProjectNameTm",
     COALESCE(p."PersonRole", 0)                                             AS "PersonRoleCode",
@@ -67,10 +67,10 @@ INNER JOIN "ApplicationProfiles" apf
    AND COALESCE(apf."RequirePersonVisa", FALSE) = TRUE
    AND COALESCE(apf."ProduceInvitation", FALSE) = FALSE
    AND COALESCE(apf."ActionFamily", 0) = 0
-LEFT JOIN "ProjectContracts" pc
-    ON pc."ID" = a."ProjectContractID" AND COALESCE(pc."GCRecord", 0) = 0
 LEFT JOIN "People" p
     ON p."ID" = roster."PersonID" AND COALESCE(p."GCRecord", 0) = 0
+LEFT JOIN "ProjectContracts" pc
+    ON pc."ID" = p."ProjectContractID" AND COALESCE(pc."GCRecord", 0) = 0
 LEFT JOIN "EmployeePositionHistories" eph
     ON eph."ID" = roster."PositionHistoryID" AND COALESCE(eph."GCRecord", 0) = 0
 LEFT JOIN "Positions" pos
