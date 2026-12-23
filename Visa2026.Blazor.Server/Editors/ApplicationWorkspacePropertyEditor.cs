@@ -1066,6 +1066,14 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
                 return;
             }
 
+            if (result.AlreadyRecorded)
+            {
+                model.ProgressStatusMessage = null;
+                model.ProgressStatusIsError = false;
+                await LoadAsync(showLoading: false);
+                return;
+            }
+
             objectSpace.CommitChanges();
             NotifyListProgressChanged(applicationId);
             model.ProgressStatusMessage = null;

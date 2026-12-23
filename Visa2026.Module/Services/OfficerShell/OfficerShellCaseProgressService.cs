@@ -99,6 +99,11 @@ public sealed class OfficerShellCaseProgressService : IOfficerShellCaseProgressS
             ? allowedCodes[0]
             : stateCode.Trim();
 
+        // Stale dialog after a successful Advance: the row is already saved.
+        // Refresh the case instead of showing the "already recorded" banner.
+        if (OfficerShellCaseProgressAdvanceGuard.IsAlreadyRecorded(chosenCode, latest))
+            return OfficerShellCaseProgressResult.AlreadyAtStep(chosenCode);
+
         if (!allowedCodes.Contains(chosenCode, StringComparer.OrdinalIgnoreCase))
             return OfficerShellCaseProgressResult.Failed(
                 OfficerShellCaseProgressAdvanceGuard.DescribeNotAllowed(chosenCode, latest));

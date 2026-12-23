@@ -1643,6 +1643,14 @@ public class OfficerShellPropertyEditor : BlazorPropertyEditorBase, IComplexView
                 return;
             }
 
+            if (result.AlreadyRecorded)
+            {
+                model.ProgressStatusMessage = null;
+                model.ProgressStatusIsError = false;
+                await LoadWorkspaceAsync(model, model.CaseApplicationProfileInstanceId, showLoading: false);
+                return;
+            }
+
             objectSpace.CommitChanges();
             NotifyListProgressChanged(model.CaseApplicationProfileInstanceId);
             model.ProgressStatusMessage = null;

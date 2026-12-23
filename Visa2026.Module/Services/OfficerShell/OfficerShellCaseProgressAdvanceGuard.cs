@@ -51,17 +51,31 @@ internal static class OfficerShellCaseProgressAdvanceGuard
             || !string.IsNullOrWhiteSpace(application.LatestPrimaryStateCode);
     }
 
+    /// <summary>
+    /// True when Advance is asked to write the state that is already the latest row.
+    /// The first save succeeded; the open dialog has not caught up.
+    /// </summary>
+    public static bool IsAlreadyRecorded(
+        string? chosenCode,
+        ApplicationProfileInstanceProgress? latest)
+    {
+        var current = latest?.State?.Code?.Trim();
+        var chosen = chosenCode?.Trim();
+        return !string.IsNullOrEmpty(current)
+            && !string.IsNullOrEmpty(chosen)
+            && string.Equals(current, chosen, StringComparison.OrdinalIgnoreCase);
+    }
+
     public static string DescribeNotAllowed(
         string chosenCode,
         ApplicationProfileInstanceProgress? latest)
     {
-        var current = latest?.State?.Code?.Trim();
-        if (!string.IsNullOrEmpty(current)
-            && string.Equals(current, chosenCode, StringComparison.OrdinalIgnoreCase))
+        if (IsAlreadyRecorded(chosenCode, latest))
         {
             return VisaUiMessages.Get("ApplicationProfileInstance.Workspace.ProgressAlreadyRecorded");
         }
 
+        var current = latest?.State?.Code?.Trim();
         return VisaUiMessages.Format(
             "ApplicationProgress.InvalidTransition",
             string.IsNullOrEmpty(current) ? "—" : current,

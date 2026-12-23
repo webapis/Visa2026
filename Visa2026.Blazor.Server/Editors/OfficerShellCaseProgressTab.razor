@@ -689,7 +689,8 @@
             _advanceFieldErrors = true;
             _localAdvanceError = null;
         }
-        else if (string.Equals(StatusMessage, "Progress advanced.", StringComparison.Ordinal))
+        else if (string.Equals(StatusMessage, "Progress advanced.", StringComparison.Ordinal)
+            || (_wasStatusError && !IsStatusError))
         {
             _advanceFieldErrors = false;
             _localAdvanceError = null;

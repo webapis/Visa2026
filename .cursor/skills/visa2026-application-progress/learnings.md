@@ -6,6 +6,16 @@ Read **before** progress/approval work; **append** after verified fixes. Promoti
 
 ## Entries
 
+### 2026-12-23 — Stale Advance after list refresh showed “already recorded” as a crash
+
+- **Symptom**: Prod Case Workspace Advance saved the step, then the open dialog still showed that step as current. The next Advance showed the red banner `Bu ösüş ädimi eýýäm ýazga alyndy…`. Officers treated it as a crash. Close and reopen cleared it.
+- **Cause**: After commit, list auto-refresh (`NotifyListProgressChanged` / `CollectionSource.Reload`) raced the case reload. The first save was already in the database. A second Advance sent the same state code, and `DescribeNotAllowed` returned `ProgressAlreadyRecorded`.
+- **Fix**: When the chosen code already matches the latest row, Advance returns `AlreadyAtStep` (success, no new row). The case dialog reloads and the red banner is not shown. Real illegal transitions still fail.
+- **Officer**: Redeploy Module + Blazor. Advance a step. If the dialog stays on the same step, click Advance again — the timeline should move to the next step with no red banner.
+- **Prevent**: Do not show `ProgressAlreadyRecorded` for a stale retry of a step that is already saved. Still refresh the open case so the officer sees the next step.
+- **Verify**: `OfficerShellCaseProgressAdvanceGuardTests` 10 passed; Blazor host isolated build succeeded (session alreadyrec1). Not clicked in the running app.
+- **Cross-skill**: visa2026-bo-state-colors (list refresh after progress)
+
 ### 2026-12-18 — Advance date before previous showed raw DateCannotBeBeforePrevious key
 
 - **Symptom**: Progress Advance with a date earlier than Office preparation (e.g. 17.12 after 18.12) showed red banner `ApplicationProfileInstanceProgress.DateCannotBeBeforePrevious` instead of a localized field message; Exceptional date could not bypass TransitionHelper.

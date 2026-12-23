@@ -60,6 +60,32 @@ public class OfficerShellCaseProgressAdvanceGuardTests
     }
 
     [Fact]
+    public void IsAlreadyRecorded_WhenChosenMatchesLatest_IsTrue()
+    {
+        var latest = new ApplicationProfileInstanceProgress
+        {
+            State = new ApplicationState { Code = ApplicationProfileInstanceProgressLegCodes.ReviewApproved(1) },
+        };
+
+        Assert.True(OfficerShellCaseProgressAdvanceGuard.IsAlreadyRecorded(
+            ApplicationProfileInstanceProgressLegCodes.ReviewApproved(1),
+            latest));
+    }
+
+    [Fact]
+    public void IsAlreadyRecorded_WhenChosenDiffers_IsFalse()
+    {
+        var latest = new ApplicationProfileInstanceProgress
+        {
+            State = new ApplicationState { Code = ApplicationProfileInstanceProgressLegCodes.ReviewStarted(1) },
+        };
+
+        Assert.False(OfficerShellCaseProgressAdvanceGuard.IsAlreadyRecorded(
+            ApplicationProfileInstanceProgressLegCodes.ReviewApproved(1),
+            latest));
+    }
+
+    [Fact]
     public void DescribeNotAllowed_WhenChosenMatchesLatest_AsksToRefresh()
     {
         var latest = new ApplicationProfileInstanceProgress
