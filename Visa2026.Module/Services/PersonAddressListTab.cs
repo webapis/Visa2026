@@ -42,7 +42,7 @@ public static class PersonAddressListTab
         if (IsSearch(normalized))
             return turkish ? "Arama" : turkmen ? "Gözleg" : russian ? "Поиск" : "Search";
         if (normalized == Empty)
-            return turkish ? "Boş Adres 1" : turkmen ? "Boş Address 1" : russian ? "Пустой адрес 1" : "Empty Address 1";
+            return turkish ? "Boş Adres 1" : turkmen ? "Boş Salgy 1" : russian ? "Пустой адрес 1" : "Empty Address 1";
         if (normalized == Filled)
             return turkish ? "Dolu" : turkmen ? "Doly" : russian ? "Заполненные" : "Filled";
         return turkish ? "Tümü" : turkmen ? "Hemmesi" : russian ? "Все" : "All";

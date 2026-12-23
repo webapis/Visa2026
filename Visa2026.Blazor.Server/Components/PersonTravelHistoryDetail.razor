@@ -8,7 +8,7 @@
 <div class="visa-travel-history">
     @if (rows.Count == 0)
     {
-        <p class="visa-travel-history__empty">No country leave or arrival recorded yet.</p>
+        <p class="visa-travel-history__empty">@PersonBulkListUi.HistoryEmpty()</p>
     }
     else
     {
@@ -16,10 +16,10 @@
             <thead>
                 <tr>
                     <th></th>
-                    <th>Travel date</th>
-                    <th>Entry or leave</th>
-                    <th>Customs</th>
-                    <th>Reason</th>
+                    <th>@PersonBulkListUi.TravelDate()</th>
+                    <th>@PersonBulkListUi.EntryOrLeave()</th>
+                    <th>@PersonBulkListUi.Customs()</th>
+                    <th>@PersonBulkListUi.Reason()</th>
                 </tr>
             </thead>
             <tbody>
@@ -31,8 +31,8 @@
                             {
                                 <button type="button"
                                         class="visa-addr1-text visa-travel-history__edit no-loading-indicator @(editingId == row.Id ? "is-busy" : null)"
-                                        title="Edit travel"
-                                        aria-label="Edit travel"
+                                        title="@PersonBulkListUi.EditTravel()"
+                                        aria-label="@PersonBulkListUi.EditTravel()"
                                         aria-busy="@(editingId == row.Id ? "true" : "false")"
                                         disabled="@(editingId != Guid.Empty)"
                                         @onclick="() => EditAsync(row.Id)"
@@ -43,7 +43,7 @@
                                     }
                                     else
                                     {
-                                        <text>Edit</text>
+                                        <text>@PersonBulkListUi.Edit()</text>
                                     }
                                 </button>
                             }
@@ -51,11 +51,11 @@
                             {
                                 <button type="button"
                                         class="visa-travel-history__delete no-loading-indicator"
-                                        title="Delete travel"
-                                        aria-label="Delete travel"
+                                        title="@PersonBulkListUi.DeleteTravel()"
+                                        aria-label="@PersonBulkListUi.DeleteTravel()"
                                         disabled="@(editingId != Guid.Empty)"
                                         @onclick="() => OnDelete.InvokeAsync(row.Id)"
-                                        @onclick:stopPropagation="true">Delete</button>
+                                        @onclick:stopPropagation="true">@PersonBulkListUi.Delete()</button>
                             }
                         </td>
                         <td>@row.TravelDate.ToString("dd.MM.yyyy")</td>

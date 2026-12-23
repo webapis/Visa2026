@@ -9,7 +9,7 @@ public sealed class PersonTravelListHostModel
     public PersonTravelListTabsModel Tabs { get; } = new();
 
     public bool EditorOpen { get; set; }
-    public string EditorTitle { get; set; } = "Record travel";
+    public string EditorTitle { get; set; } = PersonBulkListUi.RecordTravel();
     public string PersonName { get; set; } = string.Empty;
     public string PersonalNumber { get; set; } = string.Empty;
     public DateTime TravelDate { get; set; } = DateTime.Today;

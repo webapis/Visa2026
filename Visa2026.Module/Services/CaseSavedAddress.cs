@@ -17,8 +17,7 @@ namespace Visa2026.Module.Services;
 public static class CaseSavedAddress
 {
     public const int Cap = 50;
-    public const string DuplicateError =
-        "This address already exists in the list. Close this dialog and search for it.";
+    public static string DuplicateError => PersonBulkListUi.AddressAlreadyExists();
 
     public static int MaxTextLength(ApplicationProfileSavedAddressField field) =>
         field == ApplicationProfileSavedAddressField.Purpose
@@ -31,13 +30,13 @@ public static class CaseSavedAddress
     private static string EmptyMessage(ApplicationProfileSavedAddressField field) =>
         field switch
         {
-            ApplicationProfileSavedAddressField.Purpose => "Enter a purpose.",
-            ApplicationProfileSavedAddressField.TravelReason => "Enter a reason.",
-            _ => "Enter an address.",
+            ApplicationProfileSavedAddressField.Purpose => PersonBulkListUi.EnterPurpose(),
+            ApplicationProfileSavedAddressField.TravelReason => PersonBulkListUi.EnterReason(),
+            _ => PersonBulkListUi.EnterAddress(),
         };
 
     private static string LengthMessage(ApplicationProfileSavedAddressField field) =>
-        $"Use at most {MaxTextLength(field)} characters.";
+        PersonBulkListUi.UseAtMost(MaxTextLength(field));
 
     private static bool TryNormalize(
         ApplicationProfileSavedAddressField field,
@@ -371,7 +370,7 @@ public static class CaseSavedAddress
     }
 
     private static string FormatDuplicateError(string display) =>
-        "\u201c" + display + "\u201d already exists in this list. Close this dialog and search for it.";
+        PersonBulkListUi.AlreadyExists(display);
     private static void Prune(IObjectSpace objectSpace, ApplicationProfileSavedAddressField field)
     {
         var extras = objectSpace.GetObjectsQuery<ApplicationProfileSavedAddress>()

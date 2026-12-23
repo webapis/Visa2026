@@ -312,8 +312,8 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
             builder.OpenElement(1, "button");
             builder.AddAttribute(2, "type", "button");
             builder.AddAttribute(3, "class", "visa-addr1-plus no-loading-indicator");
-            builder.AddAttribute(4, "title", "Set Address 1");
-            builder.AddAttribute(5, "aria-label", "Set Address 1");
+            builder.AddAttribute(4, "title", PersonBulkListUi.SetAddress1());
+            builder.AddAttribute(5, "aria-label", PersonBulkListUi.SetAddress1());
             builder.AddAttribute(6, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OpenEditor(person)));
             builder.AddEventStopPropagationAttribute(7, "onclick", true);
             builder.AddContent(8, "+");
@@ -324,7 +324,7 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
         builder.OpenElement(9, "button");
         builder.AddAttribute(10, "type", "button");
         builder.AddAttribute(11, "class", "visa-addr1-text no-loading-indicator");
-        builder.AddAttribute(12, "title", canEdit ? "Change Address 1" : text);
+        builder.AddAttribute(12, "title", canEdit ? PersonBulkListUi.ChangeAddress1() : text);
         builder.AddAttribute(13, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OpenEditor(person)));
         builder.AddEventStopPropagationAttribute(14, "onclick", true);
         builder.AddContent(15, text);
@@ -374,7 +374,7 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
 
         if (!CanChangeAddress1())
         {
-            host.Error = "Your role cannot change Address 1.";
+            host.Error = PersonBulkListUi.CannotChangeAddress();
             host.NotifyChanged();
             return;
         }
@@ -386,7 +386,7 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
             var person = View.ObjectSpace.GetObjectByKey<Person>(editorPersonId);
             if (person == null)
             {
-                host.Error = "This person is no longer on the list.";
+                host.Error = PersonBulkListUi.PersonGone();
                 host.NotifyChanged();
                 return;
             }
@@ -413,7 +413,7 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
             using var objectSpace = CreateCatalogObjectSpace();
             var profile = FirstProfile(objectSpace);
             if (profile == null)
-                throw new InvalidOperationException("No application profile is available to save this address.");
+                throw new InvalidOperationException(PersonBulkListUi.NoProfileForAddress());
             if (!CaseSavedAddress.TryAdd(objectSpace, profile, ApplicationProfileSavedAddressField.Address1, text, out var error))
                 throw new InvalidOperationException(error ?? CaseSavedAddress.DuplicateError);
             objectSpace.CommitChanges();
@@ -436,7 +436,7 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
             using var objectSpace = CreateCatalogObjectSpace();
             var profile = FirstProfile(objectSpace);
             if (profile == null)
-                throw new InvalidOperationException("No application profile is available to save this address.");
+                throw new InvalidOperationException(PersonBulkListUi.NoProfileForAddress());
             if (!CaseSavedAddress.TryRename(
                     objectSpace, profile, ApplicationProfileSavedAddressField.Address1, pair.Previous, pair.Next, out var error))
                 throw new InvalidOperationException(error ?? CaseSavedAddress.DuplicateError);
@@ -508,7 +508,7 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
                 LoadPeopleForExport(familyMembers: true));
             var downloader = Application?.ServiceProvider?.GetService<IFileDownloader>();
             if (downloader == null)
-                throw new InvalidOperationException("Excel download is not available.");
+                throw new InvalidOperationException(PersonBulkListUi.ExcelDownloadUnavailable());
 
             await using var stream = new MemoryStream(bytes, writable: false);
             await downloader.DownloadAsync(PersonAddressAktivExport.FileName(), stream, PersonAddressAktivExport.ContentType);

@@ -9,9 +9,9 @@ public sealed class PersonTravelSaverTests
     [Fact]
     public void Validate_RequiresDateMovementAndCustoms()
     {
-        Assert.Equal("Enter the travel date.", PersonTravelSaver.Validate(DateTime.MinValue, MovementType.Exit, new CheckPoint(), "x"));
-        Assert.Equal("Choose Entry or Leave.", PersonTravelSaver.Validate(DateTime.Today, null, new CheckPoint(), "x"));
-        Assert.Equal("Choose the customs post.", PersonTravelSaver.Validate(DateTime.Today, MovementType.Entry, null, "x"));
+        Assert.Equal(PersonBulkListUi.EnterTravelDate(), PersonTravelSaver.Validate(DateTime.MinValue, MovementType.Exit, new CheckPoint(), "x"));
+        Assert.Equal(PersonBulkListUi.ChooseEntryOrLeave(), PersonTravelSaver.Validate(DateTime.Today, null, new CheckPoint(), "x"));
+        Assert.Equal(PersonBulkListUi.ChooseCustoms(), PersonTravelSaver.Validate(DateTime.Today, MovementType.Entry, null, "x"));
         Assert.Null(PersonTravelSaver.Validate(DateTime.Today, MovementType.Exit, new CheckPoint(), "Home leave"));
     }
 

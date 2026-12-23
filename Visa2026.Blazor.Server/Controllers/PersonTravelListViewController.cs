@@ -432,8 +432,8 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         builder.OpenElement(1, "button");
         builder.AddAttribute(2, "type", "button");
         builder.AddAttribute(3, "class", "visa-addr1-plus no-loading-indicator");
-        builder.AddAttribute(4, "title", "Record travel");
-        builder.AddAttribute(5, "aria-label", "Record travel");
+        builder.AddAttribute(4, "title", PersonBulkListUi.RecordTravel());
+        builder.AddAttribute(5, "aria-label", PersonBulkListUi.RecordTravel());
         builder.AddAttribute(6, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OpenEditor(person)));
         builder.AddEventStopPropagationAttribute(7, "onclick", true);
         builder.AddContent(8, "+");
@@ -465,7 +465,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         editorPersonId = person.ID;
         editorTravelId = Guid.Empty;
         host.EditorOpen = true;
-        host.EditorTitle = "Record travel";
+        host.EditorTitle = PersonBulkListUi.RecordTravel();
         host.PersonName = person.FullName ?? string.Empty;
         host.PersonalNumber = person.PersonalNumber ?? string.Empty;
         host.TravelDate = DateTime.Today;
@@ -492,11 +492,11 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
             editorPersonId = personId;
             editorTravelId = Guid.Empty;
             host.EditorOpen = true;
-            host.EditorTitle = "Edit travel";
+            host.EditorTitle = PersonBulkListUi.EditTravel();
             host.PersonName = person?.FullName ?? string.Empty;
             host.PersonalNumber = person?.PersonalNumber ?? string.Empty;
             host.CanEdit = false;
-            host.Error = "This travel record is no longer on the list.";
+            host.Error = PersonBulkListUi.TravelGone();
             host.NotifyChanged();
             return;
         }
@@ -504,7 +504,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         editorPersonId = person.ID;
         editorTravelId = row.ID;
         host.EditorOpen = true;
-        host.EditorTitle = "Edit travel";
+        host.EditorTitle = PersonBulkListUi.EditTravel();
         host.PersonName = person.FullName ?? string.Empty;
         host.PersonalNumber = person.PersonalNumber ?? string.Empty;
         host.TravelDate = row.TravelDate.Year > 1900 ? row.TravelDate.Date : DateTime.Today;
@@ -532,7 +532,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         editorPersonId = Guid.Empty;
         editorTravelId = Guid.Empty;
         host.EditorOpen = false;
-        host.EditorTitle = "Record travel";
+        host.EditorTitle = PersonBulkListUi.RecordTravel();
         host.Error = null;
     }
 
@@ -597,7 +597,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
 
         if (!CanDeleteTravel())
         {
-            host.DeleteError = "Your role cannot delete travel.";
+            host.DeleteError = PersonBulkListUi.CannotDeleteTravel();
             host.NotifyChanged();
             return;
         }
@@ -608,7 +608,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
             var row = View.ObjectSpace.GetObjectByKey<TravelHistory>(deleteTravelId);
             if (person == null || row == null || row.Person?.ID != person.ID)
             {
-                host.DeleteError = "This travel record is no longer on the list.";
+                host.DeleteError = PersonBulkListUi.TravelGone();
                 host.NotifyChanged();
                 return;
             }
@@ -636,7 +636,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
 
         if (!CanRecordTravel())
         {
-            host.Error = "Your role cannot record travel.";
+            host.Error = PersonBulkListUi.CannotRecordTravel();
             host.NotifyChanged();
             return;
         }
@@ -648,7 +648,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
             var person = View.ObjectSpace.GetObjectByKey<Person>(editorPersonId);
             if (person == null)
             {
-                host.Error = "This person is no longer on the list.";
+                host.Error = PersonBulkListUi.PersonGone();
                 host.NotifyChanged();
                 return;
             }
@@ -667,7 +667,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
                 var row = View.ObjectSpace.GetObjectByKey<TravelHistory>(editorTravelId);
                 if (row == null || row.Person?.ID != person.ID)
                 {
-                    host.Error = "This travel record is no longer on the list.";
+                    host.Error = PersonBulkListUi.TravelGone();
                     host.NotifyChanged();
                     return;
                 }
@@ -754,7 +754,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         {
             var display = CaseAddressAutocomplete.NormalizeDisplay(text, 200);
             if (display.Length == 0)
-                throw new InvalidOperationException("Enter a customs post.");
+                throw new InvalidOperationException(PersonBulkListUi.EnterCustoms());
 
             using var objectSpace = CreateCatalogObjectSpace();
             var key = CaseAddressAutocomplete.FoldKey(display);
@@ -789,7 +789,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         {
             var next = CaseAddressAutocomplete.NormalizeDisplay(pair.Next, 200);
             if (next.Length == 0)
-                throw new InvalidOperationException("Enter a customs post.");
+                throw new InvalidOperationException(PersonBulkListUi.EnterCustoms());
 
             using var objectSpace = CreateCatalogObjectSpace();
             var fromKey = CaseAddressAutocomplete.FoldKey(pair.Previous);
@@ -797,14 +797,14 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
                 .AsEnumerable()
                 .FirstOrDefault(point => CheckPointMatches(point, fromKey));
             if (source == null)
-                throw new InvalidOperationException("This customs post is no longer in the list.");
+                throw new InvalidOperationException(PersonBulkListUi.CustomsGone());
 
             var toKey = CaseAddressAutocomplete.FoldKey(next);
             var clash = objectSpace.GetObjectsQuery<CheckPoint>()
                 .AsEnumerable()
                 .Any(point => point.ID != source.ID && CheckPointMatches(point, toKey));
             if (clash)
-                throw new InvalidOperationException("\u201c" + next + "\u201d already exists in this list. Close this dialog and search for it.");
+                throw new InvalidOperationException(PersonBulkListUi.AlreadyExists(next));
 
             source.NameTm = next;
             source.LocalizationKey = null!;
@@ -844,7 +844,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
             using var objectSpace = CreateCatalogObjectSpace();
             var profile = FirstProfile(objectSpace);
             if (profile == null)
-                throw new InvalidOperationException("No application profile is available to save this reason.");
+                throw new InvalidOperationException(PersonBulkListUi.NoProfileForReason());
             if (!CaseSavedAddress.TryAdd(objectSpace, profile, ApplicationProfileSavedAddressField.TravelReason, text, out var error))
                 throw new InvalidOperationException(error ?? CaseSavedAddress.DuplicateError);
             objectSpace.CommitChanges();
@@ -867,7 +867,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
             using var objectSpace = CreateCatalogObjectSpace();
             var profile = FirstProfile(objectSpace);
             if (profile == null)
-                throw new InvalidOperationException("No application profile is available to save this reason.");
+                throw new InvalidOperationException(PersonBulkListUi.NoProfileForReason());
             if (!CaseSavedAddress.TryRename(
                     objectSpace, profile, ApplicationProfileSavedAddressField.TravelReason, pair.Previous, pair.Next, out var error))
                 throw new InvalidOperationException(error ?? CaseSavedAddress.DuplicateError);

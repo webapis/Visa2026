@@ -57,14 +57,14 @@ public class CaseAddressAutocompleteTests
         {
             new CaseAddressAutocomplete.SavedEntry("Aşgabat ýoly", 1, DateTime.UtcNow),
         };
-        Assert.Equal("Enter an address.", CaseAddressAutocomplete.ValidateDialogText("  ", store));
+        Assert.Equal(PersonBulkListUi.EnterAddress(), CaseAddressAutocomplete.ValidateDialogText("  ", store));
         Assert.Equal(
-            "\u201casgabat yoly\u201d already exists in this list. Close this dialog and search for it.",
+            PersonBulkListUi.AlreadyExists("asgabat yoly"),
             CaseAddressAutocomplete.ValidateDialogText("asgabat yoly", store));
         Assert.Null(CaseAddressAutocomplete.ValidateDialogText("asgabat yoly", store, excludeText: "Aşgabat ýoly"));
         Assert.Null(CaseAddressAutocomplete.ValidateDialogText("Mary welaýaty", store));
         Assert.Equal(
-            "Use at most 500 characters.",
+            PersonBulkListUi.UseAtMost(500),
             CaseAddressAutocomplete.ValidateDialogText(new string('a', 501), store));
     }
 
@@ -79,7 +79,7 @@ public class CaseAddressAutocompleteTests
             maxLength: CaseAddressAutocomplete.PurposeMaxLength,
             emptyMessage: "Enter a purpose."));
         Assert.Equal(
-            "Use at most 700 characters.",
+            PersonBulkListUi.UseAtMost(CaseAddressAutocomplete.PurposeMaxLength),
             CaseAddressAutocomplete.ValidateDialogText(
                 new string('a', CaseAddressAutocomplete.PurposeMaxLength + 1),
                 store,

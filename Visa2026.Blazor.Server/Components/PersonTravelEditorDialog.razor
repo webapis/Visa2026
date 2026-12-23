@@ -10,12 +10,12 @@
     <div class="visa-addr1-dlg visa-travel-dlg no-loading-indicator" role="dialog" aria-modal="true" aria-labelledby="@_titleId" aria-busy="@(_saving ? "true" : "false")" @onclick:stopPropagation="true">
         <header class="visa-addr1-dlg__head">
             <h2 id="@_titleId">@Title</h2>
-            <button type="button" class="visa-addr1-dlg__x no-loading-indicator" aria-label="Close" disabled="@_saving" @onclick="CancelAsync">×</button>
+            <button type="button" class="visa-addr1-dlg__x no-loading-indicator" aria-label="@PersonBulkListUi.Close()" disabled="@_saving" @onclick="CancelAsync">×</button>
         </header>
-        <p class="visa-addr1-dlg__sub">@PersonName · Personal number @PersonalNumber</p>
+        <p class="visa-addr1-dlg__sub">@PersonName · @PersonBulkListUi.PersonalNumber(PersonalNumber)</p>
         <div class="visa-travel-dlg__fields">
             <label class="visa-travel-dlg__label">
-                Travel date
+                @PersonBulkListUi.TravelDate()
                 <OfficerDateEdit Date="@_date"
                                  DateChanged="OnDateChanged"
                                  CssClass="visa-travel-dlg__date no-loading-indicator"
@@ -23,22 +23,22 @@
                                  ReadOnly="@(!CanEdit || _saving)" />
             </label>
             <label class="visa-travel-dlg__label">
-                Entry or leave
+                @PersonBulkListUi.EntryOrLeave()
                 <select class="visa-travel-dlg__input no-loading-indicator"
                         disabled="@(!CanEdit || _saving)"
                         value="@_movement"
                         @onchange="OnMovementChanged">
-                    <option value="@MovementType.Exit">Leave</option>
-                    <option value="@MovementType.Entry">Entry</option>
+                    <option value="@MovementType.Exit">@PersonLastTravelSync.MovementLabel(MovementType.Exit)</option>
+                    <option value="@MovementType.Entry">@PersonLastTravelSync.MovementLabel(MovementType.Entry)</option>
                 </select>
             </label>
             <div class="visa-travel-dlg__label">
-                Customs
+                @PersonBulkListUi.Customs()
                 <AddressAutocompleteField Value="@_customs"
-                                          FieldName="Customs"
+                                          FieldName="@PersonBulkListUi.Customs()"
                                           DialogKind="customs"
-                                          ItemNoun="customs post"
-                                          ItemNounPlural="customs posts"
+                                          ItemNoun="@PersonBulkListUi.CustomsNoun()"
+                                          ItemNounPlural="@PersonBulkListUi.CustomsNounPlural()"
                                           MaxLength="200"
                                           Required="true"
                                           SingleLine="true"
@@ -46,28 +46,28 @@
                                           ReadOnly="@(!CanEdit || _saving)"
                                           BrowseOnFocus="@(CanEdit && !_saving)"
                                           Suggestions="@CustomsSuggestions"
-                                          Placeholder="Start typing a customs post"
-                                          EmptyHint="Start typing to search customs posts. Use the + button to add a new one."
+                                          Placeholder="@PersonBulkListUi.CustomsPlaceholder()"
+                                          EmptyHint="@PersonBulkListUi.CustomsEmptyHint()"
                                           ShowAdd="@(CanEdit && !_saving)"
                                           ValueChanged="OnCustomsChanged"
                                           AddSaved="OnAddCustoms"
                                           RenameSaved="OnRenameCustoms" />
             </div>
             <div class="visa-travel-dlg__label">
-                Reason
+                @PersonBulkListUi.Reason()
                 <AddressAutocompleteField Value="@_reason"
-                                          FieldName="Reason"
+                                          FieldName="@PersonBulkListUi.Reason()"
                                           DialogKind="reason"
-                                          ItemNoun="reason"
-                                          ItemNounPlural="reasons"
+                                          ItemNoun="@PersonBulkListUi.ReasonNoun()"
+                                          ItemNounPlural="@PersonBulkListUi.ReasonNounPlural()"
                                           MaxLength="@PersonTravelSaver.ReasonMaxLength"
                                           Required="false"
                                           Enabled="@(CanEdit && !_saving)"
                                           ReadOnly="@(!CanEdit || _saving)"
                                           BrowseOnFocus="@(CanEdit && !_saving)"
                                           Suggestions="@ReasonSuggestions"
-                                          Placeholder="Start typing a reason"
-                                          EmptyHint="Start typing to search saved reasons. Use the + button to add a new one."
+                                          Placeholder="@PersonBulkListUi.ReasonPlaceholder()"
+                                          EmptyHint="@PersonBulkListUi.ReasonEmptyHint()"
                                           ShowAdd="@(CanEdit && !_saving)"
                                           ValueChanged="OnReasonChanged"
                                           AddSaved="OnAddReason"
@@ -79,7 +79,7 @@
             <p class="visa-addr1-dlg__err" role="alert">@Error</p>
         }
         <footer class="visa-addr1-dlg__foot">
-            <button type="button" class="visa-addr1-dlg__btn no-loading-indicator" disabled="@_saving" @onclick="CancelAsync">Cancel</button>
+            <button type="button" class="visa-addr1-dlg__btn no-loading-indicator" disabled="@_saving" @onclick="CancelAsync">@PersonBulkListUi.Cancel()</button>
             @if (CanEdit)
             {
                 <button type="button"
@@ -91,7 +91,7 @@
                     {
                         <span class="visa-addr1-dlg__btn-spin" role="status" aria-hidden="true"></span>
                     }
-                    Save
+                    @PersonBulkListUi.Save()
                 </button>
             }
         </footer>
@@ -108,7 +108,7 @@
     private bool _saving;
 
     [Parameter] public bool Open { get; set; }
-    [Parameter] public string Title { get; set; } = "Record travel";
+    [Parameter] public string Title { get; set; } = PersonBulkListUi.RecordTravel();
     [Parameter] public string PersonName { get; set; } = string.Empty;
     [Parameter] public string PersonalNumber { get; set; } = string.Empty;
     [Parameter] public DateTime TravelDate { get; set; } = DateTime.Today;

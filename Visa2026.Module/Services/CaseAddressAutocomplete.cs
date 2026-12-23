@@ -93,13 +93,14 @@ public static class CaseAddressAutocomplete
         IEnumerable<SavedEntry> store,
         string? excludeText = null,
         int maxLength = MaxLength,
-        string emptyMessage = "Enter an address.")
+        string? emptyMessage = null)
     {
+        emptyMessage ??= PersonBulkListUi.EnterAddress();
         var collapsed = NormalizeDisplay(text, int.MaxValue);
         if (string.IsNullOrEmpty(collapsed))
             return emptyMessage;
         if (maxLength > 0 && collapsed.Length > maxLength)
-            return $"Use at most {maxLength} characters.";
+            return PersonBulkListUi.UseAtMost(maxLength);
         if (text != null && text.Any(ch => char.IsControl(ch) && !char.IsWhiteSpace(ch)))
             return emptyMessage;
 
@@ -113,7 +114,7 @@ public static class CaseAddressAutocomplete
             if (excludeKey != null && string.Equals(itemKey, excludeKey, StringComparison.Ordinal))
                 continue;
             if (string.Equals(itemKey, key, StringComparison.Ordinal))
-                return "\u201c" + display + "\u201d already exists in this list. Close this dialog and search for it.";
+                return PersonBulkListUi.AlreadyExists(display);
         }
 
         return null;

@@ -9,20 +9,22 @@
     <div class="visa-addr1-dlg-backdrop no-loading-indicator" @onclick="CancelAsync"></div>
     <div class="visa-addr1-dlg no-loading-indicator" role="dialog" aria-modal="true" aria-labelledby="@_titleId" aria-busy="@(_saving ? "true" : "false")" @onclick:stopPropagation="true">
         <header class="visa-addr1-dlg__head">
-            <h2 id="@_titleId">Address 1</h2>
-            <button type="button" class="visa-addr1-dlg__x no-loading-indicator" aria-label="Close" disabled="@_saving" @onclick="CancelAsync">×</button>
+            <h2 id="@_titleId">@PersonBulkListUi.Address1()</h2>
+            <button type="button" class="visa-addr1-dlg__x no-loading-indicator" aria-label="@PersonBulkListUi.Close()" disabled="@_saving" @onclick="CancelAsync">×</button>
         </header>
-        <p class="visa-addr1-dlg__sub">@PersonName · Personal number @PersonalNumber</p>
+        <p class="visa-addr1-dlg__sub">@PersonName · @PersonBulkListUi.PersonalNumber(PersonalNumber)</p>
         <div class="visa-addr1-dlg__field">
             <AddressAutocompleteField Value="@_draft"
-                                      FieldName="Address 1"
+                                      FieldName="@PersonBulkListUi.Address1()"
+                                      ItemNoun="@PersonBulkListUi.AddressNoun()"
+                                      ItemNounPlural="@PersonBulkListUi.AddressNounPlural()"
                                       Required="false"
                                       Enabled="@(CanEdit && !_saving)"
                                       ReadOnly="@(!CanEdit || _saving)"
                                       BrowseOnFocus="@(CanEdit && !_saving)"
                                       Suggestions="@Suggestions"
-                                      Placeholder="Start typing a street, district or city"
-                                      EmptyHint="Start typing to search saved addresses. Use the + button to add a new one."
+                                      Placeholder="@PersonBulkListUi.AddressPlaceholder()"
+                                      EmptyHint="@PersonBulkListUi.AddressEmptyHint()"
                                       ShowAdd="@(CanEdit && !_saving)"
                                       ValueChanged="OnValueChanged"
                                       AddSaved="OnAddSaved"
@@ -33,7 +35,7 @@
             <p class="visa-addr1-dlg__err" role="alert">@Error</p>
         }
         <footer class="visa-addr1-dlg__foot">
-            <button type="button" class="visa-addr1-dlg__btn no-loading-indicator" disabled="@_saving" @onclick="CancelAsync">Cancel</button>
+            <button type="button" class="visa-addr1-dlg__btn no-loading-indicator" disabled="@_saving" @onclick="CancelAsync">@PersonBulkListUi.Cancel()</button>
             @if (CanEdit)
             {
                 <button type="button"
@@ -45,7 +47,7 @@
                     {
                         <span class="visa-addr1-dlg__btn-spin" role="status" aria-hidden="true"></span>
                     }
-                    Save
+                    @PersonBulkListUi.Save()
                 </button>
             }
         </footer>

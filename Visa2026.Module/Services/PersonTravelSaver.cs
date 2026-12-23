@@ -14,13 +14,13 @@ public static class PersonTravelSaver
     public static string? Validate(DateTime travelDate, MovementType? movement, CheckPoint? checkPoint, string? reason)
     {
         if (travelDate.Year <= 1900)
-            return "Enter the travel date.";
+            return PersonBulkListUi.EnterTravelDate();
         if (movement is not (MovementType.Entry or MovementType.Exit))
-            return "Choose Entry or Leave.";
+            return PersonBulkListUi.ChooseEntryOrLeave();
         if (checkPoint == null)
-            return "Choose the customs post.";
+            return PersonBulkListUi.ChooseCustoms();
         if ((reason ?? string.Empty).Trim().Length > ReasonMaxLength)
-            return "Reason is too long.";
+            return PersonBulkListUi.ReasonTooLong();
         return null;
     }
 

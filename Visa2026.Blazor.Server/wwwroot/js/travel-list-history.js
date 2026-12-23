@@ -6,6 +6,17 @@
     var anchor = null;
     var anchorUntil = 0;
 
+    function loadingLabel() {
+        var lang = (document.documentElement.lang || "").toLowerCase();
+        if (lang.indexOf("tr") === 0)
+            return "Yükleniyor…";
+        if (lang.indexOf("ru") === 0)
+            return "Загрузка…";
+        if (lang.indexOf("en") === 0)
+            return "Loading…";
+        return "Ýüklenýär…";
+    }
+
     function gridOf(node) {
         return node && node.closest ? node.closest(".visa-travel-list") : null;
     }
@@ -88,7 +99,7 @@
         progress.className = "visa-travel-row-progress";
         var cell = document.createElement("td");
         cell.colSpan = Math.max(row.children.length, 1);
-        cell.innerHTML = '<div class="visa-travel-linear" role="progressbar" aria-label="Loading…"><div class="visa-travel-linear__bar"></div></div>';
+        cell.innerHTML = '<div class="visa-travel-linear" role="progressbar" aria-label="' + loadingLabel() + '"><div class="visa-travel-linear__bar"></div></div>';
         progress.appendChild(cell);
         row.parentNode.insertBefore(progress, row.nextSibling);
     }

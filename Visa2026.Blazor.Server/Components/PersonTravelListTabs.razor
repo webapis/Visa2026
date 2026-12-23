@@ -2,7 +2,7 @@
 @using Visa2026.Module.Services
 @implements IDisposable
 
-<div class="visa-progress-color-tabs" role="tablist" aria-label="Travel list filter">
+<div class="visa-progress-color-tabs" role="tablist" aria-label="@PersonBulkListUi.TravelFilter()">
     @foreach (var tab in Model.Tabs)
     {
         var isSelected = string.Equals(tab.Key, Model.SelectedKey, StringComparison.OrdinalIgnoreCase);

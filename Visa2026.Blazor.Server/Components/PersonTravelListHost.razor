@@ -1,4 +1,5 @@
 @namespace Visa2026.Blazor.Server.Components
+@using Visa2026.Module.Services
 @implements IDisposable
 
 <div class="visa-roster-list-head">
@@ -40,8 +41,8 @@
     <div class="visa-addr1-dlg-backdrop no-loading-indicator" @onclick="Model.OnDeleteCancel"></div>
     <div class="visa-addr1-dlg visa-travel-dlg no-loading-indicator" role="dialog" aria-modal="true" aria-labelledby="visa-travel-delete-title" @onclick:stopPropagation="true">
         <header class="visa-addr1-dlg__head">
-            <h2 id="visa-travel-delete-title">Delete travel</h2>
-            <button type="button" class="visa-addr1-dlg__x no-loading-indicator" aria-label="Close" @onclick="Model.OnDeleteCancel">×</button>
+            <h2 id="visa-travel-delete-title">@PersonBulkListUi.DeleteTravel()</h2>
+            <button type="button" class="visa-addr1-dlg__x no-loading-indicator" aria-label="@PersonBulkListUi.Close()" @onclick="Model.OnDeleteCancel">×</button>
         </header>
         <p class="visa-addr1-dlg__sub">@Model.DeleteSummary</p>
         @if (!string.IsNullOrWhiteSpace(Model.DeleteError))
@@ -49,8 +50,8 @@
             <p class="visa-addr1-dlg__err">@Model.DeleteError</p>
         }
         <footer class="visa-addr1-dlg__foot">
-            <button type="button" class="visa-addr1-dlg__btn no-loading-indicator" @onclick="Model.OnDeleteCancel">Cancel</button>
-            <button type="button" class="visa-addr1-dlg__btn visa-addr1-dlg__btn--primary no-loading-indicator" @onclick="Model.OnDeleteConfirm">Delete</button>
+            <button type="button" class="visa-addr1-dlg__btn no-loading-indicator" @onclick="Model.OnDeleteCancel">@PersonBulkListUi.Cancel()</button>
+            <button type="button" class="visa-addr1-dlg__btn visa-addr1-dlg__btn--primary no-loading-indicator" @onclick="Model.OnDeleteConfirm">@PersonBulkListUi.Delete()</button>
         </footer>
     </div>
 }

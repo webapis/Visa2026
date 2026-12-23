@@ -7,7 +7,7 @@
         <form @onsubmit="SubmitAsync" @onsubmit:preventDefault="true">
             <header class="cw-svd__head">
                 <h2 id="@_titleId" class="cw-svd__title">@Title</h2>
-                <button type="button" class="cw-svd__x" aria-label="Close" @onclick="CancelAsync">×</button>
+                <button type="button" class="cw-svd__x" aria-label="@PersonBulkListUi.Close()" @onclick="CancelAsync">×</button>
             </header>
             <div class="cw-svd__body">
                 <label class="cw-svd__label" for="@_inputId">@InputLabel</label>
@@ -24,7 +24,7 @@
                 <p id="@_errId" class="cw-svd__err" role="alert">@(_error ?? string.Empty)</p>
             </div>
             <footer class="cw-svd__foot">
-                <button type="button" class="cw-svd__btn" @onclick="CancelAsync">Cancel</button>
+                <button type="button" class="cw-svd__btn" @onclick="CancelAsync">@PersonBulkListUi.Cancel()</button>
                 <button type="submit" class="cw-svd__btn cw-svd__btn--primary">@PrimaryLabel</button>
             </footer>
         </form>
@@ -66,23 +66,20 @@
         : IsPurpose ? CaseAddressAutocomplete.PurposeMaxLength
         : CaseAddressAutocomplete.MaxLength;
     private int InputRows => IsLocation || IsCustoms ? 2 : 4;
-    private string Noun => IsLocation ? "location" : IsCustoms ? "customs post" : IsReason ? "reason" : IsPurpose ? "purpose" : "address";
-    private string InputLabel => IsLocation ? "Location name" : IsCustoms ? "Customs" : IsReason ? "Reason" : IsPurpose ? "Purpose" : "Address";
-    private string EmptyMessage => IsReason ? "Enter a reason." : IsCustoms ? "Enter a customs post." : IsPurpose ? "Enter a purpose." : IsLocation ? "Enter a location." : "Enter an address.";
-    private string Title => IsEdit ? $"Edit {FieldName}" : $"Add {FieldName}";
+    private string Noun => IsLocation ? PersonBulkListUi.T("location", "konum", "ýer", "место") : IsCustoms ? PersonBulkListUi.CustomsNoun() : IsReason ? PersonBulkListUi.ReasonNoun() : IsPurpose ? PersonBulkListUi.T("purpose", "amaç", "maksat", "цель") : PersonBulkListUi.AddressNoun();
+    private string InputLabel => IsLocation ? PersonBulkListUi.LocationName() : IsCustoms ? PersonBulkListUi.Customs() : IsReason ? PersonBulkListUi.Reason() : IsPurpose ? PersonBulkListUi.Purpose() : PersonBulkListUi.Address();
+    private string EmptyMessage => IsReason ? PersonBulkListUi.EnterReason() : IsCustoms ? PersonBulkListUi.EnterCustoms() : IsPurpose ? PersonBulkListUi.EnterPurpose() : IsLocation ? PersonBulkListUi.EnterLocation() : PersonBulkListUi.EnterAddress();
+    private string Title => IsEdit ? PersonBulkListUi.EditNamedField(FieldName) : PersonBulkListUi.AddField(FieldName);
     private string PrimaryLabel => IsEdit
-        ? "Save changes"
-        : IsCustoms ? "Add customs post"
-        : IsReason ? "Add reason"
-        : IsLocation ? "Add location"
-        : IsPurpose ? "Add purpose"
-        : "Add address";
+        ? PersonBulkListUi.SaveChanges()
+        : IsCustoms ? PersonBulkListUi.AddCustomsPost()
+        : IsReason ? PersonBulkListUi.AddReason()
+        : IsLocation ? PersonBulkListUi.AddLocation()
+        : IsPurpose ? PersonBulkListUi.AddPurpose()
+        : PersonBulkListUi.AddAddress();
     private string Hint => IsEdit
-        ? $"Used {(UseCount <= 0 ? 0 : UseCount)}×. Renaming changes this {Noun} wherever it is selected."
-            + (IsLocation ? string.Empty : " Line breaks become spaces.")
-        : (IsLocation
-            ? "It is saved to the list right away and added to this field."
-            : "It is saved to the list right away and selected in this field. Line breaks become spaces.");
+        ? PersonBulkListUi.EditSavedHint(UseCount, Noun, IsLocation)
+        : PersonBulkListUi.AddSavedHint(IsLocation);
 
     protected override void OnParametersSet()
     {
