@@ -25,6 +25,7 @@
         }
         @if (Session.Open)
         {
+            var visibleRows = VisibleRows();
             <div class="visa-recycle-bin__backdrop" @onclick="Session.Close"></div>
             <aside class="visa-recycle-bin__drawer" role="dialog" aria-label="@Msg("ApplicationProfileInstance.RecycleBin")">
                 <header class="visa-recycle-bin__bar">
@@ -32,6 +33,31 @@
                     <button type="button" class="visa-recycle-bin__close" @onclick="Session.Close" aria-label="@Msg("ApplicationProfileInstance.RecycleBin.Close")">×</button>
                 </header>
                 <p class="visa-recycle-bin__hint">@Msg("ApplicationProfileInstance.RecycleBin.Retention")</p>
+                @if (Session.Rows.Count > 0)
+                {
+                    <div class="visa-recycle-bin__toolbar">
+                        <label class="visa-recycle-bin__search">
+                            <span class="visa-recycle-bin__search-label">@Msg("ApplicationProfileInstance.RecycleBin.Search")</span>
+                            <input type="search"
+                                   value="@_query"
+                                   @oninput="OnQueryInput"
+                                   placeholder="@Msg("ApplicationProfileInstance.RecycleBin.Search")"
+                                   aria-label="@Msg("ApplicationProfileInstance.RecycleBin.Search")"
+                                   autocomplete="off"
+                                   spellcheck="false" />
+                        </label>
+                        <label class="visa-recycle-bin__sort">
+                            <span>@Msg("ApplicationProfileInstance.RecycleBin.Sort")</span>
+                            <select value="@((int)_sort)" @onchange="OnSortChanged" aria-label="@Msg("ApplicationProfileInstance.RecycleBin.Sort")">
+                                <option value="0">@Msg("ApplicationProfileInstance.RecycleBin.SortNewest")</option>
+                                <option value="1">@Msg("ApplicationProfileInstance.RecycleBin.SortOldest")</option>
+                                <option value="2">@Msg("ApplicationProfileInstance.RecycleBin.SortNumber")</option>
+                                <option value="3">@Msg("ApplicationProfileInstance.RecycleBin.SortNumberDesc")</option>
+                                <option value="4">@Msg("ApplicationProfileInstance.RecycleBin.SortProfile")</option>
+                            </select>
+                        </label>
+                    </div>
+                }
                 @if (!string.IsNullOrWhiteSpace(Session.Error))
                 {
                     <p class="visa-recycle-bin__error" role="alert">@Session.Error</p>
@@ -40,10 +66,14 @@
                 {
                     <p class="visa-recycle-bin__empty">@Msg("ApplicationProfileInstance.RecycleBin.Empty")</p>
                 }
+                else if (visibleRows.Count == 0)
+                {
+                    <p class="visa-recycle-bin__empty">@Msg("ApplicationProfileInstance.RecycleBin.NoMatches")</p>
+                }
                 else
                 {
                     <div class="visa-recycle-bin__list">
-                        @foreach (var row in Session.Rows)
+                        @foreach (var row in visibleRows)
                         {
                             var daysLeft = ApplicationProfileInstanceRecycleBin.DaysUntilPurge(row.DeletedOnUtc, DateTime.UtcNow);
                             <article class="visa-recycle-bin__card">
@@ -104,14 +134,30 @@
 
 @code {
     private readonly HashSet<Guid> _openPeople = new();
+    private string _query = string.Empty;
+    private ApplicationProfileInstanceRecycleBin.ListSort _sort =
+        ApplicationProfileInstanceRecycleBin.ListSort.DeletedNewest;
 
     protected override void OnInitialized() => Session.Changed += OnChanged;
 
     public void Dispose() => Session.Changed -= OnChanged;
 
-    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+    private void OnChanged()
+    {
+        if (!Session.Open)
+        {
+            _query = string.Empty;
+            _sort = ApplicationProfileInstanceRecycleBin.ListSort.DeletedNewest;
+            _openPeople.Clear();
+        }
+
+        _ = InvokeAsync(StateHasChanged);
+    }
 
     private static string Msg(string key) => VisaUiMessages.Get(key);
+
+    private IReadOnlyList<ApplicationProfileInstanceRecycleBin.Row> VisibleRows() =>
+        ApplicationProfileInstanceRecycleBin.FilterAndSort(Session.Rows, _query, _sort);
 
     private IEnumerable<string> VisiblePeople(ApplicationProfileInstanceRecycleBin.Row row) =>
         _openPeople.Contains(row.Id) ? row.People : row.People.Take(1);
@@ -122,15 +168,31 @@
             _openPeople.Remove(id);
     }
 
+    private void OnQueryInput(ChangeEventArgs args) =>
+        _query = args.Value?.ToString() ?? string.Empty;
+
+    private void OnSortChanged(ChangeEventArgs args)
+    {
+        if (int.TryParse(args.Value?.ToString(), out var value)
+            && Enum.IsDefined(typeof(ApplicationProfileInstanceRecycleBin.ListSort), value))
+        {
+            _sort = (ApplicationProfileInstanceRecycleBin.ListSort)value;
+        }
+    }
+
     private static string DeletedLabel(DateTime? deletedOnUtc)
     {
         if (deletedOnUtc == null)
             return Msg("ApplicationProfileInstance.RecycleBin.DeletedToday");
 
+        var local = deletedOnUtc.Value.Kind == DateTimeKind.Utc
+            ? deletedOnUtc.Value.ToLocalTime()
+            : DateTime.SpecifyKind(deletedOnUtc.Value, DateTimeKind.Utc).ToLocalTime();
+        var stamp = local.ToString("dd.MM.yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture);
         var days = (int)Math.Floor((DateTime.UtcNow - deletedOnUtc.Value).TotalDays);
-        if (days <= 0)
-            return Msg("ApplicationProfileInstance.RecycleBin.DeletedToday");
-
-        return VisaUiMessages.Format("ApplicationProfileInstance.RecycleBin.DeletedDaysAgo", days);
+        var relative = days <= 0
+            ? Msg("ApplicationProfileInstance.RecycleBin.DeletedToday")
+            : VisaUiMessages.Format("ApplicationProfileInstance.RecycleBin.DeletedDaysAgo", days);
+        return VisaUiMessages.Format("ApplicationProfileInstance.RecycleBin.DeletedAt", stamp) + " · " + relative;
     }
 }

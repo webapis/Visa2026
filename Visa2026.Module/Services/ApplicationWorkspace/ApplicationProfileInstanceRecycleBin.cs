@@ -26,6 +26,15 @@ public static class ApplicationProfileInstanceRecycleBin
         DateTime? DeletedOnUtc,
         IReadOnlyList<string> People);
 
+    public enum ListSort
+    {
+        DeletedNewest = 0,
+        DeletedOldest = 1,
+        NumberAscending = 2,
+        NumberDescending = 3,
+        ProfileAscending = 4,
+    }
+
     public static bool CanPurge(DateTime? deletedOnUtc, DateTime utcNow) =>
         deletedOnUtc.HasValue && utcNow >= deletedOnUtc.Value.AddDays(RetentionDays);
 
@@ -95,7 +104,9 @@ public static class ApplicationProfileInstanceRecycleBin
             .IgnoreQueryFilters()
             .AsNoTracking()
             .Where(instance => instance.GCRecord != 0)
-            .OrderByDescending(instance => instance.RecycleBinDeletedOnUtc)
+            .OrderBy(instance => instance.RecycleBinDeletedOnUtc == null)
+            .ThenByDescending(instance => instance.RecycleBinDeletedOnUtc)
+            .ThenByDescending(instance => instance.FullApplicationNumber)
             .Select(instance => new
             {
                 instance.ID,
@@ -120,6 +131,63 @@ public static class ApplicationProfileInstanceRecycleBin
                 people.TryGetValue(instance.ID, out var names) ? names : Array.Empty<string>()))
             .ToList();
     }
+
+    public static bool Matches(Row row, string? query)
+    {
+        if (row == null || string.IsNullOrWhiteSpace(query))
+            return true;
+
+        var needle = query.Trim();
+        if (Contains(row.Number, needle) || Contains(row.ProfileName, needle))
+            return true;
+
+        foreach (var name in row.People)
+        {
+            if (Contains(name, needle))
+                return true;
+        }
+
+        return false;
+    }
+
+    public static IReadOnlyList<Row> FilterAndSort(
+        IReadOnlyList<Row> rows,
+        string? query,
+        ListSort sort)
+    {
+        if (rows == null || rows.Count == 0)
+            return Array.Empty<Row>();
+
+        IEnumerable<Row> filtered = rows.Where(row => Matches(row, query));
+        IOrderedEnumerable<Row> ordered = sort switch
+        {
+            ListSort.DeletedOldest => filtered
+                .OrderBy(row => row.DeletedOnUtc == null)
+                .ThenBy(row => row.DeletedOnUtc)
+                .ThenBy(row => row.Number, StringComparer.OrdinalIgnoreCase),
+            ListSort.NumberAscending => filtered
+                .OrderBy(row => row.Number, StringComparer.OrdinalIgnoreCase)
+                .ThenByDescending(row => row.DeletedOnUtc),
+            ListSort.NumberDescending => filtered
+                .OrderByDescending(row => row.Number, StringComparer.OrdinalIgnoreCase)
+                .ThenByDescending(row => row.DeletedOnUtc),
+            ListSort.ProfileAscending => filtered
+                .OrderBy(row => row.ProfileName ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(row => row.DeletedOnUtc == null)
+                .ThenByDescending(row => row.DeletedOnUtc)
+                .ThenBy(row => row.Number, StringComparer.OrdinalIgnoreCase),
+            _ => filtered
+                .OrderBy(row => row.DeletedOnUtc == null)
+                .ThenByDescending(row => row.DeletedOnUtc)
+                .ThenByDescending(row => row.Number, StringComparer.OrdinalIgnoreCase),
+        };
+
+        return ordered.ToList();
+    }
+
+    private static bool Contains(string? value, string needle) =>
+        !string.IsNullOrEmpty(value)
+        && value.Contains(needle, StringComparison.OrdinalIgnoreCase);
 
     private static Dictionary<Guid, List<string>> PeopleOnCases(Visa2026EFCoreDbContext db, IReadOnlyList<Guid> ids)
     {

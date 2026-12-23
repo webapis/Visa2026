@@ -120,6 +120,7 @@ flowchart LR
 
 | Symptom | First step | Likely fix area |
 |---------|------------|-----------------|
+| Recycle bin is hard to find a deleted case | Drawer search matches number, profile, or person. Default sort is newest deleted. Cards show `dd.MM.yyyy HH:mm` | `ApplicationProfileInstanceRecycleBinHost`; `FilterAndSort`; drawer `min(44rem, 100vw)` |
 | Case opens as its own tab | The instance screen is the custom workspace component, not the native DetailView | `ApplicationWorkspaceOpenHelper.Show` uses `NewWindow` (Tabbed MDI tab). Do not use `NewModalWindow` for Case. Do not open `ApplicationProfileInstance_DetailView` |
 | Refresh on an instance list clears Application progress and Application result (`—`) | Toolbar Refresh recreates the collection via `CollectionChanged`, not `CollectionReloaded` | `ApplicationListViewPreloadController` fills the new rows from the id cache |
 | Start process on Person or Dossier | Hidden by design — create only from Application Profile Instances | Do not re-enable `PersonStartApplication` / `PersonDossierStartApplication` |

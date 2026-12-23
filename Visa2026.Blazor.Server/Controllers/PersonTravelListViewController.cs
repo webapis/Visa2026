@@ -5,12 +5,14 @@ using DevExpress.ExpressApp;
 using DevExpress.ExpressApp.Blazor.Components.Models;
 using DevExpress.ExpressApp.Blazor.Editors;
 using DevExpress.ExpressApp.Blazor.Editors.Models;
+using DevExpress.ExpressApp.Blazor.SystemModule;
 using DevExpress.ExpressApp.Security;
 using DevExpress.ExpressApp.SystemModule;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 using Visa2026.Blazor.Server.Components;
 using Visa2026.Module;
 using Visa2026.Module.BusinessObjects;
@@ -25,7 +27,9 @@ namespace Visa2026.Blazor.Server.Controllers;
 public sealed class PersonTravelListViewController : ObjectViewController<ListView, Person>
 {
     private const string ActiveKey = "PersonTravelList";
+    private const string ListCssClass = "visa-travel-list";
     private const string WrapCssClass = "visa-travel-wrap";
+    private const string LoadingRowCssClass = "visa-travel-row--loading";
     private const int DepartmentWrapWidthPx = 160;
     private const int PositionWrapWidthPx = 180;
     private const int LastTravelWrapWidthPx = 280;
@@ -47,6 +51,12 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
     private EventHandler<ComponentInstanceCapturedEventArgs<IGrid>>? gridCapturedHandler;
     private Action<GridCustomizeElementEventArgs>? customizeElementHandler;
     private Action<GridCustomizeElementEventArgs>? previousCustomizeElement;
+    private EventCallback<GridRowClickEventArgs> previousRowClick;
+    private bool rowClickCaptured;
+    private string? previousCssClass;
+    private Guid loadingPersonId;
+    private int loadingTicket;
+    private DateTime loadingStartedUtc;
 
     public PersonTravelListViewController()
     {
@@ -65,6 +75,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         deleteController = Frame.GetController<DeleteObjectsViewController>();
         processController = Frame.GetController<ListViewProcessCurrentObjectController>();
         HideRosterActions();
+        ApplyScrollOnly();
 
         host.Tabs.OnSelect = EventCallback.Factory.Create<string>(this, OnTabSelected);
         host.OnCancel = EventCallback.Factory.Create(this, CloseEditor);
@@ -76,6 +87,8 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         host.OnDeleteCancel = EventCallback.Factory.Create(this, CloseDelete);
         host.OnDeleteConfirm = EventCallback.Factory.Create(this, ConfirmDelete);
         host.Hint = PersonTravelListTab.Hint(string.Equals(View?.Id, PersonRosterListViewIds.FamilyMembersTravel, StringComparison.Ordinal));
+        WireLoading();
+        BeginLoading();
         ApplyTabCriteria();
         PublishTabs();
     }
@@ -85,6 +98,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         base.OnViewControlsCreated();
         ApplyPresentation();
         PublishTabs();
+        _ = EndLoadingAsync();
     }
 
     protected override void OnDeactivated()
@@ -95,6 +109,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         RestoreActions();
         RestoreToolbar();
         RestoreGrid();
+        UnwireLoading();
         CloseEditorState();
         CloseDeleteState();
         base.OnDeactivated();
@@ -117,17 +132,31 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         processController?.ProcessCurrentObjectAction?.Active.RemoveItem(ActiveKey);
     }
 
+    private void ApplyScrollOnly()
+    {
+        if (View?.Model is not IModelListViewBlazor blazorModel)
+            return;
+
+        blazorModel.ShowAllRows = false;
+        blazorModel.VirtualScrollingEnabled = true;
+    }
+
     private void ApplyPresentation()
     {
         if (View?.Editor is not DxGridListEditor editorGrid)
             return;
 
         editorGrid.GridModel.TextWrapEnabled = true;
-        editorGrid.GridModel.PageSize = 50;
-        editorGrid.GridModel.PagerVisible = true;
+        editorGrid.GridModel.ShowAllRows = false;
+        editorGrid.GridModel.VirtualScrollingEnabled = true;
+        editorGrid.GridModel.PagerVisible = false;
+        editorGrid.GridModel.PageSizeSelectorVisible = false;
+        editorGrid.GridModel.SkeletonRowsEnabled = true;
         editorGrid.GridModel.DetailRowDisplayMode = GridDetailRowDisplayMode.Auto;
         editorGrid.GridModel.DetailExpandButtonDisplayMode = GridDetailExpandButtonDisplayMode.Auto;
         editorGrid.GridModel.AutoCollapseDetailRow = true;
+        WireRowClick(editorGrid);
+        editorGrid.GridModel.CssClass = AppendCssClass(AppendCssClass(editorGrid.GridModel.CssClass, ListCssClass), "visa-bulk-list");
         editorGrid.GridModel.DetailRowTemplate = context => builder =>
             RenderHistory(builder, context.DataItem as Person);
 
@@ -187,6 +216,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
             previousCustomizeElement?.Invoke(e);
             MarkWrapColumn(e);
             PersonLastTravelCellAppearance.Apply(e);
+            MarkTravelRow(e);
         };
         editorGrid.GridModel.CustomizeElement = customizeElementHandler;
     }
@@ -200,10 +230,132 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
             gridListEditor.GridModel.ComponentInstanceCaptured -= gridCapturedHandler;
         if (customizeElementHandler != null)
             gridListEditor.GridModel.CustomizeElement = previousCustomizeElement;
+        if (rowClickCaptured)
+        {
+            gridListEditor.GridModel.RowClick = previousRowClick;
+            if (previousCssClass != null)
+                gridListEditor.GridModel.CssClass = previousCssClass;
+        }
 
         gridCapturedHandler = null;
         customizeElementHandler = null;
         previousCustomizeElement = null;
+        previousRowClick = default;
+        rowClickCaptured = false;
+        previousCssClass = null;
+        loadingPersonId = Guid.Empty;
+    }
+
+    private void WireRowClick(DxGridListEditor editorGrid)
+    {
+        if (rowClickCaptured)
+            return;
+
+        previousCssClass = editorGrid.GridModel.CssClass;
+        previousRowClick = editorGrid.GridModel.RowClick;
+        editorGrid.GridModel.RowClick = EventCallback.Factory.Create<GridRowClickEventArgs>(this, OnRowClickAsync);
+        rowClickCaptured = true;
+    }
+
+    private async Task OnRowClickAsync(GridRowClickEventArgs e)
+    {
+        if (previousRowClick.HasDelegate)
+            await previousRowClick.InvokeAsync(e);
+
+        if (e.Column is IGridSelectionColumn || e.Column is IGridCommandColumn)
+            return;
+        if (e.Grid.GetDataItem(e.VisibleIndex) is not Person person)
+            return;
+
+        if (e.Grid.IsDetailRowExpanded(e.VisibleIndex))
+        {
+            e.Grid.CollapseDetailRow(e.VisibleIndex);
+            loadingPersonId = Guid.Empty;
+            await ClearJsLoadingAsync();
+            return;
+        }
+
+        loadingPersonId = person.ID;
+        await SetJsLoadingAsync(person.ID);
+        await Task.Yield();
+        await SetJsLoadingAsync(person.ID);
+        await Task.Delay(220);
+        e.Grid.ExpandDetailRow(e.VisibleIndex);
+    }
+
+    private void MarkTravelRow(GridCustomizeElementEventArgs e)
+    {
+        if (e.ElementType != GridElementType.DataRow || e.VisibleIndex < 0)
+            return;
+        if (e.Grid.GetDataItem(e.VisibleIndex) is not Person person)
+            return;
+
+        e.Attributes["data-visa-travel-person"] = person.ID.ToString("D");
+        e.CssClass = AppendCssClass(e.CssClass, "visa-travel-row");
+        if (loadingPersonId == person.ID)
+        {
+            e.CssClass = AppendCssClass(e.CssClass, LoadingRowCssClass);
+            e.Attributes["aria-busy"] = "true";
+        }
+    }
+
+    private Task OnHistoryLoaded(Guid personId)
+    {
+        if (loadingPersonId == personId)
+            loadingPersonId = Guid.Empty;
+        return Task.CompletedTask;
+    }
+
+    private IJSRuntime? GetJs() => Application?.ServiceProvider?.GetService<IJSRuntime>();
+
+    private async Task SetJsLoadingAsync(Guid personId)
+    {
+        var js = GetJs();
+        if (js == null)
+            return;
+        try
+        {
+            await js.InvokeVoidAsync("visaTravelListHistory.setLoading", personId.ToString("D"));
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+        }
+    }
+
+    private async Task ClearJsLoadingAsync()
+    {
+        var js = GetJs();
+        if (js == null)
+            return;
+        try
+        {
+            await js.InvokeVoidAsync("visaTravelListHistory.clearLoading");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+        }
+    }
+
+    private static string AppendCssClass(string? existing, string cssClass)
+    {
+        if (string.IsNullOrWhiteSpace(existing))
+            return cssClass;
+        if (existing.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Any(part => string.Equals(part, cssClass, StringComparison.Ordinal)))
+            return existing;
+        return existing + " " + cssClass;
     }
 
     private static void FitWrapColumns(IGrid grid)
@@ -293,81 +445,19 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         if (person == null)
             return;
 
-        var rows = PersonTravelHistoryQuery.Load(View?.ObjectSpace, person.ID);
-        builder.OpenElement(0, "div");
-        builder.AddAttribute(1, "class", "visa-travel-history");
-        if (rows.Count == 0)
-        {
-            builder.OpenElement(2, "p");
-            builder.AddAttribute(3, "class", "visa-travel-history__empty");
-            builder.AddContent(4, "No country leave or arrival recorded yet.");
-            builder.CloseElement();
-            builder.CloseElement();
-            return;
-        }
-
-        builder.OpenElement(5, "table");
-        builder.AddAttribute(6, "class", "visa-travel-history__table");
-        builder.OpenElement(7, "thead");
-        builder.OpenElement(8, "tr");
-        foreach (var caption in new[] { "", "Travel date", "Entry or leave", "Customs", "Reason" })
-        {
-            builder.OpenElement(9, "th");
-            builder.AddContent(10, caption);
-            builder.CloseElement();
-        }
-        builder.CloseElement();
-        builder.CloseElement();
-        builder.OpenElement(11, "tbody");
-        var seq = 12;
-        foreach (var row in rows)
-        {
-            builder.OpenElement(seq++, "tr");
-            builder.OpenElement(seq++, "td");
-            var travelId = row.Id;
-            var personId = person.ID;
-            if (CanRecordTravel())
-            {
-                builder.OpenElement(seq++, "button");
-                builder.AddAttribute(seq++, "type", "button");
-                builder.AddAttribute(seq++, "class", "visa-addr1-text no-loading-indicator");
-                builder.AddAttribute(seq++, "title", "Edit travel");
-                builder.AddAttribute(seq++, "aria-label", "Edit travel");
-                builder.AddAttribute(seq++, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => OpenExisting(personId, travelId)));
-                builder.AddEventStopPropagationAttribute(seq++, "onclick", true);
-                builder.AddContent(seq++, "Edit");
-                builder.CloseElement();
-            }
-            if (CanDeleteTravel())
-            {
-                builder.OpenElement(seq++, "button");
-                builder.AddAttribute(seq++, "type", "button");
-                builder.AddAttribute(seq++, "class", "visa-travel-history__delete no-loading-indicator");
-                builder.AddAttribute(seq++, "title", "Delete travel");
-                builder.AddAttribute(seq++, "aria-label", "Delete travel");
-                builder.AddAttribute(seq++, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => AskDelete(personId, travelId)));
-                builder.AddEventStopPropagationAttribute(seq++, "onclick", true);
-                builder.AddContent(seq++, "Delete");
-                builder.CloseElement();
-            }
-            builder.CloseElement();
-            builder.OpenElement(seq++, "td");
-            builder.AddContent(seq++, row.TravelDate.ToString("dd.MM.yyyy"));
-            builder.CloseElement();
-            builder.OpenElement(seq++, "td");
-            builder.AddContent(seq++, row.Movement);
-            builder.CloseElement();
-            builder.OpenElement(seq++, "td");
-            builder.AddContent(seq++, row.Customs);
-            builder.CloseElement();
-            builder.OpenElement(seq++, "td");
-            builder.AddContent(seq++, row.Reason);
-            builder.CloseElement();
-            builder.CloseElement();
-        }
-        builder.CloseElement();
-        builder.CloseElement();
-        builder.CloseElement();
+        var personId = person.ID;
+        builder.OpenComponent<PersonTravelHistoryDetail>(0);
+        builder.AddAttribute(1, nameof(PersonTravelHistoryDetail.PersonId), personId);
+        builder.AddAttribute(2, nameof(PersonTravelHistoryDetail.ObjectSpace), View?.ObjectSpace);
+        builder.AddAttribute(3, nameof(PersonTravelHistoryDetail.CanEdit), CanRecordTravel());
+        builder.AddAttribute(4, nameof(PersonTravelHistoryDetail.CanDelete), CanDeleteTravel());
+        builder.AddAttribute(5, nameof(PersonTravelHistoryDetail.OnEdit),
+            EventCallback.Factory.Create<Guid>(this, travelId => OpenExisting(personId, travelId)));
+        builder.AddAttribute(6, nameof(PersonTravelHistoryDetail.OnDelete),
+            EventCallback.Factory.Create<Guid>(this, travelId => AskDelete(personId, travelId)));
+        builder.AddAttribute(7, nameof(PersonTravelHistoryDetail.OnLoaded),
+            EventCallback.Factory.Create<Guid>(this, OnHistoryLoaded));
+        builder.CloseComponent();
     }
 
     private void OpenEditor(Person person)
@@ -389,8 +479,9 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         host.NotifyChanged();
     }
 
-    private void OpenExisting(Guid personId, Guid travelId)
+    private async Task OpenExisting(Guid personId, Guid travelId)
     {
+        await Task.Yield();
         if (View?.ObjectSpace == null)
             return;
 
@@ -836,6 +927,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         searchActive = PersonTravelListTab.IsSearch(selectedKey);
         ApplyTabCriteria();
         PublishTabs();
+        BeginLoading();
         View?.CollectionSource?.Reload();
     }
 
@@ -845,6 +937,55 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         searchActive = true;
         ApplyTabCriteria();
         PublishTabs();
+        BeginLoading();
+    }
+
+    private void WireLoading()
+    {
+        if (View?.CollectionSource == null)
+            return;
+
+        View.CollectionSource.CollectionReloading -= OnCollectionReloading;
+        View.CollectionSource.CollectionReloaded -= OnCollectionReloaded;
+        View.CollectionSource.CollectionReloading += OnCollectionReloading;
+        View.CollectionSource.CollectionReloaded += OnCollectionReloaded;
+    }
+
+    private void UnwireLoading()
+    {
+        loadingTicket++;
+        if (View?.CollectionSource == null)
+            return;
+
+        View.CollectionSource.CollectionReloading -= OnCollectionReloading;
+        View.CollectionSource.CollectionReloaded -= OnCollectionReloaded;
+        host.ListLoading = false;
+    }
+
+    private void OnCollectionReloading(object? sender, EventArgs e) => BeginLoading();
+
+    private void OnCollectionReloaded(object? sender, EventArgs e) => _ = EndLoadingAsync();
+
+    private void BeginLoading()
+    {
+        loadingTicket++;
+        loadingStartedUtc = DateTime.UtcNow;
+        host.ListLoading = true;
+        host.ListLoadingLabel = PersonBulkListUi.LoadingLabel();
+        host.NotifyChanged();
+    }
+
+    private async Task EndLoadingAsync()
+    {
+        var ticket = loadingTicket;
+        var elapsed = (int)(DateTime.UtcNow - loadingStartedUtc).TotalMilliseconds;
+        if (elapsed < 450)
+            await Task.Delay(450 - elapsed);
+        if (ticket != loadingTicket)
+            return;
+
+        host.ListLoading = false;
+        host.NotifyChanged();
     }
 
     private void ApplyTabCriteria()

@@ -6144,6 +6144,69 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Saýlanan ýüztutma gaýtadan ulanylýan sebede iberilsinmi? 7 günüň dowamynda yzyna alyp bolýar.",
             ["ru-RU"] = "Отправить выбранную заявку в корзину? Её можно восстановить в течение 7 дней.",
         },
+        ["ApplicationProfileInstance.RecycleBin.Search"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Search number, profile, or person",
+            ["tr-TR"] = "Numara, profil veya kişi ara",
+            ["tk-TM"] = "Belgi, profil ýa-da adam gözle",
+            ["ru-RU"] = "Поиск по номеру, профилю или человеку",
+        },
+        ["ApplicationProfileInstance.RecycleBin.Sort"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Sort",
+            ["tr-TR"] = "Sırala",
+            ["tk-TM"] = "Tertiple",
+            ["ru-RU"] = "Сортировка",
+        },
+        ["ApplicationProfileInstance.RecycleBin.SortNewest"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Newest deleted",
+            ["tr-TR"] = "En son silinen",
+            ["tk-TM"] = "Iň soňky pozulan",
+            ["ru-RU"] = "Сначала недавно удалённые",
+        },
+        ["ApplicationProfileInstance.RecycleBin.SortOldest"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Oldest deleted",
+            ["tr-TR"] = "En eski silinen",
+            ["tk-TM"] = "Iň irki pozulan",
+            ["ru-RU"] = "Сначала давно удалённые",
+        },
+        ["ApplicationProfileInstance.RecycleBin.SortNumber"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Number",
+            ["tr-TR"] = "Numara",
+            ["tk-TM"] = "Belgi",
+            ["ru-RU"] = "Номер",
+        },
+        ["ApplicationProfileInstance.RecycleBin.SortNumberDesc"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Number (high to low)",
+            ["tr-TR"] = "Numara (büyükten küçüğe)",
+            ["tk-TM"] = "Belgi (uludan kiçä)",
+            ["ru-RU"] = "Номер (по убыванию)",
+        },
+        ["ApplicationProfileInstance.RecycleBin.SortProfile"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Profile",
+            ["tr-TR"] = "Profil",
+            ["tk-TM"] = "Profil",
+            ["ru-RU"] = "Профиль",
+        },
+        ["ApplicationProfileInstance.RecycleBin.NoMatches"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "No matching cases.",
+            ["tr-TR"] = "Eşleşen başvuru yok.",
+            ["tk-TM"] = "Gabat gelýän ýüztutma ýok.",
+            ["ru-RU"] = "Нет подходящих заявок.",
+        },
+        ["ApplicationProfileInstance.RecycleBin.DeletedAt"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Deleted {0}",
+            ["tr-TR"] = "{0} tarihinde silindi",
+            ["tk-TM"] = "{0} wagty pozuldy",
+            ["ru-RU"] = "Удалено {0}",
+        },
         ["ApplicationProfileInstance.Workspace.Disapproved"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Disapproved",

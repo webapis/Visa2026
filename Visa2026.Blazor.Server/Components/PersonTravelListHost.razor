@@ -2,6 +2,15 @@
 @implements IDisposable
 
 <div class="visa-roster-list-head">
+    <div class="visa-bulk-list-progress @(Model.ListLoading ? "is-visible" : null)"
+         role="progressbar"
+         aria-hidden="@(Model.ListLoading ? "false" : "true")"
+         aria-valuetext="@Model.ListLoadingLabel">
+        <span class="visa-bulk-list-progress__label">@Model.ListLoadingLabel</span>
+        <div class="visa-bulk-list-progress__track">
+            <div class="visa-bulk-list-progress__bar"></div>
+        </div>
+    </div>
     @if (!string.IsNullOrWhiteSpace(Model.Hint))
     {
         <p class="visa-addr1-hint">@Model.Hint</p>

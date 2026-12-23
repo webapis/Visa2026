@@ -19,6 +19,8 @@ public sealed class PersonTravelListHostModel
     public bool CanEdit { get; set; } = true;
     public string? Error { get; set; }
     public string Hint { get; set; } = string.Empty;
+    public bool ListLoading { get; set; } = true;
+    public string ListLoadingLabel { get; set; } = string.Empty;
     public bool DeleteOpen { get; set; }
     public string DeleteSummary { get; set; } = string.Empty;
     public string? DeleteError { get; set; }

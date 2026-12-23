@@ -1,3 +1,11 @@
+## 2026-12-23 — Recycle bin search, sort, timestamps, wider drawer
+
+- **Need**: The instance recycle bin was a narrow drawer. Officers could not search or sort, the last deleted case was not reliably first, and each card only said “Deleted today”.
+- **Fix**: Drawer width is `min(44rem, 100vw)`. Search matches number, profile, or person. Sort defaults to newest deleted (missing timestamps last). Each card shows `dd.MM.yyyy HH:mm` plus the relative deleted label.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open an instance list → recycle bin. Newest deleted is on top with a timestamp. Search and Sort work. Restore / 7-day remove stay the same.
+- **Prevent**: Keep default sort newest-deleted. Do not drop the timestamp when the relative label is shown.
+- **Verify**: Isolated Blazor + Module build (session recycle01). `ApplicationProfileInstanceRecycleBinRulesTests` 9 passed. Browser click-through was not completed.
+
 ## 2026-12-22 — Configure Unlock for locked profiles
 
 - **Need**: Officers must change configuration on a profile that already has cases past office preparation. The wizard was read-only.

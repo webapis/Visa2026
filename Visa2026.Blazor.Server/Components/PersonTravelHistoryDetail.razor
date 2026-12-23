@@ -1,0 +1,168 @@
+@namespace Visa2026.Blazor.Server.Components
+@using DevExpress.ExpressApp
+@using Visa2026.Module.BusinessObjects
+@using Visa2026.Module.Services
+@inject IJSRuntime JS
+@implements IDisposable
+
+<div class="visa-travel-history">
+    @if (rows.Count == 0)
+    {
+        <p class="visa-travel-history__empty">No country leave or arrival recorded yet.</p>
+    }
+    else
+    {
+        <table class="visa-travel-history__table">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Travel date</th>
+                    <th>Entry or leave</th>
+                    <th>Customs</th>
+                    <th>Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in rows)
+                {
+                    <tr>
+                        <td>
+                            @if (CanEdit)
+                            {
+                                <button type="button"
+                                        class="visa-addr1-text visa-travel-history__edit no-loading-indicator @(editingId == row.Id ? "is-busy" : null)"
+                                        title="Edit travel"
+                                        aria-label="Edit travel"
+                                        aria-busy="@(editingId == row.Id ? "true" : "false")"
+                                        disabled="@(editingId != Guid.Empty)"
+                                        @onclick="() => EditAsync(row.Id)"
+                                        @onclick:stopPropagation="true">
+                                    @if (editingId == row.Id)
+                                    {
+                                        <span class="visa-travel-history__edit-spin" role="status" aria-hidden="true"></span>
+                                    }
+                                    else
+                                    {
+                                        <text>Edit</text>
+                                    }
+                                </button>
+                            }
+                            @if (CanDelete)
+                            {
+                                <button type="button"
+                                        class="visa-travel-history__delete no-loading-indicator"
+                                        title="Delete travel"
+                                        aria-label="Delete travel"
+                                        disabled="@(editingId != Guid.Empty)"
+                                        @onclick="() => OnDelete.InvokeAsync(row.Id)"
+                                        @onclick:stopPropagation="true">Delete</button>
+                            }
+                        </td>
+                        <td>@row.TravelDate.ToString("dd.MM.yyyy")</td>
+                        <td>@row.Movement</td>
+                        <td>@row.Customs</td>
+                        <td>@row.Reason</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@code {
+    [Parameter] public Guid PersonId { get; set; }
+    [Parameter] public IObjectSpace? ObjectSpace { get; set; }
+    [Parameter] public bool CanEdit { get; set; }
+    [Parameter] public bool CanDelete { get; set; }
+    [Parameter] public EventCallback<Guid> OnEdit { get; set; }
+    [Parameter] public EventCallback<Guid> OnDelete { get; set; }
+    [Parameter] public EventCallback<Guid> OnLoaded { get; set; }
+
+    private IReadOnlyList<PersonTravelHistoryLine> rows = Array.Empty<PersonTravelHistoryLine>();
+    private Guid loadedPersonId;
+    private Guid editingId;
+
+    private async Task EditAsync(Guid travelId)
+    {
+        if (editingId != Guid.Empty)
+            return;
+
+        editingId = travelId;
+        await InvokeAsync(StateHasChanged);
+        await Task.Yield();
+        try
+        {
+            await OnEdit.InvokeAsync(travelId);
+        }
+        finally
+        {
+            editingId = Guid.Empty;
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (PersonId == Guid.Empty)
+        {
+            rows = Array.Empty<PersonTravelHistoryLine>();
+            loadedPersonId = Guid.Empty;
+            return;
+        }
+
+        if (PersonId == loadedPersonId)
+            return;
+
+        rows = PersonTravelHistoryQuery.Load(ObjectSpace, PersonId);
+        loadedPersonId = PersonId;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (PersonId == Guid.Empty)
+            return;
+
+        await ClearRowLoadingAsync();
+        await RestoreAnchorAsync();
+        if (OnLoaded.HasDelegate)
+            await OnLoaded.InvokeAsync(PersonId);
+    }
+
+    public void Dispose()
+    {
+        _ = ClearRowLoadingAsync();
+    }
+
+    private async Task ClearRowLoadingAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("visaTravelListHistory.clearLoading");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+        }
+    }
+
+    private async Task RestoreAnchorAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("visaTravelListHistory.restoreAnchor");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+        }
+    }
+}

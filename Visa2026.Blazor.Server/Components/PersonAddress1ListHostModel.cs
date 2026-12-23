@@ -18,6 +18,8 @@ public sealed class PersonAddress1ListHostModel
     public string ExportBusyLabel { get; set; } = string.Empty;
     public bool ExportBusy { get; set; }
     public string? ExportError { get; set; }
+    public bool ListLoading { get; set; } = true;
+    public string ListLoadingLabel { get; set; } = string.Empty;
     public IReadOnlyList<CaseAddressAutocomplete.SavedEntry> Suggestions { get; set; } =
         Array.Empty<CaseAddressAutocomplete.SavedEntry>();
 

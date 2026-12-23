@@ -6,6 +6,7 @@ using DevExpress.ExpressApp;
 using DevExpress.ExpressApp.Blazor.Components.Models;
 using DevExpress.ExpressApp.Blazor.Editors;
 using DevExpress.ExpressApp.Blazor.Editors.Models;
+using DevExpress.ExpressApp.Blazor.SystemModule;
 using DevExpress.ExpressApp.Security;
 using DevExpress.ExpressApp.SystemModule;
 using DevExpress.Persistent.Base;
@@ -48,6 +49,8 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
     private EventHandler<ComponentInstanceCapturedEventArgs<IGrid>>? gridCapturedHandler;
     private Action<GridCustomizeElementEventArgs>? customizeElementHandler;
     private Action<GridCustomizeElementEventArgs>? previousCustomizeElement;
+    private int loadingTicket;
+    private DateTime loadingStartedUtc;
 
     public PersonAddressListViewController()
     {
@@ -66,6 +69,7 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
         deleteController = Frame.GetController<DeleteObjectsViewController>();
         processController = Frame.GetController<ListViewProcessCurrentObjectController>();
         HideRosterActions();
+        ApplyScrollOnly();
 
         host.Tabs.OnSelect = EventCallback.Factory.Create<string>(this, OnTabSelected);
         host.OnCancel = EventCallback.Factory.Create(this, CloseEditor);
@@ -78,6 +82,8 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
         host.ExportBusy = false;
         host.ExportError = null;
         host.Hint = PersonAddressListTab.Hint(string.Equals(View?.Id, PersonRosterListViewIds.FamilyMembersAddresses, StringComparison.Ordinal));
+        WireLoading();
+        BeginLoading();
         ApplyTabCriteria();
         PublishTabs();
     }
@@ -87,6 +93,7 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
         base.OnViewControlsCreated();
         ApplyPresentation();
         PublishTabs();
+        _ = EndLoadingAsync();
     }
 
     protected override void OnDeactivated()
@@ -97,6 +104,7 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
         RestoreActions();
         RestoreToolbar();
         RestoreGrid();
+        UnwireLoading();
         CloseEditorState();
         base.OnDeactivated();
     }
@@ -118,14 +126,27 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
         processController?.ProcessCurrentObjectAction?.Active.RemoveItem(ActiveKey);
     }
 
+    private void ApplyScrollOnly()
+    {
+        if (View?.Model is not IModelListViewBlazor blazorModel)
+            return;
+
+        blazorModel.ShowAllRows = false;
+        blazorModel.VirtualScrollingEnabled = true;
+    }
+
     private void ApplyPresentation()
     {
         if (View?.Editor is not DxGridListEditor editorGrid)
             return;
 
         editorGrid.GridModel.TextWrapEnabled = true;
-        editorGrid.GridModel.PageSize = 50;
-        editorGrid.GridModel.PagerVisible = true;
+        editorGrid.GridModel.ShowAllRows = false;
+        editorGrid.GridModel.VirtualScrollingEnabled = true;
+        editorGrid.GridModel.PagerVisible = false;
+        editorGrid.GridModel.PageSizeSelectorVisible = false;
+        editorGrid.GridModel.SkeletonRowsEnabled = true;
+        editorGrid.GridModel.CssClass = AppendCssClass(editorGrid.GridModel.CssClass, "visa-bulk-list");
 
         foreach (var column in editorGrid.GridDataColumnModels)
         {
@@ -199,6 +220,16 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
         gridCapturedHandler = null;
         customizeElementHandler = null;
         previousCustomizeElement = null;
+    }
+
+    private static string AppendCssClass(string? existing, string cssClass)
+    {
+        if (string.IsNullOrWhiteSpace(existing))
+            return cssClass;
+        if (existing.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Any(part => string.Equals(part, cssClass, StringComparison.Ordinal)))
+            return existing;
+        return existing + " " + cssClass;
     }
 
     private static void FitWrapColumns(IGrid grid)
@@ -579,6 +610,7 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
         searchActive = PersonAddressListTab.IsSearch(selectedKey);
         ApplyTabCriteria();
         PublishTabs();
+        BeginLoading();
         View?.CollectionSource?.Reload();
     }
 
@@ -588,6 +620,55 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
         searchActive = true;
         ApplyTabCriteria();
         PublishTabs();
+        BeginLoading();
+    }
+
+    private void WireLoading()
+    {
+        if (View?.CollectionSource == null)
+            return;
+
+        View.CollectionSource.CollectionReloading -= OnCollectionReloading;
+        View.CollectionSource.CollectionReloaded -= OnCollectionReloaded;
+        View.CollectionSource.CollectionReloading += OnCollectionReloading;
+        View.CollectionSource.CollectionReloaded += OnCollectionReloaded;
+    }
+
+    private void UnwireLoading()
+    {
+        loadingTicket++;
+        if (View?.CollectionSource == null)
+            return;
+
+        View.CollectionSource.CollectionReloading -= OnCollectionReloading;
+        View.CollectionSource.CollectionReloaded -= OnCollectionReloaded;
+        host.ListLoading = false;
+    }
+
+    private void OnCollectionReloading(object? sender, EventArgs e) => BeginLoading();
+
+    private void OnCollectionReloaded(object? sender, EventArgs e) => _ = EndLoadingAsync();
+
+    private void BeginLoading()
+    {
+        loadingTicket++;
+        loadingStartedUtc = DateTime.UtcNow;
+        host.ListLoading = true;
+        host.ListLoadingLabel = PersonBulkListUi.LoadingLabel();
+        host.NotifyChanged();
+    }
+
+    private async Task EndLoadingAsync()
+    {
+        var ticket = loadingTicket;
+        var elapsed = (int)(DateTime.UtcNow - loadingStartedUtc).TotalMilliseconds;
+        if (elapsed < 450)
+            await Task.Delay(450 - elapsed);
+        if (ticket != loadingTicket)
+            return;
+
+        host.ListLoading = false;
+        host.NotifyChanged();
     }
 
     private void ApplyTabCriteria()
