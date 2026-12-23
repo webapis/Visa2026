@@ -1,3 +1,11 @@
+## 2026-12-23 — Family member Wezipesi on Linked Records
+
+- **Need**: On an Application Profile instance, a linked family member showed empty Wezipesi even though Person intake had a sponsor. Dependents have no EmployeePositionHistory of their own.
+- **Fix**: Linked Records Position for `!IsEmployee` is a read-only caption: `{sponsor position} {sponsor name}-ň {relationship}` (example `Taslamanyň müdiri Dursun Selci-ň gyzy`). Missing sponsor position still shows name and relationship and counts as complete. People & links uses the same caption. Join does not pin a Position history on the family member.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open the family member Linked Records — Wezipesi is filled from the sponsor. People & links Position shows the same line.
+- **Prevent**: Do not look up the family member's own EmployeePositionHistory for Wezipesi. Do not require the sponsor to have a current position when name and relationship are present.
+- **Verify**: Isolated Blazor + Module.Tests build (session fmpos01). `FamilyMemberSponsorPositionCaptionTests` 9 passed. Browser click-through was not completed.
+
 ## 2026-12-23 — Recycle bin search, sort, timestamps, wider drawer
 
 - **Need**: The instance recycle bin was a narrow drawer. Officers could not search or sort, the last deleted case was not reliably first, and each card only said “Deleted today”.

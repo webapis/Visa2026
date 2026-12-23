@@ -65,6 +65,11 @@ public sealed class PersonLinkReviewLine
     /// </summary>
     public bool Required { get; set; } = true;
 
+    /// <summary>
+    /// Read-only text row (family-member Wezipesi). Join does not pin a child record.
+    /// </summary>
+    public bool IsCaptionOnly { get; init; }
+
     public string ResolveTabKey()
     {
         if (!string.IsNullOrWhiteSpace(TabKey))
@@ -157,11 +162,19 @@ public static partial class PersonLinkReview
             return Array.Empty<PersonLinkReviewLine>();
 
         ApplicationProfileInstancePersonResolver.EnsureApplicationProfileLoaded(objectSpace, application);
+        FamilyMemberSponsorPositionCaption.TouchSponsorGraph(person);
         var lines = new List<PersonLinkReviewLine>();
         foreach (var definition in ApplicationWorkspace.ApplicationWorkspaceLinkedRecordsCatalog.Definitions)
         {
             if (!definition.IsConfigured(application))
                 continue;
+
+            if (definition.Kind == ApplicationProfileInstancePersonLinkKind.Position
+                && FamilyMemberSponsorPositionCaption.UsesSponsorPosition(person))
+            {
+                lines.Add(FamilyMemberPositionCaptionLine(person, definition.Label));
+                continue;
+            }
 
             if (definition.Kind == ApplicationProfileInstancePersonLinkKind.AddressOfResidence)
             {
@@ -272,6 +285,9 @@ public static partial class PersonLinkReview
 
         if (line.UsesEntityMultiSelect)
             return line.SelectedObjectIds != null && line.SelectedObjectIds.Count > 0;
+
+        if (line.IsCaptionOnly)
+            return !string.IsNullOrWhiteSpace(line.Summary) && line.Summary != "—";
 
         if (line.OmitFromJoin)
         {
@@ -1040,6 +1056,30 @@ public static partial class PersonLinkReview
         return objectSpace.GetObjectByKey<BorderZoneItem>(id);
     }
     // Address slot lines live in PersonLinkReview.AddressSlots.cs (case summary + overrides).
+
+    internal static PersonLinkReviewLine FamilyMemberPositionCaptionLine(Person person, string label)
+    {
+        FamilyMemberSponsorPositionCaption.TouchSponsorGraph(person);
+        var caption = FamilyMemberSponsorPositionCaption.FormatTm(person);
+        var summary = string.IsNullOrWhiteSpace(caption) ? "—" : caption;
+        var line = new PersonLinkReviewLine
+        {
+            Kind = ApplicationProfileInstancePersonLinkKind.Position,
+            Label = label,
+            Summary = summary,
+            ObjectId = Guid.Empty,
+            OmitFromJoin = true,
+            IsCaptionOnly = true,
+            Required = true,
+            SupportsDocumentCopy = false,
+            Choices = Array.Empty<PersonLinkReviewChoice>(),
+        };
+        line.Fields = new[]
+        {
+            Field(label, summary == "—" ? string.Empty : summary, true, false),
+        };
+        return line;
+    }
 
     private static PersonLinkReviewLine Line(
         IObjectSpace objectSpace,

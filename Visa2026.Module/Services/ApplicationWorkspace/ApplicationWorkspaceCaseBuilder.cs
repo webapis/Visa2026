@@ -1360,6 +1360,7 @@ internal static class ApplicationWorkspaceCaseBuilder
             if (def.Kind == ApplicationProfileInstancePersonLinkKind.Position
                 && FamilyMemberSponsorPositionCaption.UsesSponsorPosition(rosterPerson))
             {
+                FamilyMemberSponsorPositionCaption.TouchSponsorGraph(rosterPerson);
                 var caption = FamilyMemberSponsorPositionCaption.FormatTm(rosterPerson);
                 var complete = FamilyMemberSponsorPositionCaption.IsComplete(rosterPerson);
                 records.Add(new ApplicationWorkspaceCasePersonRecord

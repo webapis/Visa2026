@@ -5,11 +5,34 @@ namespace Visa2026.Module.Services.ApplicationPersonRoster;
 /// <summary>
 /// Family-member Wezipesi: sponsor current position + sponsor name + relationship.
 /// Dependents do not own <see cref="EmployeePositionHistory"/>.
+/// Example: <c>Taslamanyň müdiri Dursun Selci-ň gyzy</c>.
 /// </summary>
 public static class FamilyMemberSponsorPositionCaption
 {
     public static bool UsesSponsorPosition(Person? person) =>
         person != null && !person.IsEmployee;
+
+    /// <summary>
+    /// Touch lazy navigations so Linked Records / People &amp; links can read sponsor position.
+    /// </summary>
+    public static void TouchSponsorGraph(Person? person)
+    {
+        if (person == null || !UsesSponsorPosition(person))
+            return;
+
+        _ = person.Relationship?.NameTm;
+        var emp = person.SponsoringEmployee;
+        if (emp == null)
+            return;
+
+        _ = emp.FullName;
+        var history = emp.PositionHistory;
+        if (history == null)
+            return;
+
+        foreach (var row in history)
+            _ = PositionTitle(row?.Position);
+    }
 
     public static string FormatTm(Person? person)
     {
@@ -17,16 +40,25 @@ public static class FamilyMemberSponsorPositionCaption
             return string.Empty;
 
         if (!UsesSponsorPosition(person))
-            return PersonCurrentItems.GetCurrentPositionHistory(person)?.Position?.NameTm ?? string.Empty;
+            return PositionTitle(PersonCurrentItems.GetCurrentPositionHistory(person)?.Position);
 
+        TouchSponsorGraph(person);
         var emp = person.SponsoringEmployee;
         if (emp == null)
             return string.Empty;
 
-        var pos = PersonCurrentItems.GetCurrentPositionHistory(emp)?.Position?.NameTm ?? string.Empty;
-        var name = emp.FullName ?? string.Empty;
-        var rel = person.Relationship?.NameTm ?? string.Empty;
-        return $"{pos} {name}-\u0148 {rel}".Trim();
+        var pos = PositionTitle(PersonCurrentItems.GetCurrentPositionHistory(emp)?.Position);
+        var name = emp.FullName?.Trim() ?? string.Empty;
+        var rel = person.Relationship?.NameTm?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(name) && string.IsNullOrWhiteSpace(rel))
+            return pos;
+
+        var sponsor = string.IsNullOrWhiteSpace(rel)
+            ? name
+            : string.IsNullOrWhiteSpace(name)
+                ? rel
+                : $"{name}-\u0148 {rel}";
+        return string.IsNullOrWhiteSpace(pos) ? sponsor : $"{pos} {sponsor}".Trim();
     }
 
     public static bool IsComplete(Person? person)
@@ -34,11 +66,23 @@ public static class FamilyMemberSponsorPositionCaption
         if (person == null || !UsesSponsorPosition(person))
             return true;
 
+        TouchSponsorGraph(person);
         var emp = person.SponsoringEmployee;
         if (emp == null)
             return false;
 
-        var pos = PersonCurrentItems.GetCurrentPositionHistory(emp)?.Position;
-        return pos != null && !string.IsNullOrWhiteSpace(person.Relationship?.NameTm);
+        return !string.IsNullOrWhiteSpace(emp.FullName)
+            && !string.IsNullOrWhiteSpace(person.Relationship?.NameTm);
+    }
+
+    private static string PositionTitle(Position? position)
+    {
+        if (position == null)
+            return string.Empty;
+        if (!string.IsNullOrWhiteSpace(position.NameTm))
+            return position.NameTm.Trim();
+#pragma warning disable CS0618
+        return position.Name?.Trim() ?? string.Empty;
+#pragma warning restore CS0618
     }
 }
