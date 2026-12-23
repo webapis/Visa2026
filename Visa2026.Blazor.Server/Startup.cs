@@ -173,6 +173,7 @@ namespace Visa2026.Blazor.Server
                         ApplicationProfileInstancePeopleSkipNavSchemaSql.ApplyIfMissing(connectionString);
                         ApplicationProfileInstanceChildSkipNavSchemaSql.ApplyIfMissing(connectionString);
                         VisaIssuingApplicationProfileInstanceSchemaSql.ApplyIfMissing(connectionString);
+                        VisaListQueryIndexesSchemaSql.ApplyIfMissing(connectionString);
                         ApplicationItemsDropSchemaSql.ApplyIfMissing(connectionString);
                         ApplicationMigrationSlaProfileDropSchemaSql.ApplyIfMissing(connectionString);
                         ProjectContractApprovalLegProfileSchemaSql.ApplyIfMissing(connectionString);
@@ -404,6 +405,7 @@ namespace Visa2026.Blazor.Server
                 ApplicationProfileInstancePeopleSkipNavSchemaSql.ApplyIfMissing(connectionString);
                 ApplicationProfileInstanceChildSkipNavSchemaSql.ApplyIfMissing(connectionString);
                 VisaIssuingApplicationProfileInstanceSchemaSql.ApplyIfMissing(connectionString);
+                VisaListQueryIndexesSchemaSql.ApplyIfMissing(connectionString);
                 ApplicationItemsDropSchemaSql.ApplyIfMissing(connectionString);
                 ApplicationMigrationSlaProfileDropSchemaSql.ApplyIfMissing(connectionString);
                 ProjectContractApprovalLegProfileSchemaSql.ApplyIfMissing(connectionString);

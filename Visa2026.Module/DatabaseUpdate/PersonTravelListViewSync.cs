@@ -65,7 +65,7 @@ public sealed class PersonTravelListViewSync : ModelNodesGeneratorUpdater<ModelV
     {
         listView.Criteria = criteria;
         listView.Caption = caption;
-        listView.DataAccessMode = CollectionSourceDataAccessMode.Server;
+        listView.DataAccessMode = CollectionSourceDataAccessMode.Client;
         if (detailView != null)
             listView.DetailView = detailView;
 

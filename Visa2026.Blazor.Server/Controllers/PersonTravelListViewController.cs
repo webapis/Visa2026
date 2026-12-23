@@ -97,6 +97,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
     {
         base.OnViewControlsCreated();
         ApplyPresentation();
+        PrefetchRows();
         PublishTabs();
         _ = EndLoadingAsync();
     }
@@ -964,7 +965,14 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
 
     private void OnCollectionReloading(object? sender, EventArgs e) => BeginLoading();
 
-    private void OnCollectionReloaded(object? sender, EventArgs e) => _ = EndLoadingAsync();
+    private void OnCollectionReloaded(object? sender, EventArgs e)
+    {
+        PrefetchRows();
+        _ = EndLoadingAsync();
+    }
+
+    private void PrefetchRows() =>
+        PersonBulkListPrefetch.Load(View?.ObjectSpace, View?.CollectionSource?.List);
 
     private void BeginLoading()
     {

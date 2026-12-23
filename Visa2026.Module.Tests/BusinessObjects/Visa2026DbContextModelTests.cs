@@ -109,6 +109,11 @@ public class Visa2026DbContextModelTests
             f => f.DependentToPrincipal?.Name == nameof(Visa.IssuingApplicationProfileInstance));
         Assert.Equal(nameof(ApplicationProfileInstance.IssuedVisas), issuingFk.PrincipalToDependent?.Name);
         Assert.False(issuingFk.IsRequired);
+        var expirationIndex = Assert.Single(
+            visa.GetIndexes(),
+            i => i.GetDatabaseName() == "IX_Visas_ExpirationDate_Live");
+        Assert.Contains("ExpirationDate", expirationIndex.GetFilter() ?? string.Empty, StringComparison.Ordinal);
+        Assert.Contains("GCRecord", expirationIndex.GetFilter() ?? string.Empty, StringComparison.Ordinal);
 
         var borderZoneItem = context.Model.FindEntityType(typeof(BorderZoneItem));
         Assert.NotNull(borderZoneItem);
