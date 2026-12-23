@@ -35,6 +35,8 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
     private const int PositionWrapWidthPx = 180;
     private const int LastTravelWrapWidthPx = 280;
     private const int DocumentWrapWidthPx = 120;
+    private const int ListPageSize = 50;
+    private static readonly int[] ListPageSizeOptions = [50];
 
     private readonly PersonAddress1ListHostModel host = new();
     private FilterController? filterController;
@@ -69,7 +71,7 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
         deleteController = Frame.GetController<DeleteObjectsViewController>();
         processController = Frame.GetController<ListViewProcessCurrentObjectController>();
         HideRosterActions();
-        ApplyScrollOnly();
+        ApplyPaging();
 
         host.Tabs.OnSelect = EventCallback.Factory.Create<string>(this, OnTabSelected);
         host.OnCancel = EventCallback.Factory.Create(this, CloseEditor);
@@ -127,13 +129,14 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
         processController?.ProcessCurrentObjectAction?.Active.RemoveItem(ActiveKey);
     }
 
-    private void ApplyScrollOnly()
+    private void ApplyPaging()
     {
         if (View?.Model is not IModelListViewBlazor blazorModel)
             return;
 
         blazorModel.ShowAllRows = false;
-        blazorModel.VirtualScrollingEnabled = true;
+        blazorModel.VirtualScrollingEnabled = false;
+        blazorModel.PageSize = ListPageSize;
     }
 
     private void ApplyPresentation()
@@ -143,9 +146,12 @@ public sealed class PersonAddressListViewController : ObjectViewController<ListV
 
         editorGrid.GridModel.TextWrapEnabled = true;
         editorGrid.GridModel.ShowAllRows = false;
-        editorGrid.GridModel.VirtualScrollingEnabled = true;
-        editorGrid.GridModel.PagerVisible = false;
-        editorGrid.GridModel.PageSizeSelectorVisible = false;
+        editorGrid.GridModel.VirtualScrollingEnabled = false;
+        editorGrid.GridModel.PageSize = ListPageSize;
+        editorGrid.GridModel.PagerVisible = true;
+        editorGrid.GridModel.PageSizeSelectorVisible = true;
+        editorGrid.GridModel.PageSizeSelectorAllRowsItemVisible = false;
+        editorGrid.GridModel.PageSizeSelectorItems = ListPageSizeOptions;
         editorGrid.GridModel.SkeletonRowsEnabled = true;
         editorGrid.GridModel.CssClass = AppendCssClass(editorGrid.GridModel.CssClass, "visa-bulk-list");
 

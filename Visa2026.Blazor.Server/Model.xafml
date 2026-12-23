@@ -1049,7 +1049,7 @@
         <ColumnInfo Id="Photo" Removed="True" />
       </Columns>
     </ListView>
-    <ListView Id="Person_ListView_Employees_Addresses" Caption="Employee addresses" DetailViewID="Person_DetailView_Employee" DataAccessMode="Client" ShowAllRows="False" VirtualScrollingEnabled="True">
+    <ListView Id="Person_ListView_Employees_Addresses" Caption="Employee addresses" DetailViewID="Person_DetailView_Employee" DataAccessMode="Client" PageSize="50" ShowAllRows="False" VirtualScrollingEnabled="False">
       <Columns>
         <ColumnInfo Id="Address1Text" Index="0" Width="260" Caption="Address 1" />
         <ColumnInfo Id="AddressListProject" Index="1" Width="160" Caption="Department" />
@@ -1108,7 +1108,7 @@
         <ColumnInfo Id="SponsoringEmployee" Removed="True" />
       </Columns>
     </ListView>
-    <ListView Id="Person_ListView_FamilyMembers_Addresses" Caption="Family member addresses" DetailViewID="Person_DetailView_FamilyMember" DataAccessMode="Client" ShowAllRows="False" VirtualScrollingEnabled="True">
+    <ListView Id="Person_ListView_FamilyMembers_Addresses" Caption="Family member addresses" DetailViewID="Person_DetailView_FamilyMember" DataAccessMode="Client" PageSize="50" ShowAllRows="False" VirtualScrollingEnabled="False">
       <Columns>
         <ColumnInfo Id="Address1Text" Index="0" Width="260" Caption="Address 1" />
         <ColumnInfo Id="AddressListProject" Index="1" Width="160" Caption="Department" />
@@ -1162,7 +1162,7 @@
         <ColumnInfo Id="Photo" Removed="True" />
       </Columns>
     </ListView>
-    <ListView Id="Person_ListView_Employees_Travel" Caption="Employee travel" DetailViewID="Person_DetailView_Employee" DataAccessMode="Client" ShowAllRows="False" VirtualScrollingEnabled="True">
+    <ListView Id="Person_ListView_Employees_Travel" Caption="Employee travel" DetailViewID="Person_DetailView_Employee" DataAccessMode="Client" PageSize="50" ShowAllRows="False" VirtualScrollingEnabled="False">
       <Columns>
         <ColumnInfo Id="AddressListProject" Index="0" Width="160" Caption="Department" />
         <ColumnInfo Id="AddressListFirmasi" Index="1" Width="140" Caption="Company" />
@@ -1190,7 +1190,7 @@
         <ColumnInfo Id="DocumentCopiesListLink" Removed="True" />
       </Columns>
     </ListView>
-    <ListView Id="Person_ListView_FamilyMembers_Travel" Caption="Family member travel" DetailViewID="Person_DetailView_FamilyMember" DataAccessMode="Client" ShowAllRows="False" VirtualScrollingEnabled="True">
+    <ListView Id="Person_ListView_FamilyMembers_Travel" Caption="Family member travel" DetailViewID="Person_DetailView_FamilyMember" DataAccessMode="Client" PageSize="50" ShowAllRows="False" VirtualScrollingEnabled="False">
       <Columns>
         <ColumnInfo Id="AddressListProject" Index="0" Width="160" Caption="Department" />
         <ColumnInfo Id="AddressListFirmasi" Index="1" Width="140" Caption="Company" />

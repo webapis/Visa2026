@@ -36,6 +36,8 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
     private const int PassportWrapWidthPx = 120;
     private const int VisaWrapWidthPx = 120;
     private const int WorkPermitWrapWidthPx = 120;
+    private const int ListPageSize = 50;
+    private static readonly int[] ListPageSizeOptions = [50];
 
     private readonly PersonTravelListHostModel host = new();
     private FilterController? filterController;
@@ -75,7 +77,7 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         deleteController = Frame.GetController<DeleteObjectsViewController>();
         processController = Frame.GetController<ListViewProcessCurrentObjectController>();
         HideRosterActions();
-        ApplyScrollOnly();
+        ApplyPaging();
 
         host.Tabs.OnSelect = EventCallback.Factory.Create<string>(this, OnTabSelected);
         host.OnCancel = EventCallback.Factory.Create(this, CloseEditor);
@@ -133,13 +135,14 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
         processController?.ProcessCurrentObjectAction?.Active.RemoveItem(ActiveKey);
     }
 
-    private void ApplyScrollOnly()
+    private void ApplyPaging()
     {
         if (View?.Model is not IModelListViewBlazor blazorModel)
             return;
 
         blazorModel.ShowAllRows = false;
-        blazorModel.VirtualScrollingEnabled = true;
+        blazorModel.VirtualScrollingEnabled = false;
+        blazorModel.PageSize = ListPageSize;
     }
 
     private void ApplyPresentation()
@@ -149,9 +152,12 @@ public sealed class PersonTravelListViewController : ObjectViewController<ListVi
 
         editorGrid.GridModel.TextWrapEnabled = true;
         editorGrid.GridModel.ShowAllRows = false;
-        editorGrid.GridModel.VirtualScrollingEnabled = true;
-        editorGrid.GridModel.PagerVisible = false;
-        editorGrid.GridModel.PageSizeSelectorVisible = false;
+        editorGrid.GridModel.VirtualScrollingEnabled = false;
+        editorGrid.GridModel.PageSize = ListPageSize;
+        editorGrid.GridModel.PagerVisible = true;
+        editorGrid.GridModel.PageSizeSelectorVisible = true;
+        editorGrid.GridModel.PageSizeSelectorAllRowsItemVisible = false;
+        editorGrid.GridModel.PageSizeSelectorItems = ListPageSizeOptions;
         editorGrid.GridModel.SkeletonRowsEnabled = true;
         editorGrid.GridModel.DetailRowDisplayMode = GridDetailRowDisplayMode.Auto;
         editorGrid.GridModel.DetailExpandButtonDisplayMode = GridDetailExpandButtonDisplayMode.Auto;
