@@ -153,6 +153,7 @@ flowchart LR
 | Configure Application Profile wizard shows white Review cards or light Results fields | `.ap-wizard__sum-card` is `#fbfcfd`; table inputs and tags are light | `application-profile-wizard.css`; cards and fields use `--ap-*` |
 | Case workspace sections stay light in Fluent Dark | Remap `--os-*` on `.officer-case-workspace`; dark mode retints hard-coded `#fff` panels | `wwwroot/css/officer-shell/case-workspace.css` |
 | People & links **Link existing** search row and person rules stay light | Picker shell is `#f8fafc`, row rules `#f1f5f9`, and host `.os-btn` is `#fff` | `case-tabs.css` `.os-person-link-picker`; keep Search / Cancel on `--os-panel` |
+| **Link existing person** dialog shows cream blocked rows on Fluent Dark | DxWindow portals to `body`, so `:root` `--os-warn-soft` stays `#fff4e5` | Remap `--os-*` on `.os-link-review-popup`; blocked rows mix amber into `--os-panel` |
 | Section switch shows a light “Opening …” pane | `.cw-tab-loading` veil is `rgba(248, 250, 252, 0.78)` | `case-workspace.css`; veil is the theme panel, track is `--os-line` |
 | First open of a case shows white skeleton bars | `.cw-loading` bars use `#e2e8f0` / `#f8fafc` | `case-workspace.css`; bars shimmer between `--os-line` and the panel |
 | Organization letterhead fields stay white | Disabled `.cw-summary-field__input` is `#f8fafc` | `case-workspace.css`; Organization inputs use `--os-panel` |

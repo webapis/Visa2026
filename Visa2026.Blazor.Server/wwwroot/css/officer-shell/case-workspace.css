@@ -3446,7 +3446,18 @@ body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
   --os-line: var(--DS-color-border-neutral-default-rest, color-mix(in srgb, var(--os-ink) 24%, var(--os-panel)));
   --os-surface: var(--DS-color-surface-neutral-default-hovered, color-mix(in srgb, var(--os-ink) 10%, var(--os-panel)));
   --os-accent: var(--DS-color-content-primary-default-rest, var(--bs-primary, #1d6ef2));
+  --os-accent-soft: var(--DS-color-surface-primary-subdued-rest, color-mix(in srgb, var(--os-accent) 18%, var(--os-panel)));
+  --os-ok: var(--DS-color-content-success-default-rest, var(--bs-success, #0f9d58));
+  --os-ok-soft: var(--DS-color-surface-success-subdued-rest, color-mix(in srgb, var(--os-ok) 18%, var(--os-panel)));
+  --os-warn: var(--DS-color-content-warning-default-rest, var(--bs-warning, #b45309));
+  --os-warn-soft: var(--DS-color-surface-warning-subdued-rest, color-mix(in srgb, var(--os-warn) 18%, var(--os-panel)));
+  --os-bad: var(--DS-color-content-danger-default-rest, var(--bs-danger, #c62828));
+  --os-bad-soft: var(--DS-color-surface-danger-subdued-rest, color-mix(in srgb, var(--os-bad) 18%, var(--os-panel)));
   color: var(--os-ink);
+  color-scheme: inherit;
+}
+.dxbl-theme-fluent-mode-dark .os-link-review-popup {
+  color-scheme: dark;
 }
 .os-person-row { cursor: pointer; }
 .officer-case-workspace .os-person-row.is-just-linked td {
@@ -3799,6 +3810,10 @@ body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
   background: var(--os-panel);
   color: var(--os-ink);
   border-color: var(--os-line);
+}
+.os-link-review-popup .os-btn:not(.os-btn--primary):hover:not(:disabled) {
+  background: var(--os-surface);
+  color: var(--os-ink);
 }
 .os-link-review-popup .os-btn--primary {
   background: var(--os-accent);

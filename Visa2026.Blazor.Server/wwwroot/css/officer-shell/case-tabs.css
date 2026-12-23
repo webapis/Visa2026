@@ -833,9 +833,69 @@ button.ct-letter-preview:disabled { cursor: default; opacity: 0.65; }
   padding: 0;
   margin: 0;
   box-shadow: none;
+  color: var(--os-ink);
 }
 .os-person-link-picker--dialog .os-person-link-picker__list {
   max-height: min(50vh, 420px);
+}
+.os-person-link-picker-popup .os-person-link-picker__search .os-input {
+  background: var(--os-panel);
+  color: var(--os-ink);
+  -webkit-text-fill-color: var(--os-ink);
+  border-color: var(--os-line);
+}
+.os-person-link-picker-popup .os-person-link-picker__list,
+.os-person-link-picker-popup .os-person-link-picker__item {
+  background: var(--os-panel);
+  color: var(--os-ink);
+  border-color: var(--os-line);
+}
+.os-person-link-picker-popup .os-person-link-picker__item.is-blocked {
+  background: var(--os-warn-soft);
+  color: var(--os-ink);
+}
+.os-person-link-picker-popup .os-person-link-picker__avatar {
+  background: var(--os-accent-soft);
+  color: var(--os-accent);
+}
+.os-person-link-picker-popup .os-empty,
+.os-person-link-picker-popup .os-person-link-picker__sub,
+.os-person-link-picker-popup .os-person-link-picker__meta,
+.os-person-link-picker-popup .os-person-link-picker__note {
+  color: var(--os-muted);
+}
+.os-person-link-picker-popup .os-banner,
+.os-person-link-picker-popup .os-banner--warn {
+  background: var(--os-warn-soft);
+  border-color: var(--os-warn);
+  color: var(--os-ink);
+}
+.os-person-link-picker-popup .os-banner--ok {
+  background: var(--os-ok-soft);
+  border-color: var(--os-ok);
+  color: var(--os-ink);
+}
+.os-person-link-picker-popup .os-banner--error {
+  background: var(--os-bad-soft);
+  border-color: var(--os-bad);
+  color: var(--os-ink);
+}
+.dxbl-theme-fluent-mode-dark .os-person-link-picker-popup .os-person-link-picker__item.is-blocked {
+  background: color-mix(in srgb, #f59e0b 22%, var(--os-panel));
+  color: var(--os-ink);
+}
+.dxbl-theme-fluent-mode-dark .os-person-link-picker-popup .os-person-link-picker__block {
+  color: #fde68a;
+  -webkit-text-fill-color: #fde68a;
+}
+.dxbl-theme-fluent-mode-dark .os-person-link-picker-popup .os-person-link-picker__avatar {
+  background: color-mix(in srgb, var(--os-accent) 28%, var(--os-panel));
+  color: var(--os-ink);
+}
+.dxbl-theme-fluent-mode-dark .os-person-link-picker-popup .os-banner,
+.dxbl-theme-fluent-mode-dark .os-person-link-picker-popup .os-banner--warn {
+  background: color-mix(in srgb, #f59e0b 22%, var(--os-panel));
+  color: var(--os-ink);
 }
 
 /* Progress UX polish — sticky actions, edit clarity, files, timeline */
