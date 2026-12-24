@@ -363,7 +363,7 @@ Development (the site and the browser are the same PC) creates that folder from 
 
 1. At least one report must be checked.
 
-2. Optional **gap confirm** when checked rows have **Check** readiness (advisory only — cancel skips enqueue).
+2. Optional **gap confirm** when a checked row shows **Check**. On a case, **Check** appears only when the template has no file or no linked merge template. Empty fields and placeholder problems are not flagged. The **Clonable** tab still checks placeholders, because **Clone** requires them to be valid.
 
 3. Creates **`WordReportGenerationBatch`** with `SelectedReportKeysJson` for checked keys.
 
@@ -433,7 +433,7 @@ Same XAF pattern as Document copies: **non-persistent host + custom Blazor prope
 
 | **2** | Done | Checkboxes, subset ZIP, preview, selection JSON |
 
-| **3** | Done | Dry-run readiness hints |
+| **3** | Removed | Dry-run readiness hints (officers asked for no template warnings) |
 
 | **4** | Done | In-app PDF preview (Word + Excel) |
 

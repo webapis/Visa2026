@@ -33,7 +33,6 @@ Generators: **`UserReportGenerator`**, **`ExcelReportGenerator`** (not code-back
 |------|------|
 | `Services/WordReports/ApplicationWordReportPackageCatalogService.cs` | Build catalog entries from visible `UserReportTemplate` |
 | `Services/WordReports/ApplicationWordReportPackageReadinessEvaluator.cs` | Ready vs Warning per row |
-| `Services/WordReports/ApplicationWordReportPackageDryRunEvaluator.cs` | Empty-field hints (advisory) |
 | `Services/WordReports/ApplicationWordReportPackageSelectionHelper.cs` | `SelectedReportKeysJson` serialize/normalize |
 | `Services/WordReports/ApplicationWordReportEntryGenerator.cs` | Generate by `user:{Guid}` key |
 | `Services/WordReports/ApplicationWordReportBatchEnqueueService.cs` | Create batch row |

@@ -57,59 +57,6 @@ public sealed class ApplicationWordReportPackageReadinessSummary
 
 public static class ApplicationWordReportPackageReadinessEvaluator
 {
-    public static (ApplicationWordReportPackageReadinessLevel Level, string? MessageKey) ApplyDryRunHints(
-        ApplicationWordReportPackageReadinessLevel level,
-        string? messageKey,
-        IReadOnlyList<ApplicationWordReportPackageReadinessHint> dryRunHints)
-    {
-        if (level == ApplicationWordReportPackageReadinessLevel.Warning || dryRunHints.Count == 0)
-            return (level, messageKey);
-
-        return (ApplicationWordReportPackageReadinessLevel.Warning,
-            "ApplicationReportPackage.Readiness.DataGaps");
-    }
-
-    public static (ApplicationWordReportPackageReadinessLevel Level, string? MessageKey) EvaluateUserTemplate(
-        IObjectSpace objectSpace,
-        ApplicationProfileInstance application,
-        UserReportTemplate template,
-        IList<ApplicationRosterMergeLine>? selectedItems = null,
-        bool requireLoadedTemplateFile = true)
-    {
-        if (requireLoadedTemplateFile
-            && (template.TemplateFile == null || template.TemplateFile.Size <= 0))
-        {
-            return (ApplicationWordReportPackageReadinessLevel.Warning,
-                "ApplicationReportPackage.Readiness.NoTemplateFile");
-        }
-
-        var placeholders = template.Placeholders;
-        if (placeholders == null || placeholders.Count == 0)
-        {
-            return (ApplicationWordReportPackageReadinessLevel.Warning,
-                "ApplicationReportPackage.Readiness.NotValidated");
-        }
-
-        if (placeholders.Any(p => !p.IsValid))
-        {
-            return (ApplicationWordReportPackageReadinessLevel.Warning,
-                "ApplicationReportPackage.Readiness.InvalidPlaceholders");
-        }
-
-        if (TemplateNeedsApplicationItems(template))
-        {
-            var items = selectedItems
-                        ?? UserReportMergeDataHelper.GetActiveApplicationItems(objectSpace, application);
-            if (items.Count == 0)
-            {
-                return (ApplicationWordReportPackageReadinessLevel.Warning,
-                    "ApplicationReportPackage.Readiness.NoApplicationItems");
-            }
-        }
-
-        return (ApplicationWordReportPackageReadinessLevel.Ready, null);
-    }
-
     public const string InvalidPlaceholderHintKey = "ApplicationReportPackage.Hint.InvalidPlaceholder";
 
     public static IReadOnlyList<ApplicationWordReportPackageReadinessHint> WithInvalidPlaceholderHints(
@@ -143,30 +90,5 @@ public static class ApplicationWordReportPackageReadinessEvaluator
         merged.AddRange(invalid);
         merged.AddRange(dryRunHints);
         return merged;
-    }
-
-    private static bool TemplateNeedsApplicationItems(UserReportTemplate template)
-    {
-        if (template.GetEffectiveOutputFormat() == TemplateOutputFormat.Excel
-            && template.ExcelMergeMode == ExcelMergeMode.ItemList)
-        {
-            return true;
-        }
-
-        if (template.RootBoType == UserReportBoType.ApplicationItem)
-            return true;
-
-        return template.Placeholders?
-            .Any(p => PlaceholderKeyImpliesRows(p.PlaceholderKey)) == true;
-    }
-
-    private static bool PlaceholderKeyImpliesRows(string? placeholderKey)
-    {
-        if (string.IsNullOrWhiteSpace(placeholderKey))
-            return false;
-
-        return placeholderKey.Contains(".rows.", StringComparison.OrdinalIgnoreCase)
-               || placeholderKey.Contains("{{#ds.rows", StringComparison.OrdinalIgnoreCase)
-               || placeholderKey.StartsWith("rows.", StringComparison.OrdinalIgnoreCase);
     }
 }
