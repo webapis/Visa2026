@@ -43,6 +43,7 @@ public static class ApplicationItemLinkedDocumentsResolver
         AddInvitationGroups(objectSpace, item, application, groups);
         AddAddressGroup(objectSpace, item, application, groups);
         AddMedicalGroup(objectSpace, item, application, groups);
+        AddEmploymentCertificateGroup(objectSpace, item, groups);
         AddFamilyRelationshipGroup(objectSpace, item, groups);
 
         return new ApplicationItemLinkedDocumentsSnapshot
@@ -364,6 +365,40 @@ public static class ApplicationItemLinkedDocumentsResolver
             SourceObjectId = medical.ID,
             SourceCaption = medical.DocumentNumber,
             Files = LoadDocumentFiles<MedicalRecordDocument>(os, d => d.MedicalRecord.ID == medical.ID)
+        });
+    }
+
+    private static void AddEmploymentCertificateGroup(
+        IObjectSpace os,
+        ApplicationRosterMergeLine item,
+        List<ApplicationItemLinkedDocumentGroup> groups)
+    {
+        if (item.Person?.PersonRole != PersonRecordRole.Employee)
+            return;
+
+        var person = os.GetObject(item.Person);
+        var file = person.EmploymentCertificate;
+        groups.Add(new ApplicationItemLinkedDocumentGroup
+        {
+            SlotKey = "EmploymentCertificate.Current",
+            SlotLabel = VisaUiMessages.Get("ApplicationItemDocumentCopies.Slot.EmploymentCertificate"),
+            SourceObjectType = typeof(Person),
+            SourceObjectId = person.ID,
+            SourceCaption = file?.FileName ?? person.FullName,
+            Files = file == null
+                ? Array.Empty<ApplicationItemLinkedDocumentFile>()
+                : new[]
+                {
+                    new ApplicationItemLinkedDocumentFile
+                    {
+                        FileDataId = file.ID,
+                        DocumentRowId = person.ID,
+                        DocumentTypeName = nameof(Person.EmploymentCertificate),
+                        FileName = string.IsNullOrWhiteSpace(file.FileName) ? "document" : file.FileName,
+                        SizeBytes = (int)Math.Min(int.MaxValue, file.Size),
+                        HasContent = file.Size > 0
+                    }
+                }
         });
     }
 

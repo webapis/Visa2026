@@ -32,6 +32,7 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
         "MedicalRecord",
         "Rejection",
         "BorderZone",
+        "EmploymentCertificate",
         "FamilyRelationship",
         ApplicationFormFamily,
     ];
@@ -75,6 +76,7 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
         "MedicalRecord" => VisaUiMessages.Get("ApplicationItemDocumentCopies.Family.Medical", cultureName),
         "Rejection" => VisaUiMessages.Get("ApplicationItemDocumentCopies.Family.Rejection", cultureName),
         "BorderZone" => VisaUiMessages.Get("ApplicationItemDocumentCopies.Family.BorderZone", cultureName),
+        "EmploymentCertificate" => VisaUiMessages.Get("ApplicationItemDocumentCopies.Family.EmploymentCertificate", cultureName),
         "FamilyRelationship" => VisaUiMessages.Get("ApplicationItemDocumentCopies.Family.FamilyRelationship", cultureName),
         ApplicationFormFamily => VisaUiMessages.Get("ApplicationItemDocumentCopies.Family.ApplicationForm", cultureName),
         ApplicationFormWorkPermitFamily => VisaUiMessages.Get("ApplicationItemDocumentCopies.Slot.ApplicationForm.WorkPermit", cultureName),
@@ -91,6 +93,7 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
         "Invitation" => "Invitations",
         "Rejection" => "Rejections",
         "MedicalRecord" => "MedicalRecords",
+        "EmploymentCertificate" => "EmploymentCertificate",
         "FamilyRelationship" => "FamilyRelationDocuments",
         ApplicationFormFamily => "ApplicationForm",
         ApplicationFormWorkPermitFamily => "ApplicationForm",
@@ -247,6 +250,9 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
                     TotalCount = rows.Count,
                 };
             })
+            .Where(section =>
+                !string.Equals(section.FamilyKey, "EmploymentCertificate", StringComparison.Ordinal)
+                || section.TotalCount > 0)
             .ToList();
 
         var photos = BuildPhotosSection(lines);

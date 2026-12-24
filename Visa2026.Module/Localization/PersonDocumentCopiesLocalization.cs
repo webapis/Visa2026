@@ -39,6 +39,9 @@ public static class PersonDocumentCopiesLocalization
     public static string FormatPersonDocumentRecord(string? fileName) =>
         FormatRecord("PersonDocumentCopies.Record.PersonDocument", fileName);
 
+    public static string FormatEmploymentCertificateRecord(string? fileName) =>
+        FormatRecord("PersonDocumentCopies.Record.EmploymentCertificate", fileName);
+
     public static string FormatFamilyRelationDocumentRecord(string? fileName) =>
         FormatRecord("PersonDocumentCopies.Record.FamilyRelationDocument", fileName);
 

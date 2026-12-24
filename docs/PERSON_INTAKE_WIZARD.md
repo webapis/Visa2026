@@ -33,7 +33,7 @@ Editable steps use a green nav item. Read-only steps (Family members, Visas, Inv
 
 | Step | Employee | Family member |
 |------|----------|----------------|
-| Identity | First name, last name, date of birth, age, birth place, country of birth, gender, marital status, nationality, personal number, photo | Same without marital status |
+| Identity | First name, last name, date of birth, age, birth place, country of birth, gender, marital status, nationality, personal number, photo, employment certificate (optional) | Same without marital status and without the employment certificate |
 | Work & address | Family members for visa (manual), foreign address, foreign address country, project contract, company (subcontractor) | Sponsoring employee, relationship, project contract, company (subcontractor) |
 | Passports | Native-style list (columns from `Person_Passports_ListView`) with **New** / **Delete**; a row opens the detail popup (**OK** / **Cancel**) | Same |
 | Education | Native-style list (`Person_Educations_ListView`) + detail popup | Same. Adult family member with no pending education mark still gets the Orta / Orta mekdep / Orta bilim row from `FamilyMemberDefaultEducation` |
@@ -79,7 +79,7 @@ Passports, Education, Position history, and CV & files open their scans in the r
 
 Travel history is not a wizard step. Officers add it later from its own navigation. Medical records appear as a read-only step when the person already has one; the wizard does not create them. Empty CV & files do not block save and do not appear in unresolved warnings unless the officer marks **Not received**.
 
-Photo is the image editor, not a text field. Family members for visa (manual) is the existing `VisaFamilyMembersText` editor. New employees still receive the default `Ýok` from `VisaFamilyMemberLinesHelper.ApplyEmployeeDefaultIfEmpty`, and that value counts as filled. Officers may also mark that field **Not received** when the household list is still missing.
+Photo is the image editor, not a text field. Employees also upload one optional employment certificate next to Photo. Empty certificate does not block save and has no Not received switch. The same file appears on Person document copies and on the case Document copies catalog. Family members for visa (manual) is the existing `VisaFamilyMembersText` editor. New employees still receive the default `Ýok` from `VisaFamilyMemberLinesHelper.ApplyEmployeeDefaultIfEmpty`, and that value counts as filled. Officers may also mark that field **Not received** when the household list is still missing.
 
 ### Two waiting controls
 

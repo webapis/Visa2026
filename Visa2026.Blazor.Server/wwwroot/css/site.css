@@ -7969,6 +7969,30 @@ button.state-preview-doc {
 .person-intake-wizard__photo-aside .person-intake-wizard__photo {
     max-width: 9rem;
 }
+.person-intake-wizard__certificate {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    width: 100%;
+    max-width: 14rem;
+    margin-top: 0.35rem;
+}
+.person-intake-wizard__certificate-editor {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    width: 100%;
+}
+.person-intake-wizard__certificate-name {
+    font-size: 0.82rem;
+    word-break: break-word;
+}
+.person-intake-wizard__certificate-error {
+    color: #c0392b;
+    font-size: 0.78rem;
+}
 @media (max-width: 1100px) {
     .person-intake-wizard__form-fields.has-photo,
     .person-intake-wizard__form-fields.has-companion {

@@ -355,6 +355,13 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Bilim",
             ["ru-RU"] = "Образование",
         },
+        ["ApplicationItemDocumentCopies.Family.EmploymentCertificate"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Employment certificate",
+            ["tr-TR"] = "Çalışma belgesi",
+            ["tk-TM"] = "Iş ýerinden kepilnama",
+            ["ru-RU"] = "Справка с места работы",
+        },
         ["ApplicationItemDocumentCopies.Family.FamilyRelationship"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Family relationship",
@@ -907,6 +914,13 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Eğitim (diploma)",
             ["tk-TM"] = "Bilim (diplom)",
             ["ru-RU"] = "Образование (диплом)",
+        },
+        ["ApplicationItemDocumentCopies.Slot.EmploymentCertificate"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Employment certificate",
+            ["tr-TR"] = "Çalışma belgesi",
+            ["tk-TM"] = "Iş ýerinden kepilnama",
+            ["ru-RU"] = "Справка с места работы",
         },
         ["ApplicationItemDocumentCopies.Slot.FamilyRelationship"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -13963,6 +13977,13 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Bilim {0}",
             ["ru-RU"] = "Образование {0}",
         },
+        ["PersonDocumentCopies.Record.EmploymentCertificate"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Employment certificate {0}",
+            ["tr-TR"] = "Çalışma belgesi {0}",
+            ["tk-TM"] = "Iş ýerinden kepilnama {0}",
+            ["ru-RU"] = "Справка с места работы {0}",
+        },
         ["PersonDocumentCopies.Record.FamilyRelationDocument"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Family relation file {0}",
@@ -14053,6 +14074,13 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Eğitim",
             ["tk-TM"] = "Bilim",
             ["ru-RU"] = "Образование",
+        },
+        ["PersonDocumentCopies.Section.EmploymentCertificate"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Employment certificate",
+            ["tr-TR"] = "Çalışma belgesi",
+            ["tk-TM"] = "Iş ýerinden kepilnama",
+            ["ru-RU"] = "Справка с места работы",
         },
         ["PersonDocumentCopies.Section.Expand"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -16141,6 +16169,41 @@ public static partial class VisaUiMessageCatalog
             ["ru-RU"] = "Нет фото",
         },
         ["PersonIntake.Photo.Upload"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Upload…",
+            ["tr-TR"] = "Yükle…",
+            ["tk-TM"] = "Ýükle…",
+            ["ru-RU"] = "Загрузить…",
+        },
+        ["PersonIntake.Certificate.Change"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Change…",
+            ["tr-TR"] = "Değiştir…",
+            ["tk-TM"] = "Üýtget…",
+            ["ru-RU"] = "Изменить…",
+        },
+        ["PersonIntake.Certificate.Clear"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Clear",
+            ["tr-TR"] = "Temizle",
+            ["tk-TM"] = "Arassala",
+            ["ru-RU"] = "Очистить",
+        },
+        ["PersonIntake.Certificate.Invalid"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "The employment certificate could not be uploaded. Use PDF or a scan image.",
+            ["tr-TR"] = "Çalışma belgesi yüklenemedi. PDF veya tarama görüntüsü kullanın.",
+            ["tk-TM"] = "Iş ýerinden kepilnama ýüklenip bilinmedi. PDF ýa-da skan suratyny ulanyň.",
+            ["ru-RU"] = "Не удалось загрузить справку с места работы. Используйте PDF или скан.",
+        },
+        ["PersonIntake.Certificate.None"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "No file",
+            ["tr-TR"] = "Dosya yok",
+            ["tk-TM"] = "Faýl ýok",
+            ["ru-RU"] = "Нет файла",
+        },
+        ["PersonIntake.Certificate.Upload"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Upload…",
             ["tr-TR"] = "Yükle…",

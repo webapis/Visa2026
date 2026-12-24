@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DevExpress.ExpressApp;
+using DevExpress.Persistent.BaseImpl.EF;
 using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.Localization;
 using Visa2026.Module.Services.ApplicationPersonRoster;
@@ -43,6 +44,8 @@ public static class ApplicationItemLinkedDocumentsLinkedRecordResolver
 
         if (person.PersonRole == PersonRecordRole.FamilyMember)
             AddFamilyRelationshipGroup(objectSpace, person, groups);
+        else if (person.PersonRole == PersonRecordRole.Employee)
+            AddEmploymentCertificateGroup(objectSpace, person, groups);
 
         return new ApplicationItemLinkedDocumentsSnapshot
         {
@@ -260,6 +263,44 @@ public static class ApplicationItemLinkedDocumentsLinkedRecordResolver
             zone.ID,
             zone.BorderZoneNumber,
             ApplicationItemLinkedDocumentsResolver.LoadDocumentFiles<BorderZoneDocument>(os, d => d.BorderZone.ID == zone.ID)));
+    }
+
+    private static void AddEmploymentCertificateGroup(
+        IObjectSpace os,
+        Person person,
+        List<ApplicationItemLinkedDocumentGroup> groups)
+    {
+        var file = person.EmploymentCertificate == null
+            ? null
+            : os.GetObject(person.EmploymentCertificate) ?? person.EmploymentCertificate;
+        groups.Add(Group(
+            SlotKey("EmploymentCertificate", person.ID),
+            VisaUiMessages.Get("ApplicationItemDocumentCopies.Slot.EmploymentCertificate"),
+            typeof(Person),
+            person.ID,
+            file?.FileName ?? person.FullName,
+            MapPersonFile(file, person.ID)));
+    }
+
+    private static IReadOnlyList<ApplicationItemLinkedDocumentFile> MapPersonFile(FileData? file, Guid personId)
+    {
+        if (file == null)
+        {
+            return Array.Empty<ApplicationItemLinkedDocumentFile>();
+        }
+
+        return new[]
+        {
+            new ApplicationItemLinkedDocumentFile
+            {
+                FileDataId = file.ID,
+                DocumentRowId = personId,
+                DocumentTypeName = nameof(Person.EmploymentCertificate),
+                FileName = string.IsNullOrWhiteSpace(file.FileName) ? "document" : file.FileName,
+                SizeBytes = (int)Math.Min(int.MaxValue, file.Size),
+                HasContent = file.Size > 0
+            }
+        };
     }
 
     private static void AddFamilyRelationshipGroup(

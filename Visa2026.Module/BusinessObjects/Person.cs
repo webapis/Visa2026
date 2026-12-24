@@ -42,6 +42,7 @@ namespace Visa2026.Module.BusinessObjects
     [Appearance("UnderageParentFields", Visibility = DevExpress.ExpressApp.Editors.ViewItemVisibility.Hide, Criteria = "ShowUnderageParentFields = False", Context = "DetailView", TargetItems = "UnderageParentInformation")]
     [Appearance("UnderageParentFields_Layout", AppearanceItemType = "LayoutItem", Visibility = DevExpress.ExpressApp.Editors.ViewItemVisibility.Hide, Criteria = "ShowUnderageParentFields = False", Context = "DetailView", TargetItems = "UnderageParentInformation")]
     [Appearance("VisaFamilyManualTextEmployeeOnly_Layout", AppearanceItemType = "LayoutItem", TargetItems = "VisaApplicationFamilyMembersText", Visibility = DevExpress.ExpressApp.Editors.ViewItemVisibility.Hide, Criteria = PersonRoleHelper.NotEmployeeCriteria, Context = "DetailView")]
+    [Appearance("EmploymentCertificateEmployeeOnly", Visibility = DevExpress.ExpressApp.Editors.ViewItemVisibility.Hide, Criteria = PersonRoleHelper.NotEmployeeCriteria, Context = "DetailView", TargetItems = "EmploymentCertificate")]
     [Appearance("PersonIncompleteTab_HideWhenComplete", AppearanceItemType = "LayoutItem", Visibility = DevExpress.ExpressApp.Editors.ViewItemVisibility.Hide, Criteria = "IsDataIncomplete = False", Context = "DetailView", TargetItems = "IncompleteData")]
     [SupportsOptionalDetailFields]
     public class Person : BaseObject, IOptionalDetailFields
@@ -787,6 +788,36 @@ namespace Visa2026.Module.BusinessObjects
 
 		[ImageEditor(ListViewImageEditorCustomHeight = 75, DetailViewImageEditorFixedHeight = 150)]
 		public virtual byte[] Photo { get; set; }
+
+        /// <summary>
+        /// Current workplace employment certificate (Iş ýerinden kepilnama / Çalışma belgesi).
+        /// Employees only. Optional. Uploaded from person intake.
+        /// </summary>
+        [XafDisplayName("Employment certificate")]
+        [Aggregated, ExpandObjectMembers(ExpandObjectMembers.Never)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [VisibleInDetailView(false)]
+        [ExcludeFromOptionalDetailFields]
+        public virtual FileData EmploymentCertificate { get; set; }
+
+        [Browsable(false)]
+        [RuleFromBoolProperty(
+            "Person_EmploymentCertificateFileValid",
+            DefaultContexts.Save,
+            "The employment certificate must use an allowed type (PDF, PNG, JPEG, TIFF, GIF, or BMP), match the file content, and stay within the maximum document size.")]
+        public bool IsEmploymentCertificateFileValid
+        {
+            get
+            {
+                if (EmploymentCertificate == null)
+                    return true;
+                return Visa2026.Module.Services.PersonIntake.PersonEmploymentCertificate.TryValidate(
+                    ObjectSpaceHelper.Get(this),
+                    EmploymentCertificate,
+                    out _);
+            }
+        }
 
         /// <summary>
         /// Print-quality 3 cm × 4 cm crop (300 DPI) for the Document copies photo sheet.

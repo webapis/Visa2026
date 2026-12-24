@@ -1672,6 +1672,7 @@
         <Member Name="Passports" Caption="Pasportlar" />
         <Member Name="PersonalNumber" Caption="Şahsy belgi" />
         <Member Name="Photo" Caption="Surat" />
+        <Member Name="EmploymentCertificate" Caption="Iş ýerinden kepilnama" />
         <Member Name="PositionHistory" Caption="Wezipe taryhy" />
         <Member Name="PreviousWorkplacesInTurkmenistan" Caption="Türkmenistanda öňki işlän ýerleri" />
         <Member Name="ProjectContract" Caption="Taslama belgisi" />

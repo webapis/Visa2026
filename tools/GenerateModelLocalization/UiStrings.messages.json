@@ -5279,6 +5279,12 @@
     "tk-TM": "Maşgala gatnaşygy",
     "ru-RU": "Родство"
   },
+  "ApplicationItemDocumentCopies.Family.EmploymentCertificate": {
+    "en": "Employment certificate",
+    "tr-TR": "Çalışma belgesi",
+    "tk-TM": "Iş ýerinden kepilnama",
+    "ru-RU": "Справка с места работы"
+  },
   "ApplicationItemDocumentCopies.Family.ApplicationForm": {
     "en": "Application form",
     "tr-TR": "Başvuru formu",
@@ -5969,6 +5975,12 @@
     "tk-TM": "Maşgala baglanyşyk subutnamasy",
     "ru-RU": "Документ о родстве"
   },
+  "ApplicationItemDocumentCopies.Slot.EmploymentCertificate": {
+    "en": "Employment certificate",
+    "tr-TR": "Çalışma belgesi",
+    "tk-TM": "Iş ýerinden kepilnama",
+    "ru-RU": "Справка с места работы"
+  },
   "RuntimeLog.Header.Tooltip.Default": {
     "en": "Runtime errors — server log inbox",
     "tr-TR": "Çalışma zamanı hataları — sunucu günlük listesi",
@@ -6353,6 +6365,12 @@
     "tk-TM": "Adam faýllary",
     "ru-RU": "Файлы лица"
   },
+  "PersonDocumentCopies.Section.EmploymentCertificate": {
+    "en": "Employment certificate",
+    "tr-TR": "Çalışma belgesi",
+    "tk-TM": "Iş ýerinden kepilnama",
+    "ru-RU": "Справка с места работы"
+  },
   "PersonDocumentCopies.Section.FamilyRelationDocuments": {
     "en": "Family relation documents",
     "tr-TR": "Aile ilişkisi belgeleri",
@@ -6430,6 +6448,12 @@
     "tr-TR": "Dosya {0}",
     "tk-TM": "Faýl {0}",
     "ru-RU": "Файл {0}"
+  },
+  "PersonDocumentCopies.Record.EmploymentCertificate": {
+    "en": "Employment certificate {0}",
+    "tr-TR": "Çalışma belgesi {0}",
+    "tk-TM": "Iş ýerinden kepilnama {0}",
+    "ru-RU": "Справка с места работы {0}"
   },
   "PersonDocumentCopies.Record.FamilyRelationDocument": {
     "en": "Family relation file {0}",

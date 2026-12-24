@@ -90,6 +90,7 @@ Mirror `Person` DetailView appearance rules ([`Person.md`](../Visa2026.Module/Bu
 | Passports, visas, education, medical, address | Yes | Yes |
 | Work permit items, invitation items (employee workflows) | Yes | Typically hidden |
 | `Person.Documents` (`PersonDocument`) | Yes | Hidden |
+| `Person.EmploymentCertificate` | Yes | Hidden |
 | `Person.FamilyRelationDocuments` | Hidden | Yes |
 | `FamilyMemberImage` / `Images` | Optional gear — **v1 ZIP excludes images**; preview TBD | Same |
 
@@ -111,6 +112,7 @@ Stable **`RecordKey`** strings for preview merge and future export:
 | Invitation | `Person.InvitationItems` → `Invitation` | `InvitationDocument` | `InvitationItem:{itemId}` |
 | Rejection | `Person.RejectionItems` | `RejectionDocument` | `RejectionItem:{itemId}` |
 | Person files | `Person.Documents` | `PersonDocument` | `PersonDocument:{id}` |
+| Employment certificate | `Person.EmploymentCertificate` | `FileData` on Person | `EmploymentCertificate:{personId}` |
 | Family relation | `Person.FamilyRelationDocuments` | `PersonFamilyRelationDocument` | `FamilyRelationDocument:{id}` |
 
 **Current badge:** compare record to `PersonCurrentItems` helpers (same rules as `ApplicationItem.OnCreated` sync).

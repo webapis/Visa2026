@@ -25,6 +25,7 @@ public static class PersonPendingTargets
     public const string ProjectContract = "Person.ProjectContract";
     public const string Subcontractor = "Person.Subcontractor";
     public const string Photo = "Person.Photo";
+    public const string EmploymentCertificate = "Person.EmploymentCertificate";
 
     public const string FirstName = "Person.FirstName";
     public const string LastName = "Person.LastName";

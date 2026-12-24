@@ -317,6 +317,7 @@
         "ForeignAddressCountry": { "tr-TR": "Yurt Dışı Adres Ülkesi", "tk-TM": "Daşary ýurt salgysynyň ýurdy", "ru-RU": "Страна иностр. адреса" },
         "ProjectContract": { "tr-TR": "Proje Sözleşmesi", "tk-TM": "Taslama belgisi", "ru-RU": "Контракт проекта" },
         "Photo": { "tr-TR": "Fotoğraf", "tk-TM": "Surat", "ru-RU": "Фото" },
+        "EmploymentCertificate": { "tr-TR": "Çalışma belgesi", "tk-TM": "Iş ýerinden kepilnama", "ru-RU": "Справка с места работы" },
         "IsEmployee": { "tr-TR": "Çalışan", "tk-TM": "Işgär", "ru-RU": "Сотрудник" },
         "Company": { "tr-TR": "Şirket", "tk-TM": "Kompaniýa", "ru-RU": "Компания" },
         "Subcontractor": { "tr-TR": "Şirket (Taşeron)", "tk-TM": "Kompaniýa (Subpudarçy)", "ru-RU": "Компания (Субподрядчик)" },

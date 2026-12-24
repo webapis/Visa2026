@@ -1671,6 +1671,7 @@
         <Member Name="Passports" Caption="Паспорта" />
         <Member Name="PersonalNumber" Caption="Личный номер" />
         <Member Name="Photo" Caption="Фото" />
+        <Member Name="EmploymentCertificate" Caption="Справка с места работы" />
         <Member Name="PositionHistory" Caption="История должностей" />
         <Member Name="PreviousWorkplacesInTurkmenistan" Caption="Предыдущие места работы в Туркменистане" />
         <Member Name="ProjectContract" Caption="Контракт проекта" />

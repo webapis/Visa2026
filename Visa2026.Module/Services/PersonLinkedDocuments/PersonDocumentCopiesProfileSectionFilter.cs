@@ -31,6 +31,7 @@ public static class PersonDocumentCopiesProfileSectionFilter
     public const string FamilyWorkPermit = "WorkPermit";
     public const string FamilyMedical = "MedicalRecord";
     public const string FamilyRejection = "Rejection";
+    public const string FamilyEmploymentCertificate = "EmploymentCertificate";
 
     /// <summary>
     /// Person catalog section ids allowed by the profile (Passports covers Passport and/or Visa).
@@ -136,6 +137,7 @@ public static class PersonDocumentCopiesProfileSectionFilter
             ids.Add(FamilyMedical);
         if (profile.RequirePersonRejectionItem)
             ids.Add(FamilyRejection);
+        ids.Add(FamilyEmploymentCertificate);
         return ids;
     }
 

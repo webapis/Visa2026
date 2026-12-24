@@ -149,6 +149,8 @@ public class ApplicationItemDocumentCopiesTypeCatalogTests
         var id = Guid.Parse("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
 
         Assert.Equal("Passport", ApplicationItemDocumentCopiesTypeCatalog.FamilyKey($"Passport.{id:N}"));
+        Assert.Equal("EmploymentCertificate", ApplicationItemDocumentCopiesTypeCatalog.FamilyKey($"EmploymentCertificate.{id:N}"));
+        Assert.Equal("EmploymentCertificate", ApplicationItemDocumentCopiesTypeCatalog.FamilyKey("EmploymentCertificate.Current"));
         Assert.Equal("Visa", ApplicationItemDocumentCopiesTypeCatalog.FamilyKey("Visa.Current"));
         Assert.Equal("Education", ApplicationItemDocumentCopiesTypeCatalog.FamilyKey("Education"));
         Assert.Equal(

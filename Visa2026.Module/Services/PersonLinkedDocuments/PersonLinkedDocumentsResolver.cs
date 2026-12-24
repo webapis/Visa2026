@@ -41,6 +41,7 @@ public static class PersonLinkedDocumentsResolver
             sections.Add(BuildPositionSection(objectSpace, person));
             sections.Add(BuildWorkPermitSection(objectSpace, person));
             sections.Add(BuildInvitationSection(objectSpace, person));
+            sections.Add(BuildEmploymentCertificateSection(objectSpace, person));
             sections.Add(BuildPersonDocumentsSection(objectSpace, person));
         }
         else
@@ -372,6 +373,64 @@ public static class PersonLinkedDocumentsResolver
             SectionLabel = VisaUiMessages.Get("PersonDocumentCopies.Section.Rejections"),
             SortOrder = 70,
             Records = records
+        };
+    }
+
+    private static PersonLinkedDocumentSection BuildEmploymentCertificateSection(IObjectSpace os, Person person)
+    {
+        var file = person.EmploymentCertificate == null
+            ? null
+            : os.GetObject(person.EmploymentCertificate) ?? person.EmploymentCertificate;
+        var record = new PersonLinkedDocumentRecord
+        {
+            RecordKey = $"EmploymentCertificate:{person.ID:N}",
+            RecordLabel = PersonDocumentCopiesLocalization.FormatEmploymentCertificateRecord(file?.FileName),
+            SourceCaption = file?.FileName,
+            SourceObjectType = typeof(Person),
+            SourceObjectId = person.ID,
+            IsCurrent = true,
+            Files = MapPersonFileData(file, person.ID, nameof(Person.EmploymentCertificate))
+        };
+
+        return new PersonLinkedDocumentSection
+        {
+            SectionId = "EmploymentCertificate",
+            SectionLabel = VisaUiMessages.Get("PersonDocumentCopies.Section.EmploymentCertificate"),
+            SortOrder = 75,
+            Records = new[] { record }
+        };
+    }
+
+    private static IReadOnlyList<PersonLinkedDocumentFile> MapPersonFileData(
+        FileData? file,
+        Guid ownerId,
+        string documentTypeName)
+    {
+        if (file == null)
+        {
+            return new[]
+            {
+                new PersonLinkedDocumentFile
+                {
+                    DocumentRowId = ownerId,
+                    DocumentTypeName = documentTypeName,
+                    FileName = string.Empty,
+                    HasContent = false
+                }
+            };
+        }
+
+        return new[]
+        {
+            new PersonLinkedDocumentFile
+            {
+                FileDataId = file.ID,
+                DocumentRowId = ownerId,
+                DocumentTypeName = documentTypeName,
+                FileName = string.IsNullOrWhiteSpace(file.FileName) ? "document" : file.FileName,
+                SizeBytes = (int)Math.Min(int.MaxValue, file.Size),
+                HasContent = file.Size > 0
+            }
         };
     }
 

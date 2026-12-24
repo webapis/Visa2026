@@ -14,7 +14,8 @@ public static class PersonDocumentCopiesCatalogFilter
     private static readonly HashSet<string> SectionsWithoutCurrent = new(StringComparer.Ordinal)
     {
         "PersonDocuments",
-        "FamilyRelationDocuments"
+        "FamilyRelationDocuments",
+        "EmploymentCertificate"
     };
 
     public static bool UsesCurrentFilter(string sectionId) =>

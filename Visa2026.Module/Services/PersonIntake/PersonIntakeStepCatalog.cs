@@ -82,6 +82,8 @@ public static class PersonIntakeStepCatalog
         if (!employee)
             identityFields.Add(PersonPendingTargets.PersonalNumber);
         identityFields.Add(PersonPendingTargets.Photo);
+        if (employee)
+            identityFields.Add(PersonPendingTargets.EmploymentCertificate);
 
         // Right column follows the legacy form: country, address, contract, company, then ID.
         var workFields = new List<string>();

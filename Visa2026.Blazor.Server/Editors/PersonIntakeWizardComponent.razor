@@ -155,6 +155,7 @@ else
                 else if (active.Kind == PersonIntakeStepKind.Form)
                 {
                     var showPhoto = active.FieldKeys.Contains(PersonPendingTargets.Photo);
+                    var showCertificate = active.FieldKeys.Contains(PersonPendingTargets.EmploymentCertificate);
                     var sideKeys = active.CompanionFieldKeys;
                     var showSide = sideKeys.Count > 0;
                     var columns = new List<(string Css, string Title, IReadOnlyList<string> Keys)>
@@ -163,7 +164,7 @@ else
                     };
                     if (showSide)
                         columns.Add(("person-intake-wizard__form-fields-side", active.CompanionTitle, sideKeys));
-                    <div class="person-intake-wizard__form-fields @(showPhoto ? "has-photo" : null) @(showSide ? "has-companion" : null)">
+                    <div class="person-intake-wizard__form-fields @(showPhoto || showCertificate ? "has-photo" : null) @(showSide ? "has-companion" : null)">
                     @foreach (var column in columns)
                     {
                     <div class="@column.Css">
@@ -173,7 +174,7 @@ else
                     }
                     @foreach (var key in column.Keys)
                     {
-                        if (key == PersonPendingTargets.Age || key == PersonPendingTargets.Photo)
+                        if (key == PersonPendingTargets.Age || key == PersonPendingTargets.Photo || key == PersonPendingTargets.EmploymentCertificate)
                             continue;
 
                         var defer = State.PendingKeys.Contains(key);
@@ -223,20 +224,32 @@ else
                     }
                     </div>
                     }
-                    @if (showPhoto)
+                    @if (showPhoto || showCertificate)
                     {
-                        var photoKey = PersonPendingTargets.Photo;
-                        var photoDefer = State.PendingKeys.Contains(photoKey);
-                        var photoCanToggle = Access.CanTogglePendingField(photoKey);
                         <aside class="person-intake-wizard__photo-aside">
-                            <span class="person-intake-wizard__photo-aside-label">@PersonIntakeFieldLabels.Label(photoKey)</span>
-                            @RenderField(photoKey, photoDefer)
-                            @if (PersonIntakeFieldLabels.CanDefer(photoKey) && (photoCanToggle || photoDefer))
+                            @if (showPhoto)
                             {
-                                <label class="person-intake-wizard__toggle">
-                                    <input type="checkbox" checked="@photoDefer" disabled="@(!photoCanToggle)" @onchange="e => TogglePending(photoKey, e.Value is true)" />
-                                    <span>@T("NotReceived")</span>
-                                </label>
+                                var photoKey = PersonPendingTargets.Photo;
+                                var photoDefer = State.PendingKeys.Contains(photoKey);
+                                var photoCanToggle = Access.CanTogglePendingField(photoKey);
+                                <span class="person-intake-wizard__photo-aside-label">@PersonIntakeFieldLabels.Label(photoKey)</span>
+                                @RenderField(photoKey, photoDefer)
+                                @if (PersonIntakeFieldLabels.CanDefer(photoKey) && (photoCanToggle || photoDefer))
+                                {
+                                    <label class="person-intake-wizard__toggle">
+                                        <input type="checkbox" checked="@photoDefer" disabled="@(!photoCanToggle)" @onchange="e => TogglePending(photoKey, e.Value is true)" />
+                                        <span>@T("NotReceived")</span>
+                                    </label>
+                                }
+                            }
+                            @if (showCertificate)
+                            {
+                                var certificateKey = PersonPendingTargets.EmploymentCertificate;
+                                var certificateLocked = Access.IsViewOnly || !Access.CanWriteField(certificateKey);
+                                <div class="person-intake-wizard__certificate">
+                                    <span class="person-intake-wizard__photo-aside-label">@PersonIntakeFieldLabels.Label(certificateKey)</span>
+                                    @RenderEmploymentCertificateEditor(certificateLocked)
+                                </div>
                             }
                         </aside>
                     }
@@ -1494,6 +1507,9 @@ else
             case PersonPendingTargets.Photo:
                 builder.AddContent(seq++, RenderPhotoEditor(deferred, locked));
                 break;
+            case PersonPendingTargets.EmploymentCertificate:
+                builder.AddContent(seq++, RenderEmploymentCertificateEditor(locked));
+                break;
             case PersonPendingTargets.Gender:
                 RenderLookup(builder, ref seq, key, css, locked, Person.Gender, value => Person.Gender = value);
                 break;
@@ -2023,6 +2039,106 @@ else
         if (Person != null)
         {
             Person.Photo = null;
+            MarkUnsaved();
+        }
+        return Task.CompletedTask;
+    }
+
+    private string _certificateError;
+
+    private RenderFragment RenderEmploymentCertificateEditor(bool locked) => builder =>
+    {
+        var seq = 0;
+        var hasFile = PersonEmploymentCertificate.HasFile(Person);
+        var fileName = PersonEmploymentCertificate.FileName(Person);
+        builder.OpenElement(seq++, "div");
+        builder.AddAttribute(seq++, "class", "person-intake-wizard__certificate-editor");
+
+        builder.OpenElement(seq++, "div");
+        builder.AddAttribute(seq++, "class", "person-intake-wizard__certificate-name");
+        builder.AddContent(seq++, hasFile && !string.IsNullOrWhiteSpace(fileName) ? fileName : T("Certificate.None"));
+        builder.CloseElement();
+
+        if (!locked)
+        {
+            builder.OpenElement(seq++, "div");
+            builder.AddAttribute(seq++, "class", "person-intake-wizard__file-row");
+            builder.OpenElement(seq++, "label");
+            builder.AddAttribute(seq++, "class", "person-intake-wizard__file-btn");
+            builder.AddContent(seq++, hasFile ? T("Certificate.Change") : T("Certificate.Upload"));
+            builder.OpenComponent<InputFile>(seq++);
+            builder.AddAttribute(seq++, "class", "person-intake-wizard__file-input");
+            builder.AddAttribute(seq++, "accept", DocumentFileUploadConstraints.AllowedExtensionsDisplay);
+            builder.AddAttribute(seq++, "OnChange", EventCallback.Factory.Create<InputFileChangeEventArgs>(this, OnEmploymentCertificateSelected));
+            builder.CloseComponent();
+            builder.CloseElement();
+
+            if (hasFile)
+            {
+                builder.OpenElement(seq++, "button");
+                builder.AddAttribute(seq++, "type", "button");
+                builder.AddAttribute(seq++, "class", "person-intake-wizard__btn person-intake-wizard__btn--link");
+                builder.AddAttribute(seq++, "onclick", EventCallback.Factory.Create(this, ClearEmploymentCertificate));
+                builder.AddContent(seq++, T("Certificate.Clear"));
+                builder.CloseElement();
+            }
+            builder.CloseElement();
+        }
+
+        if (!string.IsNullOrWhiteSpace(_certificateError))
+        {
+            builder.OpenElement(seq++, "div");
+            builder.AddAttribute(seq++, "class", "person-intake-wizard__certificate-error");
+            builder.AddContent(seq++, _certificateError);
+            builder.CloseElement();
+        }
+
+        builder.CloseElement();
+    };
+
+    private async Task OnEmploymentCertificateSelected(InputFileChangeEventArgs args)
+    {
+        _certificateError = null;
+        if (Person == null || ObjectSpace == null || args.File == null)
+            return;
+
+        var maxMb = PersonEmploymentCertificate.MaxSizeMb(ObjectSpace);
+        if (args.File.Size > maxMb * 1024L * 1024L)
+        {
+            _certificateError = PersonIntakeText.Format("Files.TooLarge", args.File.Name, maxMb);
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        try
+        {
+            await using var stream = args.File.OpenReadStream(maxMb * 1024L * 1024L);
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer);
+            if (!PersonEmploymentCertificate.TryAssign(ObjectSpace, Person, args.File.Name, buffer.ToArray(), out var error))
+            {
+                _certificateError = string.IsNullOrWhiteSpace(error) ? T("Certificate.Invalid") : error;
+                await InvokeAsync(StateHasChanged);
+                return;
+            }
+        }
+        catch (IOException)
+        {
+            _certificateError = T("Certificate.Invalid");
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        MarkUnsaved();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private Task ClearEmploymentCertificate()
+    {
+        if (Person != null)
+        {
+            PersonEmploymentCertificate.Clear(ObjectSpace, Person);
+            _certificateError = null;
             MarkUnsaved();
         }
         return Task.CompletedTask;

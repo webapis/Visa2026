@@ -117,6 +117,7 @@ namespace Visa2026.Module
                 new DatabaseUpdate.PersonPreviousWorkplacesInTurkmenistanSchemaUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.PersonSavedDetailsSchemaUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.PersonPhotoPrintSchemaUpdater(objectSpace, versionFromDB),
+                new DatabaseUpdate.PersonEmploymentCertificateSchemaUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.PdfGenerationBatchPhotoCopiesSchemaUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.PositionPurposeSchemaUpdater(objectSpace, versionFromDB),
                 new DatabaseUpdate.PersonExportBatchSchemaUpdater(objectSpace, versionFromDB),
