@@ -3,8 +3,8 @@
     <TargetFramework>net8.0</TargetFramework>
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
     <Deterministic>false</Deterministic>
-    <AssemblyVersion>1.0.0.1294</AssemblyVersion>
-    <FileVersion>1.0.0.1294</FileVersion>
+    <AssemblyVersion>1.0.0.1295</AssemblyVersion>
+    <FileVersion>1.0.0.1295</FileVersion>
     <Configurations>Debug;Release;EasyTest</Configurations>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- dotnet user-secrets (Development): optional override for ConnectionStrings:DefaultConnection -->
@@ -143,6 +143,11 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
+    <Content Include="..\scripts\windows-iis\template-edit-setup\Install-Visa2026TemplateEditPrerequisites.ps1">
+      <Link>template-edit-setup\Install-Visa2026TemplateEditPrerequisites.ps1</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
     <Content Include="..\scripts\windows-iis\Set-Visa2026TemplateEditOfficeTrust.ps1">
       <Link>template-edit-setup\Set-Visa2026TemplateEditOfficeTrust.ps1</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -168,6 +173,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="..\scripts\windows-iis\template-edit-setup\Install-Visa2026TemplateEdit.ps1">
       <LogicalName>template-edit-setup/Install-Visa2026TemplateEdit.ps1</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\scripts\windows-iis\template-edit-setup\Install-Visa2026TemplateEditPrerequisites.ps1">
+      <LogicalName>template-edit-setup/Install-Visa2026TemplateEditPrerequisites.ps1</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="..\scripts\windows-iis\Set-Visa2026TemplateEditOfficeTrust.ps1">
       <LogicalName>template-edit-setup/Set-Visa2026TemplateEditOfficeTrust.ps1</LogicalName>

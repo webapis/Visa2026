@@ -4,7 +4,8 @@
   Install Visa2026 template editing on this PC.
 
 .DESCRIPTION
-  Runs the Office trust script and the Word/Excel Sync add-in installer.
+  Checks this PC and installs missing prerequisites (.NET Framework), then
+  runs the Office trust script and the Word/Excel Sync add-in installer.
   Also creates %LOCALAPPDATA%\Visa2026\TemplateEdit and trusts that folder in Word and Excel.
   server-host.txt is written by Visa2026 when the zip is downloaded.
 #>
@@ -24,6 +25,12 @@ $trust = Join-Path $here "Set-Visa2026TemplateEditOfficeTrust.ps1"
 if (-not (Test-Path -LiteralPath $trust)) {
     throw "Set-Visa2026TemplateEditOfficeTrust.ps1 was not found next to this installer."
 }
+
+$prerequisites = Join-Path $here "Install-Visa2026TemplateEditPrerequisites.ps1"
+if (-not (Test-Path -LiteralPath $prerequisites)) {
+    throw "Install-Visa2026TemplateEditPrerequisites.ps1 was not found next to this installer."
+}
+& $prerequisites
 
 Write-Host "Installing Visa2026 template edit for $serverHost" -ForegroundColor Cyan
 if ($serverHost -match '^(localhost|127\.0\.0\.1)$') {

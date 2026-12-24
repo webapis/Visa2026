@@ -17,6 +17,7 @@ Canonical narrative: [`docs/TEMPLATE_STAGING_EDIT.md`](../../../docs/TEMPLATE_ST
 | Trust, opener registration, sandbox folder, calls the add-in installer | `scripts/windows-iis/Set-Visa2026TemplateEditOfficeTrust.ps1` |
 | Add-in compile/register | `scripts/windows-iis/Install-Visa2026OfficeSyncAddin.ps1` |
 | Add-in source and shipped DLL | `scripts/windows-iis/office-sync/Connect.cs`, `Visa2026.OfficeSync.dll` |
+| Prerequisite check and .NET Framework install | `scripts/windows-iis/template-edit-setup/Install-Visa2026TemplateEditPrerequisites.ps1` (`-CheckOnly` changes nothing) |
 | Double-click entry for the zip | `scripts/windows-iis/template-edit-setup/Install.cmd`, `Install-Visa2026TemplateEdit.ps1` |
 
 The Blazor project copies those scripts and the DLL to `template-edit-setup\` on build. The download reads that output folder, not the git path, at runtime.

@@ -14,6 +14,7 @@ public static class TemplateEditPcSetupPackage
     {
         "Install.cmd",
         "Install-Visa2026TemplateEdit.ps1",
+        "Install-Visa2026TemplateEditPrerequisites.ps1",
         "Set-Visa2026TemplateEditOfficeTrust.ps1",
         "Install-Visa2026OfficeSyncAddin.ps1",
         "Invoke-Visa2026TemplateEdit.ps1",

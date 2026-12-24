@@ -106,6 +106,17 @@ Then deploy and run `Enable-Visa2026IisHttps.ps1` for the slot. `Configure-Visa2
 
 The production server cannot write `%LOCALAPPDATA%` on the officer PC. In Resminamalar, click **Install on this PC**. That downloads `Visa2026-TemplateEdit-Setup.zip` for the site the officer is using. Unzip it and run `Install.cmd` once. That creates `%LOCALAPPDATA%\Visa2026\TemplateEdit` for temporary template files, and installs the Office trust script, the Word/Excel Sync add-in, and the opener. No Visual Studio is required on the officer PC. Close Word and Excel, then click **Edit template**.
 
+`Install.cmd` first checks the PC. Double-click it as the signed-in Windows user, not with Run as administrator:
+
+| Check | What the installer does |
+|-------|-------------------------|
+| .NET Framework 4.7.2 or later | Installs 4.8 when missing. Uses an `ndp48*.exe` placed next to `Install.cmd`, otherwise downloads it from Microsoft. Windows asks for an administrator for this step only |
+| Word and Excel desktop | Reports 32-bit or 64-bit. Stops when neither is installed |
+| Word and Excel closed | Waits until they are closed |
+| Add-in disabled after a crash | Removes the Office disabled entry |
+| Company Office policy blocks add-ins | Reports it. IT has to allow the add-in |
+| Add-in starts | Registers it for 32-bit and 64-bit Office, then starts it once in each |
+
 The same scripts can still be run from the repo on an admin workstation:
 
 **Production** (officers open `https://10.100.128.25`):
@@ -207,6 +218,7 @@ Same-machine development uses `write-local` and `import-local`. Production uses 
 |---------|--------|
 | Word or Excel did not open | On that PC, click **Install on this PC**, run `Install.cmd` once, then click **Edit template** again. Log: `%LOCALAPPDATA%\Visa2026\TemplateEdit\edit-host.log` |
 | Export failed / staging disabled | `TemplateEditStaging:Enabled`, user has edit permission |
+| Home **Sync** missing, and **Visa2026 Sync** is under Inactive Application Add-ins with a blank Location | 32-bit Office with an add-in registered for 64-bit only (setup zips before 2026-12-24). Download the setup again and run `Install.cmd` |
 | Sync finds nothing | File saved in Word? `%LOCALAPPDATA%\Visa2026\TemplateEdit`? `.meta.json` next to the file? |
 | Preview ignores Word edits after Sync | Word may have **Save As** to `Downloads\… (2).docx` (no sibling `.meta.json`). Sync then published the TemplateEdit copy, not the open file. Prefer **Edit template** and keep editing that sandbox file. The Home Sync add-in also resolves `Name (2).ext` to the sandbox meta when present. |
 | Word "Restricted Sites" | Run the Office trust script; use HTTPS; or open the file from Explorer |
