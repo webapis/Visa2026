@@ -13,6 +13,8 @@ disable-model-invocation: false
 
 # Visa2026: Playwright E2E (EasyTest deprecated)
 
+Do **not** run this skill after every code change. E2E is time consuming. Use it only when the user asks for E2E, Playwright, UserManual media, or CI triage.
+
 ## Purpose
 
 **Author and run** officer-journey tests in **`Visa2026.E2E.Tests`** using **Microsoft Playwright** only.

@@ -61,6 +61,7 @@ dotnet test Visa2026.E2E.Tests/Visa2026.E2E.Tests.csproj -c EasyTest --artifacts
 - Leave project `OutputPath` unchanged. F5, IIS publish, and import scripts keep using repository `bin/` and `obj/`.
 - When the task is to **run** the assembly just built (DataImporter, a unit-test host), start the exe under that artifacts path: `<artifacts>\bin\<Project>\<configuration>\net8.0\`. The configuration folder is lowercase (`debug`, `easytest`).
 - Skip the build when the change cannot affect compilation (docs, comments, prompts only).
+- Do **not** run E2E, Playwright, or a live browser login/click journey after every code change. Those runs are time consuming. Use them only when the user asks for E2E, UserManual media, or CI triage. See `.cursor/rules/visa2026-no-e2e-every-change.mdc`.
 - If a build sits after restore with **no further output** and high CPU: run **`Stop-HungBuilds.ps1`**, then **`Build-Isolated.ps1`**. Do not start a second full Module compile into repo `bin/` while F5 is running.
 - Optional hygiene: **`Clean-BuildArtifacts.ps1`** (trim bloated `eXpressAppFramework.log`; `-Full` clears `bin`/`obj`).
 - The artifacts folder is disposable. A later cleanup of `%LOCALAPPDATA%\Visa2026\agent-builds` is safe. During a session, leave other sessions’ folders alone.

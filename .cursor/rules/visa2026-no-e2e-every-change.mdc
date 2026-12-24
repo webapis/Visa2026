@@ -1,0 +1,20 @@
+---
+description: Do not run E2E or live browser journeys after every code change
+alwaysApply: true
+---
+
+# Visa2026 — no E2E on every code change
+
+E2E, Playwright, headed Chrome, and login-and-click journeys are **time consuming**. Do **not** run them after every code change.
+
+## Do
+
+- Implement the requested change.
+- When a compile check is needed, use the isolated build in `AGENTS.md`.
+- Run E2E only when the user asks for E2E, Playwright, a UserManual media run, or CI failure triage.
+
+## Do not
+
+- Start a host, log in, open screens, and click through the app to “verify” a normal fix.
+- Launch headless Chrome / CDP scripts for ordinary UI, CSS, or layout work.
+- Treat a user rule about browser verification as a reason to run a full officer journey on every edit.

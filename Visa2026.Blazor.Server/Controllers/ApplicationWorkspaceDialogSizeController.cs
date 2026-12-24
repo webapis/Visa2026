@@ -14,8 +14,10 @@ public sealed class ApplicationWorkspaceDialogSizeController : WindowController
 {
     public const string CaseDefaultWidth = "60vw";
     public const string CaseDefaultHeight = "90vh";
-    public const string IntakeDefaultWidth = "72vw";
-    public const string IntakeDefaultHeight = "86vh";
+    public const string IntakeDefaultWidth = "min(72vw, calc(100vw - 1.25rem))";
+    public const string IntakeDefaultHeight = "min(86vh, calc(100vh - 1.25rem))";
+    public const string IntakeMinWidth = "min(28rem, calc(100vw - 1.25rem))";
+    public const string IntakeMinHeight = "min(22rem, calc(100vh - 1.25rem))";
 
     private bool _defaultSizeApplied;
 
@@ -70,6 +72,8 @@ public sealed class ApplicationWorkspaceDialogSizeController : WindowController
         size.MaxHeight = "100vh";
         if (isIntake)
         {
+            size.MinWidth = IntakeMinWidth;
+            size.MinHeight = IntakeMinHeight;
             size.Width = IntakeDefaultWidth;
             size.Height = IntakeDefaultHeight;
         }

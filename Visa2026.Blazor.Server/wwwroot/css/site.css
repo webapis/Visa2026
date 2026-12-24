@@ -6141,11 +6141,15 @@ button.lv-progress-step__files {
 /* Person intake wizard (Employee / Family member detail) */
 .visa-person-intake-wizard-host {
     width: 100%;
-    min-height: 32rem;
+    min-height: 0;
+    height: 100%;
 }
 
 .dxbl-popup.xafPopup:has(.person-intake-wizard) {
     pointer-events: auto;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    overflow: unset !important;
 }
 .dxbl-popup.xafPopup:has(.person-intake-wizard) .person-intake-wizard,
 .dxbl-popup.xafPopup:has(.person-intake-wizard) .person-intake-wizard input,
@@ -6163,10 +6167,49 @@ body:has(.dxbl-popup.xafPopup .person-intake-wizard) .dxbl-dropdown,
 body:has(.dxbl-popup.xafPopup .person-intake-wizard) .dxbl-popup-portal {
     z-index: 5000;
 }
+/* Beat XAF `.dxbl-modal-content { overflow-y: auto !important }` and the
+   scrollable-popup rule that keeps `.dxbl-modal-body { overflow-y: auto }`. */
+.dxbl-modal > .dxbl-modal-root > .dxbl-popup.xafPopup:has(.person-intake-wizard) > .dxbl-modal-content,
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .dxbl-modal-content,
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .dxbl-popup-content {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    overflow-y: hidden !important;
+}
+.dxbl-modal > .dxbl-modal-root > .dxbl-popup.xafPopup:has(.person-intake-wizard) > .dxbl-modal-content > .dxbl-modal-body,
 .dxbl-popup.xafPopup:has(.person-intake-wizard) .dxbl-popup-body,
-.dxbl-popup.xafPopup:has(.person-intake-wizard) .dxbl-popup-body-content {
-    min-height: 0;
-    overflow: auto;
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .dxbl-popup-body-content,
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .dxbl-modal-body {
+    min-height: 0 !important;
+    overflow: hidden !important;
+    overflow-y: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    height: auto !important;
+}
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .dxbl-modal-body > .main.main-object-model,
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .main.main-object-model {
+    min-height: 0 !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    flex: 1 1 auto !important;
+}
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .main-content,
+.dxbl-popup.xafPopup:has(.person-intake-wizard) .dxbl-modal-body > .main.main-object-model > .main-content {
+    min-height: 0 !important;
+    height: 100% !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
+    overflow-y: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
 }
 body:has(.dxbl-popup.xafPopup .person-intake-wizard) #visa-preview-slot.visa-preview-slot--open,
 body:has(.dxbl-popup.xafPopup .person-intake-wizard) .visa-preview-slot__resize-handle {
@@ -6181,7 +6224,6 @@ body:has(.dxbl-popup.xafPopup .person-intake-wizard) #visa-preview-slot.visa-pre
     width: var(--visa-preview-slot-width, max(320px, 50vw));
 }
 body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.person-intake-wizard) {
-    width: calc(100vw - var(--visa-preview-slot-width, max(320px, 50vw))) !important;
     max-width: calc(100vw - var(--visa-preview-slot-width, max(320px, 50vw))) !important;
     margin-right: auto;
     margin-left: 0;
@@ -6195,15 +6237,18 @@ body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.p
     width: 100% !important;
     max-width: 100% !important;
     min-height: 0;
+    height: 100%;
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
+    overflow: hidden;
 }
 
 .visa-person-intake-detail .layout-item-PersonIntakeWizardUi .dxbl-fl-ctrl > * {
     flex: 1 1 auto;
-    min-height: 28rem;
+    min-height: 0;
+    height: 100%;
     width: 100%;
 }
 
@@ -6223,19 +6268,53 @@ body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.p
     display: flex !important;
     flex: 1 1 auto;
     width: 100% !important;
-    min-height: 28rem;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
 }
 
 .person-intake-wizard {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    align-self: flex-start;
+    align-self: stretch;
     width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
     padding: 0.25rem 0.5rem 0.5rem;
     color: var(--bs-body-color, #f4f5f7);
     /* Native <select> popup follows OS/browser color-scheme. */
     color-scheme: dark;
+}
+
+/* In normal flow above __scroll, so it always has the dialog width (see person-intake-toolbar.js). */
+.person-intake-wizard > .record-ribbon-host {
+    flex: 0 0 auto;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.15rem 0 0.45rem;
+    background: var(--dxbl-popup-bg, #37353d);
+    flex-wrap: nowrap;
+}
+
+.person-intake-wizard > .record-ribbon-host .record-ribbon__status {
+    flex: 0 0 auto;
+}
+
+.person-intake-wizard__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
 }
 
 .person-intake-wizard__header {
@@ -7038,6 +7117,10 @@ body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.p
     align-items: center;
     gap: 0.75rem;
     margin: 0 0 0.65rem;
+}
+
+.dxbl-theme-fluent-mode-light .person-intake-wizard > .record-ribbon-host {
+    background: var(--dxbl-popup-bg, #fff);
 }
 
 .record-ribbon-host .record-ribbon {
