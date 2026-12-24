@@ -1405,3 +1405,75 @@ Promote to [SKILL.md](./SKILL.md) **scenarios** after **2+** hosts.
 - **Fix**: Recreate **prod app only**.
 - **Prevent**: When the request names prod, do not recreate the staging app. Keep the scan override in the prod `-f` chain. Health-check from the host (app image may lack `curl`).
 - **Skill**: setup-docker-engine
+### 2026-12-22 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1280`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. From `/opt/visa2026-prod`: three `-f` files including scan override, `pull app` then `up -d --force-recreate --no-deps app`. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`.
+- **Test**: Image `sha256:baeb06a9f20c` Created `2026-12-22T08:28:16Z` (replaces `c8d84c3bf53e`). Module assembly `1.0.0.1280` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 6 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: When the request names prod, do not recreate the staging app. Keep the scan override in the prod `-f` chain. Health-check from the host (app image may lack `curl`).
+- **Skill**: setup-docker-engine
+### 2026-12-22 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1283`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. From `/opt/visa2026-prod`: three `-f` files including scan override, `pull app` then `up -d --force-recreate --no-deps app`. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`.
+- **Test**: Image `sha256:18f4f37578df` Created `2026-12-22T10:55:53Z` (replaces `baeb06a9f20c`). Module assembly `1.0.0.1283` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 6 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: When the request names prod, do not recreate the staging app. Keep the scan override in the prod `-f` chain. Health-check from the host (app image may lack `curl`).
+- **Skill**: setup-docker-engine
+### 2026-12-22 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1285`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. From `/opt/visa2026-prod`: three `-f` files including scan override, `pull app` then `up -d --force-recreate --no-deps app`. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`.
+- **Test**: Image `sha256:efa0ae961684` Created `2026-12-22T12:23:24Z` (replaces `18f4f37578df`). Module assembly `1.0.0.1285` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 6 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: When the request names prod, do not recreate the staging app. Keep the scan override in the prod `-f` chain. Health-check from the host (app image may lack `curl`).
+- **Skill**: setup-docker-engine
+### 2026-12-23 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1286`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. From `/opt/visa2026-prod`: three `-f` files including scan override, `pull app` then `up -d --force-recreate --no-deps app`. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`.
+- **Test**: Image `sha256:32e62ad4cd7d` Created `2026-12-23T05:16:39Z` (replaces `efa0ae961684`). Module assembly `1.0.0.1286` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 5 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: When the request names prod, do not recreate the staging app. Keep the scan override in the prod `-f` chain. Health-check from the host (app image may lack `curl`).
+- **Skill**: setup-docker-engine
+### 2026-12-23 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1287`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. From `/opt/visa2026-prod`: three `-f` files including scan override, `pull app` then `up -d --force-recreate --no-deps app`. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`.
+- **Test**: Image `sha256:5d5f7dc14a61` Created `2026-12-23T05:36:59Z` (replaces `32e62ad4cd7d`). Module assembly `1.0.0.1287` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 5 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: When the request names prod, do not recreate the staging app. Keep the scan override in the prod `-f` chain. Health-check from the host (app image may lack `curl`).
+- **Skill**: setup-docker-engine
+### 2026-12-23 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1288`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. From `/opt/visa2026-prod`: three `-f` files including scan override, `pull app` then `up -d --force-recreate --no-deps app`. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`.
+- **Test**: Image `sha256:fcf8997e2c22` Created `2026-12-23T06:04:12Z` (replaces `5d5f7dc14a61`). Module assembly `1.0.0.1288` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 5 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: When the request names prod, do not recreate the staging app. Keep the scan override in the prod `-f` chain. Health-check from the host (app image may lack `curl`).
+- **Skill**: setup-docker-engine
+### 2026-12-23 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1289`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. From `/opt/visa2026-prod`: three `-f` files including scan override, `pull app` then `up -d --force-recreate --no-deps app`. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`.
+- **Test**: Image `sha256:173cdd964f3c` Created `2026-12-23T06:30:28Z` (replaces `fcf8997e2c22`). Module assembly `1.0.0.1289` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 5 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: When the request names prod, do not recreate the staging app. Keep the scan override in the prod `-f` chain. Health-check from the host (app image may lack `curl`).
+- **Skill**: setup-docker-engine
+### 2026-12-23 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1291`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. One script: `pull app`, `up -d --force-recreate --no-deps app`, poll, verify, using the three `-f` files. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`.
+- **Test**: Image `sha256:6f28c171fde2` Created `2026-12-23T07:42:46Z` (replaces `173cdd964f3c`). Module assembly `1.0.0.1291` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 7 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: Pull, recreate and verify in one SSH script to save a round trip. Keep the scan override in the prod `-f` chain.
+- **Skill**: setup-docker-engine
+### 2026-12-23 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1293`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. One script: `pull app`, `up -d --force-recreate --no-deps app`, poll, verify, using the three `-f` files. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`.
+- **Test**: Image `sha256:120a1a41ec54` Created `2026-12-23T08:00:00Z` (replaces `6f28c171fde2`). Module assembly `1.0.0.1293` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 7 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: Keep the scan override in the prod `-f` chain.
+- **Skill**: setup-docker-engine
