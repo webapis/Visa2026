@@ -463,10 +463,39 @@
   cursor: pointer;
 }
 
+.doc-copies-catalog__photo-config-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--dcc-border);
+  border-radius: 6px;
+  background: var(--dcc-surface);
+  color: var(--dcc-text);
+  cursor: pointer;
+}
+
+.doc-copies-catalog__photo-config-btn.is-open {
+  border-color: #6d4aff;
+  color: #6d4aff;
+}
+
+.doc-copies-catalog__photo-config {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 8px 12px 10px;
+  border-bottom: 1px solid var(--dcc-border-soft);
+  background: color-mix(in srgb, var(--dcc-surface) 96%, var(--dcc-text));
+}
+
 .doc-copies-catalog__photo-step {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
 
 .doc-copies-catalog__photo-step-name,
@@ -476,13 +505,13 @@
 }
 
 .doc-copies-catalog__photo-step-value {
-  min-width: 22px;
+  min-width: 2rem;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
 .doc-copies-catalog__photo-step button {
-  width: 22px;
+  width: 26px;
   height: 28px;
   border: 1px solid var(--dcc-border);
   border-radius: 6px;

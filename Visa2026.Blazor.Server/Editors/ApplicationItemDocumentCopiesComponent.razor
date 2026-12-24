@@ -90,18 +90,17 @@
                                                     <option value="@preset.FileKey" selected="@(preset == photoSize)">@preset.Label</option>
                                                 }
                                             </select>
-                                            <div class="doc-copies-catalog__photo-step" role="group" aria-label="@PhotoWidthLabel">
-                                                <span class="doc-copies-catalog__photo-step-name">@PhotoWidthLabel</span>
-                                                <button type="button" aria-label="@PhotoSmallerLabel" disabled="@(photoSize.WidthMm <= PersonPhotoSheetSize.MinWidthMm)" @onclick="@(() => StepPhotoWidth(-1))">−</button>
-                                                <span class="doc-copies-catalog__photo-step-value">@PersonPhotoSheetSize.Cm(photoSize.WidthMm)</span>
-                                                <button type="button" aria-label="@PhotoLargerLabel" disabled="@(photoSize.WidthMm >= PersonPhotoSheetSize.MaxWidthMm)" @onclick="@(() => StepPhotoWidth(1))">+</button>
-                                            </div>
-                                            <div class="doc-copies-catalog__photo-step" role="group" aria-label="@PhotoHeightLabel">
-                                                <span class="doc-copies-catalog__photo-step-name">@PhotoHeightLabel</span>
-                                                <button type="button" aria-label="@PhotoSmallerLabel" disabled="@(photoSize.HeightMm <= PersonPhotoSheetSize.MinHeightMm)" @onclick="@(() => StepPhotoHeight(-1))">−</button>
-                                                <span class="doc-copies-catalog__photo-step-value">@PersonPhotoSheetSize.Cm(photoSize.HeightMm)</span>
-                                                <button type="button" aria-label="@PhotoLargerLabel" disabled="@(photoSize.HeightMm >= PersonPhotoSheetSize.MaxHeightMm)" @onclick="@(() => StepPhotoHeight(1))">+</button>
-                                            </div>
+                                            <button type="button"
+                                                    class="@PhotoSizeConfigButtonCss"
+                                                    title="@PhotoSizeConfigLabel"
+                                                    aria-label="@PhotoSizeConfigLabel"
+                                                    aria-expanded="@(_photoSizeConfigOpen ? "true" : "false")"
+                                                    aria-controls="doc-copies-photo-size-config"
+                                                    @onclick="TogglePhotoSizeConfig">
+                                                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                                                    <path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.7 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.82 14.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.5.39 1.04.7 1.63.94l.36 2.54c.05.24.26.42.5.42h3.8c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/>
+                                                </svg>
+                                            </button>
                                         </div>
                                         <div class="doc-copies-catalog__photo-copies" role="group" aria-label="@PhotoCopiesLabel">
                                             <span class="doc-copies-catalog__photo-copies-label">@PhotoCopiesLabel</span>
@@ -138,6 +137,28 @@
                                     </button>
                                 </div>
                             </header>
+
+                            @if (_photoSizeConfigOpen
+                                 && string.Equals(typeSection.FamilyKey, ApplicationItemDocumentCopiesTypeCatalog.PhotosFamily, StringComparison.Ordinal))
+                            {
+                                var configSize = _packageOptions.PhotoSize;
+                                <div id="doc-copies-photo-size-config"
+                                     class="doc-copies-catalog__photo-config"
+                                     @onclick:stopPropagation="true">
+                                    <div class="doc-copies-catalog__photo-step" role="group" aria-label="@PhotoWidthLabel">
+                                        <span class="doc-copies-catalog__photo-step-name">@PhotoWidthLabel</span>
+                                        <button type="button" aria-label="@PhotoSmallerLabel" disabled="@(configSize.WidthMm <= PersonPhotoSheetSize.MinWidthMm)" @onclick="@(() => StepPhotoWidth(-1))">−</button>
+                                        <span class="doc-copies-catalog__photo-step-value">@PersonPhotoSheetSize.Cm(configSize.WidthMm)</span>
+                                        <button type="button" aria-label="@PhotoLargerLabel" disabled="@(configSize.WidthMm >= PersonPhotoSheetSize.MaxWidthMm)" @onclick="@(() => StepPhotoWidth(1))">+</button>
+                                    </div>
+                                    <div class="doc-copies-catalog__photo-step" role="group" aria-label="@PhotoHeightLabel">
+                                        <span class="doc-copies-catalog__photo-step-name">@PhotoHeightLabel</span>
+                                        <button type="button" aria-label="@PhotoSmallerLabel" disabled="@(configSize.HeightMm <= PersonPhotoSheetSize.MinHeightMm)" @onclick="@(() => StepPhotoHeight(-1))">−</button>
+                                        <span class="doc-copies-catalog__photo-step-value">@PersonPhotoSheetSize.Cm(configSize.HeightMm)</span>
+                                        <button type="button" aria-label="@PhotoLargerLabel" disabled="@(configSize.HeightMm >= PersonPhotoSheetSize.MaxHeightMm)" @onclick="@(() => StepPhotoHeight(1))">+</button>
+                                    </div>
+                                </div>
+                            }
 
                             @if (!typeCollapsed)
                             {
@@ -820,6 +841,7 @@
     };
     private string _catalogSelectionKey = string.Empty;
     private Guid _photoCopiesInstanceId;
+    private bool _photoSizeConfigOpen;
 
     private const string ApplicationFormPreviewKey = "__application-form__";
     private static readonly TimeSpan MinimumPreviewProgressDuration = TimeSpan.FromSeconds(1.5);
@@ -839,6 +861,7 @@
             _photoCopiesInstanceId = ApplicationProfileInstanceId;
             _packageOptions.PhotoCopiesPerPerson = PersonPhotoSheetPdfBuilder.CopiesPerPerson;
             _packageOptions.SetPhotoSize(PersonPhotoSheetSize.Default);
+            _photoSizeConfigOpen = false;
         }
     }
 
@@ -865,6 +888,12 @@
 
     private void StepPhotoHeight(int steps) =>
         _packageOptions.SetPhotoSize(_packageOptions.PhotoSize.WithHeightStep(steps));
+
+    private void TogglePhotoSizeConfig() => _photoSizeConfigOpen = !_photoSizeConfigOpen;
+
+    private string PhotoSizeConfigButtonCss => _photoSizeConfigOpen
+        ? "doc-copies-catalog__photo-config-btn is-open"
+        : "doc-copies-catalog__photo-config-btn";
 
     private void ResetCollapsedSections()
     {
@@ -952,6 +981,8 @@
     private string PhotoSmallerLabel => Msg("ApplicationItemDocumentCopies.Photo.Smaller");
 
     private string PhotoLargerLabel => Msg("ApplicationItemDocumentCopies.Photo.Larger");
+
+    private string PhotoSizeConfigLabel => Msg("ApplicationItemDocumentCopies.Photo.SizeConfig");
     private string ActionOpen => Msg("PersonDocumentCopies.Action.Open");
     private string ActionClose => Msg("ApplicationItemDocumentCopies.Action.Close");
     private string SectionExpandLabel => Msg("PersonDocumentCopies.Section.Expand");

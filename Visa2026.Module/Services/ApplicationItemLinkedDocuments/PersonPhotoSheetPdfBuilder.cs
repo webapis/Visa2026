@@ -184,7 +184,10 @@ public static class PersonPhotoSheetPdfBuilder
         DrawWrappedName(gfx, name, font, nameRect);
     }
 
-    /// <summary>Fills the box with the photo, centered. The overflow is cropped when the photo ratio differs from the box.</summary>
+    /// <summary>
+    /// Fills the box with the photo. Horizontal overflow is centered.
+    /// Vertical overflow is cropped from the bottom so the top of the head stays visible.
+    /// </summary>
     private static void DrawImageCover(XGraphics gfx, XImage image, double x, double y, double width, double height)
     {
         var imageWidth = (double)image.PixelWidth;
@@ -195,21 +198,33 @@ public static class PersonPhotoSheetPdfBuilder
             return;
         }
 
-        var scale = Math.Max(width / imageWidth, height / imageHeight);
-        var drawW = imageWidth * scale;
-        var drawH = imageHeight * scale;
-        if (Math.Abs(drawW - width) < 0.01 && Math.Abs(drawH - height) < 0.01)
+        var placed = CoverPlacement(imageWidth, imageHeight, x, y, width, height);
+        if (Math.Abs(placed.Width - width) < 0.01 && Math.Abs(placed.Height - height) < 0.01)
         {
             gfx.DrawImage(image, x, y, width, height);
             return;
         }
 
-        var drawX = x + (width - drawW) / 2.0;
-        var drawY = y + (height - drawH) / 2.0;
         var state = gfx.Save();
         gfx.IntersectClip(new XRect(x, y, width, height));
-        gfx.DrawImage(image, drawX, drawY, drawW, drawH);
+        gfx.DrawImage(image, placed.X, placed.Y, placed.Width, placed.Height);
         gfx.Restore(state);
+    }
+
+    internal static (double X, double Y, double Width, double Height) CoverPlacement(
+        double imageWidth,
+        double imageHeight,
+        double x,
+        double y,
+        double width,
+        double height)
+    {
+        var scale = Math.Max(width / imageWidth, height / imageHeight);
+        var drawW = imageWidth * scale;
+        var drawH = imageHeight * scale;
+        var drawX = x + (width - drawW) / 2.0;
+        var drawY = y;
+        return (drawX, drawY, drawW, drawH);
     }
 
     private static void DrawWrappedName(XGraphics gfx, string name, XFont font, XRect rect)

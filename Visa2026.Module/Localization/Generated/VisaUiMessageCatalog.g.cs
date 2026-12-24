@@ -474,6 +474,13 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Ulalt",
             ["ru-RU"] = "Больше",
         },
+        ["ApplicationItemDocumentCopies.Photo.SizeConfig"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Photo size settings",
+            ["tr-TR"] = "Fotoğraf boyutu ayarları",
+            ["tk-TM"] = "Surat ölçegi sazlamalary",
+            ["ru-RU"] = "Настройки размера фото",
+        },
         ["ApplicationItemDocumentCopies.Photo.CopiesLabel"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Photos per person",

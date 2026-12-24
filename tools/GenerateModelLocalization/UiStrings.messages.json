@@ -5213,6 +5213,12 @@
     "tk-TM": "Ulalt",
     "ru-RU": "Больше"
   },
+  "ApplicationItemDocumentCopies.Photo.SizeConfig": {
+    "en": "Photo size settings",
+    "tr-TR": "Fotoğraf boyutu ayarları",
+    "tk-TM": "Surat ölçegi sazlamalary",
+    "ru-RU": "Настройки размера фото"
+  },
   "ApplicationItemDocumentCopies.Photo.CopiesLabel": {
     "en": "Photos per person",
     "tr-TR": "Kişi başına fotoğraf",

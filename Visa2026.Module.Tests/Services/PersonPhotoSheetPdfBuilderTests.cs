@@ -106,6 +106,15 @@ public class PersonPhotoSheetPdfBuilderTests
     }
 
     [Fact]
+    public void CoverPlacement_KeepsTheTopOfATallerPhoto()
+    {
+        var placed = PersonPhotoSheetPdfBuilder.CoverPlacement(30, 40, 10, 20, 62, 70);
+        Assert.Equal(20, placed.Y);
+        Assert.True(placed.Height > 70);
+        Assert.Equal(10 + (62 - placed.Width) / 2.0, placed.X, 3);
+    }
+
+    [Fact]
     public void PhotosPreview_RecognizesFamilyAndSlotKeys()
     {
         Assert.True(ApplicationItemDocumentCopiesTypeCatalog.IsPhotosPreview("Photos"));
