@@ -73,7 +73,9 @@ public class ExcelReportGenerator : IExcelReportGenerator
         ExcelListSheetFit.Apply(worksheet);
         ExcelListSheetFit.ApplyPrintFit(worksheet);
         ExcelListSheetFit.RepeatHeaderRows(worksheet, firstDataRow);
-        workbook.SaveAs(outputStream);
+        using var saved = new MemoryStream();
+        workbook.SaveAs(saved);
+        outputStream.Write(ExcelPrintTitles.MakeAbsolute(saved.ToArray()));
         return Task.CompletedTask;
     }
 

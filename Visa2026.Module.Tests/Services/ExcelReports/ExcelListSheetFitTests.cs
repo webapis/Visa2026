@@ -1,11 +1,15 @@
 using System.IO;
+using System.IO.Compression;
+using System.Linq;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using ClosedXML.Excel;
 using ClosedXML.Graphics;
 using DevExpress.Persistent.BaseImpl.EF;
 using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.Services.ExcelReports;
 using Visa2026.Module.Services.UserReports;
+using Visa2026.Module.Services.WordReports;
 using Xunit;
 
 namespace Visa2026.Module.Tests.Services.ExcelReports;
@@ -95,6 +99,11 @@ public class ExcelListSheetFitTests
             output,
             [new ApplicationRosterMergeLine()]);
 
+        Assert.Equal("Sanaw!$1:$5", PrintTitles(output.ToArray()));
+        Assert.Equal(
+            "Sanaw!$1:$5",
+            PrintTitles(ExcelPreviewPageLayout.PersistForLibreOffice(output.ToArray())));
+
         output.Position = 0;
         using var generated = new XLWorkbook(output);
         var result = generated.Worksheet(1);
@@ -180,6 +189,17 @@ public class ExcelListSheetFitTests
         Assert.Equal(0, sheet.PageSetup.PagesTall);
         Assert.Equal(0.25, sheet.PageSetup.Margins.Left, 3);
         Assert.Equal(0.25, sheet.PageSetup.Margins.Right, 3);
+    }
+
+    /// <summary>LibreOffice repeats the header on later pages only when the rows are written with <c>$</c>.</summary>
+    private static string PrintTitles(byte[] xlsx)
+    {
+        using var zip = new ZipArchive(new MemoryStream(xlsx), ZipArchiveMode.Read);
+        using var stream = zip.GetEntry("xl/workbook.xml")!.Open();
+        return XDocument.Load(stream).Descendants()
+            .Single(node => node.Name.LocalName == "definedName"
+                && (string?)node.Attribute("name") == "_xlnm.Print_Titles")
+            .Value;
     }
 
     private sealed class UnusedExtractor : IExcelTemplatePlaceholderExtractor

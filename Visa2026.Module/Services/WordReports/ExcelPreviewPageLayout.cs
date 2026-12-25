@@ -7,6 +7,7 @@ using System.Xml.Linq;
 using ClosedXML.Excel;
 using DevExpress.Drawing.Printing;
 using DevExpress.Spreadsheet;
+using Visa2026.Module.Services.ExcelReports;
 
 namespace Visa2026.Module.Services.WordReports;
 
@@ -259,7 +260,7 @@ public static class ExcelPreviewPageLayout
 
             using var output = new MemoryStream();
             workbook.SaveAs(output);
-            return output.ToArray();
+            return ExcelPrintTitles.MakeAbsolute(output.ToArray());
         }
         catch (Exception)
         {
