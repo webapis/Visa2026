@@ -519,6 +519,7 @@ After owning BO scalar import reconciled and `id-map/` populated. **Person.Photo
 - CLI: `--import-visa2014-files --inprocess` (required). Writes via headless ObjectSpace — not OData PATCH/POST.
 - Planned: `FamilyProofDocument` → `PersonDocument` / `PersonFamilyRelationDocument` on same headless path.
 - Idempotency via hash + byte length; quarantine corrupt/oversize files.
+- Production one-time Photo replace (active employees and family members) is a separate approved run. Daily catch-up stays fill-missing-only. Procedure: [user-prompts.md](./user-prompts.md) **One-time photo sync on .26**.
 - Resolve `openDecisions.file-blob-strategy` before prod cutover.
 
 ---

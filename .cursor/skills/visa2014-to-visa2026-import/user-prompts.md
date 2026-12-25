@@ -8,7 +8,7 @@ Copy-paste into Cursor chat. Reference:
 
 **Calik Energi source (locked):** legacy **`10.100.128.15` / `VISA2015`** for Import **and** lookup mapping — never Demo/Prod Visa2026 DBs on `.25`.
 
-**In scope:** discovery, Excel preview, lookup resolution, lookup preflight, OData / in-process import, OnPrem-Sync.ps1 Demo/Prod (optional **-IncludeFileWaves** / DocumentCopies), reimport history compare, partial reimport (dev), Calik Energi.
+**In scope:** discovery, Excel preview, lookup resolution, lookup preflight, OData / in-process import, OnPrem-Sync.ps1 Demo/Prod (optional **-IncludeFileWaves** / DocumentCopies), one-time Person.Photo replace on production, reimport history compare, partial reimport (dev), Calik Energi.
 
 **Out of scope:** on-prem IIS publish / ForceUpdate / staging .bak -> @visa2026-windows-iis-deploy ; lookup seed JSON authoring alone -> @visa2026-lookup-data
 
@@ -75,6 +75,7 @@ Copy-paste into Cursor chat. Reference:
 | Resume after fail | @visa2014-to-visa2026-import Import stopped at [Entity] FailedCount>0 - fix mapping/catalogs, then -StartAt [Entity] (-SkipLookupPreflight only if approved). |
 | Prod catch-up Import | @visa2014-to-visa2026-import OnPrem-Sync.ps1 -Profile Production -Mode Import for application-domain entities. Ask before running. Add -IncludeFileWaves only when intentional (disk/time). This is the older IIS `.25` path. |
 | Next production catch-up on .26 | @visa2014-to-visa2026-import Run the next insert-only catch-up on visa2026_prod (10.100.128.26). Use the prompt in **Production catch-up on .26** below. Do not import application profile instances. |
+| One-time photo sync on .26 | @visa2014-to-visa2026-import Run the one-time Person.Photo sync from legacy VISA2015 to visa2026_prod. Use the prompt in **One-time photo sync on .26** below. Dry-run first and halt for confirmation before writing. |
 | Single BO by ApplicationType | @visa2014-to-visa2026-import Import --entity [BO] for ApplicationType [App_Inv] only. Inner sequence: header → roster → progress → issued → visa. Do not import Visa before the instance. |
 | Single BO mapping check (dev) | @visa2014-to-visa2026-import Development mapping check: --entity [BO] --max-rows [N default 1] --legacy-source calik-energi-local-pg --inprocess. Show one Field / Legacy / Imported / Result table per row; halt until I accept or suggest a mapping change. Then remainder. Not for Demo/Prod full Import. |
 | Compare more sample rows (dev) | @visa2014-to-visa2026-import Raise sample to N=[2+] for the current BO and show comparison again. Do not import remainder until I accept. |
@@ -109,6 +110,28 @@ If Education fails because an institution or specialty NameTm is missing, insert
 ```
 
 ---
+
+## One-time photo sync on .26
+
+Copy this to replace production photos that officers updated on the legacy database. Daily catch-up stays insert-only and skips photos for a person already on production. Current `--import-visa2014-files --entity Person --property Photo` also skips a person who already has a photo. This run is a separate approved exception: replace `Person.Photo` (and let save write `PhotoPrint`) for active employees and active family members when the legacy crop differs.
+
+Source stays legacy `10.100.128.15` / `VISA2015`. Target is `visa2026_prod` on `10.100.128.26` through tunnel `127.0.0.1:15432`. Do not use staging. Do not restore July maps.
+
+```text
+@visa2014-to-visa2026-import Run the one-time Person.Photo sync from legacy 10.100.128.15 / VISA2015 to visa2026_prod on 10.100.128.26 (Docker project visa2026-prod, tunnel 127.0.0.1:15432). Profile calik-energi-onprem-prod, --inprocess. Read learnings.md first. Append learnings after the dry-run and after the write, success or failure.
+
+This run updates Photo only. Do not run the insert-only catch-up. Do not pass --skip-children-of-existing-persons. Do not import Passport, Education, scans, Visa, WorkPermit, Invitation, ApplicationProfileInstance, roster, or progress. Do not touch visa2026_staging. Do not back up unless I ask. Do not write Visa2026 with SQL UPDATE. Write through headless ObjectSpace so Person.OnSaving crops Photo to 113x151 and writes PhotoPrint.
+
+Scope: live Person rows with ActivePerson = 1 and (IsEmployee = 1 or IsFamilyMember = 1) on VISA2015, matched through id-maps/calik-energi-onprem-prod/Person.json to visa2026_prod People with GCRecord = 0, IsArchived = false, and PersonRole Employee or FamilyMember. Skip archived / inactive people, temporary visitors, and anyone with no id-map.
+
+Before any write:
+1. Rebuild only the Person id-map from live visa2026_prod (--rebuild-visa2014-id-maps). Keep document id-maps. Do not restore July maps.
+2. If the photo importer still skips a person who already has a photo, add a one-time replace path first. Compare the Visa2026 crop of the current legacy Photo with the stored Photo. Replace when the crop differs or production has no photo. Leave the row unchanged when the crop already matches. Fill PhotoPrint on a replaced row through OnSaving.
+3. Inventory production AuditData PropertyName Photo with OperationType ObjectChanged. Those officer photo edits stay on production. List them and skip them, even when legacy also changed. Halt and show that skip list.
+4. Dry-run the replace path. Report: in scope, mapped, no legacy blob, crop already matches, would fill missing photo, would replace, skipped officer photo on production, skipped no map, failed. Show a short sample of would-replace rows (legacy Oid, production ID, role, photo byte lengths). Do not print photo bytes. Halt until I confirm the write.
+
+After I confirm: run the same path without --dry-run. Stop on the first non-zero exit. Reconcile production photo counts and spot-check a few replaced people in the UI if asked. Daily catch-up after this run stays insert-only and fill-missing-only.
+```
 
 ## Discovery / mapping
 

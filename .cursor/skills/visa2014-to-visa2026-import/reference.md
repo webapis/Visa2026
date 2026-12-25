@@ -75,6 +75,15 @@ Repeated verified procedure (learnings from 2026-11 onward). Source is only `10.
 3. Insert only. Stop on the first non-zero exit. Pass `--skip-children-of-existing-persons` on Person and every later step. Scalars: Person, Passport, Education, EmployeePositionHistory, AddressOfResidence, EmployeeSalary. Then files (redirected `Start-Process`): Person Photo, Passport PassportDocument, Education EducationDocument, Person FamilyProofDocument. A legacy id already in the id-map is skipped. Fill missing files only.
 4. Do not import Visa, VisaDocument, WorkPermit, WorkPermitItem, WorkPermitDocument, Invitation, InvitationItem, InvitationDocument, ApplicationProfileInstance, roster, progress, Rejection, BorderZone, or MedicalRecord. Do not run remainder or `--correct-*` flags. Id-map rebuild may still map rows already on production.
 
+## One-time Person.Photo replace (`visa2026_prod` on 10.100.128.26)
+
+Approved exception to insert-only catch-up. Daily catch-up still skips Photo for a person already on production, and `--import-visa2014-files --property Photo` still skips a person who already has a photo unless the one-time replace path is used. Chat opener: [user-prompts.md](./user-prompts.md) **One-time photo sync on .26**.
+
+1. Source `10.100.128.15` / `VISA2015`. Target `visa2026_prod` via `127.0.0.1:15432`. Rebuild the Person id-map from live production. Keep document maps.
+2. Scope: active employees and active family members only. Compare the Visa2026 crop of the current legacy Photo with stored `People.Photo`. Raw legacy bytes do not match stored crops.
+3. Skip production rows whose `AuditData` Photo `OperationType` is `ObjectChanged` (officer edit on Visa2026). Dry-run, halt for confirmation, then write through headless ObjectSpace. `Person.OnSaving` writes the crop and `PhotoPrint`.
+4. Do not combine this with scalar catch-up, `--skip-children-of-existing-persons`, or scan waves.
+
 ## Import confirmation gate
 
 Per entity — **before** `--import-visa2014` code or OData POST:

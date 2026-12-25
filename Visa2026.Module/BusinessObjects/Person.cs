@@ -1184,7 +1184,64 @@ namespace Visa2026.Module.BusinessObjects
             }
         }
 
-        private byte[] ProcessPassportPhoto(byte[] imageBytes, int targetWidth, int targetHeight, float dpi = 96f)
+        /// <summary>Same 113×151 mail-merge crop that <see cref="OnSaving"/> stores on <see cref="Photo"/>.</summary>
+        internal static byte[] CreateMailMergePhoto(byte[] imageBytes) =>
+            ProcessPassportPhoto(imageBytes, 113, 151, 96f);
+
+        /// <summary>
+        /// True when two stored photos decode to the same crop, allowing tiny GDI recrop noise.
+        /// PNG encoder bytes can differ across hosts even when the crop is unchanged.
+        /// </summary>
+        internal static bool MailMergePhotosMatch(byte[]? stored, byte[]? croppedLegacy)
+        {
+            if (stored == null || stored.Length == 0 || croppedLegacy == null || croppedLegacy.Length == 0)
+                return false;
+            if (stored.AsSpan().SequenceEqual(croppedLegacy))
+                return true;
+
+            try
+            {
+                using var storedMs = new MemoryStream(stored);
+                using var cropMs = new MemoryStream(croppedLegacy);
+                using var storedImg = new Bitmap(storedMs);
+                using var cropImg = new Bitmap(cropMs);
+                if (storedImg.Width != cropImg.Width || storedImg.Height != cropImg.Height)
+                    return false;
+
+                // Re-cropping the same source can move a few pixels by 1-3 due to GDI resampling.
+                // A replaced photo differs across the frame, with a much larger channel delta.
+                int diff = 0;
+                int maxDelta = 0;
+                long sumDelta = 0;
+                for (int y = 0; y < storedImg.Height; y++)
+                {
+                    for (int x = 0; x < storedImg.Width; x++)
+                    {
+                        var a = storedImg.GetPixel(x, y);
+                        var b = cropImg.GetPixel(x, y);
+                        int delta = Math.Abs(a.R - b.R) + Math.Abs(a.G - b.G) + Math.Abs(a.B - b.B);
+                        if (delta == 0)
+                            continue;
+                        diff++;
+                        sumDelta += delta;
+                        if (delta > maxDelta)
+                            maxDelta = delta;
+                    }
+                }
+
+                if (diff == 0)
+                    return true;
+
+                double avgDelta = sumDelta / (double)diff;
+                return maxDelta <= 12 && avgDelta <= 5;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static byte[] ProcessPassportPhoto(byte[] imageBytes, int targetWidth, int targetHeight, float dpi = 96f)
         {
             try
             {

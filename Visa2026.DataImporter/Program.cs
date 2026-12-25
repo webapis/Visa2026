@@ -322,6 +322,7 @@ static void PrintHelp()
     Console.WriteLine("      Options: --entity Person|Passport|Visa|Education|MedicalRecord --property Photo|PassportDocument|...");
     Console.WriteLine("                --inprocess --target-connection conn [--legacy-source calik-energi] [--id-map path.json]");
     Console.WriteLine("                [--skip-children-of-existing-persons]  Skip photo and scans for a person already on the target");
+    Console.WriteLine("                [--replace-changed-photos]  One-time: replace Person.Photo when the legacy crop differs (active employees/family)");
     Console.WriteLine("                [--max-rows N] [--dry-run] [--batch-size N]");
     Console.WriteLine("  --cleanup-visa2014-education-documents  DELETE duplicate EducationDocument rows + rename FileData to diploma-*.");
     Console.WriteLine("  --purge-visa2014-education-documents    DELETE ALL EducationDocument rows + clear id-map.");

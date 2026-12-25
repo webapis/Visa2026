@@ -228,8 +228,15 @@ When a dossier maps binary or file fields:
 
 ---
 
+## Production one-time Photo replace
+
+Daily `visa2026_prod` catch-up fills a missing photo only for a person imported in that run. `--import-visa2014-files --property Photo` skips a person who already has a photo.
+
+When officers replace photos on legacy `VISA2015` after go-live, use the one-time procedure in [user-prompts.md](../../.cursor/skills/visa2014-to-visa2026-import/user-prompts.md) **One-time photo sync on .26**. Compare the Visa2026 crop of the current legacy blob with stored `Photo`. Write through ObjectSpace so `PhotoPrint` is refreshed. Skip a production photo that an officer already changed on Visa2026.
+
 ## Revision log
 
 | Date | Change |
 |------|--------|
 | 2026-06-21 | Initial file/image import plan — separate from Excel preview; Person.Photo inventory; options + ordering |
+| 2026-12-25 | Production one-time Photo replace procedure (active employees and family members) |

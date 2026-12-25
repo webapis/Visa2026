@@ -255,6 +255,59 @@ internal static class Visa2014FilesImportCommand
 
         if (isPhoto)
         {
+            if (HasArg(args, "--replace-changed-photos"))
+            {
+                if (HasArg(args, Visa2014ExistingPersonSkipSet.Flag))
+                {
+                    Console.Error.WriteLine("ERR --replace-changed-photos cannot be combined with --skip-children-of-existing-persons.");
+                    return 1;
+                }
+
+                var explicitTarget = GetOptionValue(args, "--target-connection")
+                    ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
+                if (string.IsNullOrWhiteSpace(explicitTarget))
+                {
+                    Console.Error.WriteLine("ERR --replace-changed-photos requires --target-connection.");
+                    return 1;
+                }
+
+                if (explicitTarget.Contains("visa2026_staging", StringComparison.OrdinalIgnoreCase))
+                {
+                    Console.Error.WriteLine("ERR --replace-changed-photos must not target visa2026_staging.");
+                    return 1;
+                }
+
+                if (!explicitTarget.Contains("visa2026_prod", StringComparison.OrdinalIgnoreCase))
+                {
+                    Console.Error.WriteLine("ERR --replace-changed-photos must target visa2026_prod.");
+                    return 1;
+                }
+
+                var replaceResult = await Visa2014PersonPhotoReplace.RunAsync(
+                    target,
+                    source.ConnectionString,
+                    idMapPath,
+                    explicitTarget,
+                    maxRows,
+                    dryRun,
+                    verbose);
+
+                Console.WriteLine($"INF In scope: {replaceResult.InScope}  Mapped: {replaceResult.Mapped}");
+                Console.WriteLine(
+                    $"INF Crop matches: {replaceResult.CropMatches}  Would fill missing: {replaceResult.WouldFillMissing}  " +
+                    $"Would replace: {replaceResult.WouldReplace}  Patched: {replaceResult.Patched}  " +
+                    $"No blob: {replaceResult.SkippedNoBlob}  Officer photo kept: {replaceResult.SkippedOfficerPhoto}  " +
+                    $"No map: {replaceResult.SkippedNoMap}  Out of scope: {replaceResult.SkippedOutOfScope}  Failed: {replaceResult.Failed}");
+                foreach (var sample in replaceResult.SampleReplaceLines)
+                    Console.WriteLine($"INF Sample: {sample}");
+                foreach (var error in replaceResult.Errors.Take(20))
+                    Console.Error.WriteLine($"ERR {error}");
+                if (replaceResult.Errors.Count > 20)
+                    Console.Error.WriteLine($"ERR ... and {replaceResult.Errors.Count - 20} more");
+
+                return replaceResult.Failed > 0 ? 1 : 0;
+            }
+
             var photoSkip = Visa2014ExistingPersonSkipSet.LoadForChildRun(args, idMapPath);
             if (photoSkip.Error != null)
             {
