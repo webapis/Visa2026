@@ -53,6 +53,7 @@ public static class EmployeeInvitationLetterPrompt
     public static string? Guidance(TemplateAuthorPromptShape shape) => shape switch
     {
         TemplateAuthorPromptShape.ExcelList => null,
+        TemplateAuthorPromptShape.WordList => null,
         TemplateAuthorPromptShape.OneDocumentPerPerson =>
             "This prompt is the employee invitation letter. The yellow number beside №, such as 11/-2271, is the application number. On a person row write {{.AFNN}}. Leave the printed №. A stay such as 30 (otuz) gün is the visa period. On a person row write {{.AVPRD}}. That placeholder already includes the word gün. Person name, passport, education, position, and address are not in this table. Leave that yellow text as printed.",
         TemplateAuthorPromptShape.HeaderWithPeopleList =>

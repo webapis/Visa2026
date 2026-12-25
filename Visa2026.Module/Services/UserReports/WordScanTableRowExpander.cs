@@ -195,15 +195,17 @@ internal static class WordScanTableRowExpander
         if (string.IsNullOrEmpty(source))
             return;
 
-        var stripped = source
-            .Replace("{{#ds.rows}}", string.Empty, StringComparison.Ordinal)
+        RewriteLines(paragraph, line => FillTokens(StripLoopMarkers(line), data));
+    }
+
+    private static string FillTokens(string line, IDictionary<string, object> data) =>
+        RowToken.Replace(line, match => Resolve(match.Groups[1].Value, data));
+
+    private static string StripLoopMarkers(string line) =>
+        line.Replace("{{#ds.rows}}", string.Empty, StringComparison.Ordinal)
             .Replace("{{/ds.rows}}", string.Empty, StringComparison.Ordinal)
             .Replace("{{#rows}}", string.Empty, StringComparison.Ordinal)
             .Replace("{{/rows}}", string.Empty, StringComparison.Ordinal);
-        var filled = RowToken.Replace(stripped, match => Resolve(match.Groups[1].Value, data));
-        if (filled != source)
-            ReplaceParagraphText(paragraph, filled);
-    }
 
     private static TableRow? FindPrototypeRow(Body body)
     {
@@ -229,23 +231,7 @@ internal static class WordScanTableRowExpander
     {
         foreach (var paragraph in body.Descendants<Paragraph>())
         {
-            var source = WordTemplateAddressing.GetParagraphText(paragraph);
-            if (string.IsNullOrEmpty(source)
-                || (!source.Contains("{{#ds.rows}}", StringComparison.Ordinal)
-                    && !source.Contains("{{/ds.rows}}", StringComparison.Ordinal)
-                    && !source.Contains("{{#rows}}", StringComparison.Ordinal)
-                    && !source.Contains("{{/rows}}", StringComparison.Ordinal)))
-            {
-                continue;
-            }
-
-            var stripped = source
-                .Replace("{{#ds.rows}}", string.Empty, StringComparison.Ordinal)
-                .Replace("{{/ds.rows}}", string.Empty, StringComparison.Ordinal)
-                .Replace("{{#rows}}", string.Empty, StringComparison.Ordinal)
-                .Replace("{{/rows}}", string.Empty, StringComparison.Ordinal);
-            if (stripped != source)
-                ReplaceParagraphText(paragraph, stripped);
+            RewriteLines(paragraph, StripLoopMarkers);
         }
     }
 
@@ -257,11 +243,7 @@ internal static class WordScanTableRowExpander
             if (!source.Contains("{{.", StringComparison.Ordinal))
                 continue;
 
-            var filled = RowToken.Replace(source, match => Resolve(match.Groups[1].Value, data));
-            if (filled == source)
-                continue;
-
-            ReplaceParagraphText(paragraph, filled);
+            RewriteLines(paragraph, line => FillTokens(line, data));
         }
     }
 
@@ -300,20 +282,48 @@ internal static class WordScanTableRowExpander
     private static bool IsMissing(object? value) =>
         value == null || (value is string text && string.IsNullOrWhiteSpace(text));
 
-    private static void ReplaceParagraphText(Paragraph paragraph, string value)
+    /// <summary>
+    /// Rewrites each line of a paragraph on its own. Text between two line breaks (or tabs) is one line,
+    /// so a cell that stacks several tokens keeps every value on its own line. A token split across runs
+    /// inside a line is still joined before it is resolved.
+    /// </summary>
+    private static void RewriteLines(Paragraph paragraph, Func<string, string> rewrite)
     {
-        var texts = paragraph.Descendants<Text>().ToList();
-        if (texts.Count == 0)
+        var lines = new List<List<Text>> { new() };
+        foreach (var element in paragraph.Descendants())
         {
-            paragraph.AppendChild(new Run(new Text(value) { Space = SpaceProcessingModeValues.Preserve }));
-            return;
+            if (element is Text text)
+                lines[^1].Add(text);
+            else if (element is Break or CarriageReturn or TabChar)
+                lines.Add([]);
         }
 
-        texts[0].Text = value;
-        if (value.Length > 0 && (char.IsWhiteSpace(value[0]) || char.IsWhiteSpace(value[^1])))
-            texts[0].Space = SpaceProcessingModeValues.Preserve;
+        foreach (var texts in lines.Where(static l => l.Count > 0))
+        {
+            var source = string.Concat(texts.Select(static t => t.Text ?? string.Empty));
+            var value = rewrite(source);
+            if (value == source)
+                continue;
 
-        for (var i = 1; i < texts.Count; i++)
-            texts[i].Remove();
+            for (var i = 1; i < texts.Count; i++)
+                texts[i].Remove();
+
+            SetText(texts[0], value);
+        }
+    }
+
+    /// <summary>Word shows a newline inside <c>w:t</c> as a space, so a multi-line value gets real breaks.</summary>
+    private static void SetText(Text target, string value)
+    {
+        var parts = value.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+        target.Text = parts[0];
+        target.Space = SpaceProcessingModeValues.Preserve;
+
+        OpenXmlElement last = target;
+        foreach (var part in parts.Skip(1))
+        {
+            last = last.InsertAfterSelf(new Break());
+            last = last.InsertAfterSelf(new Text(part) { Space = SpaceProcessingModeValues.Preserve });
+        }
     }
 }

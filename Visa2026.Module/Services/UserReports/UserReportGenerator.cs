@@ -37,6 +37,13 @@ namespace Visa2026.Module.Services.UserReports
             EnsureSahsyKagyzRowsWhenNeeded(template, data, application, applicationItems);
             EnsureWizaYatyrylmakSanawRowsWhenNeeded(template, data, application, applicationItems);
             EnsureSanawyRowsWhenNeeded(template, data, application, applicationItems);
+            await EnsureRowsCoverDocumentTokensAsync(
+                    template,
+                    data,
+                    applicationItems is { Count: > 0 }
+                        ? applicationItems
+                        : UserReportMergeDataHelper.GetActiveApplicationItems(application))
+                .ConfigureAwait(false);
             await RenderTemplateAsync(template, data, outputStream, applicationItems);
         }
 
@@ -65,6 +72,7 @@ namespace Visa2026.Module.Services.UserReports
 
             await EnsureDataCoversDocumentPlaceholdersAsync(template, applicationItem, data, applicationItems)
                 .ConfigureAwait(false);
+            await EnsureRowsCoverDocumentTokensAsync(template, data, applicationItems).ConfigureAwait(false);
             await RenderTemplateAsync(template, data, outputStream, applicationItems);
         }
 
@@ -391,6 +399,27 @@ namespace Visa2026.Module.Services.UserReports
                     data[bindKey] = UserReportPlaceholderBindingHelper.CoerceMergeValue(scanned, bindKey);
                 }
             }
+        }
+
+        /// <summary>
+        /// Each row builder knows one document family (contract, sanaw, Forma 16, şahsy kagyz). A list with other
+        /// columns printed blanks for every code its builder left out, so read those codes from the person line.
+        /// </summary>
+        private async Task EnsureRowsCoverDocumentTokensAsync(
+            UserReportTemplate template,
+            Dictionary<string, object> data,
+            IList<ApplicationRosterMergeLine> applicationItems)
+        {
+            var content = template.TemplateFile.Content;
+            if (content == null || content.Length == 0)
+                return;
+            if (!data.TryGetValue("rows", out var rowsObj)
+                || rowsObj is not IEnumerable<Dictionary<string, object>> rowDicts)
+                return;
+
+            using var scanStream = new MemoryStream(content, 0, content.Length, writable: false, publiclyVisible: true);
+            var tokens = await _placeholderExtractor.ExtractPlaceholdersAsync(scanStream).ConfigureAwait(false);
+            UserReportMergeDataHelper.FillMissingRowTokens(rowDicts.ToList(), applicationItems, tokens);
         }
 
         private object GetCollectionData(

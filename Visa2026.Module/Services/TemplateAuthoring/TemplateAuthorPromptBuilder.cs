@@ -17,6 +17,7 @@ public enum TemplateAuthorPromptShape
     OneDocumentPerPerson = 1,
     ExcelList = 2,
     HeaderWithPeopleList = 3,
+    WordList = 4,
 }
 
 public sealed class TemplateAuthorPromptFile
@@ -86,6 +87,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         TemplateAuthorPromptShape.CaseHeader => "Case header — one document per case",
         TemplateAuthorPromptShape.OneDocumentPerPerson => "People — one row or document per person",
         TemplateAuthorPromptShape.ExcelList => "People — one row or document per person",
+        TemplateAuthorPromptShape.WordList => "People — one row or document per person",
         TemplateAuthorPromptShape.HeaderWithPeopleList => "Both",
         _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
     };
@@ -105,6 +107,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             TemplateAuthorPromptShape.CaseHeader => BuildCaseHeader(profileName, uploadData, tables[0], guidance),
             TemplateAuthorPromptShape.OneDocumentPerPerson => BuildPerPerson(profileName, uploadData, tables[0], guidance),
             TemplateAuthorPromptShape.ExcelList => BuildExcelList(profileName, uploadData, tables[0], guidance),
+            TemplateAuthorPromptShape.WordList => BuildWordList(profileName, uploadData, tables[0], guidance),
             TemplateAuthorPromptShape.HeaderWithPeopleList => BuildHeaderWithPeople(profileName, uploadData, tables, guidance),
             _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
         };
@@ -145,7 +148,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         var allowed = set.Allowed
             .Where(static entry => !OmittedShortCodes.Contains(entry.ShortCode));
         if (EmployeeInvitationLetterPrompt.Applies(profile)
-            && shape != TemplateAuthorPromptShape.ExcelList)
+            && shape != TemplateAuthorPromptShape.ExcelList
+            && shape != TemplateAuthorPromptShape.WordList)
             allowed = allowed.Where(EmployeeInvitationLetterPrompt.Allows);
 
         return allowed.ToList();
@@ -174,6 +178,15 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
                 UserReportPlaceholderScope.Row),
         ],
         TemplateAuthorPromptShape.ExcelList =>
+        [
+            Table(
+                "Placeholders this profile can fill",
+                "ApplicationProfileInstance.TemplatePrompts.List.Heading",
+                excel: true,
+                allowed,
+                UserReportPlaceholderScope.Row),
+        ],
+        TemplateAuthorPromptShape.WordList =>
         [
             Table(
                 "Placeholders this profile can fill",
@@ -236,6 +249,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             (ApplicationProfileTemplateKind.Word, ApplicationProfileTemplateDataScope.PeopleM2M),
         TemplateAuthorPromptShape.ExcelList =>
             (ApplicationProfileTemplateKind.Excel, ApplicationProfileTemplateDataScope.PeopleM2M),
+        TemplateAuthorPromptShape.WordList =>
+            (ApplicationProfileTemplateKind.Word, ApplicationProfileTemplateDataScope.PeopleM2M),
         TemplateAuthorPromptShape.HeaderWithPeopleList =>
             (ApplicationProfileTemplateKind.Word, ApplicationProfileTemplateDataScope.Both),
         _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
@@ -246,6 +261,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         TemplateAuthorPromptShape.CaseHeader => "case-header",
         TemplateAuthorPromptShape.OneDocumentPerPerson => "one-document-per-person",
         TemplateAuthorPromptShape.ExcelList => "excel-list",
+        TemplateAuthorPromptShape.WordList => "word-list",
         TemplateAuthorPromptShape.HeaderWithPeopleList => "header-with-people",
         _ => "prompt",
     };
@@ -327,6 +343,37 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine("- Do not merge cells on the data row.");
         sb.AppendLine("- Cells above the data row, and a signatory footer below it, use the **Outside the list** column (`{{ds.CODE}}`) when that column has a token. Do not put `{{#ds.rows}}` in the footer.");
         sb.AppendLine("- Excel cannot place photos. Do not write `{{IMAGE:…}}`.");
+        sb.AppendLine();
+        AppendExcelSourceChoice(sb, table);
+        AppendTable(sb, table);
+        AppendClose(sb, excel: true);
+        return sb.ToString();
+    }
+
+    private static string BuildWordList(
+        string profileName,
+        string uploadData,
+        TemplateAuthorPromptPlaceholderTable table,
+        string? guidance)
+    {
+        var sb = new StringBuilder();
+        AppendIntro(
+            sb,
+            "Visa2026 template prompt — Word list",
+            profileName,
+            "Microsoft Word (.docx)",
+            uploadData,
+            guidance);
+        sb.AppendLine("Visa2026 copies **one table row for each selected person** into a single Word file.");
+        sb.AppendLine();
+        AppendWordListRules(sb);
+        sb.AppendLine("- Keep a single person row. Delete extra sample person rows.");
+        sb.AppendLine("- On that person row, write person placeholders as the **On the person row** column (`{{.CODE}}`).");
+        sb.AppendLine("- Put `{{#ds.rows}}` at the start of the first cell of that person row, before the placeholder already in the cell.");
+        sb.AppendLine("- Put `{{/ds.rows}}` at the end of the last cell of that same person row, after the placeholder already in the cell.");
+        sb.AppendLine("- A photo cell uses `{{IMAGE:CODE}}` from the **On the person row** column. Do not use `:img()` and do not write `{{.PPH}}`.");
+        sb.AppendLine("- Paragraphs above the table, and a signatory footer below it, use the **Outside the list** column (`{{ds.CODE}}`) when that column has a token. Do not put `{{#ds.rows}}` in the footer.");
+        sb.AppendLine("- Do not write `{{ds.CODE}}` on the person row.");
         sb.AppendLine();
         AppendExcelSourceChoice(sb, table);
         AppendTable(sb, table);
@@ -433,6 +480,21 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine();
     }
 
+    private static void AppendWordListRules(StringBuilder sb)
+    {
+        sb.AppendLine("## What to replace");
+        sb.AppendLine();
+        sb.AppendLine("- A field to replace is text with Word **yellow highlight** (Text Highlight Color) inside a table cell.");
+        sb.AppendLine("- Also read that cell's **column header**. The header is not a field to replace. Leave it as printed words. It names the field; the yellow sample shows the value.");
+        sb.AppendLine("- Choose the code from the header and the yellow sample together. Match the header to the **Turkmen** column first, then English, and keep that code only when the yellow sample fits the **Example**.");
+        sb.AppendLine("- If the header and the sample point at different codes, do not guess. Show both in the confirmation table and ask the officer.");
+        sb.AppendLine("- Remove every yellow highlight from the finished document.");
+        sb.AppendLine("- Keep the original layout. Do not move paragraphs or table columns, and do not change alignment, borders, or bold.");
+        sb.AppendLine("- In a yellow cell, write the placeholder and remove the yellow. Leave the words in every other cell as they are.");
+        sb.AppendLine("- Set the column-header row to repeat at the top of every page (Word: Table Layout, **Repeat Header Rows**). Do not set it on the row with the placeholders.");
+        sb.AppendLine();
+    }
+
     private static void AppendClose(StringBuilder sb, bool excel)
     {
         sb.AppendLine("## Confirm each field before you edit");
@@ -475,7 +537,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         if (table.Rows.Count == 0)
         {
             sb.AppendLine(table.ExcelColumns
-                ? "_This profile has no placeholders for an Excel list._"
+                ? "_This profile has no placeholders for this list._"
                 : "_This profile has no placeholders for this part._");
             sb.AppendLine();
             return;

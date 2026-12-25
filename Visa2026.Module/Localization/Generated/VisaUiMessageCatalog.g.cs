@@ -7133,10 +7133,10 @@ public static partial class VisaUiMessageCatalog
         },
         ["ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "Employee invitation letter. These prompts list only number, date, urgency, visa period, visa category, person count, company, signatory, and representative. A stay such as 30 (otuz) gün is the visa period.",
-            ["tr-TR"] = "Çalışan davet mektubu. Bu yönergeler yalnızca numara, tarih, aciliyet, vize süresi, vize kategorisi, kişi sayısı, şirket, imza yetkilisi ve temsilciyi listeler. 30 (otuz) gün gibi bir süre vize süresidir.",
-            ["tk-TM"] = "Işgär çakylygy haty. Bu görkezmeler diňe belgini, senäni, gyssaglylygy, wiza möhletini, wiza kategoriýasyny, adam sanyny, kärhanany, gol çekijini we wekili görkezýär. 30 (otuz) gün ýaly möhlet wiza möhletidir.",
-            ["ru-RU"] = "Письмо о приглашении сотрудника. Эти подсказки содержат только номер, дату, срочность, срок визы, категорию визы, число лиц, компанию, подписанта и представителя. Срок вида 30 (otuz) gün — это срок визы.",
+            ["en-US"] = "Employee invitation. The letter prompts list only number, date, urgency, visa period, visa category, person count, company, signatory, and representative. The list prompts also include the person fields. A stay such as 30 (otuz) gün is the visa period.",
+            ["tr-TR"] = "Çalışan daveti. Yazı yönergeleri yalnızca numara, tarih, aciliyet, vize süresi, vize kategorisi, kişi sayısı, şirket, imza yetkilisi ve temsilciyi listeler. Liste yönergeleri kişi alanlarını da içerir. 30 (otuz) gün gibi bir süre vize süresidir.",
+            ["tk-TM"] = "Işgär çakylygy. Hat görkezmeleri diňe belgini, senäni, gyssaglylygy, wiza möhletini, wiza kategoriýasyny, adam sanyny, kärhanany, gol çekijini we wekili görkezýär. Sanaw görkezmeleri adam maglumatlaryny hem görkezýär. 30 (otuz) gün ýaly möhlet wiza möhletidir.",
+            ["ru-RU"] = "Приглашение сотрудника. Подсказки письма содержат только номер, дату, срочность, срок визы, категорию визы, число лиц, компанию, подписанта и представителя. Подсказки списка также содержат поля человека. Срок вида 30 (otuz) gün — это срок визы.",
         },
         ["ApplicationProfileInstance.TemplatePrompts.ChatLabel"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -7299,6 +7299,20 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Her adam üçin bir setirli iş kitaby. Maglumat setrinde {{.CODE}} we {{#ds.rows}}.",
             ["ru-RU"] = "Одна книга со строкой на человека. В строке данных {{.CODE}} и {{#ds.rows}}.",
         },
+        ["ApplicationProfileInstance.TemplatePrompts.WordList.Title"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Word list",
+            ["tr-TR"] = "Word listesi",
+            ["tk-TM"] = "Word sanawy",
+            ["ru-RU"] = "Список Word",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.WordList.Body"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "One Word file with a table row per person. The person row uses {{.CODE}} and {{#ds.rows}}.",
+            ["tr-TR"] = "Kişi başına bir tablo satırı olan bir Word dosyası. Kişi satırında {{.CODE}} ve {{#ds.rows}} kullanılır.",
+            ["tk-TM"] = "Her adam üçin bir tablisa setirli Word faýly. Adam setrinde {{.CODE}} we {{#ds.rows}}.",
+            ["ru-RU"] = "Один файл Word со строкой таблицы на человека. В строке человека {{.CODE}} и {{#ds.rows}}.",
+        },
         ["ApplicationProfileInstance.TemplatePrompts.HeaderPeople.Title"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Header letter with a people list",
@@ -7354,6 +7368,20 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Çalışan davet başvurusu için kullanılır. Kişi başına bir satır olan bir çalışma kitabı. Veri satırında {{.CODE}} ve {{#ds.rows}} kullanılır.",
             ["tk-TM"] = "Işgär üçin çakylyk ýüztutmasy üçin ulanylýar. Her adam üçin bir setirli iş kitaby. Maglumat setrinde {{.CODE}} we {{#ds.rows}}.",
             ["ru-RU"] = "Для заявки на приглашение сотрудника. Одна книга со строкой на человека. В строке данных {{.CODE}} и {{#ds.rows}}.",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation.WordList.Title"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Employee invitation — Word list",
+            ["tr-TR"] = "Çalışan daveti — Word listesi",
+            ["tk-TM"] = "Işgär çakylygy — Word sanawy",
+            ["ru-RU"] = "Приглашение сотрудника — список Word",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation.WordList.Body"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Used for an application for an employee invitation. One Word file with a table row per person. The person row uses {{.CODE}} and {{#ds.rows}}.",
+            ["tr-TR"] = "Çalışan davet başvurusu için kullanılır. Kişi başına bir tablo satırı olan bir Word dosyası. Kişi satırında {{.CODE}} ve {{#ds.rows}} kullanılır.",
+            ["tk-TM"] = "Işgär üçin çakylyk ýüztutmasy üçin ulanylýar. Her adam üçin bir tablisa setirli Word faýly. Adam setrinde {{.CODE}} we {{#ds.rows}}.",
+            ["ru-RU"] = "Для заявки на приглашение сотрудника. Один файл Word со строкой таблицы на человека. В строке человека {{.CODE}} и {{#ds.rows}}.",
         },
         ["ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation.HeaderPeople.Title"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

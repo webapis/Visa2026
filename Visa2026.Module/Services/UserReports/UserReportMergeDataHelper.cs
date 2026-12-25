@@ -751,6 +751,50 @@ public static class UserReportMergeDataHelper
         return rootObject;
     }
 
+    /// <summary>
+    /// Adds the <c>{{.CODE}}</c> values a row dictionary does not carry, read from the person line at the same
+    /// position. Values the row builder already set stay as they are.
+    /// </summary>
+    public static void FillMissingRowTokens(
+        IReadOnlyList<Dictionary<string, object>> rows,
+        IEnumerable<ApplicationRosterMergeLine> applicationItems,
+        IEnumerable<string> documentTokens)
+    {
+        var items = applicationItems.Where(i => i != null).ToList();
+        if (rows.Count == 0 || rows.Count != items.Count)
+            return;
+
+        var codes = documentTokens
+            .Where(t => t.StartsWith(".", StringComparison.Ordinal))
+            .Select(t => UserReportPlaceholderBindingHelper.StripFormatterSuffix(t.TrimStart('.')))
+            .Where(c => !string.IsNullOrWhiteSpace(c) && !UserReportPlaceholderBindingHelper.IsImageInjectorToken(c))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var row = rows[i];
+            foreach (var code in codes)
+            {
+                if (row.ContainsKey(code))
+                    continue;
+
+                var path = UserReportPlaceholderAliasRegistry.ResolveCanonicalPropertyPath(code);
+                if (row.TryGetValue(path, out var known))
+                {
+                    row[code] = known;
+                    continue;
+                }
+
+                var isRowNumber = path.Equals("RowNumber", StringComparison.OrdinalIgnoreCase)
+                    || path.Equals("RowNo", StringComparison.OrdinalIgnoreCase);
+                row[code] = isRowNumber
+                    ? i + 1
+                    : UserReportPlaceholderBindingHelper.CoerceMergeValue(GetPropertyValue(items[i], path), path);
+            }
+        }
+    }
+
     public static string StripDocxModelPrefix(string pathFromTemplate)
     {
         if (string.IsNullOrWhiteSpace(pathFromTemplate))

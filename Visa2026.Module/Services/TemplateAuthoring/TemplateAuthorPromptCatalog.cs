@@ -17,6 +17,7 @@ public static class TemplateAuthorPromptCatalog
             return
             [
                 TemplateAuthorPromptShape.CaseHeader,
+                TemplateAuthorPromptShape.WordList,
                 TemplateAuthorPromptShape.ExcelList,
             ];
         }

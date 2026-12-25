@@ -97,6 +97,28 @@ public class TemplateAuthorPromptBuilderTests
     }
 
     [Fact]
+    public void Word_list_puts_the_loop_on_the_person_row_and_keeps_photos()
+    {
+        var file = _builder.Build(FullProfile("Case"), TemplateAuthorPromptShape.WordList);
+
+        Assert.EndsWith("-word-list.md", file.FileName);
+        Assert.Contains("Visa2026 template prompt — Word list", file.Markdown);
+        Assert.Contains("Microsoft Word (.docx)", file.Markdown);
+        Assert.Contains("{{#ds.rows}}", file.Markdown);
+        Assert.Contains("{{/ds.rows}}", file.Markdown);
+        Assert.Contains("| PLN | {{.PLN}} |", file.Markdown);
+        Assert.Contains("| PPH | {{IMAGE:PPH}} |", file.Markdown);
+        Assert.Contains("at the end of the last cell of that same person row", file.Markdown);
+        Assert.Contains("Also read that cell's **column header**.", file.Markdown);
+        Assert.Contains("**Repeat Header Rows**", file.Markdown);
+        Assert.Contains("| # | Column header | Sample | Will write | Prints |", file.Markdown);
+        Assert.Contains("{{.PBZLN}}", file.Markdown);
+        Assert.DoesNotContain("Set the page size to A4 portrait.", file.Markdown);
+        Assert.DoesNotContain("Times New Roman at 11 point", file.Markdown);
+        Assert.Equal("People — one row or document per person", file.UploadDataLabel);
+    }
+
+    [Fact]
     public void Header_with_people_lists_the_letter_once_and_the_repeating_row()
     {
         var file = _builder.Build(FullProfile("Case"), TemplateAuthorPromptShape.HeaderWithPeopleList);
@@ -126,6 +148,11 @@ public class TemplateAuthorPromptBuilderTests
         var excel = Assert.Single(_builder.PlaceholderTables(profile, TemplateAuthorPromptShape.ExcelList));
         Assert.True(excel.ExcelColumns);
         Assert.Contains(excel.Rows, row => row.Code == "PLN" && row.Write == "{{.PLN}}");
+
+        var word = Assert.Single(_builder.PlaceholderTables(profile, TemplateAuthorPromptShape.WordList));
+        Assert.True(word.ExcelColumns);
+        Assert.Contains(word.Rows, row => row.Code == "PLN" && row.Write == "{{.PLN}}");
+        Assert.Contains(word.Rows, row => row.Code == "PPH" && row.Write == "{{IMAGE:PPH}}");
     }
 
     [Fact]
@@ -147,7 +174,7 @@ public class TemplateAuthorPromptBuilderTests
         var invitation = FullProfile("Çakylyk Almak");
         invitation.Code = EmployeeInvitationLetterPrompt.ProfileCode;
         Assert.Equal(
-            [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.ExcelList],
+            [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList],
             TemplateAuthorPromptCatalog.ForProfile(invitation));
 
         var extension = FullProfile("Wiza we Iş Rugsatnamasyny Uzaltmak");
@@ -202,6 +229,14 @@ public class TemplateAuthorPromptBuilderTests
         Assert.DoesNotContain("6 aý, köp gezeklik", excel.Markdown);
         Assert.DoesNotContain("Leave that yellow text as printed", excel.Markdown);
         Assert.DoesNotContain("employee invitation letter", excel.Markdown);
+
+        var word = _builder.Build(profile, TemplateAuthorPromptShape.WordList);
+        Assert.Contains("| PLN | {{.PLN}} |", word.Markdown);
+        Assert.Contains("| PPN |", word.Markdown);
+        Assert.Contains("{{IMAGE:PPH}}", word.Markdown);
+        Assert.Contains("{{.AVPRD}}", word.Markdown);
+        Assert.DoesNotContain("employee invitation letter", word.Markdown);
+        Assert.DoesNotContain("Leave that yellow text as printed", word.Markdown);
 
         var both = _builder.PlaceholderTables(profile, TemplateAuthorPromptShape.HeaderWithPeopleList);
         Assert.Contains(both[0].Rows, row => row.Code == "VPER" && row.Example == "30 (otuz) gün");
