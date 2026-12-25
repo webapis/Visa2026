@@ -1,3 +1,11 @@
+## 2026-12-25 — Case Close shows a circle spinner
+
+- **Need**: Ribbon Close on an Application Profile instance closed the view immediately, so the screen could sit frozen with no busy state.
+- **Fix**: Case workspace sets `BusyOnClose` on `DetailRecordRibbon`. Close keeps the Close label, hides the icon, and paints the same circle spinner Save uses. The handler yields before `View.Close()`. Save and Close, person intake Close, and the window X are unchanged.
+- **Officer**: Stop F5, rebuild, hard-refresh. Open a case → Close. The Close icon becomes a circle until the list returns. Unsaved Close still asks first; Discard then shows the same spinner.
+- **Prevent**: Do not turn `BusyOnClose` on for person intake or issued side editors unless asked. Do not spin Close during the unsaved confirm dialog.
+- **Verify**: Isolated Blazor.Server build (session closebtn01), 0 errors. Browser click-through was not completed.
+
 ## 2026-12-23 — Family member Wezipesi on Linked Records
 
 - **Need**: On an Application Profile instance, a linked family member showed empty Wezipesi even though Person intake had a sponsor. Dependents have no EmployeePositionHistory of their own.

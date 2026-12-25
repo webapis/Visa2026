@@ -632,15 +632,15 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
             request.Id);
     }
 
-    private Task BackToListAsync()
+    private async Task BackToListAsync()
     {
         var model = ComponentModel;
         if (model != null)
             model.LinksLockBypassed = false;
 
         PermitClose();
+        await Task.Yield();
         View?.Close();
-        return Task.CompletedTask;
     }
 
     private Task SetLinksLockBypassedAsync(bool bypassed)

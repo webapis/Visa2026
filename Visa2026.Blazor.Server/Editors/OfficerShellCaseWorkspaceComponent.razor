@@ -231,6 +231,7 @@
                             CanDelete="@DeleteCaseRequested.HasDelegate"
                             DeleteConfirmMessage="@VisaUiMessages.Format("ApplicationProfileInstance.Workspace.ConfirmDeleteToBin", CaseRecordTitle(view))"
                             IsBusy="@_summarySaving"
+                            BusyOnClose="true"
                             TrySave="TrySaveSummaryAsync"
                             CloseRequested="BackToListAsync"
                             NewRequested="NewCaseRequested"

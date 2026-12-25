@@ -4,7 +4,7 @@
 @using Visa2026.Module.Services.PersonIntake
 @inject IImageUrlService ImageUrls
 
-<div class="record-ribbon-host @(Compact ? "app-toolbar" : null) @(ShowSpinner ? "is-saving" : null) @(SpinOn("save-close") ? "is-saving-close" : null) @(!CanSave ? "is-save-off" : null)" @onmousedown:preventDefault="HoldFocus">
+<div class="record-ribbon-host @(Compact ? "app-toolbar" : null) @(ShowSpinner ? "is-saving" : null) @(SpinOn("save-close") ? "is-saving-close" : null) @(_closing ? "is-closing" : null) @(!CanSave ? "is-save-off" : null)" @onmousedown:preventDefault="HoldFocus">
     <DxRibbon @key="@($"ribbon-{NewEnabled}-{Compact}")" CssClass="@RibbonCssClass" SizeMode="@RibbonSize">
         <DxRibbonTab Text="@T("Group")">
             @if (CanCreate)
@@ -45,6 +45,7 @@
             {
                 <DxRibbonGroup Text="@T("Close")">
                     <DxRibbonItem Text="@T("Close")"
+                                  CssClass="record-ribbon__close"
                                   IconUrl="@_closeIcon"
                                   Enabled="true"
                                   Click="OnCloseClick" />
@@ -127,10 +128,13 @@
     [Parameter] public EventCallback DeleteRequested { get; set; }
     /// <summary>Person intake: unsaved Close and New offer Stay or Leave, without a save button.</summary>
     [Parameter] public bool StayOrLeave { get; set; }
+    /// <summary>Case workspace: Close paints a circle spinner before the view closes.</summary>
+    [Parameter] public bool BusyOnClose { get; set; }
 
     private string? _pending;
     private bool _acting;
     private bool _saving;
+    private bool _closing;
     private string? _spinTarget;
 
     private bool ShowSpinner => _saving || IsBusy;
@@ -185,6 +189,30 @@
 
     public Task RequestNew() => NewEnabled ? BeginLeave("new") : Task.CompletedTask;
 
+    private async Task CloseFromRibbonAsync()
+    {
+        if (!BusyOnClose)
+        {
+            await CloseRequested.InvokeAsync();
+            return;
+        }
+
+        if (_closing)
+            return;
+
+        _closing = true;
+        try
+        {
+            await InvokeAsync(StateHasChanged);
+            await Task.Yield();
+            await CloseRequested.InvokeAsync();
+        }
+        finally
+        {
+            _closing = false;
+        }
+    }
+
     private Task RequestSave() => SaveFrom("save");
 
     private void RequestDelete()
@@ -221,14 +249,19 @@
         await CloseRequested.InvokeAsync();
     }
 
-    private Task BeginLeave(string kind)
+    private async Task BeginLeave(string kind)
     {
-        if (ShowSpinner)
-            return Task.CompletedTask;
+        if (ShowSpinner || _closing)
+            return;
         if (!IsDirty)
-            return kind == "new" ? NewRequested.InvokeAsync() : CloseRequested.InvokeAsync();
+        {
+            if (kind == "new")
+                await NewRequested.InvokeAsync();
+            else
+                await CloseFromRibbonAsync();
+            return;
+        }
         _pending = kind;
-        return Task.CompletedTask;
     }
 
     private void CancelPending() => _pending = null;
@@ -242,7 +275,7 @@
         if (kind == "new")
             await NewRequested.InvokeAsync();
         else
-            await CloseRequested.InvokeAsync();
+            await CloseFromRibbonAsync();
     }
 
     private async Task SavePending()

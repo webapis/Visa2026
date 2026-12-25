@@ -7132,7 +7132,8 @@ body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.p
     display: none;
 }
 
-.record-ribbon-host.is-saving {
+.record-ribbon-host.is-saving,
+.record-ribbon-host.is-closing {
     pointer-events: none;
 }
 
@@ -7143,6 +7144,7 @@ body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.p
 
 .record-ribbon .record-ribbon__save,
 .record-ribbon .record-ribbon__save-close,
+.record-ribbon .record-ribbon__close,
 .record-ribbon .record-ribbon__item--busy {
     position: relative;
 }
@@ -7155,6 +7157,8 @@ body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.p
 .record-ribbon-host.is-saving:not(.is-saving-close) .record-ribbon__save img,
 .record-ribbon-host.is-saving-close .record-ribbon__save-close .dxbl-image,
 .record-ribbon-host.is-saving-close .record-ribbon__save-close img,
+.record-ribbon-host.is-closing .record-ribbon__close .dxbl-image,
+.record-ribbon-host.is-closing .record-ribbon__close img,
 .record-ribbon .record-ribbon__item--busy .dxbl-image,
 .record-ribbon .record-ribbon__item--busy img {
     visibility: hidden;
@@ -7162,6 +7166,7 @@ body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.p
 
 .record-ribbon-host.is-saving:not(.is-saving-close) .record-ribbon__save::before,
 .record-ribbon-host.is-saving-close .record-ribbon__save-close::before,
+.record-ribbon-host.is-closing .record-ribbon__close::before,
 .record-ribbon .record-ribbon__item--busy::before {
     content: "";
     position: absolute;
@@ -7180,6 +7185,7 @@ body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.p
 
 .dxbl-theme-fluent-mode-light .record-ribbon-host.is-saving:not(.is-saving-close) .record-ribbon__save::before,
 .dxbl-theme-fluent-mode-light .record-ribbon-host.is-saving-close .record-ribbon__save-close::before,
+.dxbl-theme-fluent-mode-light .record-ribbon-host.is-closing .record-ribbon__close::before,
 .dxbl-theme-fluent-mode-light .record-ribbon .record-ribbon__item--busy::before {
     border-color: rgba(20, 32, 51, 0.2);
     border-top-color: #5b4bdb;
