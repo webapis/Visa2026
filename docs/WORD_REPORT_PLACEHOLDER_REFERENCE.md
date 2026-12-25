@@ -188,6 +188,7 @@ Use **`{{ds.Property}}`** when the root is **ApplicationItem**.
 | `Person_FirstName` | `string` | `Didem` | |
 | `Person_MiddleName` | `string` | *(optional)* | Short **PMNM** |
 | `Person_GenderTm` | `string` | `Aýal` | Short **PGND** |
+| `Person_GenderInitialTm` | `string` | `E` | Short **PGNI** (first letter only: `E` Erkek, `A` Aýal) |
 | `Person_MaritalStatusTm` | `string` | `Nikaly` | Short **PMST** |
 | `Person_BirthPlace` | `string` | `Türkiye/Gaziantep` | Short **PBPL** |
 | `Person_DateOfBirth` | `DateTime?` | `18.01.1977` | |

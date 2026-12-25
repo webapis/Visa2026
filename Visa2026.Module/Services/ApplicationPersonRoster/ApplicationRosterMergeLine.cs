@@ -610,6 +610,17 @@ namespace Visa2026.Module.BusinessObjects
         [XafDisplayName("Gender (Tm)"), VisibleInDetailView(false), VisibleInListView(false)]
         public string Person_GenderTm => Person?.Gender?.NameTm;
 
+        /// <summary>First letter of <see cref="Person_GenderTm"/> for narrow gender columns: E for Erkek, A for Aýal.</summary>
+        [XafDisplayName("Gender Initial (Tm)"), VisibleInDetailView(false), VisibleInListView(false)]
+        public string Person_GenderInitialTm
+        {
+            get
+            {
+                var gender = Person_GenderTm?.Trim();
+                return string.IsNullOrEmpty(gender) ? string.Empty : gender[..1].ToUpperInvariant();
+            }
+        }
+
         [XafDisplayName("Marital Status (Tm)"), VisibleInDetailView(false), VisibleInListView(false)]
         public string Person_MaritalStatusTm => Person?.MaritalStatus?.NameTm;
 

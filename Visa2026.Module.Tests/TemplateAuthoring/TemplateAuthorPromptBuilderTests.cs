@@ -111,11 +111,25 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("at the end of the last cell of that same person row", file.Markdown);
         Assert.Contains("Also read that cell's **column header**.", file.Markdown);
         Assert.Contains("**Repeat Header Rows**", file.Markdown);
+        Assert.Contains("| PGNI | {{.PGNI}} |", file.Markdown);
         Assert.Contains("| # | Column header | Sample | Will write | Prints |", file.Markdown);
         Assert.Contains("{{.PBZLN}}", file.Markdown);
         Assert.DoesNotContain("Set the page size to A4 portrait.", file.Markdown);
         Assert.DoesNotContain("Times New Roman at 11 point", file.Markdown);
         Assert.Equal("People — one row or document per person", file.UploadDataLabel);
+    }
+
+    [Theory]
+    [InlineData(TemplateAuthorPromptShape.ExcelList)]
+    [InlineData(TemplateAuthorPromptShape.WordList)]
+    public void List_prompts_use_the_gender_letter_only_when_the_sample_is_one_letter(TemplateAuthorPromptShape shape)
+    {
+        var file = _builder.Build(FullProfile("Case"), shape);
+
+        Assert.Contains("| PGND | {{.PGND}} |", file.Markdown);
+        Assert.Contains("| PGNI | {{.PGNI}} |", file.Markdown);
+        Assert.Contains("Write `{{.PGND}}` for gender.", file.Markdown);
+        Assert.Contains("Write `{{.PGNI}}` only when the yellow sample in the submitted file is the single letter `E` or `A`.", file.Markdown);
     }
 
     [Fact]

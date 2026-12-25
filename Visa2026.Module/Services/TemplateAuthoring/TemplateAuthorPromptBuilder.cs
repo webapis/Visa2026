@@ -612,6 +612,14 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             }
         }
 
+        if (Has(table, "PGND") && Has(table, "PGNI"))
+        {
+            sb.AppendLine("**Jynsy — full word or first letter**");
+            sb.AppendLine();
+            sb.AppendLine("Write `{{.PGND}}` for gender. It prints the full word, `Erkek` or `Aýal`. Write `{{.PGNI}}` only when the yellow sample in the submitted file is the single letter `E` or `A`. It prints that one letter. The sample alone decides. A narrow column or a short header is not a reason to use `{{.PGNI}}`.");
+            sb.AppendLine();
+        }
+
         if (Has(table, "ADRS"))
         {
             sb.AppendLine("**Türkmenistandaky salgysy — linked record**");
