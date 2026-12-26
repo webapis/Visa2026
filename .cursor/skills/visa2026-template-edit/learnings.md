@@ -4,6 +4,14 @@ Append-only. Newest first. Add a row only after a verified fix. Promote a repeat
 
 ## Entries
 
+### 2026-12-26 — Outdated opener reported as missing on Open in Word/Excel
+
+- **Need**: On production `10.100.128.26`, **Open in Word/Excel** ran the progress line for about 40 seconds, then said to run the opener setup once, although it was already installed.
+- **Cause**: A server deploy does not replace `%LOCALAPPDATA%\Visa2026\TemplateEditHost\Invoke-Visa2026TemplateEdit.ps1` on each PC. The old copy does not know `preview`, falls back to `open`, and gets 404 from `/api/user-report-templates/staging/desktop/{token}` (`edit-host.log`).
+- **Fix**: That endpoint calls `ReportOfficePreviewBroker.TryMarkOpenerOutdated`. A preview token arriving there completes with `helperOutdated`, and the page shows `ApplicationReportPackage.OpenOffice.HelperOutdated`. Compiled only; not yet tried against an old opener.
+- **Officer**: Run **Install on this PC** again on each PC.
+- **Prevent**: When the opener script gains a mode, plan a reinstall on every officer PC.
+- **Cross-skill**: visa2026-resminamalar
 ### 2026-12-26 — Opener preview mode for generated reports
 
 - **Need**: Resminamalar **Open in Word/Excel** must open generated reports on a production officer PC.

@@ -165,6 +165,21 @@ public sealed class ReportOfficePreviewBroker
         return true;
     }
 
+    /// <summary>
+    /// An opener installed before <c>visa2026edit:preview</c> treats the link as Edit template and asks the
+    /// template endpoint for this token. That request means the opener on the officer PC is out of date.
+    /// </summary>
+    public bool TryMarkOpenerOutdated(string token)
+    {
+        if (!TryGet(token, out var session))
+            return false;
+
+        if (session.Completed)
+            return true;
+
+        return Complete(token, JsonSerializer.SerializeToElement(new { code = "helperOutdated", opened = false }, JsonOptions));
+    }
+
     public bool TryReadResult(string token, string userName, out bool completed, out JsonElement? result)
     {
         completed = false;

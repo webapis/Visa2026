@@ -17,13 +17,16 @@ public sealed class UserReportTemplateStagingController : ControllerBase
     private readonly TemplateEditStagingOptions _options;
     private readonly TemplateEditDesktopBroker _desktopBroker;
     private readonly TemplateEditRibbonTokenService _ribbonTokens;
+    private readonly ReportOfficePreviewBroker _officePreview;
 
     public UserReportTemplateStagingController(
         IUserReportTemplateStagingService stagingService,
         IOptions<TemplateEditStagingOptions> options,
         TemplateEditDesktopBroker desktopBroker,
-        TemplateEditRibbonTokenService ribbonTokens)
+        TemplateEditRibbonTokenService ribbonTokens,
+        ReportOfficePreviewBroker officePreview)
     {
+        _officePreview = officePreview;
         _stagingService = stagingService;
         _options = options.Value;
         _desktopBroker = desktopBroker;
@@ -161,7 +164,11 @@ public sealed class UserReportTemplateStagingController : ControllerBase
         CancellationToken cancellationToken)
     {
         var payload = await _desktopBroker.ReadOpenFileAsync(token, cancellationToken).ConfigureAwait(false);
-        return payload == null ? NotFound() : Ok(payload);
+        if (payload != null)
+            return Ok(payload);
+
+        _officePreview.TryMarkOpenerOutdated(token);
+        return NotFound();
     }
 
     [AllowAnonymous]

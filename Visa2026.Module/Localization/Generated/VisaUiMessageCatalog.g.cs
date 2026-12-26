@@ -8895,6 +8895,13 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Word ýa-da Excel bu hasabaty açyp bilmedi.",
             ["ru-RU"] = "Word или Excel не смогли открыть этот отчёт.",
         },
+        ["ApplicationReportPackage.OpenOffice.HelperOutdated"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "The Visa2026 opener on this PC is out of date. Click \"{0}\", unzip the file and run Install.cmd again, then try once more.",
+            ["tr-TR"] = "Bu bilgisayardaki Visa2026 açıcısı eski. \"{0}\" düğmesine tıklayın, zip'i açıp Install.cmd dosyasını yeniden çalıştırın, ardından tekrar deneyin.",
+            ["tk-TM"] = "Bu kompýuterdäki Visa2026 açyjysy köne. \"{0}\" düwmesine basyň, zip-i açyp Install.cmd faýlyny täzeden işlediň, soň gaýtadan synanyşyň.",
+            ["ru-RU"] = "Средство открытия Visa2026 на этом компьютере устарело. Нажмите «{0}», распакуйте архив и снова запустите Install.cmd, затем повторите попытку.",
+        },
         ["ApplicationReportPackage.OpenOffice.HelperMissing"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Word or Excel did not open. On this PC, run the Visa2026 template opener setup once, then click Open in Word or Open in Excel again.",

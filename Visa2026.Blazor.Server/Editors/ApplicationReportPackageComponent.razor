@@ -2511,6 +2511,13 @@
             {
                 ClearStatusMessages();
             }
+            else if (string.Equals(code, "helperOutdated", StringComparison.OrdinalIgnoreCase))
+            {
+                _packageStatusMessage = FormatMsg(
+                    "ApplicationReportPackage.OpenOffice.HelperOutdated",
+                    Msg("ApplicationReportPackage.InstallPcSetup"));
+                _packageStatusIsError = true;
+            }
             else if (string.Equals(code, "helperMissing", StringComparison.OrdinalIgnoreCase))
             {
                 _packageStatusMessage = Msg("ApplicationReportPackage.OpenOffice.HelperMissing");
