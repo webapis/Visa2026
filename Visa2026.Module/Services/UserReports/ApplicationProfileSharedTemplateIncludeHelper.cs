@@ -49,11 +49,11 @@ public static class ApplicationProfileSharedTemplateIncludeHelper
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("A template name is required.", nameof(name));
 
-        var existing = FindLiveInclude(objectSpace, profile, name);
+        var existing = FindLiveInclude(objectSpace, profile, name, kind);
         if (existing != null)
             return existing;
 
-        var recycled = FindRecycledInclude(objectSpace, profile, name);
+        var recycled = FindRecycledInclude(objectSpace, profile, name, kind);
         if (recycled != null)
         {
             ApplicationProfileTemplateRecycleBin.Restore(recycled);
@@ -96,7 +96,7 @@ public static class ApplicationProfileSharedTemplateIncludeHelper
         string? categoryKey,
         string? userName)
     {
-        var live = FindLiveInclude(objectSpace, profile, name);
+        var live = FindLiveInclude(objectSpace, profile, name, kind);
         if (live != null && !ShowsSharedChip(live.CatalogScope))
             live = null;
         if (live == null)
@@ -137,7 +137,8 @@ public static class ApplicationProfileSharedTemplateIncludeHelper
     public static ApplicationProfileTemplate? FindLiveInclude(
         IObjectSpace objectSpace,
         ApplicationProfile profile,
-        string? templateName)
+        string? templateName,
+        ApplicationProfileTemplateKind? kind = null)
     {
         if (objectSpace == null || profile == null || string.IsNullOrWhiteSpace(templateName))
             return null;
@@ -145,19 +146,23 @@ public static class ApplicationProfileSharedTemplateIncludeHelper
         var profileId = profile.ID;
         var name = templateName.Trim();
         var lowered = name.ToLower();
-        return objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
-            .FirstOrDefault(t =>
+        var query = objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
+            .Where(t =>
                 t.ApplicationProfileId == profileId
                 && t.RecycledAtUtc == null
                 && t.TemplateKind != ApplicationProfileTemplateKind.PdfForm
                 && t.TemplateName != null
                 && t.TemplateName.ToLower() == lowered);
+        if (kind is ApplicationProfileTemplateKind expectedKind)
+            query = query.Where(t => t.TemplateKind == expectedKind);
+        return query.FirstOrDefault();
     }
 
     public static ApplicationProfileTemplate? FindRecycledInclude(
         IObjectSpace objectSpace,
         ApplicationProfile profile,
-        string? templateName)
+        string? templateName,
+        ApplicationProfileTemplateKind? kind = null)
     {
         if (objectSpace == null || profile == null || string.IsNullOrWhiteSpace(templateName))
             return null;
@@ -165,13 +170,16 @@ public static class ApplicationProfileSharedTemplateIncludeHelper
         var profileId = profile.ID;
         var name = templateName.Trim();
         var lowered = name.ToLower();
-        return objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
+        var query = objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
             .Where(t =>
                 t.ApplicationProfileId == profileId
                 && t.RecycledAtUtc != null
                 && t.TemplateKind != ApplicationProfileTemplateKind.PdfForm
                 && t.TemplateName != null
-                && t.TemplateName.ToLower() == lowered)
+                && t.TemplateName.ToLower() == lowered);
+        if (kind is ApplicationProfileTemplateKind expectedKind)
+            query = query.Where(t => t.TemplateKind == expectedKind);
+        return query
             .AsEnumerable()
             .OrderByDescending(t => t.RecycledAtUtc)
             .FirstOrDefault();

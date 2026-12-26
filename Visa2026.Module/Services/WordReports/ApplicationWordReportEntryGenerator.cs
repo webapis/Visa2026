@@ -377,8 +377,11 @@ public sealed class ApplicationWordReportEntryGenerator
         {
             foreach (var entry in catalogEntries)
             {
+                var entryIsExcel = entry.Kind == ApplicationWordReportPackageEntryKind.UserExcel;
+                var templateIsExcel = template.GetEffectiveOutputFormat() == TemplateOutputFormat.Excel;
                 var sameTemplate = entry.UserReportTemplateId == template.ID
-                    || string.Equals(entry.DisplayName, template.TemplateName, StringComparison.OrdinalIgnoreCase);
+                    || (entryIsExcel == templateIsExcel
+                        && string.Equals(entry.DisplayName, template.TemplateName, StringComparison.OrdinalIgnoreCase));
                 if (sameTemplate
                     && entry.DataScope != ApplicationProfileTemplateDataScope.PeopleM2M)
                 {

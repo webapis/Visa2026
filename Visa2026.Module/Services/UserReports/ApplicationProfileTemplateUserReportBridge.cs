@@ -14,21 +14,37 @@ namespace Visa2026.Module.Services.UserReports;
 /// </summary>
 public static class ApplicationProfileTemplateUserReportBridge
 {
-    public static UserReportTemplate? TryFindByName(IObjectSpace objectSpace, string? templateName)
+    public static UserReportTemplate? TryFindByName(
+        IObjectSpace objectSpace,
+        string? templateName,
+        ApplicationProfileTemplateKind? kind = null)
     {
         if (objectSpace == null || string.IsNullOrWhiteSpace(templateName))
             return null;
 
         var name = templateName.Trim();
-        return objectSpace.GetObjectsQuery<UserReportTemplate>()
+        var matches = objectSpace.GetObjectsQuery<UserReportTemplate>()
             .AsEnumerable()
-            .FirstOrDefault(t =>
+            .Where(t =>
                 t.IsActive
-                && string.Equals(t.TemplateName, name, StringComparison.OrdinalIgnoreCase));
+                && string.Equals(t.TemplateName, name, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(t => t.ID)
+            .ToList();
+
+        if (kind is ApplicationProfileTemplateKind expectedKind)
+        {
+            return ApplicationProfileNestedTemplateCatalogHelper.PickMergeTemplate(
+                matches,
+                expectedKind,
+                allowUnmatchedFallback: false);
+        }
+
+        return matches.FirstOrDefault();
     }
 
     /// <summary>
-    /// Finds or creates an active <see cref="UserReportTemplate"/> matching the profile nested row name.
+    /// Finds or creates an active <see cref="UserReportTemplate"/> matching the profile nested row name
+    /// and format (Word vs Excel), so Word and Excel templates may share the same display name.
     /// Copies nested <see cref="ApplicationProfileTemplate.TemplateFile"/> onto the master when the master has no content.
     /// </summary>
     public static UserReportTemplate EnsureLinkedUserReportTemplate(
@@ -45,7 +61,8 @@ public static class ApplicationProfileTemplateUserReportBridge
 
         var existing = ApplicationProfileNestedTemplateCatalogHelper.TryResolveMergeTemplate(
             objectSpace,
-            profileTemplate);
+            profileTemplate,
+            allowUnmatchedFallback: false);
         if (existing != null)
         {
             SyncKind(existing, profileTemplate, rootBoType);

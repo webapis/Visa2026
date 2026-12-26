@@ -229,11 +229,34 @@ public class ApplicationProfileNestedTemplateCatalogHelperTests
             TemplateName = "SANAW",
             TemplateOutputFormat = TemplateOutputFormat.Word,
         };
+        var excel = new UserReportTemplate
+        {
+            ID = Guid.NewGuid(),
+            TemplateName = "SANAW",
+            TemplateOutputFormat = TemplateOutputFormat.Excel,
+        };
 
         Assert.Null(ApplicationProfileNestedTemplateCatalogHelper.PickMergeTemplate(
             new[] { word },
             ApplicationProfileTemplateKind.Excel,
             allowUnmatchedFallback: false));
+        Assert.Null(ApplicationProfileNestedTemplateCatalogHelper.PickMergeTemplate(
+            new[] { excel },
+            ApplicationProfileTemplateKind.Word,
+            allowUnmatchedFallback: false));
+    }
+
+    [Fact]
+    public void SharedNameKindKey_separates_word_and_excel_with_same_name()
+    {
+        var wordKey = ApplicationWordReportPackageCatalogService.SharedNameKindKey(
+            "Turkmengaz_sanaw_template",
+            ApplicationWordReportPackageEntryKind.UserWord);
+        var excelKey = ApplicationWordReportPackageCatalogService.SharedNameKindKey(
+            "Turkmengaz_sanaw_template",
+            ApplicationWordReportPackageEntryKind.UserExcel);
+
+        Assert.NotEqual(wordKey, excelKey);
     }
 
     [Fact]

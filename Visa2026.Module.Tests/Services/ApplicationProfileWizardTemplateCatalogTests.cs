@@ -91,6 +91,27 @@ public class ApplicationProfileWizardTemplateCatalogTests
     }
 
     [Fact]
+    public void ProfilePrivateBackingKeys_KeepsSameNameWordAndExcelIndependent()
+    {
+        var keys = ApplicationProfileWizardTemplateCatalog.ProfilePrivateBackingKeys(
+        [
+            ("Turkmengaz_sanaw_template", ApplicationProfileTemplateKind.Word, ApplicationProfileTemplateCatalogScope.ProfileSpecific),
+            ("Turkmengaz_sanaw_template", ApplicationProfileTemplateKind.Excel, ApplicationProfileTemplateCatalogScope.Global),
+        ]);
+
+        Assert.Contains(
+            ApplicationProfileWizardTemplateCatalog.FormatNameKindKey(
+                "Turkmengaz_sanaw_template",
+                ApplicationProfileTemplateKind.Word),
+            keys);
+        Assert.DoesNotContain(
+            ApplicationProfileWizardTemplateCatalog.FormatNameKindKey(
+                "Turkmengaz_sanaw_template",
+                ApplicationProfileTemplateKind.Excel),
+            keys);
+    }
+
+    [Fact]
     public void CitiesForRegion_UsesRegionIdAndNameTmFallback()
     {
         var ahalId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");

@@ -207,13 +207,20 @@ public sealed class ApplicationWordReportPackageCatalogService
             userByName.TryGetValue(profileTemplate.TemplateName ?? string.Empty, out var nameMatches);
             var userTemplate = ApplicationProfileNestedTemplateCatalogHelper.PickMergeTemplate(
                 nameMatches,
-                profileTemplate.TemplateKind);
+                profileTemplate.TemplateKind,
+                allowUnmatchedFallback: false);
 
             var profileFileSize = FileSize(
                 fileSizes, objectSpace, profileTemplate, nameof(ApplicationProfileTemplate.TemplateFile));
             var userFileSize = userTemplate == null
                 ? 0
                 : FileSize(fileSizes, objectSpace, userTemplate, nameof(UserReportTemplate.TemplateFile));
+            if (userTemplate == null && profileFileSize > 0)
+            {
+                userTemplate = TryRepairMissingFormatMatchedMaster(objectSpace, profileTemplate);
+                if (userTemplate != null)
+                    userFileSize = profileFileSize;
+            }
             var (level, messageKey) = EvaluateCaseReadiness(userTemplate, profileFileSize, userFileSize);
 
             yield return new ApplicationWordReportPackageCatalogEntry
@@ -266,13 +273,23 @@ public sealed class ApplicationWordReportPackageCatalogService
             userByName.TryGetValue(profileTemplate.TemplateName ?? string.Empty, out var nameMatches);
             var userTemplate = ApplicationProfileNestedTemplateCatalogHelper.PickMergeTemplate(
                 nameMatches,
-                profileTemplate.TemplateKind);
+                profileTemplate.TemplateKind,
+                allowUnmatchedFallback: false);
+            var profileFileSize = FileSize(
+                fileSizes, objectSpace, profileTemplate, nameof(ApplicationProfileTemplate.TemplateFile));
+            var userFileSize = userTemplate == null
+                ? 0
+                : FileSize(fileSizes, objectSpace, userTemplate, nameof(UserReportTemplate.TemplateFile));
+            if (userTemplate == null && profileFileSize > 0)
+            {
+                userTemplate = TryRepairMissingFormatMatchedMaster(objectSpace, profileTemplate);
+                if (userTemplate != null)
+                    userFileSize = profileFileSize;
+            }
             var (level, messageKey) = EvaluateClonableReadiness(
                 userTemplate,
-                FileSize(fileSizes, objectSpace, profileTemplate, nameof(ApplicationProfileTemplate.TemplateFile)),
-                userTemplate == null
-                    ? 0
-                    : FileSize(fileSizes, objectSpace, userTemplate, nameof(UserReportTemplate.TemplateFile)));
+                profileFileSize,
+                userFileSize);
             list.Add(new ApplicationWordReportPackageCatalogEntry
             {
                 EntryKey = ApplicationProfileNestedTemplateCatalogHelper.BuildEntryKey(profileTemplate),
@@ -316,32 +333,33 @@ public sealed class ApplicationWordReportPackageCatalogService
         if (sharedRows.Count == 0)
             return Array.Empty<ApplicationWordReportPackageCatalogEntry>();
 
-        var recycledNames = new HashSet<string>(
+        var recycledKeys = new HashSet<string>(
             (recycleBinEntries ?? Array.Empty<ApplicationWordReportPackageCatalogEntry>())
-                .Select(entry => entry.DisplayName)
-                .Where(name => !string.IsNullOrWhiteSpace(name)),
+                .Where(entry => !string.IsNullOrWhiteSpace(entry.DisplayName))
+                .Select(entry => SharedNameKindKey(entry.DisplayName, entry.Kind)),
             StringComparer.OrdinalIgnoreCase);
 
-        var includedByName = thisProfileEntries
-            .Where(entry => entry.ShowsSharedChip)
-            .GroupBy(entry => entry.DisplayName, StringComparer.OrdinalIgnoreCase)
+        var includedByKey = thisProfileEntries
+            .Where(entry => entry.ShowsSharedChip && !string.IsNullOrWhiteSpace(entry.DisplayName))
+            .GroupBy(entry => SharedNameKindKey(entry.DisplayName, entry.Kind), StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
 
         var list = new List<ApplicationWordReportPackageCatalogEntry>(sharedRows.Count);
         foreach (var row in sharedRows)
         {
-            if (recycledNames.Contains(row.Name))
+            var kind = row.Kind == ApplicationProfileTemplateKind.Excel
+                ? ApplicationWordReportPackageEntryKind.UserExcel
+                : ApplicationWordReportPackageEntryKind.UserWord;
+            var key = SharedNameKindKey(row.Name, kind);
+            if (recycledKeys.Contains(key))
                 continue;
 
-            if (includedByName.TryGetValue(row.Name, out var included))
+            if (includedByKey.TryGetValue(key, out var included))
             {
                 list.Add(included);
                 continue;
             }
 
-            var kind = row.Kind == ApplicationProfileTemplateKind.Excel
-                ? ApplicationWordReportPackageEntryKind.UserExcel
-                : ApplicationWordReportPackageEntryKind.UserWord;
             var extension = kind == ApplicationWordReportPackageEntryKind.UserExcel ? ".xlsx" : ".docx";
             list.Add(new ApplicationWordReportPackageCatalogEntry
             {
@@ -377,7 +395,8 @@ public sealed class ApplicationWordReportPackageCatalogService
             userByName.TryGetValue(profileTemplate.TemplateName ?? string.Empty, out var nameMatches);
             var userTemplate = ApplicationProfileNestedTemplateCatalogHelper.PickMergeTemplate(
                 nameMatches,
-                profileTemplate.TemplateKind);
+                profileTemplate.TemplateKind,
+                allowUnmatchedFallback: false);
 
             yield return new ApplicationWordReportPackageCatalogEntry
             {
@@ -507,6 +526,50 @@ public sealed class ApplicationWordReportPackageCatalogService
 
     internal static string BuildUserEntryKey(UserReportTemplate template) =>
         BuildUserEntryKey(template.ID);
+
+    internal static string SharedNameKindKey(string? name, ApplicationWordReportPackageEntryKind kind) =>
+        $"{(int)kind}|{(name ?? string.Empty).Trim()}";
+
+    /// <summary>
+    /// Self-heals an existing nested Word/Excel row whose master <see cref="UserReportTemplate"/>
+    /// was previously overwritten by a same-name template of the other format. Uses an isolated
+    /// non-secured ObjectSpace so the caller's ObjectSpace is never mutated or committed.
+    /// </summary>
+    private UserReportTemplate? TryRepairMissingFormatMatchedMaster(
+        IObjectSpace callerObjectSpace,
+        ApplicationProfileTemplate profileTemplate)
+    {
+        if (profileTemplate == null || profileTemplate.ID == Guid.Empty)
+            return null;
+
+        var factory = serviceProvider.GetService<INonSecuredObjectSpaceFactory>();
+        if (factory == null)
+            return null;
+
+        Guid createdId;
+        using (var repairOs = factory.CreateNonSecuredObjectSpace<UserReportTemplate>())
+        {
+            var reloaded = ApplicationProfileNestedTemplateCatalogHelper.LoadProfileTemplate(
+                repairOs,
+                profileTemplate.ID);
+            if (reloaded == null || reloaded.TemplateFile == null || reloaded.TemplateFile.Content is not { Length: > 0 })
+                return null;
+
+            var linked = ApplicationProfileTemplateUserReportBridge.EnsureLinkedUserReportTemplate(
+                repairOs,
+                reloaded,
+                ApplicationProfileWizardTemplateCatalog.RootBoFromDataScope(reloaded.DataScope));
+            repairOs.CommitChanges();
+            createdId = linked.ID;
+        }
+
+        if (createdId == Guid.Empty)
+            return null;
+
+        return callerObjectSpace.GetObjectsQuery<UserReportTemplate>()
+            .Include(t => t.Placeholders)
+            .FirstOrDefault(t => t.ID == createdId && t.IsActive);
+    }
 
     internal static string BuildUserEntryKey(Guid templateId) =>
         $"user:{templateId:D}";

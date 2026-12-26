@@ -307,7 +307,8 @@ public static class ApplicationProfileNestedTemplateCatalogHelper
 
     public static UserReportTemplate? TryResolveMergeTemplate(
         IObjectSpace objectSpace,
-        ApplicationProfileTemplate profileTemplate)
+        ApplicationProfileTemplate profileTemplate,
+        bool allowUnmatchedFallback = true)
     {
         if (objectSpace == null || profileTemplate == null)
             return null;
@@ -328,7 +329,7 @@ public static class ApplicationProfileNestedTemplateCatalogHelper
 
         // Word and Excel nested rows may share a display name. FirstOrDefault is unordered in
         // PostgreSQL, so Docker and a local database can each return the other file.
-        return PickMergeTemplate(matches, profileTemplate.TemplateKind);
+        return PickMergeTemplate(matches, profileTemplate.TemplateKind, allowUnmatchedFallback);
     }
 
     /// <summary>

@@ -70,7 +70,7 @@ public static class ApplicationProfileWizardTemplateCatalog
             .AsEnumerable()
             .ToList();
 
-        var privateBackingNames = LoadProfilePrivateBackingNames(objectSpace);
+        var privateBackingKeys = LoadProfilePrivateBackingKeys(objectSpace);
         var global = new List<CatalogRow>();
         var category = new List<CatalogRow>();
 
@@ -80,7 +80,7 @@ public static class ApplicationProfileWizardTemplateCatalog
             var row = ToRow(template, file.FileName, file.Size);
             if (IsProfileSpecificUploadOnly(row.Name))
                 continue;
-            if (privateBackingNames.Contains(row.Name))
+            if (privateBackingKeys.Contains(FormatNameKindKey(row.Name, row.Kind)))
                 continue;
             if (row.Scope == ApplicationProfileTemplateCatalogScope.Global)
                 global.Add(row);
@@ -153,19 +153,62 @@ public static class ApplicationProfileWizardTemplateCatalog
         return ProfilePrivateBackingNames(rows);
     }
 
-    public static bool IsSharedIncludeName(IObjectSpace objectSpace, string? name, Guid exceptNestedId)
+    public static string FormatNameKindKey(string? name, ApplicationProfileTemplateKind kind) =>
+        $"{(int)kind}|{(name ?? string.Empty).Trim()}";
+
+    public static HashSet<string> ProfilePrivateBackingKeys(
+        IEnumerable<(string Name, ApplicationProfileTemplateKind Kind, ApplicationProfileTemplateCatalogScope Scope)> nested)
+    {
+        var shared = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var specific = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var row in nested ?? Array.Empty<(string, ApplicationProfileTemplateKind, ApplicationProfileTemplateCatalogScope)>())
+        {
+            if (string.IsNullOrWhiteSpace(row.Name))
+                continue;
+            var key = FormatNameKindKey(row.Name, row.Kind);
+            if (row.Scope is ApplicationProfileTemplateCatalogScope.ProfileSpecific
+                or ApplicationProfileTemplateCatalogScope.Clonable)
+                specific.Add(key);
+            else
+                shared.Add(key);
+        }
+
+        specific.ExceptWith(shared);
+        return specific;
+    }
+
+    public static HashSet<string> LoadProfilePrivateBackingKeys(IObjectSpace objectSpace)
+    {
+        ArgumentNullException.ThrowIfNull(objectSpace);
+        var rows = objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
+            .Where(t => t.TemplateKind != ApplicationProfileTemplateKind.PdfForm)
+            .Select(t => new { t.TemplateName, t.TemplateKind, t.CatalogScope })
+            .AsEnumerable()
+            .Where(t => !string.IsNullOrWhiteSpace(t.TemplateName))
+            .Select(t => (t.TemplateName!.Trim(), t.TemplateKind, t.CatalogScope));
+        return ProfilePrivateBackingKeys(rows);
+    }
+
+    public static bool IsSharedIncludeName(
+        IObjectSpace objectSpace,
+        string? name,
+        Guid exceptNestedId,
+        ApplicationProfileTemplateKind? kind = null)
     {
         if (objectSpace == null || string.IsNullOrWhiteSpace(name))
             return false;
 
         var lowered = name.Trim().ToLowerInvariant();
-        return objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
-            .Any(t => t.ID != exceptNestedId
+        var query = objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
+            .Where(t => t.ID != exceptNestedId
                 && t.RecycledAtUtc == null
                 && t.CatalogScope != ApplicationProfileTemplateCatalogScope.ProfileSpecific
                 && t.TemplateKind != ApplicationProfileTemplateKind.PdfForm
                 && t.TemplateName != null
                 && t.TemplateName.ToLower() == lowered);
+        if (kind is ApplicationProfileTemplateKind expectedKind)
+            query = query.Where(t => t.TemplateKind == expectedKind);
+        return query.Any();
     }
 
     public static bool MatchesSharedSearch(CatalogRow row, string? query)

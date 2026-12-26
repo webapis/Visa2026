@@ -62,14 +62,17 @@ public static class ApplicationProfileTemplateRecycleBin
 
         var name = template.TemplateName?.Trim();
         var templateId = template.ID;
+        var templateKind = template.TemplateKind;
         var userTemplate = ApplicationProfileNestedTemplateCatalogHelper.TryResolveMergeTemplate(
             objectSpace,
-            template);
+            template,
+            allowUnmatchedFallback: false);
 
         var otherNestedUsesName = !string.IsNullOrEmpty(name)
             && objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
                 .AsEnumerable()
                 .Any(t => t.ID != templateId
+                    && t.TemplateKind == templateKind
                     && string.Equals(t.TemplateName?.Trim(), name, StringComparison.OrdinalIgnoreCase));
 
         objectSpace.Delete(template);

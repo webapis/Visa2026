@@ -12,6 +12,15 @@ Append-only. Newest first. Add a row only after a verified fix. Promote a repeat
 - **Officer**: Run **Install on this PC** again, then **Open in Word** or **Open in Excel**.
 - **Prevent**: Keep preview files out of `TemplateEdit`. Reinstall the opener after this script change.
 - **Cross-skill**: visa2026-resminamalar
+### 2026-12-26 — Same-name Word and Excel templates opened the wrong format on Edit
+
+- **Need**: Allow a Word template and an Excel template to share the exact same `TemplateName` (for example `Turkmengaz_sanaw_template`) and each open its own `.docx` / `.xlsx` in **Edit template** with its own status banner.
+- **Cause**: `ApplicationProfileTemplateUserReportBridge.EnsureLinkedUserReportTemplate` called `TryResolveMergeTemplate` with `allowUnmatchedFallback: true`. Adding the second format (Word) matched the single existing Excel `UserReportTemplate` by name and overwrote its `TemplateOutputFormat` and `TemplateFile` to Word. `ApplicationWordReportPackageCatalog` then also fell back across formats, binding both cards to the same `UserReportTemplateId`.
+- **Fix**: Pass `allowUnmatchedFallback: false` in `EnsureLinkedUserReportTemplate`, catalog building (`BuildProfileNestedEntries`, `BuildClonableEntries`, `BuildRecycleBinEntries`), recycle-bin purge, and rename; key save/shared/wizard/per-item lookups by `(TemplateName, TemplateKind)`; auto-repair existing broken rows from `ApplicationProfileTemplate.TemplateFile` in `ApplicationWordReportPackageCatalogService.TryRepairMissingFormatMatchedMaster`. Local sandbox (`{safeName}{extension}` + `.meta.json`) and `PublishProfileCopies` already separate `.docx` and `.xlsx`, so no add-in reinstall is needed.
+- **Officer**: Restart Visa2026 and reopen **Şablonlar** — the missing Excel/Word `UserReportTemplate` row self-heals from the stored nested file, and **Edit** opens the matching `.xlsx` or `.docx`.
+- **Prevent**: Never resolve a `UserReportTemplate` for a profile template by `TemplateName` alone without matching `TemplateKind` (`allowUnmatchedFallback: false`).
+- **Cross-skill**: visa2026-resminamalar
+
 ### 2026-12-14 — Preview lagged Word after Sync (Save As copy)
 
 - **Need**: Case header letter — Word showed yellow edits; catalog Preview did not match. Officer believed Sync wrote the DB but Preview was stale.

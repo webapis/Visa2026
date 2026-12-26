@@ -204,4 +204,31 @@ public class ApplicationProfileTemplateSaveHelperTests
                 "New_sanaw",
                 ["Other"]));
     }
+
+    [Fact]
+    public void CollectExistingTemplateNames_AllowsSameNameAcrossWordAndExcel()
+    {
+        var profile = new ApplicationProfile();
+        profile.NestedTemplates.Add(new ApplicationProfileTemplate
+        {
+            ID = Guid.NewGuid(),
+            TemplateName = "Turkmengaz_sanaw_template",
+            TemplateKind = ApplicationProfileTemplateKind.Excel,
+        });
+
+        var wordNames = ApplicationProfileTemplateSaveHelper.CollectExistingTemplateNames(
+            objectSpace: null,
+            profile,
+            ApplicationProfileTemplateKind.Word);
+        var excelNames = ApplicationProfileTemplateSaveHelper.CollectExistingTemplateNames(
+            objectSpace: null,
+            profile,
+            ApplicationProfileTemplateKind.Excel);
+
+        Assert.Empty(wordNames);
+        Assert.Equal(["Turkmengaz_sanaw_template"], excelNames);
+        Assert.Equal(
+            "Turkmengaz_sanaw_template",
+            ApplicationProfileTemplateSaveHelper.AllocateUniqueTemplateName("Turkmengaz_sanaw_template", wordNames));
+    }
 }

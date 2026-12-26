@@ -43,10 +43,11 @@ public static class ApplicationProfileTemplateRename
         ArgumentNullException.ThrowIfNull(template);
 
         var current = template.TemplateName?.Trim() ?? string.Empty;
+        var templateKind = template.TemplateKind;
         var siblings = objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
             .Where(row => row.ID != template.ID
                 && row.ApplicationProfileId == template.ApplicationProfileId
-                && row.TemplateKind != ApplicationProfileTemplateKind.PdfForm)
+                && row.TemplateKind == templateKind)
             .Select(row => row.TemplateName)
             .ToList();
         var rejection = RejectionKey(requestedName, current, siblings);
@@ -57,10 +58,15 @@ public static class ApplicationProfileTemplateRename
         if (string.Equals(name, current, StringComparison.OrdinalIgnoreCase))
             return;
 
-        var linked = ApplicationProfileNestedTemplateCatalogHelper.TryResolveMergeTemplate(objectSpace, template);
+        var linked = ApplicationProfileNestedTemplateCatalogHelper.TryResolveMergeTemplate(
+            objectSpace,
+            template,
+            allowUnmatchedFallback: false);
         var othersUseCurrentName = !string.IsNullOrEmpty(current)
             && objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
-                .Where(row => row.ID != template.ID && row.TemplateName != null)
+                .Where(row => row.ID != template.ID
+                    && row.TemplateKind == templateKind
+                    && row.TemplateName != null)
                 .Select(row => row.TemplateName)
                 .ToList()
                 .Any(rowName => string.Equals(rowName?.Trim(), current, StringComparison.OrdinalIgnoreCase));
@@ -97,12 +103,18 @@ public static class ApplicationProfileTemplateRename
             ?? throw new UserFriendlyException(VisaUiMessages.Get("ApplicationReportPackage.Rename.Failed"));
 
         var current = user.TemplateName?.Trim() ?? string.Empty;
+        var masterIsExcel = user.GetEffectiveOutputFormat() == TemplateOutputFormat.Excel;
+        var masterKind = masterIsExcel
+            ? ApplicationProfileTemplateKind.Excel
+            : ApplicationProfileTemplateKind.Word;
         var siblings = objectSpace.GetObjectsQuery<UserReportTemplate>()
             .Where(row => row.ID != user.ID)
+            .AsEnumerable()
+            .Where(row => (row.GetEffectiveOutputFormat() == TemplateOutputFormat.Excel) == masterIsExcel)
             .Select(row => row.TemplateName)
             .ToList();
         siblings.AddRange(objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
-            .Where(row => row.TemplateKind != ApplicationProfileTemplateKind.PdfForm)
+            .Where(row => row.TemplateKind == masterKind)
             .Select(row => row.TemplateName)
             .ToList()
             .Where(name => !string.Equals(name?.Trim(), current, StringComparison.OrdinalIgnoreCase)));
@@ -119,7 +131,7 @@ public static class ApplicationProfileTemplateRename
         RenameMatchingFile(user.TemplateFile, current, name);
 
         var sharedRows = objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
-            .Where(row => row.TemplateKind != ApplicationProfileTemplateKind.PdfForm && row.TemplateName != null)
+            .Where(row => row.TemplateKind == masterKind && row.TemplateName != null)
             .ToList();
         foreach (var row in sharedRows)
         {

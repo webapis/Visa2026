@@ -175,7 +175,7 @@ public static class ApplicationProfileWizardTemplateScopeHelper
         ApplicationProfileTemplate nested)
     {
         var sourceName = nested.TemplateName?.Trim() ?? "Template";
-        var source = ApplicationProfileTemplateUserReportBridge.TryFindByName(objectSpace, sourceName);
+        var source = ApplicationProfileTemplateUserReportBridge.TryFindByName(objectSpace, sourceName, nested.TemplateKind);
         CopyMasterFileOntoNested(objectSpace, nested, source);
 
         var taken = BuildTakenNames(objectSpace, profile, nested);

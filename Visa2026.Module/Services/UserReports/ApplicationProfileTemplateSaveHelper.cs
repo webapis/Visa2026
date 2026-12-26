@@ -49,6 +49,7 @@ public static class ApplicationProfileTemplateSaveHelper
                     CollectExistingTemplateNames(
                         objectSpace,
                         profile,
+                        request.TemplateKind,
                         request.UniqueNameExceptTemplateId));
             }
 
@@ -124,7 +125,8 @@ public static class ApplicationProfileTemplateSaveHelper
                 ApplicationProfileWizardTemplateCatalog.IsSharedIncludeName(
                     objectSpace,
                     name,
-                    template.ID)))
+                    template.ID,
+                    request.TemplateKind)))
         {
             ApplicationProfileTemplateUserReportBridge.WriteMasterFile(objectSpace, userTemplate, content, fileName);
         }
@@ -164,9 +166,10 @@ public static class ApplicationProfileTemplateSaveHelper
         return $"{baseName}_{Guid.NewGuid():N}";
     }
 
-    private static IReadOnlyList<string> CollectExistingTemplateNames(
-        IObjectSpace objectSpace,
-        ApplicationProfile profile,
+    internal static IReadOnlyList<string> CollectExistingTemplateNames(
+        IObjectSpace? objectSpace,
+        ApplicationProfile? profile,
+        ApplicationProfileTemplateKind kind,
         Guid? exceptTemplateId = null)
     {
         var names = new List<string>();
@@ -177,7 +180,7 @@ public static class ApplicationProfileTemplateSaveHelper
                 if (nested == null
                     || nested.ID == exceptTemplateId
                     || nested.RecycledAtUtc != null
-                    || nested.TemplateKind == ApplicationProfileTemplateKind.PdfForm
+                    || nested.TemplateKind != kind
                     || string.IsNullOrWhiteSpace(nested.TemplateName))
                 {
                     continue;
@@ -194,7 +197,7 @@ public static class ApplicationProfileTemplateSaveHelper
         var query = objectSpace.GetObjectsQuery<ApplicationProfileTemplate>()
             .Where(t => t.ApplicationProfileId == profileId
                 && t.RecycledAtUtc == null
-                && t.TemplateKind != ApplicationProfileTemplateKind.PdfForm
+                && t.TemplateKind == kind
                 && t.TemplateName != null);
         if (exceptTemplateId is Guid exceptId && exceptId != Guid.Empty)
             query = query.Where(t => t.ID != exceptId);
