@@ -22,6 +22,16 @@ public static class TemplateAuthorPromptCatalog
             ];
         }
 
+        if (profile != null && VisaWorkPermitExtensionLetterPrompt.Applies(profile))
+        {
+            return
+            [
+                TemplateAuthorPromptShape.CaseHeader,
+                TemplateAuthorPromptShape.WordList,
+                TemplateAuthorPromptShape.ExcelList,
+            ];
+        }
+
         return [];
     }
 

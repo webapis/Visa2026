@@ -28,6 +28,7 @@ public class UserReportGeneratorWordListTests
         "Çakylyk.\n{{.AVPRD}},\n{{.AVCAT}}",
         "{{.ADRS}}",
         "{{.PFWC}}",
+        "{{.PWPLC}}",
         "{{.PBZLN}}{{/ds.rows}}",
     ];
 
@@ -56,6 +57,7 @@ public class UserReportGeneratorWordListTests
         "Çakylyk.\n1 aý,\nbir gezeklik",
         "Mary şäheri",
         "TUR, Emek 5",
+        "Akbugdaý etraby, Mary etraby",
         "Garabogaz şäheri",
     ];
 
@@ -119,6 +121,7 @@ public class UserReportGeneratorWordListTests
             },
             CurrentPositionHistory = new EmployeePositionHistory { Position = new Visa2026.Module.BusinessObjects.Position { NameTm = "ussa" } },
             Address1Text = "Mary şäheri",
+            RequestedWorkPermitLocation = "Akbugdaý etraby, Mary etraby",
             BorderZoneLocation = "Garabogaz şäheri",
         };
     }

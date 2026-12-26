@@ -28,6 +28,10 @@
         {
             <p class="cw-prompts__scope">@Msg("ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation")</p>
         }
+        @if (_visaWorkPermitExtensionLetter)
+        {
+            <p class="cw-prompts__scope">@Msg("ApplicationProfileInstance.TemplatePrompts.VisaWorkPermitExtension")</p>
+        }
         @if (_profileShapes.Count == 0)
         {
             <p class="cw-prompts__empty">@Msg("ApplicationProfileInstance.TemplatePrompts.NoneForProfile")</p>
@@ -184,6 +188,7 @@
 
     private bool _busy;
     private bool _employeeInvitationLetter;
+    private bool _visaWorkPermitExtensionLetter;
     private string? _profileName;
     private IReadOnlyList<TemplateAuthorPromptShape> _profileShapes = [];
     private Guid _notedFor;
@@ -197,6 +202,7 @@
 
         _notedFor = ApplicationProfileInstanceId;
         _employeeInvitationLetter = false;
+        _visaWorkPermitExtensionLetter = false;
         _profileName = null;
         _profileShapes = [];
         if (ApplicationProfileInstanceId == Guid.Empty)
@@ -209,11 +215,13 @@
                 ?.ApplicationProfile;
             _profileName = string.IsNullOrWhiteSpace(profile?.Name) ? null : profile.Name.Trim();
             _employeeInvitationLetter = profile != null && EmployeeInvitationLetterPrompt.Applies(profile);
+            _visaWorkPermitExtensionLetter = profile != null && VisaWorkPermitExtensionLetterPrompt.Applies(profile);
             _profileShapes = TemplateAuthorPromptCatalog.ForProfile(profile);
         }
         catch (Exception)
         {
             _employeeInvitationLetter = false;
+            _visaWorkPermitExtensionLetter = false;
             _profileName = null;
             _profileShapes = [];
         }
@@ -239,7 +247,9 @@
             TemplateAuthorPromptShape.WordList => "WordList",
             _ => "HeaderPeople",
         };
-        var family = _employeeInvitationLetter ? "EmployeeInvitation." : "";
+        var family = _employeeInvitationLetter ? "EmployeeInvitation."
+            : _visaWorkPermitExtensionLetter ? "VisaWorkPermitExtension."
+            : "";
         return "ApplicationProfileInstance.TemplatePrompts." + family + stem + "." + part;
     }
 

@@ -1,4 +1,13 @@
 
+### 2026-12-26 — Requested locations shown in Linked Records but empty in the sanaw
+
+- **Symptom**: On `extend_visa_wp` the dialog showed requested work permit location and border zone, but **PWPLC** printed blank and **PBZLN** printed the none value.
+- **Cause**: The dialog prefills from the person's saved value, then the case value. The merge line read only the per-person case row, which does not exist until Save is pressed for that person.
+- **Decision**: These columns print what the Linked Records dialog field shows. Templates use **PWPLC** / **PBZLN**, never the case codes **AWPLC** / **ABZLN**; the case value only reaches a list as the dialog's prefill.
+- **Tried and dropped**: Printing saved values only. A locked case shows the prefill read-only with no Save, so its columns could never fill.
+- **Fix**: `CasePersonRequestedLocation.ResolveForDocuments` = case-person row, the person's saved value, then the dialog prefill, behind the dialog's `ShowInLinkReview` gates. Lists and application form fields 31 / 37 share it through the hydrator.
+- **Cross-skill**: visa2026-pdf-form-mapping, visa2026-application-profile
+
 ### 2026-09-21 — Contract group + CCUR (Zähmet şertnamasy)
 
 - **Symptom**: Yellow `1.667.00 USD` could only map **CSAL**. Contract dates sat under leftover Visa.

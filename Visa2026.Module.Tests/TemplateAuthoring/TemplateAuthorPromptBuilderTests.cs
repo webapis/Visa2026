@@ -192,9 +192,106 @@ public class TemplateAuthorPromptBuilderTests
             TemplateAuthorPromptCatalog.ForProfile(invitation));
 
         var extension = FullProfile("Wiza we Iş Rugsatnamasyny Uzaltmak");
-        extension.Code = "extend_visa_wp";
-        Assert.Empty(TemplateAuthorPromptCatalog.ForProfile(extension));
+        extension.Code = VisaWorkPermitExtensionLetterPrompt.ProfileCode;
+        Assert.Equal(
+            [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList],
+            TemplateAuthorPromptCatalog.ForProfile(extension));
         Assert.Empty(TemplateAuthorPromptCatalog.Shared);
+
+        var otherExtension = FullProfile("Iş Rugsatnamasyny Uzaltmak");
+        otherExtension.Code = "workpermit_extension";
+        Assert.Empty(TemplateAuthorPromptCatalog.ForProfile(otherExtension));
+    }
+
+    [Fact]
+    public void Visa_and_work_permit_extension_letter_keeps_the_letter_fields()
+    {
+        var profile = FullProfile("Wiza we Iş Rugsatnamasyny Uzaltmak");
+        profile.Code = VisaWorkPermitExtensionLetterPrompt.ProfileCode;
+
+        var header = _builder.Build(profile, TemplateAuthorPromptShape.CaseHeader);
+        Assert.Contains("| AFNUM | {{ds.AFNUM}} |", header.Markdown);
+        Assert.Contains("| 12/-2197 |", header.Markdown);
+        Assert.Contains("Write {{ds.AFNUM}}", header.Markdown);
+        Assert.Contains("| ADAT | {{ds.ADAT}} |", header.Markdown);
+        Assert.Contains("| 14.12.2026 |", header.Markdown);
+        Assert.Contains("| VPER | {{ds.VPER}} |", header.Markdown);
+        Assert.Contains("| 6 (alty) aý |", header.Markdown);
+        Assert.Contains("| VCAT | {{ds.VCAT}} |", header.Markdown);
+        Assert.Contains("| TPCNT |", header.Markdown);
+        Assert.Contains("| 2 |", header.Markdown);
+        Assert.Contains("| TPCTX |", header.Markdown);
+        Assert.Contains("| iki |", header.Markdown);
+        Assert.Contains("| Urgency_NameTm |", header.Markdown);
+        Assert.Contains("| ACNAM |", header.Markdown);
+        Assert.Contains("| CHFN |", header.Markdown);
+        Assert.Contains("| ACPOS |", header.Markdown);
+        Assert.Contains("| RPFN |", header.Markdown);
+        Assert.Contains("visa and work permit extension letter", header.Markdown);
+        Assert.Contains("Write {{ds.VPER}}", header.Markdown);
+        Assert.Contains("{{ds.TPCNT}}", header.Markdown);
+        Assert.Contains("{{ds.TPCTX}}", header.Markdown);
+        Assert.DoesNotContain("| PLN |", header.Markdown);
+        Assert.DoesNotContain("| BTDCNT |", header.Markdown);
+        Assert.DoesNotContain("| FMREL |", header.Markdown);
+        Assert.DoesNotContain("| MSRV |", header.Markdown);
+        Assert.DoesNotContain("employee invitation letter", header.Markdown);
+        Assert.DoesNotContain("30 (otuz) gün", header.Markdown);
+        Assert.Equal("Case header — one document per case", header.UploadDataLabel);
+    }
+
+    [Theory]
+    [InlineData(TemplateAuthorPromptShape.ExcelList)]
+    [InlineData(TemplateAuthorPromptShape.WordList)]
+    public void Visa_and_work_permit_extension_lists_use_the_linked_work_permit_location(TemplateAuthorPromptShape shape)
+    {
+        var profile = FullProfile("Wiza we Iş Rugsatnamasyny Uzaltmak");
+        profile.Code = VisaWorkPermitExtensionLetterPrompt.ProfileCode;
+
+        var file = _builder.Build(profile, shape);
+
+        Assert.Contains("| PWPLC | {{.PWPLC}} |", file.Markdown);
+        Assert.Contains("| PBZLN | {{.PBZLN}} |", file.Markdown);
+        Assert.DoesNotContain("| AWPLC |", file.Markdown);
+        Assert.DoesNotContain("| ABZLN |", file.Markdown);
+        Assert.Contains("| PLN | {{.PLN}} |", file.Markdown);
+        Assert.Contains("**Barjak hereket çägi — linked record**", file.Markdown);
+        Assert.Contains("write `{{.PWPLC}}`", file.Markdown);
+        Assert.Contains("Do not write `{{.AWPLC}}` or `{{.WPLC}}`", file.Markdown);
+        Assert.Contains("**Möhleti we gezekligi — this person's visa**", file.Markdown);
+        Assert.Contains("Do not write `{{.AVPRD}}` or `{{.AVCAT}}`", file.Markdown);
+        Assert.DoesNotContain("**Möhleti we gezekligi — the case request**", file.Markdown);
+        Assert.DoesNotContain("visa and work permit extension letter", file.Markdown);
+        Assert.Equal("People — one row or document per person", file.UploadDataLabel);
+    }
+
+    [Fact]
+    public void Visa_and_work_permit_extension_word_and_excel_lists_map_the_same_way()
+    {
+        var profile = FullProfile("Wiza we Iş Rugsatnamasyny Uzaltmak");
+        profile.Code = VisaWorkPermitExtensionLetterPrompt.ProfileCode;
+
+        Assert.Equal(
+            MappingRules(_builder.Build(profile, TemplateAuthorPromptShape.ExcelList).Markdown),
+            MappingRules(_builder.Build(profile, TemplateAuthorPromptShape.WordList).Markdown));
+        Assert.Equal(
+            TextCodes(TemplateAuthorPromptShape.ExcelList),
+            TextCodes(TemplateAuthorPromptShape.WordList));
+
+        static string MappingRules(string markdown)
+        {
+            var start = markdown.IndexOf("## Same column title, two sources", StringComparison.Ordinal);
+            var end = markdown.IndexOf("## Placeholders this profile can fill", StringComparison.Ordinal);
+            Assert.True(start >= 0 && end > start);
+            return markdown[start..end];
+        }
+
+        // Word can place photos and Excel cannot, so photo codes are the one allowed difference.
+        List<string> TextCodes(TemplateAuthorPromptShape shape) =>
+            _builder.PlaceholderTables(profile, shape)[0].Rows
+                .Where(static row => !row.Write.Contains("IMAGE:", StringComparison.Ordinal))
+                .Select(static row => row.Code + " " + row.Write)
+                .ToList();
     }
 
     [Fact]

@@ -99,15 +99,13 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         var tables = PlaceholderTables(profile, shape);
         var profileName = string.IsNullOrWhiteSpace(profile.Name) ? "profile" : profile.Name.Trim();
         var uploadData = UploadDataLabel(shape);
-        var guidance = EmployeeInvitationLetterPrompt.Applies(profile)
-            ? EmployeeInvitationLetterPrompt.Guidance(shape)
-            : null;
+        var guidance = LetterGuidance(profile, shape);
         var markdown = shape switch
         {
             TemplateAuthorPromptShape.CaseHeader => BuildCaseHeader(profileName, uploadData, tables[0], guidance),
             TemplateAuthorPromptShape.OneDocumentPerPerson => BuildPerPerson(profileName, uploadData, tables[0], guidance),
-            TemplateAuthorPromptShape.ExcelList => BuildExcelList(profileName, uploadData, tables[0], guidance),
-            TemplateAuthorPromptShape.WordList => BuildWordList(profileName, uploadData, tables[0], guidance),
+            TemplateAuthorPromptShape.ExcelList => BuildExcelList(profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile)),
+            TemplateAuthorPromptShape.WordList => BuildWordList(profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile)),
             TemplateAuthorPromptShape.HeaderWithPeopleList => BuildHeaderWithPeople(profileName, uploadData, tables, guidance),
             _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
         };
@@ -127,10 +125,13 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
     {
         ArgumentNullException.ThrowIfNull(profile);
         var tables = BuildTables(shape, LoadAllowed(profile, shape));
-        if (!EmployeeInvitationLetterPrompt.Applies(profile))
-            return tables;
+        if (EmployeeInvitationLetterPrompt.Applies(profile))
+            return EmployeeInvitationLetterPrompt.WithLetterExamples(tables);
 
-        return EmployeeInvitationLetterPrompt.WithLetterExamples(tables);
+        if (VisaWorkPermitExtensionLetterPrompt.Applies(profile))
+            return VisaWorkPermitExtensionLetterPrompt.WithLetterExamples(tables);
+
+        return tables;
     }
 
     private List<UserReportPlaceholderCatalogEntry> LoadAllowed(
@@ -152,7 +153,25 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             && shape != TemplateAuthorPromptShape.WordList)
             allowed = allowed.Where(EmployeeInvitationLetterPrompt.Allows);
 
+        if (VisaWorkPermitExtensionLetterPrompt.Applies(profile)
+            && shape == TemplateAuthorPromptShape.CaseHeader)
+            allowed = allowed.Where(VisaWorkPermitExtensionLetterPrompt.Allows);
+        else if (VisaWorkPermitExtensionLetterPrompt.Applies(profile))
+            allowed = allowed.Where(static entry => !VisaWorkPermitExtensionLetterPrompt.IsCasePrefillLocation(entry));
+
         return allowed.ToList();
+    }
+
+    private static string? LetterGuidance(ApplicationProfile profile, TemplateAuthorPromptShape shape)
+    {
+        if (EmployeeInvitationLetterPrompt.Applies(profile))
+            return EmployeeInvitationLetterPrompt.Guidance(shape);
+
+        if (VisaWorkPermitExtensionLetterPrompt.Applies(profile)
+            && shape == TemplateAuthorPromptShape.CaseHeader)
+            return VisaWorkPermitExtensionLetterPrompt.Guidance();
+
+        return null;
     }
 
     private static IReadOnlyList<TemplateAuthorPromptPlaceholderTable> BuildTables(
@@ -323,7 +342,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         string profileName,
         string uploadData,
         TemplateAuthorPromptPlaceholderTable table,
-        string? guidance)
+        string? guidance,
+        bool extensionList)
     {
         var sb = new StringBuilder();
         AppendIntro(
@@ -344,7 +364,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine("- Cells above the data row, and a signatory footer below it, use the **Outside the list** column (`{{ds.CODE}}`) when that column has a token. Do not put `{{#ds.rows}}` in the footer.");
         sb.AppendLine("- Excel cannot place photos. Do not write `{{IMAGE:…}}`.");
         sb.AppendLine();
-        AppendExcelSourceChoice(sb, table);
+        AppendExcelSourceChoice(sb, table, extensionList);
         AppendTable(sb, table);
         AppendClose(sb, excel: true);
         return sb.ToString();
@@ -354,7 +374,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         string profileName,
         string uploadData,
         TemplateAuthorPromptPlaceholderTable table,
-        string? guidance)
+        string? guidance,
+        bool extensionList)
     {
         var sb = new StringBuilder();
         AppendIntro(
@@ -375,7 +396,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine("- Paragraphs above the table, and a signatory footer below it, use the **Outside the list** column (`{{ds.CODE}}`) when that column has a token. Do not put `{{#ds.rows}}` in the footer.");
         sb.AppendLine("- Do not write `{{ds.CODE}}` on the person row.");
         sb.AppendLine();
-        AppendExcelSourceChoice(sb, table);
+        AppendExcelSourceChoice(sb, table, extensionList);
         AppendTable(sb, table);
         AppendClose(sb, excel: true);
         return sb.ToString();
@@ -565,7 +586,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine();
     }
 
-    private static void AppendExcelSourceChoice(StringBuilder sb, TemplateAuthorPromptPlaceholderTable table)
+    private static void AppendExcelSourceChoice(StringBuilder sb, TemplateAuthorPromptPlaceholderTable table, bool extensionList)
     {
         sb.AppendLine("## Same column title, two sources");
         sb.AppendLine();
@@ -577,7 +598,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine();
         AppendExcelLinesInsideCell(sb, table);
 
-        if (Has(table, "AVPRD") && Has(table, "AVCAT"))
+        if (!extensionList && Has(table, "AVPRD") && Has(table, "AVCAT"))
         {
             var invitationStay = string.Equals(
                 ExampleOf(table, "AVPRD"),
@@ -636,7 +657,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             sb.AppendLine();
         }
 
-        if (Has(table, "VNUM"))
+        if (extensionList)
+            VisaWorkPermitExtensionLetterPrompt.AppendListRules(sb);
+
+        if (!extensionList && Has(table, "VNUM"))
         {
             sb.AppendLine("**Möhleti we gezekligi — this person's visa**");
             sb.AppendLine();

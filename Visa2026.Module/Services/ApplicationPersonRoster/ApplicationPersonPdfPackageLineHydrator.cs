@@ -92,28 +92,28 @@ public static class ApplicationProfileInstancePersonPdfPackageLineHydrator
 
         if (trackedApplication.ID != Guid.Empty && trackedPerson is { ID: var personId } && personId != Guid.Empty)
         {
+            ApplicationProfileInstancePersonResolver.EnsureApplicationProfileLoaded(objectSpace, trackedApplication);
             ApplyRequestedBorderZone(
                 item,
-                CasePersonRequestedLocation.GetLocations(
-                    objectSpace,
-                    trackedApplication.ID,
-                    personId,
-                    ApplicationProfileInstancePersonRequestedLocationKind.BorderZone));
+                ResolveRequested(ApplicationProfileInstancePersonRequestedLocationKind.BorderZone));
             ApplyRequestedWorkPermitLocation(
                 item,
-                CasePersonRequestedLocation.GetLocations(
-                    objectSpace,
-                    trackedApplication.ID,
-                    personId,
-                    ApplicationProfileInstancePersonRequestedLocationKind.WorkPermit));
+                ResolveRequested(ApplicationProfileInstancePersonRequestedLocationKind.WorkPermit));
+
+            string? ResolveRequested(ApplicationProfileInstancePersonRequestedLocationKind kind) =>
+                CasePersonRequestedLocation.ResolveForDocuments(
+                    trackedApplication,
+                    trackedPerson,
+                    kind,
+                    CasePersonRequestedLocation.GetLocations(objectSpace, trackedApplication.ID, personId, kind));
         }
 
         return item;
     }
 
     /// <summary>
-    /// People-grid Requested border zone is the case↔person requested location,
-    /// not <see cref="ApplicationProfileInstance.BorderZoneLocation"/>.
+    /// Requested border zone for the person, already resolved by
+    /// <see cref="CasePersonRequestedLocation.ResolveForDocuments"/>.
     /// </summary>
     public static void ApplyRequestedBorderZone(ApplicationRosterMergeLine item, string? requestedLocations)
     {

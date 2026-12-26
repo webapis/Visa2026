@@ -383,6 +383,7 @@ Case-linked `TravelHistory` (latest linked row). Short codes in the **Travel his
 | `BorderZoneLocation_NameTm` | `string` | `Daşoguz welaýaty` | Per-line |
 | `Application_BorderZoneLocation_NameTm` | `string` | Same as above | |
 | `Application_WorkPermitLocation_NameTm` | `string` | `Aşgabat şäheri, Mary welaýaty` | Short **AWPLC**. Case summary Work permit location, same value on every roster row. Not WPLC / CWLB. Row `{{.AWPLC}}` only |
+| `RequestedWorkPermitLocation` | `string` | `Akbugdaý etraby, Mary etraby` | Short **PWPLC**. Linked Records **Soralýan iş rugsady ýeri** for that person on this case. Not AWPLC / WPLC. Row `{{.PWPLC}}` only |
 | `Application_DateText` | `string` | `20.01.2026` | |
 | `Application_MigrationServiceCode` | `string` | `TDMGAS` | |
 | `Application_RegistrationDateText` | `string` | `20.01.2026` | Item registration date |

@@ -239,6 +239,41 @@ public class UserReportPlaceholderRelatedBoTests
     }
 
     [Fact]
+    public void Linked_work_permit_location_roster_token_is_catalogued()
+    {
+        var catalog = new UserReportPlaceholderCatalogService();
+        var entry = catalog.GetEntries().Single(e =>
+            string.Equals(e.ShortCode, "PWPLC", StringComparison.OrdinalIgnoreCase));
+
+        Assert.Equal("RequestedWorkPermitLocation", entry.CanonicalPath);
+        Assert.Equal(UserReportPlaceholderPack.Core, entry.Pack);
+        Assert.Equal(UserReportPlaceholderRelatedBo.WorkPermit, entry.RelatedBo);
+        Assert.Equal(UserReportPlaceholderScope.Row, entry.Scope);
+        Assert.Equal("{{.PWPLC}}", entry.BuildWordToken(UserReportPlaceholderScope.Row));
+        Assert.NotNull(typeof(ApplicationRosterMergeLine).GetProperty(
+            "RequestedWorkPermitLocation",
+            BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase));
+    }
+
+    [Fact]
+    public void Excel_row_prints_the_linked_requested_work_permit_location()
+    {
+        var line = new ApplicationRosterMergeLine
+        {
+            RequestedWorkPermitLocation = "Akbugdaý etraby, Mary etraby",
+            ApplicationProfileInstance = new ApplicationProfileInstance
+            {
+                MovementPermitLocation = "Aşgabat şäheri, Mary welaýaty",
+            },
+        };
+        var row = UserReportMergeDataHelper.BuildExcelItemListRowDictionary(line, 1);
+
+        Assert.Equal("Akbugdaý etraby, Mary etraby", row["RequestedWorkPermitLocation"]);
+        Assert.Equal("Akbugdaý etraby, Mary etraby", row["PWPLC"]);
+        Assert.Equal("Aşgabat şäheri, Mary welaýaty", row["AWPLC"]);
+    }
+
+    [Fact]
     public void Excel_row_repeats_case_work_permit_location()
     {
         var application = new ApplicationProfileInstance

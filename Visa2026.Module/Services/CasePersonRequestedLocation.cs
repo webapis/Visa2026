@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using DevExpress.ExpressApp;
 using Visa2026.Module.BusinessObjects;
+using Visa2026.Module.Services.ApplicationPersonRoster;
 
 namespace Visa2026.Module.Services;
 
@@ -83,6 +84,37 @@ public static class CasePersonRequestedLocation
         if (!string.IsNullOrWhiteSpace(requested))
             return requested;
         return string.IsNullOrWhiteSpace(caseFallback) ? string.Empty : caseFallback.Trim();
+    }
+
+    /// <summary>
+    /// Requested location printed for this person on lists and the application form: the value the
+    /// Linked Records dialog shows for that person. Same order as the dialog: case↔person row, the
+    /// person's saved value, then the dialog's prefill from the case. The prefill must count, because
+    /// a locked case shows it read-only and offers no Save to store it.
+    /// Profiles whose dialog has no such row print the case↔person row only.
+    /// </summary>
+    public static string? ResolveForDocuments(
+        ApplicationProfileInstance? application,
+        Person? person,
+        ApplicationProfileInstancePersonRequestedLocationKind kind,
+        string? requestedLocations)
+    {
+        var requested = Normalize(requestedLocations);
+        if (requested != null || application == null || person == null)
+            return requested;
+
+        var isWorkPermit = kind == ApplicationProfileInstancePersonRequestedLocationKind.WorkPermit;
+        var shownInDialog = isWorkPermit
+            ? CaseWorkPermitLocationCopy.ShowInLinkReview(application)
+            : CaseVisaBorderZoneLocationCopy.ShowInLinkReview(application)
+                || CaseBorderZoneLocationCopy.ShowInLinkReview(application);
+        if (!shownInDialog)
+            return null;
+
+        return ApplicationProfilePersonSavedDetailsSync.ResolveLocation(application, person, kind)
+            ?? Normalize(isWorkPermit
+                ? CaseWorkPermitLocationCopy.ResolveCaseLocations(application)
+                : CaseBorderZoneLocationCopy.ResolveCaseLocations(application));
     }
 
     /// <summary>

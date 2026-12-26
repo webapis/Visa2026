@@ -133,6 +133,7 @@ public static class UserReportMergeDataHelper
             ["Person_VisaApplicationFamilyMembersText"] = item.Person_VisaApplicationFamilyMembersText ?? string.Empty,
             ["Application_BorderZoneLocation_NameTm"] = item.Application_BorderZoneLocation_NameTm ?? string.Empty,
             ["Application_WorkPermitLocation_NameTm"] = item.Application_WorkPermitLocation_NameTm ?? string.Empty,
+            ["RequestedWorkPermitLocation"] = item.RequestedWorkPermitLocation ?? string.Empty,
             ["WorkPermit_Number"] = item.WorkPermit_Number ?? string.Empty,
             ["WorkPermit_ASNumber"] = item.WorkPermit_ASNumber ?? string.Empty,
             ["WorkPermit_StartDateText"] = item.WorkPermit_StartDateText ?? string.Empty,

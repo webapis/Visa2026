@@ -1857,6 +1857,12 @@
     "tk-TM": "Işgär çakylygy. Hat görkezmeleri diňe belgini, senäni, gyssaglylygy, wiza möhletini, wiza kategoriýasyny, adam sanyny, kärhanany, gol çekijini we wekili görkezýär. Sanaw görkezmeleri adam maglumatlaryny hem görkezýär. 30 (otuz) gün ýaly möhlet wiza möhletidir.",
     "ru-RU": "Приглашение сотрудника. Подсказки письма содержат только номер, дату, срочность, срок визы, категорию визы, число лиц, компанию, подписанта и представителя. Подсказки списка также содержат поля человека. Срок вида 30 (otuz) gün — это срок визы."
   },
+  "ApplicationProfileInstance.TemplatePrompts.VisaWorkPermitExtension": {
+    "en-US": "Visa and work permit extension. The letter prompt lists only number, date, urgency, visa period, visa category, person count, company, signatory, and representative. The list prompts also include the person fields. Barjak hereket çägi is Soralýan iş rugsady ýeri on the linked person.",
+    "tr-TR": "Vize ve çalışma izni uzatma. Yazı yönergesi yalnızca numara, tarih, aciliyet, vize süresi, vize kategorisi, kişi sayısı, şirket, imza yetkilisi ve temsilciyi listeler. Liste yönergeleri kişi alanlarını da içerir. Barjak hereket çägi, bağlı kişideki Soralýan iş rugsady ýeri değeridir.",
+    "tk-TM": "Wiza we iş rugsatnamasyny uzaltmak. Hat görkezmesi diňe belgini, senäni, gyssaglylygy, wiza möhletini, wiza kategoriýasyny, adam sanyny, kärhanany, gol çekijini we wekili görkezýär. Sanaw görkezmeleri adam maglumatlaryny hem görkezýär. Barjak hereket çägi, baglanyşykly adamdaky Soralýan iş rugsady ýeri.",
+    "ru-RU": "Продление визы и разрешения на работу. Подсказка письма содержит только номер, дату, срочность, срок визы, категорию визы, число лиц, компанию, подписанта и представителя. Подсказки списка также содержат поля человека. Barjak hereket çägi — это Soralýan iş rugsady ýeri связанного лица."
+  },
   "ApplicationProfileInstance.TemplatePrompts.ChatLabel": {
     "en-US": "Paste this into the chat",
     "tr-TR": "Bunu sohbete yapıştırın",
@@ -2030,6 +2036,42 @@
     "tr-TR": "Çalışan davet başvurusu için kullanılır. Tüm dava için bir Word dosyası. Yer tutucular {{ds.CODE}} biçimindedir.",
     "tk-TM": "Işgär üçin çakylyk ýüztutmasy üçin ulanylýar. Tutuş ýüztutma üçin bir Word faýly. Ýer tutujylar {{ds.CODE}} görnüşinde.",
     "ru-RU": "Для заявки на приглашение сотрудника. Один файл Word на всё дело. Заполнители вида {{ds.CODE}}."
+  },
+  "ApplicationProfileInstance.TemplatePrompts.VisaWorkPermitExtension.CaseHeader.Title": {
+    "en-US": "Visa and work permit extension — case header",
+    "tr-TR": "Vize ve çalışma izni uzatma — dava üst bilgisi",
+    "tk-TM": "Wiza we iş rugsatnamasyny uzaltmak — ýüztutma haty",
+    "ru-RU": "Продление визы и разрешения на работу — шапка дела"
+  },
+  "ApplicationProfileInstance.TemplatePrompts.VisaWorkPermitExtension.CaseHeader.Body": {
+    "en-US": "Used for an application to extend a visa and a work permit. One Word file for the whole case. Placeholders look like {{ds.CODE}}.",
+    "tr-TR": "Vize ve çalışma izni uzatma başvurusu için kullanılır. Tüm dava için bir Word dosyası. Yer tutucular {{ds.CODE}} biçimindedir.",
+    "tk-TM": "Wiza we iş rugsatnamasyny uzaltmak ýüztutmasy üçin ulanylýar. Tutuş ýüztutma üçin bir Word faýly. Ýer tutujylar {{ds.CODE}} görnüşinde.",
+    "ru-RU": "Для заявки на продление визы и разрешения на работу. Один файл Word на всё дело. Заполнители вида {{ds.CODE}}."
+  },
+  "ApplicationProfileInstance.TemplatePrompts.VisaWorkPermitExtension.ExcelList.Title": {
+    "en-US": "Visa and work permit extension — Excel list",
+    "tr-TR": "Vize ve çalışma izni uzatma — Excel listesi",
+    "tk-TM": "Wiza we iş rugsatnamasyny uzaltmak — Excel sanawy",
+    "ru-RU": "Продление визы и разрешения на работу — список Excel"
+  },
+  "ApplicationProfileInstance.TemplatePrompts.VisaWorkPermitExtension.ExcelList.Body": {
+    "en-US": "Used for an application to extend a visa and a work permit. One workbook with a row per person. The data row uses {{.CODE}} and {{#ds.rows}}.",
+    "tr-TR": "Vize ve çalışma izni uzatma başvurusu için kullanılır. Kişi başına bir satır olan bir çalışma kitabı. Veri satırında {{.CODE}} ve {{#ds.rows}} kullanılır.",
+    "tk-TM": "Wiza we iş rugsatnamasyny uzaltmak ýüztutmasy üçin ulanylýar. Her adam üçin bir setirli iş kitaby. Maglumat setrinde {{.CODE}} we {{#ds.rows}}.",
+    "ru-RU": "Для заявки на продление визы и разрешения на работу. Одна книга со строкой на человека. В строке данных {{.CODE}} и {{#ds.rows}}."
+  },
+  "ApplicationProfileInstance.TemplatePrompts.VisaWorkPermitExtension.WordList.Title": {
+    "en-US": "Visa and work permit extension — Word list",
+    "tr-TR": "Vize ve çalışma izni uzatma — Word listesi",
+    "tk-TM": "Wiza we iş rugsatnamasyny uzaltmak — Word sanawy",
+    "ru-RU": "Продление визы и разрешения на работу — список Word"
+  },
+  "ApplicationProfileInstance.TemplatePrompts.VisaWorkPermitExtension.WordList.Body": {
+    "en-US": "Used for an application to extend a visa and a work permit. One Word file with a table row per person. The person row uses {{.CODE}} and {{#ds.rows}}.",
+    "tr-TR": "Vize ve çalışma izni uzatma başvurusu için kullanılır. Kişi başına bir tablo satırı olan bir Word dosyası. Kişi satırında {{.CODE}} ve {{#ds.rows}} kullanılır.",
+    "tk-TM": "Wiza we iş rugsatnamasyny uzaltmak ýüztutmasy üçin ulanylýar. Her adam üçin bir tablisa setirli Word faýly. Adam setrinde {{.CODE}} we {{#ds.rows}}.",
+    "ru-RU": "Для заявки на продление визы и разрешения на работу. Один файл Word со строкой таблицы на человека. В строке человека {{.CODE}} и {{#ds.rows}}."
   },
   "ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation.PerPerson.Title": {
     "en-US": "Employee invitation — one document per person",
