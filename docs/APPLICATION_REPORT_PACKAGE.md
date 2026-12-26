@@ -319,6 +319,12 @@ Shared types: `WordReportGenerationContext`, `WordReportDefinitionScopeHelper`, 
 
 - Same merge logic as ZIP.
 
+- **Open in Word** / **Open in Excel** on the catalog row generates that same Word or Excel file and opens it in desktop Office, read-only. The file name matches Preview **Download Word/Excel**: `{name}_{dd.MM.yyyy}_{HH-mm-ss}.docx` / `.xlsx`. While the file is generating, the catalog row shows a linear progress line. The file is written to `%LOCALAPPDATA%\Visa2026\ReportPreview` with no template `.meta.json`, so Home **Sync** stays hidden. Clicking the row still runs **Preview**. Production uses the same `visa2026edit` opener as **Edit template** (`visa2026edit:preview`). Officers who already installed the opener need to run **Install on this PC** again so the opener learns the preview mode.
+
+
+
+
+
 
 
 ### Edit custom template (desktop Word/Excel — local sandbox)

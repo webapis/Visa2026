@@ -577,6 +577,8 @@
     private int _stagingRefSerial;
     private Guid? _downloadTemplateId;
     private Guid? _uploadTemplateId;
+    private bool _officeOpenBusy;
+    private string? _officeOpenEntryKey;
     private readonly HashSet<Guid> _inFolderTemplateIds = new();
     private string? _copyPath;
 
@@ -700,6 +702,19 @@
              @onclick="() => DownloadTemplateAsync(entry)">
         @((MarkupString)DownloadTemplateIconSvg)
     </button>;
+
+    private RenderFragment OpenOfficeButton(ApplicationWordReportPackageCatalogEntry entry) =>
+    @<button type="button"
+             class="resminamalar-catalog__office-btn"
+             title="@OpenOfficeLabel(entry)"
+             data-visa-open-office="1"
+             data-visa-open-office-app="@ApplicationProfileInstanceId.ToString("D")"
+             data-visa-open-office-key="@entry.EntryKey"
+             data-visa-open-office-items="@OfficeItemIdsAttribute"
+             aria-busy="@(IsOpeningOffice(entry) ? "true" : "false")"
+             disabled="@(_packageBusy || _previewBusy || _recycleBusy || _officeOpenBusy)">
+        @OpenOfficeLabel(entry)
+    </button>;
     private bool _recycleBusy;
     private RecycleConfirmKind _recycleBusyKind = RecycleConfirmKind.None;
     private ApplicationWordReportPackageCatalogEntry? _recycleBusyEntry;
@@ -814,14 +829,15 @@
                                 {
                                     @DownloadTemplateIconButton(entry)
                                 }
-                                @if (entry.CanMoveToRecycleBin)
-                                {
-                                    <button type="button"
-                                            class="resminamalar-catalog__recycle-btn"
-                                            title="@Msg("ApplicationReportPackage.MoveToRecycleBin.Tooltip")"
-                                            aria-label="@Msg("ApplicationReportPackage.MoveToRecycleBin.Tooltip")"
-                                            disabled="@(_packageBusy || _previewBusy || _recycleBusy)"
-                                            @onclick="() => BeginMoveToRecycleBinConfirm(entry)">
+                                @OpenOfficeButton(entry)
+                            @if (entry.CanMoveToRecycleBin)
+                            {
+                                <button type="button"
+                                        class="resminamalar-catalog__recycle-btn"
+                                        title="@Msg("ApplicationReportPackage.MoveToRecycleBin.Tooltip")"
+                                        aria-label="@Msg("ApplicationReportPackage.MoveToRecycleBin.Tooltip")"
+                                        disabled="@(_packageBusy || _previewBusy || _recycleBusy)"
+                                        @onclick="() => BeginMoveToRecycleBinConfirm(entry)">
                                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                             <path d="M4 7h16" />
                                             <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
@@ -838,15 +854,18 @@
                         @RecycleConfirmOnCard
                     }
                     @EditStatusFor(entry)
-                    @if (IsRecyclingEntry(entry) || IsPreviewingEntry(entry) || HasCardDetails(entry))
+                    @if (IsRecyclingEntry(entry) || IsPreviewingEntry(entry) || IsOpeningOffice(entry) || HasCardDetails(entry))
                     {
                         <div class="resminamalar-catalog__card-body">
-                            @if (IsRecyclingEntry(entry) || IsPreviewingEntry(entry))
+                            @if (IsRecyclingEntry(entry) || IsPreviewingEntry(entry) || IsOpeningOffice(entry))
                             {
-                                <div class="app-report-package__entry-progress" role="progressbar" aria-busy="true"
+                                <div class="app-report-package__entry-progress @(IsOpeningOffice(entry) ? "resminamalar-catalog__office-progress" : string.Empty)"
+                                     role="progressbar" aria-busy="true"
                                      aria-label="@(IsRecyclingEntry(entry)
                                          ? GetRecycleBusyPrompt()
-                                         : FormatMsg("ApplicationReportPackage.Preview.Downloading", entry.DisplayName))">
+                                         : IsOpeningOffice(entry)
+                                             ? Msg("ApplicationReportPackage.OpenOffice.Opening")
+                                             : FormatMsg("ApplicationReportPackage.Preview.Downloading", entry.DisplayName))">
                                     <div class="app-report-package__preview-progress-track">
                                         <div class="app-report-package__preview-progress-indeterminate"></div>
                                     </div>
@@ -949,6 +968,7 @@
                             {
                                 @DownloadTemplateIconButton(entry)
                             }
+                            @OpenOfficeButton(entry)
                             <button type="button"
                                     class="resminamalar-catalog__toggle @(entry.IsSharedIncluded ? "resminamalar-catalog__toggle--on" : "resminamalar-catalog__toggle--off")"
                                     role="switch"
@@ -984,6 +1004,17 @@
                         @RecycleConfirmOnCard
                     }
                     @EditStatusFor(entry)
+                    @if (IsOpeningOffice(entry))
+                    {
+                        <div class="resminamalar-catalog__card-body">
+                            <div class="app-report-package__entry-progress resminamalar-catalog__office-progress" role="progressbar" aria-busy="true"
+                                 aria-label="@Msg("ApplicationReportPackage.OpenOffice.Opening")">
+                                <div class="app-report-package__preview-progress-track">
+                                    <div class="app-report-package__preview-progress-indeterminate"></div>
+                                </div>
+                            </div>
+                        </div>
+                    }
                 </section>
             }
         </div>;
@@ -1170,13 +1201,14 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender && _canEditUserTemplates)
+        if (firstRender)
         {
             _dotNetRef = DotNetObjectReference.Create(this);
             try
             {
                 _stagingRefSerial = await JS.InvokeAsync<int>("visaTemplateStagingLocal.initDotNetRef", _dotNetRef);
-                await RefreshInFolderIdsAsync();
+                if (_canEditUserTemplates)
+                    await RefreshInFolderIdsAsync();
             }
             catch (JSDisconnectedException)
             {
@@ -2441,6 +2473,64 @@
             ? $"Excel · {FormatKind(entry.Kind)}"
             : $"Word · {FormatKind(entry.Kind)}";
 
+    private string OpenOfficeLabel(ApplicationWordReportPackageCatalogEntry entry) =>
+        entry.Kind == ApplicationWordReportPackageEntryKind.UserExcel
+            ? Msg("ApplicationReportPackage.OpenOffice.Excel")
+            : Msg("ApplicationReportPackage.OpenOffice.Word");
+
+    private string OfficeItemIdsAttribute =>
+        ApplicationItemIds.Count == 0
+            ? string.Empty
+            : string.Join(",", ApplicationItemIds.Select(id => id.ToString("D")));
+
+    private bool IsOpeningOffice(ApplicationWordReportPackageCatalogEntry entry) =>
+        _officeOpenBusy
+        && string.Equals(_officeOpenEntryKey, entry.EntryKey, StringComparison.Ordinal);
+
+    [JSInvokable]
+    public async Task OnOpenOfficeStarted(string entryKey)
+    {
+        _officeOpenBusy = true;
+        _officeOpenEntryKey = entryKey;
+        ClearStatusMessages();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public async Task OnOpenOfficeResult(string json)
+    {
+        _officeOpenBusy = false;
+        _officeOpenEntryKey = null;
+        try
+        {
+            using var doc = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json);
+            var root = doc.RootElement;
+            var code = root.TryGetProperty("code", out var codeEl) ? codeEl.GetString() : null;
+            var opened = root.TryGetProperty("opened", out var openedEl) && openedEl.ValueKind == JsonValueKind.True;
+            if (opened || string.Equals(code, "opened", StringComparison.OrdinalIgnoreCase))
+            {
+                ClearStatusMessages();
+            }
+            else if (string.Equals(code, "helperMissing", StringComparison.OrdinalIgnoreCase))
+            {
+                _packageStatusMessage = Msg("ApplicationReportPackage.OpenOffice.HelperMissing");
+                _packageStatusIsError = true;
+            }
+            else
+            {
+                _packageStatusMessage = Msg("ApplicationReportPackage.OpenOffice.Failed");
+                _packageStatusIsError = true;
+            }
+        }
+        catch (Exception)
+        {
+            _packageStatusMessage = Msg("ApplicationReportPackage.OpenOffice.Failed");
+            _packageStatusIsError = true;
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
     private static string? FormatCatalogActivity(ApplicationWordReportPackageCatalogEntry entry) =>
         TemplateCatalogAuditStamp.FormatQuietLine(
             entry.CreatedOnUtc,
@@ -2902,7 +2992,7 @@
     {
         // Browse mode: no ZIP selection chrome — style by readiness only.
         var selectedForStyle = _packageSelectMode ? isSelected : true;
-        var css = IsPreviewingEntry(entry) || IsRecyclingEntry(entry)
+        var css = IsPreviewingEntry(entry) || IsRecyclingEntry(entry) || IsOpeningOffice(entry)
             ? $"{GetEntryStateCssClass(entry, selectedForStyle)} app-report-package__entry--previewing"
             : GetEntryStateCssClass(entry, selectedForStyle);
         if (!string.IsNullOrEmpty(_highlightEntryKey)

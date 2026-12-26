@@ -143,6 +143,55 @@ public class ApplicationWordReportOfficePreviewPdfConverterTests
         Assert.Contains("Bold", pdfText, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public void BuildTimestampedOfficeDownloadFileName_appends_datetime_before_extension()
+    {
+        var at = new DateTime(2026, 12, 26, 15, 35, 12);
+
+        Assert.Equal(
+            "turkmengaza calyk enerjiden_26.12.2026_15-35-12.docx",
+            ApplicationWordReportPackagePreviewBundle.BuildTimestampedOfficeDownloadFileName(
+                "turkmengaza calyk enerjiden.docx", at));
+        Assert.Equal(
+            "TURKMENGAZ_SANAW_TEMPLATE EXCEL_26.12.2026_15-35-12.xlsx",
+            ApplicationWordReportPackagePreviewBundle.BuildTimestampedOfficeDownloadFileName(
+                "TURKMENGAZ_SANAW_TEMPLATE EXCEL.xlsx", at));
+        Assert.Equal(
+            "report_26.12.2026_15-35-12.docx",
+            ApplicationWordReportPackagePreviewBundle.BuildTimestampedOfficeDownloadFileName("  ", at));
+    }
+
+    [Fact]
+    public void BuildTimestampedOfficeDownloadFileName_keeps_timestamp_and_extension_for_long_names()
+    {
+        var at = new DateTime(2026, 12, 26, 9, 5, 3);
+        var longName = new string('a', 140) + ".docx";
+
+        var result = ApplicationWordReportPackagePreviewBundle.BuildTimestampedOfficeDownloadFileName(longName, at);
+
+        Assert.True(result.Length <= 120);
+        Assert.EndsWith("_26.12.2026_09-05-03.docx", result, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void PdfFileName_keeps_clean_name_without_timestamp()
+    {
+        var bundle = new ApplicationWordReportPackagePreviewBundle
+        {
+            Originals =
+            [
+                new ApplicationWordReportGeneratedFile
+                {
+                    FileName = "turkmengaza calyk enerjiden.docx",
+                    Content = [1, 2, 3],
+                    ContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                }
+            ],
+        };
+
+        Assert.Equal("turkmengaza calyk enerjiden.pdf", bundle.PdfFileName);
+    }
+
     private static byte[] CreateBoldOpeningDocx()
     {
         using var stream = new MemoryStream();

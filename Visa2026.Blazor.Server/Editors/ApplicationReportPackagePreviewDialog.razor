@@ -312,7 +312,7 @@
 
         using var stream = new MemoryStream(_officeDownloadContent, writable: false);
         await FileDownloader.DownloadAsync(
-            string.IsNullOrWhiteSpace(_officeDownloadFileName) ? "report.docx" : _officeDownloadFileName,
+            ApplicationWordReportPackagePreviewBundle.BuildTimestampedOfficeDownloadFileName(_officeDownloadFileName),
             stream,
             _officeContentType);
     }

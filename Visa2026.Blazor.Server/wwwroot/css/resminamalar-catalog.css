@@ -526,6 +526,58 @@
   max-width: 46rem;
 }
 
+.resminamalar-catalog__office-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 6.5rem;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.7rem;
+  border: 0;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.resminamalar-catalog__office-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.resminamalar-catalog__office-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.resminamalar-catalog__office-btn[aria-busy="true"]:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+
+.resminamalar-catalog__office-progress {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.resminamalar-catalog__office-progress .app-report-package__preview-progress-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 0;
+}
+
+.resminamalar-catalog__office-btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, #2563eb 70%, transparent);
+  outline-offset: 2px;
+}
+
 .resminamalar-catalog__manual-edit {
   display: inline-flex;
   flex-wrap: wrap;

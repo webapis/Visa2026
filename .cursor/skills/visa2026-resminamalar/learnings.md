@@ -1,3 +1,27 @@
+### 2026-12-26 — Open in Word/Excel shows a linear progress line
+
+- **Need**: After click, Open in Word / Open in Excel should show async loading only. The officer asked for a linear progress line, not a circular spinner and not the long opening text.
+- **Cause**: The button replaced its label with a circular spinner. The catalog footer also showed the opening sentence.
+- **Fix**: `OnOpenOfficeStarted` clears status text. The button keeps **Open in Word** / **Open in Excel**. The catalog card shows the Preview-style linear indeterminate bar (`.app-report-package__preview-progress-track`).
+- **Officer**: Restart/rebuild, hard-refresh, click **Open in Excel**. The row shows a sliding linear bar until Excel opens.
+- **Prevent**: Open in Office loading is the linear bar on the card. Do not put a spinner on the button or a long opening sentence under the catalog.
+- **Cross-skill**: —
+### 2026-12-26 — Open in Word/Excel uses the download file name
+
+- **Need**: Open in Excel showed `Turkmenistan_sanaw_template`. Preview Download Word/Excel already adds the date and time.
+- **Cause**: Open in Office wrote the generated report under the catalog output name only.
+- **Fix**: `ReportOfficePreviewBroker.ToPreviewFile` names the file with `BuildTimestampedOfficeDownloadFileName`, same as Preview download: `{name}_{dd.MM.yyyy}_{HH-mm-ss}.xlsx`.
+- **Officer**: Restart/rebuild, Open in Excel again. Title looks like `Turkmenistan_sanaw_template_26.12.2026_16-00-00`.
+- **Prevent**: Keep Open in Office file names on the same helper as Preview Download Word/Excel.
+- **Cross-skill**: —
+### 2026-12-26 — Open in Word/Excel beside Preview
+
+- **Need**: Officers wanted the generated report in desktop Word or Excel, because PDF Preview can differ from the downloaded file.
+- **Cause**: Catalog Preview converts Office bytes to PDF. The ZIP / Download file never goes through that conversion.
+- **Fix**: This profile and Shared catalog rows have **Open in Word** / **Open in Excel**. The click generates the same bytes as Preview (TryBuildPreviewBundleAsync), writes them to `%LOCALAPPDATA%\Visa2026\ReportPreview` with no `.meta.json`, and opens the files read-only. Same-PC F5 writes and starts Office on the host. Production uses `visa2026edit:preview`. Row click still runs PDF Preview.
+- **Officer**: Restart/rebuild, hard-refresh, open Templates, click **Open in Word** or **Open in Excel**. Production PCs that already installed the opener must run **Install on this PC** again so the opener learns `preview`.
+- **Prevent**: Do not write preview copies into `TemplateEdit` or stamp `.meta.json` on them. Keep Preview and Open in Office on the same generator as ZIP.
+- **Cross-skill**: visa2026-template-edit
 ### 2026-12-15 — ZIP name option A (number + date in parentheses)
 
 - **Need**: Distinguish application number from date; date as `dd.MM.yyyy` (officer chose format A).

@@ -1,6 +1,9 @@
+using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Visa2026.Blazor.Server.Services;
+using Visa2026.Module.Services.WordReports;
 
 namespace Visa2026.Blazor.Server.Controllers;
 
@@ -10,10 +13,14 @@ namespace Visa2026.Blazor.Server.Controllers;
 public sealed class WordReportPackagePreviewController : ControllerBase
 {
     private readonly ApplicationWordReportPackageFileAccess fileAccess;
+    private readonly ReportOfficePreviewBroker officePreview;
 
-    public WordReportPackagePreviewController(ApplicationWordReportPackageFileAccess fileAccess)
+    public WordReportPackagePreviewController(
+        ApplicationWordReportPackageFileAccess fileAccess,
+        ReportOfficePreviewBroker officePreview)
     {
         this.fileAccess = fileAccess;
+        this.officePreview = officePreview;
     }
 
     [HttpGet("applications/{applicationId:guid}/preview")]
@@ -35,7 +42,8 @@ public sealed class WordReportPackagePreviewController : ControllerBase
             return File(pdfContent, "application/pdf", bundle.PdfFileName);
 
         var file = bundle.Original;
-        return File(file.Content, file.ContentType, file.FileName);
+        var downloadName = ApplicationWordReportPackagePreviewBundle.BuildTimestampedOfficeDownloadFileName(file.FileName);
+        return File(file.Content, file.ContentType, downloadName);
     }
 
     private static IReadOnlyList<Guid>? ParseItemIds(string? itemIds)
@@ -52,4 +60,70 @@ public sealed class WordReportPackagePreviewController : ControllerBase
 
         return parsed.Count == 0 ? null : parsed;
     }
+
+    /// <summary>Start generating the Preview Word/Excel bytes and issue an opener token.</summary>
+    [HttpPost("applications/{applicationId:guid}/open-office/prepare")]
+    public ActionResult<ReportOfficePreviewLaunch> PrepareOpenOffice(
+        Guid applicationId,
+        [FromBody] ReportOfficePreviewPrepareRequest request)
+    {
+        if (applicationId == Guid.Empty || request == null || string.IsNullOrWhiteSpace(request.EntryKey))
+            return BadRequest();
+
+        return Ok(officePreview.Prepare(
+            HttpContext,
+            applicationId,
+            request.EntryKey.Trim(),
+            ParseItemIds(request.ItemIds),
+            ResolveUserName()));
+    }
+
+    /// <summary>Development: write the generated files on this PC and start Word or Excel.</summary>
+    [HttpPost("open-office/{token}/write-local")]
+    public async Task<ActionResult<ReportOfficePreviewWriteResponse>> WriteOpenOfficeLocal(
+        string token,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await officePreview
+            .WriteOnThisMachineAsync(HttpContext, token, ResolveUserName(), cancellationToken)
+            .ConfigureAwait(false));
+    }
+
+    [AllowAnonymous]
+    [HttpGet("open-office/{token}")]
+    public async Task<IActionResult> OpenOfficeFile(string token, CancellationToken cancellationToken)
+    {
+        if (!officePreview.TryReadStatus(token, out var pending, out var failed, out var error))
+            return NotFound();
+
+        if (pending)
+            return Accepted(new { pending = true });
+
+        if (failed)
+            return BadRequest(new { error = error ?? "The report could not be generated." });
+
+        var payload = await officePreview.ReadReadyFilesAsync(token, cancellationToken).ConfigureAwait(false);
+        return payload == null ? NotFound() : Ok(payload);
+    }
+
+    [AllowAnonymous]
+    [HttpPost("open-office/{token}/complete")]
+    public ActionResult OpenOfficeComplete(string token, [FromBody] JsonElement result)
+    {
+        return officePreview.Complete(token, result) ? Ok() : NotFound();
+    }
+
+    [HttpGet("open-office/{token}/result")]
+    public ActionResult OpenOfficeResult(string token)
+    {
+        if (!officePreview.TryReadResult(token, ResolveUserName(), out var completed, out var result))
+            return NotFound();
+
+        return Ok(new { completed, result });
+    }
+
+    private string ResolveUserName() =>
+        User.FindFirstValue(ClaimTypes.Name)
+        ?? User.Identity?.Name
+        ?? string.Empty;
 }

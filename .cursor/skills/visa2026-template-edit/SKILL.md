@@ -62,7 +62,7 @@ disable-model-invocation: false
 | In scope | Out of scope |
 |----------|----------------|
 | Edit template, `%LOCALAPPDATA%\Visa2026\TemplateEdit`, `.meta.json`, `ribbon-host.json` | Resminamalar checkbox selection, readiness chips, ZIP enqueue |
-| `visa2026edit:` opener and Office zone trust | DocxTemplater token replacement |
+| `visa2026edit:` opener and Office zone trust (`open`, `sync`, `preview`) | DocxTemplater token replacement |
 | Word/Excel Home **Sync** (`Visa2026.OfficeSync`) | Baking customUI into each `.docx` / `.xlsx` |
 | **Install on this PC** zip | Yellow-marks Approve |
 | Ribbon token and `POST staging/ribbon-sync` | Preview-slot resize and theme |

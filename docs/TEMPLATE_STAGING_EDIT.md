@@ -180,6 +180,8 @@ Same-machine development uses `write-local` and `import-local`. Production uses 
 | `POST` | `/api/user-report-templates/{id}/staging/write-local` | Development: write the file on this PC and return the path |
 | `POST` | `/api/user-report-templates/staging/import-local` | Development: import changed files from this PC |
 | `POST` | `/api/user-report-templates/{id}/staging/desktop-open` | Production: issue `visa2026edit:open` |
+| `POST` | `/api/word-report-packages/applications/{id}/open-office/prepare` | Start generate + issue `visa2026edit:preview` for **Open in Word/Excel** |
+| `GET` | `/api/word-report-packages/open-office/{token}` | Opener downloads the generated report (token only; 202 while generating) |
 | `POST` | `/api/user-report-templates/staging/desktop-sync` | Production: issue `visa2026edit:sync` |
 | `GET` | `/api/user-report-templates/staging/desktop/{token}` | Opener downloads the template (token only) |
 | `POST` | `/api/user-report-templates/staging/desktop/{token}/upload` | Opener uploads one changed file |

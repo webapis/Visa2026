@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -300,5 +301,31 @@ public sealed class ApplicationWordReportPackagePreviewBundle
                 ? "report-preview.pdf"
                 : Path.ChangeExtension(Original.FileName, ".pdf");
         }
+    }
+
+    /// <summary>
+    /// Appends <c>_dd.MM.yyyy_HH-mm-ss</c> before the extension when downloading a Word or Excel
+    /// file from report preview, so it never collides with an open template file of the same name.
+    /// </summary>
+    public static string BuildTimestampedOfficeDownloadFileName(string? fileName, DateTime? timestamp = null)
+    {
+        var candidate = string.IsNullOrWhiteSpace(fileName) ? "report.docx" : fileName.Trim();
+        var sanitized = ZipEntryFileNameSanitizer.Sanitize(candidate, maxLength: 240);
+        var ext = Path.GetExtension(sanitized);
+        var baseName = Path.GetFileNameWithoutExtension(sanitized).TrimEnd('_', ' ');
+        if (string.IsNullOrWhiteSpace(baseName))
+            baseName = "report";
+
+        var stamp = (timestamp ?? DateTime.Now).ToString("dd.MM.yyyy_HH-mm-ss", CultureInfo.InvariantCulture);
+        var suffix = "_" + stamp + ext;
+
+        const int maxLength = 120;
+        var maxBase = Math.Max(8, maxLength - suffix.Length);
+        if (baseName.Length > maxBase)
+            baseName = baseName[..maxBase].TrimEnd('_', ' ');
+        if (string.IsNullOrWhiteSpace(baseName))
+            baseName = "report";
+
+        return baseName + suffix;
     }
 }

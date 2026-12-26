@@ -7,6 +7,8 @@
   Started by the visa2026edit: protocol (registered by Set-Visa2026TemplateEditOfficeTrust.ps1).
   Writes the template under %LOCALAPPDATA%\Visa2026\TemplateEdit and opens Word or Excel.
   Sync reads that folder and posts changed files back to the Visa2026 server.
+  Open in Word/Excel writes generated reports under %LOCALAPPDATA%\Visa2026\ReportPreview
+  and opens them read-only. Those files have no .meta.json, so Home Sync stays hidden.
 
   The production server is a different machine. This script runs on the PC where Edit was clicked.
 #>
@@ -148,7 +150,7 @@ try {
 
     $LaunchUrl = $LaunchUrl.Trim().Trim('"')
     $mode = "open"
-    if ($LaunchUrl -match "visa2026edit:(?://)?(open|sync)") {
+    if ($LaunchUrl -match "visa2026edit:(?://)?(open|sync|preview)") {
         $mode = $Matches[1]
     }
 
@@ -164,6 +166,85 @@ try {
     }
 
     $folder = Get-TemplateFolder ([string]$query["folder"])
+    if ($mode -eq "preview") {
+        $payload = $null
+        for ($i = 0; $i -lt 120; $i++) {
+            try {
+                $response = Invoke-WebRequest -Method Get -Uri "$base/api/word-report-packages/open-office/$token" -UseBasicParsing
+                if ([int]$response.StatusCode -eq 202) {
+                    Start-Sleep -Milliseconds 500
+                    continue
+                }
+
+                $payload = $response.Content | ConvertFrom-Json
+                break
+            }
+            catch {
+                $status = 0
+                if ($_.Exception.Response -and $_.Exception.Response.StatusCode) {
+                    $status = [int]$_.Exception.Response.StatusCode
+                }
+
+                if ($status -eq 202) {
+                    Start-Sleep -Milliseconds 500
+                    continue
+                }
+
+                throw
+            }
+        }
+
+        if (-not $payload -or -not $payload.files) {
+            throw "The generated report was not ready."
+        }
+
+        $opened = $false
+        $lastPath = $null
+        $lastName = $null
+        foreach ($file in @($payload.files)) {
+            $fileName = [string]$file.fileName
+            if ([string]::IsNullOrWhiteSpace($fileName)) {
+                continue
+            }
+
+            $docPath = Join-Path $folder $fileName
+            $bytes = [Convert]::FromBase64String([string]$file.fileBase64)
+            if (Test-Path -LiteralPath $docPath) {
+                try {
+                    $existing = Get-Item -LiteralPath $docPath
+                    $existing.IsReadOnly = $false
+                    [System.IO.File]::WriteAllBytes($docPath, $bytes)
+                }
+                catch {
+                    $stem = [System.IO.Path]::GetFileNameWithoutExtension($fileName)
+                    $ext = [System.IO.Path]::GetExtension($fileName)
+                    $docPath = Join-Path $folder ($stem + "-" + (Get-Date -Format "HHmmss") + $ext)
+                    [System.IO.File]::WriteAllBytes($docPath, $bytes)
+                }
+            }
+            else {
+                [System.IO.File]::WriteAllBytes($docPath, $bytes)
+            }
+
+            (Get-Item -LiteralPath $docPath).IsReadOnly = $true
+            Open-TemplateFile $docPath
+            $opened = $true
+            $lastPath = $docPath
+            $lastName = [System.IO.Path]::GetFileName($docPath)
+        }
+
+        $completeUri = "$base/api/word-report-packages/open-office/$token/complete"
+        $completeBody = @{
+            code = $(if ($opened) { "opened" } else { "exportFailed" })
+            fileName = $lastName
+            folderName = $folder
+            copyPath = $lastPath
+            opened = $opened
+        } | ConvertTo-Json -Depth 6 -Compress
+        Invoke-RestMethod -Method Post -Uri $completeUri -Body $completeBody -ContentType "application/json; charset=utf-8" | Out-Null
+        return
+    }
+
     if ($mode -eq "sync") {
         $uploads = New-Object System.Collections.Generic.List[object]
         Add-Type -AssemblyName System.Net.Http
@@ -279,9 +360,20 @@ catch {
     Write-EditLog $_.Exception.Message
     if ($base -and $token) {
         try {
-            Send-Complete -Base $base -Token $token -Body @{
-                code = "exportFailed"
-                error = $_.Exception.Message
+            if ($mode -eq "preview") {
+                $completeUri = "$base/api/word-report-packages/open-office/$token/complete"
+                $completeBody = @{
+                    code = "exportFailed"
+                    error = $_.Exception.Message
+                    opened = $false
+                } | ConvertTo-Json -Depth 6 -Compress
+                Invoke-RestMethod -Method Post -Uri $completeUri -Body $completeBody -ContentType "application/json; charset=utf-8" | Out-Null
+            }
+            else {
+                Send-Complete -Base $base -Token $token -Body @{
+                    code = "exportFailed"
+                    error = $_.Exception.Message
+                }
             }
         }
         catch {

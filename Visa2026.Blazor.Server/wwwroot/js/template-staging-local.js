@@ -14,6 +14,7 @@
     var _refSerial = 0;
     var _preparedOpen = Object.create(null);
     var _preparedSync = null;
+    var _preparedOffice = Object.create(null);
     var _editWatchStarted = false;
 
     loadHandle().then(function (handle) {
@@ -386,6 +387,173 @@
     function prepareDesktopSync() {
         return prepareLaunch(null, "/api/user-report-templates/staging/desktop-sync");
     }
+
+    function officeStoreKey(button) {
+        return String(button.getAttribute("data-visa-open-office-app") || "")
+            + "|"
+            + String(button.getAttribute("data-visa-open-office-key") || "");
+    }
+
+    function prepareOpenOffice(button) {
+        var applicationId = button.getAttribute("data-visa-open-office-app");
+        var entryKey = button.getAttribute("data-visa-open-office-key");
+        var itemIds = button.getAttribute("data-visa-open-office-items") || "";
+        var storeKey = officeStoreKey(button);
+        if (!applicationId || !entryKey) {
+            return null;
+        }
+
+        var existing = _preparedOffice[storeKey];
+        if (existing && !existing.failed && existing.launch && (Date.now() - existing.started) < 90000) {
+            return existing;
+        }
+
+        if (existing && existing.promise && !existing.done) {
+            return existing;
+        }
+
+        var entry = {
+            started: Date.now(),
+            launch: existing && existing.launch,
+            failed: false,
+            done: false,
+            promise: null
+        };
+        entry.promise = fetch(
+            "/api/word-report-packages/applications/" + encodeURIComponent(applicationId) + "/open-office/prepare",
+            {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Accept": "application/json", "Content-Type": "application/json" },
+                body: JSON.stringify({ entryKey: entryKey, itemIds: itemIds })
+            }).then(readJson).then(function (launch) {
+            entry.done = true;
+            if (launch && launch.token) {
+                entry.launch = launch;
+                entry.failed = false;
+            } else {
+                entry.failed = true;
+            }
+
+            return entry.launch || null;
+        }).catch(function () {
+            entry.done = true;
+            entry.failed = true;
+            return entry.launch || null;
+        });
+        _preparedOffice[storeKey] = entry;
+        return entry;
+    }
+
+    async function waitForOfficeLaunch(button) {
+        var prepared = prepareOpenOffice(button);
+        if (!prepared) {
+            return null;
+        }
+
+        if (prepared.launch) {
+            return prepared.launch;
+        }
+
+        if (prepared.promise) {
+            return await prepared.promise;
+        }
+
+        return null;
+    }
+
+    async function pollOfficeOpen(token) {
+        for (var i = 0; i < 80; i++) {
+            await new Promise(function (resolve) { setTimeout(resolve, 500); });
+            var response = await fetch(
+                "/api/word-report-packages/open-office/" + encodeURIComponent(token) + "/result",
+                { credentials: "same-origin", headers: { "Accept": "application/json" } });
+            var body = await readJson(response);
+            if (body && body.completed && body.result) {
+                return body.result;
+            }
+        }
+
+        return { code: "helperMissing" };
+    }
+
+    async function writeOfficeOnThisPc(token) {
+        var response = await fetch(
+            "/api/word-report-packages/open-office/" + encodeURIComponent(token) + "/write-local",
+            { method: "POST", credentials: "same-origin", headers: { "Accept": "application/json" } });
+        var body = await readJson(response);
+        if (!body || body.available !== true) {
+            return null;
+        }
+
+        if ((body.code === "opened" || body.code === "exported") && body.opened !== true) {
+            body.opened = openOfficePath(body.copyPath, body.outputFormat);
+        }
+
+        return body;
+    }
+
+    async function reportOfficeOpen(result) {
+        if (!_dotNetRef) {
+            return;
+        }
+
+        await _dotNetRef.invokeMethodAsync("OnOpenOfficeResult", JSON.stringify(result || {}));
+    }
+
+    window.visaTemplateStagingLocal.openGeneratedOfficeDirect = async function (button, preparedLaunch, alreadyLaunched) {
+        if (!button || !beginBusy()) {
+            return;
+        }
+
+        var entryKey = button.getAttribute("data-visa-open-office-key") || "";
+        try {
+            if (_dotNetRef) {
+                try {
+                    await _dotNetRef.invokeMethodAsync("OnOpenOfficeStarted", entryKey);
+                } catch (startError) {
+                }
+            }
+
+            var launch = preparedLaunch || await waitForOfficeLaunch(button);
+            if (!launch || !launch.token) {
+                await reportOfficeOpen({ code: "exportFailed", entryKey: entryKey });
+                return;
+            }
+
+            if (launch.useOpener === true) {
+                if (!alreadyLaunched && launch.launchUrl) {
+                    launchUrl(launch.launchUrl);
+                }
+
+                var opened = await pollOfficeOpen(launch.token);
+                opened.entryKey = entryKey;
+                await reportOfficeOpen(opened);
+                return;
+            }
+
+            var local = await writeOfficeOnThisPc(launch.token);
+            if (!local) {
+                await reportOfficeOpen({ code: "helperMissing", entryKey: entryKey });
+                return;
+            }
+
+            local.entryKey = entryKey;
+            await reportOfficeOpen(local);
+        } catch (e) {
+            try {
+                await reportOfficeOpen({
+                    code: "exportFailed",
+                    error: (e && e.message) || "",
+                    entryKey: entryKey
+                });
+            } catch (reportError) {
+            }
+        } finally {
+            endBusy();
+            delete _preparedOffice[officeStoreKey(button)];
+        }
+    };
 
     function prefetchVisibleEditLaunches() {
         var buttons = document.querySelectorAll("[data-visa-edit-template]");
@@ -980,6 +1148,12 @@
             return;
         }
 
+        var officeButton = target.closest("[data-visa-open-office]");
+        if (officeButton && !officeButton.disabled) {
+            prepareOpenOffice(officeButton);
+            return;
+        }
+
         var button = target.closest("[data-visa-edit-template], [data-visa-sync-templates]");
         if (!button || button.disabled) {
             return;
@@ -997,6 +1171,21 @@
     document.addEventListener("click", function (event) {
         var target = event.target;
         if (!target || !target.closest) {
+            return;
+        }
+
+        var officeButton = target.closest("[data-visa-open-office]");
+        if (officeButton && !officeButton.disabled) {
+            event.preventDefault();
+            var officePrepared = prepareOpenOffice(officeButton);
+            var officeLaunch = officePrepared && officePrepared.launch;
+            var officeLaunched = false;
+            if (officeLaunch && officeLaunch.useOpener === true && officeLaunch.launchUrl) {
+                launchUrl(officeLaunch.launchUrl);
+                officeLaunched = true;
+            }
+
+            window.visaTemplateStagingLocal.openGeneratedOfficeDirect(officeButton, officeLaunch, officeLaunched);
             return;
         }
 

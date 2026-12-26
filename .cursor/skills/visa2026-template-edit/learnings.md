@@ -4,6 +4,14 @@ Append-only. Newest first. Add a row only after a verified fix. Promote a repeat
 
 ## Entries
 
+### 2026-12-26 — Opener preview mode for generated reports
+
+- **Need**: Resminamalar **Open in Word/Excel** must open generated reports on a production officer PC.
+- **Cause**: The installed opener only handled `visa2026edit:open` and `visa2026edit:sync`.
+- **Fix**: `Invoke-Visa2026TemplateEdit.ps1` accepts `visa2026edit:preview`, polls `/api/word-report-packages/open-office/{token}`, writes `%LOCALAPPDATA%\Visa2026\ReportPreview`, and opens the files read-only. No `.meta.json`.
+- **Officer**: Run **Install on this PC** again, then **Open in Word** or **Open in Excel**.
+- **Prevent**: Keep preview files out of `TemplateEdit`. Reinstall the opener after this script change.
+- **Cross-skill**: visa2026-resminamalar
 ### 2026-12-14 — Preview lagged Word after Sync (Save As copy)
 
 - **Need**: Case header letter — Word showed yellow edits; catalog Preview did not match. Officer believed Sync wrote the DB but Preview was stale.

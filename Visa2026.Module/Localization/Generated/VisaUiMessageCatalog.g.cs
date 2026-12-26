@@ -8853,6 +8853,55 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Ulgam hasabatlary",
             ["ru-RU"] = "Системные отчёты",
         },
+        ["ApplicationReportPackage.OpenOffice.Word"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Open in Word",
+            ["tr-TR"] = "Word'de aç",
+            ["tk-TM"] = "Word-da aç",
+            ["ru-RU"] = "Открыть в Word",
+        },
+        ["ApplicationReportPackage.OpenOffice.Excel"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Open in Excel",
+            ["tr-TR"] = "Excel'de aç",
+            ["tk-TM"] = "Excel-de aç",
+            ["ru-RU"] = "Открыть в Excel",
+        },
+        ["ApplicationReportPackage.OpenOffice.Opening"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Opening in Word or Excel…",
+            ["tr-TR"] = "Word veya Excel'de açılıyor…",
+            ["tk-TM"] = "Word ýa-da Excel-de açylýar…",
+            ["ru-RU"] = "Открывается в Word или Excel…",
+        },
+        ["ApplicationReportPackage.OpenOffice.Opened"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Opened in Word or Excel.",
+            ["tr-TR"] = "Word veya Excel'de açıldı.",
+            ["tk-TM"] = "Word ýa-da Excel-de açyldy.",
+            ["ru-RU"] = "Открыто в Word или Excel.",
+        },
+        ["ApplicationReportPackage.OpenOffice.OpenedFile"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Opened {0} in Word or Excel.",
+            ["tr-TR"] = "{0} Word veya Excel'de açıldı.",
+            ["tk-TM"] = "{0} Word ýa-da Excel-de açyldy.",
+            ["ru-RU"] = "{0} открыт в Word или Excel.",
+        },
+        ["ApplicationReportPackage.OpenOffice.Failed"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Word or Excel could not open this report.",
+            ["tr-TR"] = "Word veya Excel bu raporu açamadı.",
+            ["tk-TM"] = "Word ýa-da Excel bu hasabaty açyp bilmedi.",
+            ["ru-RU"] = "Word или Excel не смогли открыть этот отчёт.",
+        },
+        ["ApplicationReportPackage.OpenOffice.HelperMissing"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Word or Excel did not open. On this PC, run the Visa2026 template opener setup once, then click Open in Word or Open in Excel again.",
+            ["tr-TR"] = "Word veya Excel açılmadı. Bu bilgisayarda Visa2026 şablon açıcı kurulumunu bir kez çalıştırın, ardından Word'de aç veya Excel'de aç'a tekrar tıklayın.",
+            ["tk-TM"] = "Word ýa-da Excel açylmady. Bu kompýuterde Visa2026 şablon açyjy gurnamasyny bir gezek işlediň, soň Word-da aç ýa-da Excel-de aç täzeden basyň.",
+            ["ru-RU"] = "Word или Excel не открылись. На этом компьютере один раз выполните установку средства открытия шаблонов Visa2026, затем снова нажмите «Открыть в Word» или «Открыть в Excel».",
+        },
         ["ApplicationReportPackage.SelectAll"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Select all",

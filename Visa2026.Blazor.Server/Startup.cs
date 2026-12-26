@@ -366,6 +366,7 @@ namespace Visa2026.Blazor.Server
             services.AddScoped<UserReportTemplateStagingUiService>();
             services.AddSingleton<TemplateEditRibbonTokenService>();
             services.AddScoped<TemplateEditDesktopBroker>();
+            services.AddSingleton<ReportOfficePreviewBroker>();
             services.AddScoped<UserReportTemplateEditLinkService>();
             services.AddScoped<ApplicationWordReportPackageEnqueueService>();
             services.AddVisaOfficerMail(Configuration);
