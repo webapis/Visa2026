@@ -7376,6 +7376,34 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Wiza we iş rugsatnamasyny uzaltmak ýüztutmasy üçin ulanylýar. Her adam üçin bir setirli iş kitaby. Maglumat setrinde {{.CODE}} we {{#ds.rows}}.",
             ["ru-RU"] = "Для заявки на продление визы и разрешения на работу. Одна книга со строкой на человека. В строке данных {{.CODE}} и {{#ds.rows}}.",
         },
+        ["ApplicationProfileInstance.TemplatePrompts.ExcelListGurlusyk.Title"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Excel list Gurlusyk",
+            ["tr-TR"] = "Excel listesi Gurluşyk",
+            ["tk-TM"] = "Excel sanawy Gurluşyk",
+            ["ru-RU"] = "Список Excel Gurluşyk",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.ExcelListGurlusyk.Body"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Used for the construction ministry (Gurluşyk) list. One workbook with a row per person. It includes Gelmeginiň maksady and Çagyrýan Tarap.",
+            ["tr-TR"] = "İnşaat bakanlığı (Gurluşyk) listesi için kullanılır. Kişi başına bir satır olan bir çalışma kitabı. Gelmeginiň maksady ve Çagyrýan Tarap sütunlarını içerir.",
+            ["tk-TM"] = "Gurluşyk ministrliginiň sanawy üçin ulanylýar. Her adam üçin bir setirli iş kitaby. Gelmeginiň maksady we Çagyrýan Tarap sütünleri bar.",
+            ["ru-RU"] = "Для списка министерства строительства (Gurluşyk). Одна книга со строкой на человека. Есть столбцы Gelmeginiň maksady и Çagyrýan Tarap.",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.ExcelListGurlusykElektron.Title"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Excel list Gurlusyk — variant 2 (Elektron)",
+            ["tr-TR"] = "Excel listesi Gurluşyk — 2. varyant (Elektron)",
+            ["tk-TM"] = "Excel sanawy Gurluşyk — 2-nji görnüş (Elektron)",
+            ["ru-RU"] = "Список Excel Gurluşyk — вариант 2 (Elektron)",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.ExcelListGurlusykElektron.Body"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Used for the electronic Gurluşyk list. The project lines (Buýrujy, Potratçy, Obýektiň ady) print above the table. It has no Çagyrýan Tarap column and no signatory.",
+            ["tr-TR"] = "Elektronik Gurluşyk listesi için kullanılır. Proje satırları (Buýrujy, Potratçy, Obýektiň ady) tablonun üstünde yazılır. Çagyrýan Tarap sütunu ve imza yoktur.",
+            ["tk-TM"] = "Elektron Gurluşyk sanawy üçin ulanylýar. Taslama setirleri (Buýrujy, Potratçy, Obýektiň ady) tablisanyň üstünde ýazylýar. Çagyrýan Tarap sütüni we gol çekiji ýok.",
+            ["ru-RU"] = "Для электронного списка Gurluşyk. Строки проекта (Buýrujy, Potratçy, Obýektiň ady) печатаются над таблицей. Столбца Çagyrýan Tarap и подписи нет.",
+        },
         ["ApplicationProfileInstance.TemplatePrompts.VisaWorkPermitExtension.WordList.Title"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Visa and work permit extension — Word list",

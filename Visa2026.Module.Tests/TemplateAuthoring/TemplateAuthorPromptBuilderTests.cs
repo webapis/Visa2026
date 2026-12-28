@@ -196,9 +196,15 @@ public class TemplateAuthorPromptBuilderTests
         var extension = FullProfile("Wiza we Iş Rugsatnamasyny Uzaltmak");
         extension.Code = VisaWorkPermitExtensionLetterPrompt.ProfileCode;
         Assert.Equal(
-            [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList],
+            [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList, TemplateAuthorPromptShape.ExcelListGurlusyk, TemplateAuthorPromptShape.ExcelListGurlusykElektron],
             TemplateAuthorPromptCatalog.ForProfile(extension));
         Assert.Empty(TemplateAuthorPromptCatalog.Shared);
+
+        var invitationWorkPermit = FullProfile("Çakylyk we Iş Rugsatnamasyny Almak");
+        invitationWorkPermit.Code = GurlusykListPrompt.InvitationWorkPermitProfileCode;
+        Assert.Equal(
+            [TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList, TemplateAuthorPromptShape.ExcelListGurlusyk, TemplateAuthorPromptShape.ExcelListGurlusykElektron],
+            TemplateAuthorPromptCatalog.ForProfile(invitationWorkPermit));
 
         var otherExtension = FullProfile("Iş Rugsatnamasyny Uzaltmak");
         otherExtension.Code = "workpermit_extension";
@@ -319,6 +325,91 @@ public class TemplateAuthorPromptBuilderTests
                 .Where(static row => !row.Write.Contains("IMAGE:", StringComparison.Ordinal))
                 .Select(static row => row.Code + " " + row.Write)
                 .ToList();
+    }
+
+    [Fact]
+    public void Gurlusyk_list_maps_its_columns_and_keeps_the_printed_words()
+    {
+        var profile = FullProfile("Wiza we Iş Rugsatnamasyny Uzaltmak");
+        profile.Code = VisaWorkPermitExtensionLetterPrompt.ProfileCode;
+
+        var file = _builder.Build(profile, TemplateAuthorPromptShape.ExcelListGurlusyk);
+
+        // Every code in the column table must be one this profile can fill.
+        var codes = _builder.PlaceholderTables(profile, TemplateAuthorPromptShape.ExcelListGurlusyk)[0].Rows
+            .Select(static row => row.Code)
+            .ToHashSet();
+        Assert.All(GurlusykListPrompt.Codes(personVisa: true), code => Assert.Contains(code, codes));
+        Assert.Contains("PGNI", codes);
+
+        Assert.Contains("Excel list Gurlusyk", file.Markdown);
+        Assert.Contains("| Gelmeginiň maksady | `{{.WDUT}}` |", file.Markdown);
+        Assert.Contains("| Möhleti we gezekligi | `{{.VSTD}}`, `{{.VEDT}}`, `({{.VNUM}})`, `{{.VCTM}}` |", file.Markdown);
+        Assert.Contains("| Çagyrýan Tarap | `leave as printed` | “Çalık Enerji Sanaýi ve Ticaret A.Ş” kompaniýasy |", file.Markdown);
+        Assert.Contains("The position and the name below the table stay as printed.", file.Markdown);
+        Assert.DoesNotContain("## Same column title, two sources", file.Markdown);
+
+        // The shared Excel rules still apply.
+        Assert.Contains("page margins to 0.64 cm (0.25 inch)", file.Markdown);
+        Assert.Contains("moves the last person to the next page", file.Markdown);
+        Assert.Contains("Return an .xlsx workbook", file.Markdown);
+        Assert.Equal("People — one row or document per person", file.UploadDataLabel);
+    }
+
+    [Fact]
+    public void Gurlusyk_list_on_invitation_and_work_permit_prints_the_requested_visa()
+    {
+        // Same record settings as production: no linked visa.
+        var profile = new ApplicationProfile
+        {
+            Name = "Çakylyk we Iş Rugsatnamasyny Almak",
+            Code = GurlusykListPrompt.InvitationWorkPermitProfileCode,
+            RequirePersonPassport = true,
+            RequirePersonEducation = true,
+            RequirePersonPosition = true,
+        };
+
+        var file = _builder.Build(profile, TemplateAuthorPromptShape.ExcelListGurlusyk);
+        var codes = _builder.PlaceholderTables(profile, TemplateAuthorPromptShape.ExcelListGurlusyk)[0].Rows
+            .Select(static row => row.Code)
+            .ToHashSet();
+
+        Assert.All(GurlusykListPrompt.Codes(personVisa: false), code => Assert.Contains(code, codes));
+        Assert.Contains("| Möhleti we gezekligi | `{{.AVPRD}}`, `{{.AVCAT}}` |", file.Markdown);
+        Assert.Contains("`Çakylyk,` is printed words", file.Markdown);
+        Assert.Contains("| Gelmeginiň maksady | `{{.WDUT}}` |", file.Markdown);
+        Assert.Contains("| Çagyrýan Tarap | `leave as printed` |", file.Markdown);
+        Assert.DoesNotContain("{{.VSTD}}", file.Markdown);
+        Assert.DoesNotContain("{{.VNUM}}", file.Markdown);
+    }
+
+    [Theory]
+    [InlineData("extend_visa_wp", true)]
+    [InlineData("get_invitation_wp", false)]
+    public void Gurlusyk_elektron_list_keeps_the_project_lines_and_has_no_company_column(string code, bool personVisa)
+    {
+        var profile = FullProfile("Case");
+        profile.Code = code;
+
+        var file = _builder.Build(profile, TemplateAuthorPromptShape.ExcelListGurlusykElektron);
+        var codes = _builder.PlaceholderTables(profile, TemplateAuthorPromptShape.ExcelListGurlusykElektron)[0].Rows
+            .Select(static row => row.Code)
+            .ToHashSet();
+
+        Assert.All(GurlusykListPrompt.Codes(personVisa), item => Assert.Contains(item, codes));
+        Assert.Contains("variant 2 (Elektron)", file.Markdown);
+        Assert.Contains(
+            personVisa
+                ? "| Soralýan wizanyň (çakylygyň) möhleti we gezekligi | `{{.VSTD}}`, `{{.VEDT}}`, `({{.VNUM}})`, `{{.VCTM}}` |"
+                : "| Soralýan wizanyň (çakylygyň) möhleti we gezekligi | `{{.AVPRD}}`, `{{.AVCAT}}` |",
+            file.Markdown);
+        Assert.Contains("The lines `Buýrujy`, `Potratçy`, `Obýektiň ady`", file.Markdown);
+        Assert.Contains("This list has no signatory below the table.", file.Markdown);
+        Assert.Contains("When no cell in the file is yellow", file.Markdown);
+        Assert.DoesNotContain("Çagyrýan Tarap", file.Markdown);
+        Assert.DoesNotContain("position and the name below the table stay as printed", file.Markdown);
+        Assert.Contains("page margins to 0.64 cm (0.25 inch)", file.Markdown);
+        Assert.EndsWith("excel-list-gurlusyk-elektron.md", file.FileName);
     }
 
     [Fact]

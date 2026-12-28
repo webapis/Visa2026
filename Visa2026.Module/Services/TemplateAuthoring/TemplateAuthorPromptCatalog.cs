@@ -31,6 +31,19 @@ public static class TemplateAuthorPromptCatalog
                 TemplateAuthorPromptShape.CaseHeader,
                 TemplateAuthorPromptShape.WordList,
                 TemplateAuthorPromptShape.ExcelList,
+                TemplateAuthorPromptShape.ExcelListGurlusyk,
+                TemplateAuthorPromptShape.ExcelListGurlusykElektron,
+            ];
+        }
+
+        if (GurlusykListPrompt.Applies(profile))
+        {
+            return
+            [
+                TemplateAuthorPromptShape.WordList,
+                TemplateAuthorPromptShape.ExcelList,
+                TemplateAuthorPromptShape.ExcelListGurlusyk,
+                TemplateAuthorPromptShape.ExcelListGurlusykElektron,
             ];
         }
 

@@ -1,3 +1,12 @@
+### 2026-12-28 — Excel list Gurlusyk prompt (`extend_visa_wp`, `get_invitation_wp`)
+
+- **Need**: The construction ministry list has two columns the ordinary list lacks: **Gelmeginiň maksady** and **Çagyrýan Tarap**.
+- **Decision**: Gelmeginiň maksady is `WDUT` (the work duty on the linked person). Çagyrýan Tarap and the signatory stay as printed words, with no placeholder.
+- **Visa column**: The extension prints the person's linked visa. `get_invitation_wp` has no linked visa, so it prints `Çakylyk,` and the case request (`AVPRD`, `AVCAT`).
+- **Variant 2 (Elektron)**: Same person columns, no Çagyrýan Tarap, no signatory, and five project lines above the table. A contract stores one free paragraph, so those lines have no placeholder and stay printed: one template per project.
+- **Layout**: The heading and title are positioned with long runs of spaces, which wrap once the columns are fitted. The prompt replaces the spaces with alignment.
+- **UI texts**: Do not commit a full `GenerateModelLocalization` run without reading the diff. On this date it removed entries that exist only in the generated files (photo size labels, travel list columns). The two new texts were added to the JSON source and to `VisaUiMessageCatalog.g.cs` by hand.
+
 ### 2026-12-28 — List prompts for every application type, and the Word signatory rule
 
 - **Need**: Only `get_invitation` and `extend_visa_wp` offered prompts. Word lists could print the signatory alone on the last page.

@@ -1569,3 +1569,12 @@ Promote to [SKILL.md](./SKILL.md) **scenarios** after **2+** hosts.
 - **Fix**: Recreate **prod app only**.
 - **Prevent**: Record the digest that was actually running before recreate; another session may have deployed in between.
 - **Skill**: setup-docker-engine
+
+### 2026-12-28 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1314`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. One script: `pull app`, `up -d --force-recreate --no-deps app`, poll, verify, using the three `-f` files. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`. Hub publish and unit tests for `920cd07c` had completed success.
+- **Test**: Image `sha256:20d785816c05` Created `2026-12-28T07:22:43Z` (replaces `69d33c734a42`). Module assembly `1.0.0.1314`. Prod postgres **healthy**. Host poll 7 `http://127.0.0.1/LoginPage` → **200**; LAN **200**. No errors in the startup log, 0 restarts. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: The template opener changed in this version. Each PC needs **Install on this PC** again.
+- **Skill**: setup-docker-engine

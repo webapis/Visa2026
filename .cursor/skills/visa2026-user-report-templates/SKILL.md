@@ -26,8 +26,8 @@ Use this section whenever the user asks to create, change, or review an Excel or
 | What | Where |
 |------|-------|
 | Shared prompt text for all types | `TemplateAuthorPromptBuilder` (`AppendYellowRules` for Excel, `AppendWordListRules` for the Word list) |
-| Which prompts a type offers | `TemplateAuthorPromptCatalog.ForProfile`: every type offers the Word list and the Excel list. The case header is offered only where a letter prompt was written |
-| Text for one type only | `EmployeeInvitationLetterPrompt`, `VisaWorkPermitExtensionLetterPrompt`. Field mapping and examples only, never page or format rules |
+| Which prompts a type offers | `TemplateAuthorPromptCatalog.ForProfile`: every type offers the Word list and the Excel list. The case header is offered only where a letter prompt was written. `extend_visa_wp` and `get_invitation_wp` also offer **Excel list Gurlusyk** and its **variant 2 (Elektron)** |
+| Text for one type only | `EmployeeInvitationLetterPrompt`, `VisaWorkPermitExtensionLetterPrompt`, `GurlusykListPrompt`. Field mapping and examples only, never page or format rules |
 
 **Rules every list prompt carries**
 

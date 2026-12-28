@@ -244,10 +244,14 @@
             TemplateAuthorPromptShape.CaseHeader => "CaseHeader",
             TemplateAuthorPromptShape.OneDocumentPerPerson => "PerPerson",
             TemplateAuthorPromptShape.ExcelList => "ExcelList",
+            TemplateAuthorPromptShape.ExcelListGurlusyk => "ExcelListGurlusyk",
+            TemplateAuthorPromptShape.ExcelListGurlusykElektron => "ExcelListGurlusykElektron",
             TemplateAuthorPromptShape.WordList => "WordList",
             _ => "HeaderPeople",
         };
-        var family = _employeeInvitationLetter ? "EmployeeInvitation."
+        // One card text for every profile that offers the Gurlusyk lists.
+        var family = shape is TemplateAuthorPromptShape.ExcelListGurlusyk or TemplateAuthorPromptShape.ExcelListGurlusykElektron ? ""
+            : _employeeInvitationLetter ? "EmployeeInvitation."
             : _visaWorkPermitExtensionLetter ? "VisaWorkPermitExtension."
             : "";
         return "ApplicationProfileInstance.TemplatePrompts." + family + stem + "." + part;

@@ -18,6 +18,12 @@ public enum TemplateAuthorPromptShape
     ExcelList = 2,
     HeaderWithPeopleList = 3,
     WordList = 4,
+
+    /// <summary>The construction ministry list, on the profiles <see cref="GurlusykListPrompt.Applies"/> names.</summary>
+    ExcelListGurlusyk = 5,
+
+    /// <summary>The same list with project lines above the table, without Çagyrýan Tarap and signatory.</summary>
+    ExcelListGurlusykElektron = 6,
 }
 
 public sealed class TemplateAuthorPromptFile
@@ -87,6 +93,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         TemplateAuthorPromptShape.CaseHeader => "Case header — one document per case",
         TemplateAuthorPromptShape.OneDocumentPerPerson => "People — one row or document per person",
         TemplateAuthorPromptShape.ExcelList => "People — one row or document per person",
+        TemplateAuthorPromptShape.ExcelListGurlusyk or TemplateAuthorPromptShape.ExcelListGurlusykElektron => "People — one row or document per person",
         TemplateAuthorPromptShape.WordList => "People — one row or document per person",
         TemplateAuthorPromptShape.HeaderWithPeopleList => "Both",
         _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
@@ -105,6 +112,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             TemplateAuthorPromptShape.CaseHeader => BuildCaseHeader(profileName, uploadData, tables[0], guidance),
             TemplateAuthorPromptShape.OneDocumentPerPerson => BuildPerPerson(profileName, uploadData, tables[0], guidance),
             TemplateAuthorPromptShape.ExcelList => BuildExcelList(profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile)),
+            TemplateAuthorPromptShape.ExcelListGurlusyk => BuildExcelList(profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile), GurlusykListVariant.Letter),
+            TemplateAuthorPromptShape.ExcelListGurlusykElektron => BuildExcelList(profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile), GurlusykListVariant.Elektron),
             TemplateAuthorPromptShape.WordList => BuildWordList(profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile)),
             TemplateAuthorPromptShape.HeaderWithPeopleList => BuildHeaderWithPeople(profileName, uploadData, tables, guidance),
             _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
@@ -150,6 +159,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             .Where(static entry => !OmittedShortCodes.Contains(entry.ShortCode));
         if (EmployeeInvitationLetterPrompt.Applies(profile)
             && shape != TemplateAuthorPromptShape.ExcelList
+            && shape != TemplateAuthorPromptShape.ExcelListGurlusyk
+            && shape != TemplateAuthorPromptShape.ExcelListGurlusykElektron
             && shape != TemplateAuthorPromptShape.WordList)
             allowed = allowed.Where(EmployeeInvitationLetterPrompt.Allows);
 
@@ -196,7 +207,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
                 allowed,
                 UserReportPlaceholderScope.Row),
         ],
-        TemplateAuthorPromptShape.ExcelList =>
+        TemplateAuthorPromptShape.ExcelList or TemplateAuthorPromptShape.ExcelListGurlusyk or TemplateAuthorPromptShape.ExcelListGurlusykElektron =>
         [
             Table(
                 "Placeholders this profile can fill",
@@ -266,7 +277,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             (ApplicationProfileTemplateKind.Word, ApplicationProfileTemplateDataScope.ApplicationHeader),
         TemplateAuthorPromptShape.OneDocumentPerPerson =>
             (ApplicationProfileTemplateKind.Word, ApplicationProfileTemplateDataScope.PeopleM2M),
-        TemplateAuthorPromptShape.ExcelList =>
+        TemplateAuthorPromptShape.ExcelList or TemplateAuthorPromptShape.ExcelListGurlusyk or TemplateAuthorPromptShape.ExcelListGurlusykElektron =>
             (ApplicationProfileTemplateKind.Excel, ApplicationProfileTemplateDataScope.PeopleM2M),
         TemplateAuthorPromptShape.WordList =>
             (ApplicationProfileTemplateKind.Word, ApplicationProfileTemplateDataScope.PeopleM2M),
@@ -280,6 +291,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         TemplateAuthorPromptShape.CaseHeader => "case-header",
         TemplateAuthorPromptShape.OneDocumentPerPerson => "one-document-per-person",
         TemplateAuthorPromptShape.ExcelList => "excel-list",
+        TemplateAuthorPromptShape.ExcelListGurlusyk => "excel-list-gurlusyk",
+        TemplateAuthorPromptShape.ExcelListGurlusykElektron => "excel-list-gurlusyk-elektron",
         TemplateAuthorPromptShape.WordList => "word-list",
         TemplateAuthorPromptShape.HeaderWithPeopleList => "header-with-people",
         _ => "prompt",
@@ -343,12 +356,18 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         string uploadData,
         TemplateAuthorPromptPlaceholderTable table,
         string? guidance,
-        bool extensionList)
+        bool extensionList,
+        GurlusykListVariant? gurlusyk = null)
     {
         var sb = new StringBuilder();
         AppendIntro(
             sb,
-            "Visa2026 template prompt — Excel list",
+            gurlusyk switch
+            {
+                GurlusykListVariant.Letter => "Visa2026 template prompt — Excel list Gurlusyk",
+                GurlusykListVariant.Elektron => "Visa2026 template prompt — Excel list Gurlusyk, variant 2 (Elektron)",
+                _ => "Visa2026 template prompt — Excel list",
+            },
             profileName,
             "Microsoft Excel (.xlsx)",
             uploadData,
@@ -364,7 +383,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine("- Cells above the data row, and a signatory footer below it, use the **Outside the list** column (`{{ds.CODE}}`) when that column has a token. Do not put `{{#ds.rows}}` in the footer.");
         sb.AppendLine("- Excel cannot place photos. Do not write `{{IMAGE:…}}`.");
         sb.AppendLine();
-        AppendExcelSourceChoice(sb, table, extensionList);
+        if (gurlusyk is { } variant)
+            GurlusykListPrompt.AppendRules(sb, personVisa: extensionList, variant);
+        else
+            AppendExcelSourceChoice(sb, table, extensionList);
         AppendTable(sb, table);
         AppendClose(sb, excel: true);
         return sb.ToString();
@@ -471,6 +493,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             sb.AppendLine("- Choose the code from the header and the yellow sample together. Match the header to the **Turkmen** column first, then English, and keep that code only when the yellow sample fits the **Example**.");
             sb.AppendLine("- If the header and the sample point at different codes, do not guess. Show both in the confirmation table and ask the officer.");
             sb.AppendLine("- Remove every yellow fill from the finished workbook.");
+            sb.AppendLine("- Return an .xlsx workbook, also when the marked file is an older .xls. Visa2026 does not accept .xls.");
             sb.AppendLine("- Keep the original layout. Do not move cells, and do not change alignment or borders.");
             sb.AppendLine("- Set the left, right, top, and bottom page margins to 0.64 cm (0.25 inch), so each page holds as many rows as fit.");
             sb.AppendLine("- Set the font to Times New Roman at 11 point on every cell in the table and on the rows above the table. Keep each cell's bold and alignment.");
