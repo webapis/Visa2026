@@ -221,6 +221,7 @@ Same-machine development uses `write-local` and `import-local`. Production uses 
 | Word or Excel did not open | On that PC, click **Install on this PC**, run `Install.cmd` once, then click **Edit template** again. Log: `%LOCALAPPDATA%\Visa2026\TemplateEdit\edit-host.log` |
 | Export failed / staging disabled | `TemplateEditStaging:Enabled`, user has edit permission |
 | Home **Sync** missing, and **Visa2026 Sync** is under Inactive Application Add-ins with a blank Location | 32-bit Office with an add-in registered for 64-bit only (setup zips before 2026-12-24). Download the setup again and run `Install.cmd` |
+| **Sync failed. Template not found.** | The local file came from another Visa2026 server, or the template was deleted and added again. Run **Install on this PC** again, close Word and Excel, then click **Edit template**. The old file is kept in `%LOCALAPPDATA%\Visa2026\TemplateEdit\Previous`. |
 | Sync finds nothing | File saved in Word? `%LOCALAPPDATA%\Visa2026\TemplateEdit`? `.meta.json` next to the file? |
 | Preview ignores Word edits after Sync | Word may have **Save As** to `Downloads\… (2).docx` (no sibling `.meta.json`). Sync then published the TemplateEdit copy, not the open file. Prefer **Edit template** and keep editing that sandbox file. The Home Sync add-in also resolves `Name (2).ext` to the sandbox meta when present. |
 | Word "Restricted Sites" | Run the Office trust script; use HTTPS; or open the file from Explorer |

@@ -261,7 +261,7 @@ public static class ExcelPreviewPageLayout
     /// <summary>
     /// LibreOffice (Docker Preview fallback) reads ClosedXML page setup more reliably than
     /// DevExpress Spreadsheet save alone. Same idea as Report Dashboard Excel print layout:
-    /// A4, fit width once, unlimited height, used-range print area, narrow side margins.
+    /// A4, fit width once, unlimited height, used-range print area, narrow margins.
     /// Column widths and row heights stay as in the workbook.
     /// </summary>
     public static byte[] PersistForLibreOffice(byte[] content)
@@ -318,13 +318,12 @@ public static class ExcelPreviewPageLayout
         sheet.PageSetup.FitToPages(1, 0);
         sheet.PageSetup.CenterHorizontally = false;
         sheet.PageSetup.CenterVertically = false;
-        // Excel Narrow left/right (0.25 in / 0.64 cm); keep top/bottom unless empty.
+        // 0.25 in / 0.64 cm on every side, same as the generated workbook.
         sheet.PageSetup.Margins.Left = 0.25;
         sheet.PageSetup.Margins.Right = 0.25;
-        if (sheet.PageSetup.Margins.Top <= 0)
-            sheet.PageSetup.Margins.Top = 0.75;
-        if (sheet.PageSetup.Margins.Bottom <= 0)
-            sheet.PageSetup.Margins.Bottom = 0.75;
+        sheet.PageSetup.Margins.Top = 0.25;
+        sheet.PageSetup.Margins.Bottom = 0.25;
+        ExcelListSheetFit.CapPageHeaderMargins(sheet);
         sheet.SheetView.View = XLSheetViewOptions.PageBreakPreview;
     }
 }

@@ -121,6 +121,8 @@ public class ExcelListSheetFitTests
         Assert.Equal(XLPaperSize.A4Paper, result.PageSetup.PaperSize);
         Assert.Equal(0.25, result.PageSetup.Margins.Left, 3);
         Assert.Equal(0.25, result.PageSetup.Margins.Right, 3);
+        Assert.Equal(0.25, result.PageSetup.Margins.Top, 3);
+        Assert.Equal(0.25, result.PageSetup.Margins.Bottom, 3);
     }
 
     [Fact]

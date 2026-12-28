@@ -15,4 +15,13 @@ Every Word letter template in Visa2026 uses the same page and font layout (Examp
 - **Structure:** Keep the line breaks and the paragraph spacing from the yellow-marked letter. Do not move paragraphs.
 - Bold and the printed words that are not yellow may still differ by letter.
 
-These rules are the default for every Word user prompt (case header, one document per person, and header with people list). `TemplateAuthorPromptBuilder` writes them into each Word prompt. **Add existing template** does not block on page size, margins, or font — officers may upload flexible layouts. Do not wait for a separate request. Prefer these defaults when a Word letter template is created or restored via the author prompt.
+## Word list (one table row per person)
+
+- Only the table-header rows repeat on later pages. The letter heading and the list title stay on the first page.
+- The signatory never stands alone on the last page. When it does not fit under the table, the last person moves to the next page with it, under the repeated table header. A list with one person is the exception.
+- `WordListLastPage` does this when the file is generated. Do not set Keep with next on the template's person row.
+- Page size, margins, and fonts stay as in the uploaded list. The letter page format above does not apply to a list.
+
+The rules on repeating rows and the signatory are in the Word list prompt of every application type.
+
+The letter format is the default for every Word user prompt (case header, one document per person, and header with people list). `TemplateAuthorPromptBuilder` writes them into each Word prompt. **Add existing template** does not block on page size, margins, or font — officers may upload flexible layouts. Do not wait for a separate request. Prefer these defaults when a Word letter template is created or restored via the author prompt.

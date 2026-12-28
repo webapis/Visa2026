@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -18,7 +19,50 @@ internal static class ExcelPrintTitles
     private static readonly Regex RelativeSpan = new(@"!(\w+):(\w+)", RegexOptions.Compiled);
 
     /// <summary>Call on the bytes after every ClosedXML save. A later ClosedXML save undoes it.</summary>
-    internal static byte[] MakeAbsolute(byte[] xlsx)
+    internal static byte[] MakeAbsolute(byte[] xlsx) =>
+        EditWorkbook(xlsx, static document =>
+        {
+            var changed = false;
+            foreach (var name in PrintTitles(document))
+            {
+                var absolute = RelativeSpan.Replace(name.Value, "!$$$1:$$$2");
+                if (absolute == name.Value)
+                    continue;
+
+                name.Value = absolute;
+                changed = true;
+            }
+
+            return changed;
+        });
+
+    /// <summary>
+    /// The list sheet repeats no rows. ClosedXML can change the rows to repeat but cannot clear them,
+    /// including rows an officer saved in the template.
+    /// </summary>
+    internal static byte[] RemoveFromFirstSheet(byte[] xlsx) =>
+        EditWorkbook(xlsx, static document =>
+        {
+            var names = PrintTitles(document)
+                .Where(static name => (string?)name.Attribute("localSheetId") is null or "0")
+                .ToList();
+            foreach (var name in names)
+            {
+                var parent = name.Parent;
+                name.Remove();
+                if (parent is { HasElements: false })
+                    parent.Remove();
+            }
+
+            return names.Count > 0;
+        });
+
+    private static IEnumerable<XElement> PrintTitles(XDocument document) =>
+        document.Descendants()
+            .Where(static node => node.Name.LocalName == "definedName"
+                && (string?)node.Attribute("name") == "_xlnm.Print_Titles");
+
+    private static byte[] EditWorkbook(byte[] xlsx, Func<XDocument, bool> edit)
     {
         ArgumentNullException.ThrowIfNull(xlsx);
 
@@ -36,20 +80,7 @@ internal static class ExcelPrintTitles
             using (var stream = entry.Open())
                 document = XDocument.Load(stream);
 
-            var changed = false;
-            foreach (var name in document.Descendants()
-                         .Where(static node => node.Name.LocalName == "definedName"
-                             && (string?)node.Attribute("name") == "_xlnm.Print_Titles"))
-            {
-                var absolute = RelativeSpan.Replace(name.Value, "!$$$1:$$$2");
-                if (absolute == name.Value)
-                    continue;
-
-                name.Value = absolute;
-                changed = true;
-            }
-
-            if (!changed)
+            if (!edit(document))
                 return xlsx;
 
             entry.Delete();

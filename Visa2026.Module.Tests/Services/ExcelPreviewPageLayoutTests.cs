@@ -146,6 +146,8 @@ public class ExcelPreviewPageLayoutTests
         Assert.False(sheet.PageSetup.CenterVertically);
         Assert.Equal(0.25, sheet.PageSetup.Margins.Left, 3);
         Assert.Equal(0.25, sheet.PageSetup.Margins.Right, 3);
+        Assert.Equal(0.25, sheet.PageSetup.Margins.Bottom, 3);
+        Assert.Equal(0.25, sheet.PageSetup.Margins.Top, 3);
         Assert.NotEmpty(sheet.PageSetup.PrintAreas);
         var printArea = sheet.PageSetup.PrintAreas.First().RangeAddress;
         Assert.Equal(1, printArea.FirstAddress.RowNumber);
@@ -198,6 +200,8 @@ public class ExcelPreviewPageLayoutTests
         sheet.PageSetup.CenterVertically = true;
         sheet.PageSetup.Margins.Left = 1;
         sheet.PageSetup.Margins.Right = 1;
+        sheet.PageSetup.Margins.Top = 1;
+        sheet.PageSetup.Margins.Bottom = 1;
 
         using var stream = new MemoryStream();
         workbook.SaveAs(stream);

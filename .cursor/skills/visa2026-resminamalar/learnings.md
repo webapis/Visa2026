@@ -1,3 +1,20 @@
+### 2026-12-28 — Table header printed on a page that holds only the signatory
+
+- **Need**: Excel sanaw with every person on page 1. Page 2 showed the table header above the signatory, with no people under it.
+- **Cause**: Excel print titles apply to every page of the sheet. They cannot be switched off for one page.
+- **Fix**: `ExcelListLastPage.Apply`, called by `ExcelReportGenerator`. When the signatory does not fit under the table, a manual page break moves the last person to the signatory page, under the repeated header (also when every person fits on page 1). With one person nobody can move, so `ExcelPrintTitles.RemoveFromFirstSheet` removes the repeated rows. ClosedXML cannot clear saved print titles, so they are removed from `workbook.xml`.
+- **Page height**: both programs print at a whole percent. LibreOffice 26.8: `floor(0.946 x page-width ratio)`, up to 2 percent smaller when that saves a page, and no page for the empty rows of a merged signatory. Excel: `floor(0.9296 x ratio)` for a Calibri 11 workbook (0.95 for Arial 10), rows print at 0.9682 of their height, and the empty rows do count. Measured on 13 production templates. An earlier range check (0.944 to 0.893) moved the last person although the signatory fitted. Compare each result with a render **without** the page break, or an unneeded move looks correct.
+- **Officer**: After the release, Preview or download the list again. Templates do not need a re-upload.
+- **Prevent**: Do not predict an Excel page end from column widths alone. ClosedXML widths leave out 0.71 of padding per column.
+- **Cross-skill**: visa2026-user-report-templates
+### 2026-12-28 — Excel list left a large blank strip at the bottom of each page
+
+- **Need**: Production Preview of `Turkmengaz_sanaw_template` printed three people on page 1 and left the bottom of the page blank.
+- **Cause**: The template has a 1 inch bottom margin. Generation and Preview kept it, so a row that would otherwise fit moved to the next page. Many saved Excel templates have the same margin.
+- **Fix**: `ExcelListSheetFit.ApplyPrintFit` and `ExcelPreviewPageLayout.ApplyLibreOfficePrintLayout` set the top and bottom margins to 0.25 inch, same as the sides. The Excel list prompt in `TemplateAuthorPromptBuilder` asks for the same margins. Rendered the production template with sample rows: 3 pages became 2.
+- **Officer**: After the release, Preview or download the list again. Templates do not need a re-upload.
+- **Prevent**: Rows stay whole, so a page can still end with a gap shorter than the next row. Check the margin before treating that gap as a bug.
+- **Cross-skill**: visa2026-user-report-templates
 ### 2026-12-28 — Excel Preview clipped the signatory line
 
 - **Need**: Turkmengaz Excel sanaw shows the full signatory in desktop Excel. Preview hid the bottom of **başlygynyň orunbasary**.

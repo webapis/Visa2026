@@ -73,9 +73,20 @@ public class ExcelReportGenerator : IExcelReportGenerator
         ExcelListSheetFit.Apply(worksheet);
         ExcelListSheetFit.ApplyPrintFit(worksheet);
         ExcelListSheetFit.RepeatHeaderRows(worksheet, firstDataRow);
+
+        // Each prototype row grew by one row per extra person, and pushed the ones below it down.
+        var extraPeople = Math.Max(1, items.Count) - 1;
+        var lastDataRow = prototypeRows.Count > 0
+            ? prototypeRows.Max() + prototypeRows.Count * extraPeople
+            : 0;
+        var repeatHeader = ExcelListLastPage.Apply(worksheet, lastDataRow - extraPeople, lastDataRow);
+
         using var saved = new MemoryStream();
         workbook.SaveAs(saved);
-        outputStream.Write(ExcelPrintTitles.MakeAbsolute(saved.ToArray()));
+        var bytes = repeatHeader
+            ? ExcelPrintTitles.MakeAbsolute(saved.ToArray())
+            : ExcelPrintTitles.RemoveFromFirstSheet(saved.ToArray());
+        outputStream.Write(bytes);
         return Task.CompletedTask;
     }
 

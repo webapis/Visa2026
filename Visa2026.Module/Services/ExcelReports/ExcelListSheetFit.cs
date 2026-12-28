@@ -17,6 +17,9 @@ internal static class ExcelListSheetFit
 
     private const double Dpi = 96;
 
+    /// <summary>ClosedXML adds this to every column width when it saves the workbook.</summary>
+    private const double SavedColumnPadding = 0.710625;
+
     /// <summary>
     /// Table text and the rows above the table print at 11 pt. Cells already at the
     /// 18 pt footer size stay 18 pt. Bold and alignment stay as they are.
@@ -256,6 +259,40 @@ internal static class ExcelListSheetFit
         worksheet.PageSetup.FitToPages(1, 0);
         worksheet.PageSetup.Margins.Left = 0.25;
         worksheet.PageSetup.Margins.Right = 0.25;
+        // A 1 inch top or bottom margin pushes a row that would fit onto the next page.
+        worksheet.PageSetup.Margins.Top = 0.25;
+        worksheet.PageSetup.Margins.Bottom = 0.25;
+        CapPageHeaderMargins(worksheet);
+    }
+
+    /// <summary>
+    /// Page-header text (the company label many templates carry) starts at its own margin.
+    /// Left at 0.5 inch it would start below the top of the table.
+    /// </summary>
+    internal static void CapPageHeaderMargins(IXLWorksheet worksheet)
+    {
+        ArgumentNullException.ThrowIfNull(worksheet);
+        var margins = worksheet.PageSetup.Margins;
+        margins.Header = Math.Min(margins.Header, 0.25);
+        margins.Footer = Math.Min(margins.Footer, 0.25);
+    }
+
+    /// <summary>A4 printable width divided by the width of the used columns, with the padding Excel adds to each column.</summary>
+    internal static double PageWidthRatio(IXLWorksheet worksheet, bool landscape)
+    {
+        ArgumentNullException.ThrowIfNull(worksheet);
+        var used = UsedRangeIncludingMerges(worksheet);
+        if (used == null)
+            return 1;
+
+        var engine = DefaultGraphicEngine.Instance.Value;
+        var mdw = Math.Max(1, (int)Math.Round(engine.GetMaxDigitWidth(worksheet.Workbook.Style.Font, Dpi)));
+        var columnsPx = 0d;
+        for (var column = 1; column <= used.LastColumn().ColumnNumber(); column++)
+            columnsPx += NoCToPixels(worksheet.Column(column).Width + SavedColumnPadding, mdw);
+
+        var pagePx = ((landscape ? 297d : 210d) / 25.4d - 0.5d) * Dpi;
+        return columnsPx <= 0 ? 1 : pagePx / columnsPx;
     }
 
     private static void EnsureLongestWordFits(

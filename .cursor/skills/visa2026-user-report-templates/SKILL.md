@@ -1,16 +1,13 @@
 ---
 name: visa2026-user-report-templates
 description: >-
-  User report template seeds — Word (.docx) under Visa2026.Module/Resources/Templates/ and Excel (.xlsx) under
-  Templates/Excel/ — embed, EnsureTemplateExists / EnsureExcelTemplateExists, placeholder lookup, ExcelMergeMode,
-  Word template families (AppScalar / ItemRows / ItemRoster / ItemScalar — confirm layout with user; see
-  reference-template-families.md), mandatory basename_map.md + co-located scan before any template work (see
-  reference-map-contract.md), deterministic generation (docs/USER_REPORT_MAP_STANDARD.md §0–§15,
-  reference-deterministic-generation.md), [NotMapped] BO properties, Word photo placeholders via WordUserReportImageInjector
-  ({{IMAGE:…}}). Never edits Word/Excel layout in repo. Use for user template seeds, Resminamalar visibility,
-  placeholder mapping, photo rosters, Forma_16/Borcnama-style output, or post-authoring checklist (embed,
-  Extract/Validate, Active, test) after manual Word/Excel design (not code-backed Resources/App_*.docx).
-  Read/append **learnings.md** for ItemRows merge and Extract/Validate incidents (e.g. Forma_16).
+  Officer Template prompts (Excel list, Word list, case header) and user report template seeds. Use when creating or
+  changing any Excel or Word user prompt: the shared page and format rules apply to every application type
+  (TemplateAuthorPromptBuilder). Also Word (.docx) and Excel (.xlsx) seeds under Visa2026.Module/Resources/Templates/ —
+  embed, EnsureTemplateExists / EnsureExcelTemplateExists, placeholder lookup and mapping, ExcelMergeMode, Word template
+  families (AppScalar / ItemRows / ItemRoster / ItemScalar), mandatory basename_map.md + scan before template work,
+  [NotMapped] BO properties, Word photos ({{IMAGE:…}}), Resminamalar visibility, and the Extract/Validate checklist.
+  Never edits Word/Excel layout in repo. Read and append learnings.md.
 disable-model-invocation: false
 ---
 
@@ -21,6 +18,36 @@ disable-model-invocation: false
 For the **report package dialog** (preview, ZIP, readiness chips, gear toggle, Application vs ApplicationItem scope, **`UserReportTemplateSeedGate`**, batch worker errors that are **not** placeholder merge): use **[`.cursor/skills/visa2026-resminamalar/SKILL.md`](../visa2026-resminamalar/SKILL.md)** — read **`learnings.md`** before debugging; append after verified fixes ([**MATURITY.md**](../visa2026-resminamalar/MATURITY.md)).
 
 This skill covers **template files**, **maps**, **Extract/Validate**, **merge row builders**, and **visibility rules** on the template record.
+
+## Officer Template prompts (Excel list, Word list): same rules for every application type
+
+Use this section whenever the user asks to create, change, or review an Excel or Word **user prompt**. A request about one application type still gets every rule below. Do not wait for a separate request.
+
+| What | Where |
+|------|-------|
+| Shared prompt text for all types | `TemplateAuthorPromptBuilder` (`AppendYellowRules` for Excel, `AppendWordListRules` for the Word list) |
+| Which prompts a type offers | `TemplateAuthorPromptCatalog.ForProfile`: every type offers the Word list and the Excel list. The case header is offered only where a letter prompt was written |
+| Text for one type only | `EmployeeInvitationLetterPrompt`, `VisaWorkPermitExtensionLetterPrompt`. Field mapping and examples only, never page or format rules |
+
+**Rules every list prompt carries**
+
+| Rule | Excel list | Word list |
+|------|-----------|-----------|
+| Repeating rows | Only the table-header rows (and a number row) repeat on later pages | Same |
+| Signatory never alone on the last page | The last person moves to the next page, table header above, signatory below (`ExcelListLastPage`) | Same (`WordListLastPage`) |
+| One person | Stays on page 1 | Same |
+| Page margins | 0.64 cm on all four sides | Keep the margins of the uploaded file |
+| Font | Times New Roman, 11 pt table and above, 18 pt below the table | Keep the fonts of the uploaded file |
+
+Full format: `visa2026-excel-template-format` and `visa2026-word-letter-format`.
+
+**When adding or changing a rule**
+
+1. Put it in the shared builder method, so every type gets it. Never add a page or format rule to one type's prompt file.
+2. If the page layout depends on the number of people, do it when the document is generated, not only in the prompt. A setting on the template's single person row is copied to every person.
+3. Keep the prompt, the generator, the two rule files, and this table in step.
+4. Extend `List_prompts_carry_the_page_rules_for_every_application_type` in `TemplateAuthorPromptBuilderTests`.
+5. Prompts are built at download. No case has to be updated, but an already downloaded prompt keeps the old text.
 
 ## Hard boundaries (always enforce)
 

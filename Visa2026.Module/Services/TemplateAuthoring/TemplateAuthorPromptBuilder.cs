@@ -472,10 +472,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             sb.AppendLine("- If the header and the sample point at different codes, do not guess. Show both in the confirmation table and ask the officer.");
             sb.AppendLine("- Remove every yellow fill from the finished workbook.");
             sb.AppendLine("- Keep the original layout. Do not move cells, and do not change alignment or borders.");
-            sb.AppendLine("- Set the left and right page margins to 0.64 cm (0.25 inch). Leave the top and bottom margins as they are.");
+            sb.AppendLine("- Set the left, right, top, and bottom page margins to 0.64 cm (0.25 inch), so each page holds as many rows as fit.");
             sb.AppendLine("- Set the font to Times New Roman at 11 point on every cell in the table and on the rows above the table. Keep each cell's bold and alignment.");
             sb.AppendLine("- Set the font to Times New Roman at 18 point on every cell below the table (the signatory and the other footer lines).");
-            sb.AppendLine("- Repeat only the table-header rows at the top of the second page and every later page: the column-header row, and the number row under it when the table has one. Do not repeat the letter heading or the list title.");
+            sb.AppendLine("- Repeat only the table-header rows at the top of the second page and every later page: the column-header row, and the number row under it when the table has one. Do not repeat the letter heading or the list title. When the signatory does not fit under the table, Visa2026 moves the last person to the next page, with the table header above and the signatory below.");
             sb.AppendLine("- Turn wrap text on for every cell. A long value wraps inside its column at a word boundary. Do not split a word in the middle.");
             sb.AppendLine("- Auto-fit every column width and every row height when the workbook is generated, including the column-header row, every data row, every row above the table (the letter heading and the list title), and every row below the table (the signatory and the other footer lines). Each of those rows grows or shrinks to its text. A downloaded workbook must already fit, so the officer does not adjust column widths, the header row height, the rows above the table, the rows below the table, or data row heights by hand.");
             sb.AppendLine("- Stretch the table to use as much of the page width as possible. Do not leave a narrow table with empty page beside it. Size each column to its own content. Do not stretch a column to fill the page.");
@@ -513,6 +513,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine("- Keep the original layout. Do not move paragraphs or table columns, and do not change alignment, borders, or bold.");
         sb.AppendLine("- In a yellow cell, write the placeholder and remove the yellow. Leave the words in every other cell as they are.");
         sb.AppendLine("- Set the table-header rows to repeat at the top of every page (Word: Table Layout, **Repeat Header Rows**): the column-header row, and the number row under it when the table has one. Do not set Repeat Header Rows on the row with the placeholders, and do not repeat the letter heading or the list title.");
+        sb.AppendLine("- Do not set **Keep with next** on the row with the placeholders. Visa2026 copies that row for every person. When the signatory does not fit under the table, Visa2026 moves the last person to the next page, with the table header above and the signatory below.");
+        sb.AppendLine("- Keep the signatory directly below the table. Do not put a page break or a section break between them.");
         sb.AppendLine();
     }
 

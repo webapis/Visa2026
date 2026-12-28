@@ -1501,3 +1501,71 @@ Promote to [SKILL.md](./SKILL.md) **scenarios** after **2+** hosts.
 - **Fix**: Recreate **prod app only**.
 - **Prevent**: If Hub digest did not move, check whether master was pushed and whether `Build and Publish to Docker Hub` is still running before saying there is no new version.
 - **Skill**: setup-docker-engine
+### 2026-12-24 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1300`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. One script: `pull app`, `up -d --force-recreate --no-deps app`, poll, verify, using the three `-f` files. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`. Hub publish for `5116be59` had completed success; an earlier `ea73cb3f` publish was cancelled.
+- **Test**: Image `sha256:eec6afe74fee` Created `2026-12-24T11:56:59Z` (replaces `2396a6dce09d`). Module assembly `1.0.0.1300` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 7 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: Keep the scan override in the prod `-f` chain. If a newer master commit cancelled an in-progress Hub publish, wait for the latest successful publish before recreating.
+- **Skill**: setup-docker-engine
+### 2026-12-25 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1303`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. One script: `pull app`, `up -d --force-recreate --no-deps app`, poll, verify, using the three `-f` files. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`. Hub publish for `33e3a11d` had completed success.
+- **Test**: Image `sha256:119db968044d` Created `2026-12-25T07:52:39Z` (replaces `eec6afe74fee`). Module assembly `1.0.0.1303` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 7 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: Keep the scan override in the prod `-f` chain.
+- **Skill**: setup-docker-engine
+### 2026-12-25 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1304`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. One script: `pull app`, `up -d --force-recreate --no-deps app`, poll, verify, using the three `-f` files. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`. Hub publish for `0b48b97f` had completed success.
+- **Test**: Image `sha256:ff06c7c47a10` Created `2026-12-25T08:14:39Z` (replaces `119db968044d`). Module assembly `1.0.0.1304` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 7 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: Keep the scan override in the prod `-f` chain.
+- **Skill**: setup-docker-engine
+### 2026-12-25 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1306`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. One script: `pull app`, `up -d --force-recreate --no-deps app`, poll, verify, using the three `-f` files. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`. Hub `latest` had already moved to the `1.0.0.1306` image even while the Actions publish run for `d3e72042` still showed in progress.
+- **Test**: Image `sha256:1d25dc5ae0ee` Created `2026-12-25T11:40:09Z` (replaces `ff06c7c47a10`). Module assembly `1.0.0.1306` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 7 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: Trust the Hub digest and Module version after pull. An Actions run can still show in progress after `latest` has already been pushed.
+- **Skill**: setup-docker-engine
+
+### 2026-12-26 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1308`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. One script: `pull app`, `up -d --force-recreate --no-deps app`, poll, verify, using the three `-f` files. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`. Hub publish for `799b6425` had completed success.
+- **Test**: Image `sha256:9a5c45c47e6c` Created `2026-12-26T07:32:32Z` (replaces `1d25dc5ae0ee`). Module assembly `1.0.0.1308` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 7 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: Keep the scan override in the prod `-f` chain.
+- **Skill**: setup-docker-engine
+
+### 2026-12-26 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1310`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. One script: `pull app`, `up -d --force-recreate --no-deps app`, poll, verify, using the three `-f` files. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`. Hub publish for `b5775a2b` had completed success.
+- **Test**: Image `sha256:358aeab60555` Created `2026-12-26T11:19:56Z` (replaces `9a5c45c47e6c`). Module assembly `1.0.0.1310` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 8 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: Keep the scan override in the prod `-f` chain.
+- **Skill**: setup-docker-engine
+
+### 2026-12-26 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1311`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. One script: `pull app`, `up -d --force-recreate --no-deps app`, poll, verify, using the three `-f` files. Did **not** recreate staging. Did **not** set `FORCE_XAF_DB_UPDATE`. Hub publish for `67b4e98a` had completed success.
+- **Test**: Image `sha256:49cb2bc34fb0` Created `2026-12-26T11:36:21Z` (replaces `358aeab60555`). Module assembly `1.0.0.1311` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 7 `http://127.0.0.1/LoginPage` → **200**; LAN **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: Keep the scan override in the prod `-f` chain.
+- **Skill**: setup-docker-engine
+
+### 2026-12-28 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1313`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. One script: `pull app`, `up -d --force-recreate --no-deps app`, poll, verify, using the three `-f` files. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`. Hub publish for `4fc1a613` had completed success. Prod was already on `sha256:49cb2bc34fb0` (Created `2026-12-26T11:39:04Z`) before this pull, later than the previous recorded `1.0.0.1310` recreate.
+- **Test**: Image `sha256:69d33c734a42` Created `2026-12-28T04:58:11Z` (replaces `49cb2bc34fb0`). Module assembly `1.0.0.1313` (ignore `1.0.0.20130`). Prod postgres **healthy**. Host poll 7 `http://127.0.0.1/LoginPage` → **200**. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: Record the digest that was actually running before recreate; another session may have deployed in between.
+- **Skill**: setup-docker-engine

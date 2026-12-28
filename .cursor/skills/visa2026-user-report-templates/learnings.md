@@ -1,3 +1,11 @@
+### 2026-12-28 — List prompts for every application type, and the Word signatory rule
+
+- **Need**: Only `get_invitation` and `extend_visa_wp` offered prompts. Word lists could print the signatory alone on the last page.
+- **Fix**: `TemplateAuthorPromptCatalog` offers the Word list and Excel list for every profile. `WordListLastPage` runs after the merge and sets Keep with next on the last person and on the lines down to the signatory.
+- **Do not**: ask for Keep with next on the template's person row. The merge copies that row, so the whole table would be kept together. The generator clears it from the other people.
+- **Checked**: production Word lists with 3 to 8 people, with and without the rule, in Preview (LibreOffice) and Word. The last person moved only where the signatory had been alone.
+- **Cross-skill**: visa2026-resminamalar
+
 ### 2026-12-28 — List later pages repeat only table-header rows
 
 - **Need**: Word and Excel lists should keep the letter heading and list title on page 1. Later pages show the column-header row, and a number row when the table has one.

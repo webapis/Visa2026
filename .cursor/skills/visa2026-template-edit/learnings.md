@@ -4,6 +4,14 @@ Append-only. Newest first. Add a row only after a verified fix. Promote a repeat
 
 ## Entries
 
+### 2026-12-28 — Sync failed. Template not found.
+
+- **Need**: On production `10.100.128.26`, Home **Sync** on `Turkmengaz_sanaw_template.xlsx` said **Sync failed. Template not found.**
+- **Cause**: The sandbox already held a file with that name from `localhost:5001`. The opener kept the file and its `.meta.json`, and changed only `serverBase` and `ribbonToken`. Sync then posted the localhost `templateId` to production. The same happens when a template is deleted and added again under the same name.
+- **Fix**: `Invoke-Visa2026TemplateEdit.ps1` compares the meta `templateId` with the template Edit was clicked on. When they differ, it moves the local file to `TemplateEdit\Previous\<yyyyMMdd-HHmmss> <name>` and downloads the server's file with a new meta. When the file is open in Office, it stops and asks to close it. Unsynced edits of the same template stay in place. Tested against a mock server (other template, same template, locked file, first open); not yet clicked through on production.
+- **Officer**: After a release with this script, run **Install on this PC** again. Close Word and Excel, then click **Edit template**.
+- **Prevent**: Never repair only the id in a reused meta. The file beside it belongs to the other template, and Sync would publish it over the right one. `TemplateEditDesktopBroker.StampRibbon` (localhost) still restamps the id and keeps the file.
+
 ### 2026-12-26 — Outdated opener reported as missing on Open in Word/Excel
 
 - **Need**: On production `10.100.128.26`, **Open in Word/Excel** ran the progress line for about 40 seconds, then said to run the opener setup once, although it was already installed.

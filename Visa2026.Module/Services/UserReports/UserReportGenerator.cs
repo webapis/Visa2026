@@ -533,6 +533,7 @@ namespace Visa2026.Module.Services.UserReports
             }
 
             generated = WordListRepeatingHeader.Apply(generated);
+            generated = WordListLastPage.Apply(generated);
             outputStream.Write(generated, 0, generated.Length);
 
             return Task.CompletedTask;

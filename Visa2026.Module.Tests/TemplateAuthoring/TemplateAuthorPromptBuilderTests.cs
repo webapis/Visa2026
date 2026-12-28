@@ -57,8 +57,8 @@ public class TemplateAuthorPromptBuilderTests
 
         Assert.Contains("Keep the original layout.", file.Markdown);
         Assert.Contains("Do not move cells", file.Markdown);
-        Assert.Contains("Set the left and right page margins to 0.64 cm (0.25 inch).", file.Markdown);
-        Assert.Contains("Leave the top and bottom margins as they are.", file.Markdown);
+        Assert.Contains("Set the left, right, top, and bottom page margins to 0.64 cm (0.25 inch)", file.Markdown);
+        Assert.Contains("moves the last person to the next page, with the table header above and the signatory below", file.Markdown);
         Assert.Contains("Set the font to Times New Roman at 11 point on every cell in the table and on the rows above the table.", file.Markdown);
         Assert.Contains("Repeat only the table-header rows at the top of the second page and every later page", file.Markdown);
         Assert.Contains("Do not repeat the letter heading or the list title.", file.Markdown);
@@ -185,7 +185,7 @@ public class TemplateAuthorPromptBuilderTests
     }
 
     [Fact]
-    public void Only_the_open_profile_and_shared_prompts_are_offered()
+    public void Every_profile_offers_the_list_prompts_and_written_letters_add_the_case_header()
     {
         var invitation = FullProfile("Çakylyk Almak");
         invitation.Code = EmployeeInvitationLetterPrompt.ProfileCode;
@@ -202,7 +202,32 @@ public class TemplateAuthorPromptBuilderTests
 
         var otherExtension = FullProfile("Iş Rugsatnamasyny Uzaltmak");
         otherExtension.Code = "workpermit_extension";
-        Assert.Empty(TemplateAuthorPromptCatalog.ForProfile(otherExtension));
+        Assert.Equal(
+            [TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList],
+            TemplateAuthorPromptCatalog.ForProfile(otherExtension));
+        Assert.Empty(TemplateAuthorPromptCatalog.ForProfile(null));
+    }
+
+    [Theory]
+    [InlineData("get_invitation")]
+    [InlineData("extend_visa_wp")]
+    [InlineData("workpermit_extension")]
+    [InlineData("check_out")]
+    public void List_prompts_carry_the_page_rules_for_every_application_type(string code)
+    {
+        var profile = FullProfile("Case");
+        profile.Code = code;
+        Assert.Contains(TemplateAuthorPromptShape.ExcelList, TemplateAuthorPromptCatalog.ForProfile(profile));
+        Assert.Contains(TemplateAuthorPromptShape.WordList, TemplateAuthorPromptCatalog.ForProfile(profile));
+
+        const string lastPerson = "moves the last person to the next page, with the table header above and the signatory below";
+        var excel = _builder.Build(profile, TemplateAuthorPromptShape.ExcelList).Markdown;
+        Assert.Contains(lastPerson, excel);
+        Assert.Contains("Set the left, right, top, and bottom page margins to 0.64 cm (0.25 inch)", excel);
+
+        var word = _builder.Build(profile, TemplateAuthorPromptShape.WordList).Markdown;
+        Assert.Contains(lastPerson, word);
+        Assert.Contains("Do not set **Keep with next** on the row with the placeholders.", word);
     }
 
     [Fact]

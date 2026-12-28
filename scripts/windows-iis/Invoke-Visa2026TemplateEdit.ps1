@@ -43,7 +43,9 @@ function Update-TemplateMetaHost {
     param(
         [string]$DocumentPath,
         [string]$ServerBase,
-        [string]$RibbonToken
+        [string]$RibbonToken,
+        [string]$TemplateId,
+        [string]$TemplateName
     )
 
     if ([string]::IsNullOrWhiteSpace($DocumentPath) -or [string]::IsNullOrWhiteSpace($ServerBase) -or [string]::IsNullOrWhiteSpace($RibbonToken)) {
@@ -56,9 +58,52 @@ function Update-TemplateMetaHost {
     }
 
     $meta = Get-Content -LiteralPath $metaPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    # The same file name can belong to a different row: another Visa2026 server, or a template that was
+    # deleted and added again. Sync posts this id, so it must name the template Edit was clicked on.
+    if (-not [string]::IsNullOrWhiteSpace($TemplateId)) {
+        $meta | Add-Member -NotePropertyName templateId -NotePropertyValue $TemplateId -Force
+    }
+    if (-not [string]::IsNullOrWhiteSpace($TemplateName)) {
+        $meta | Add-Member -NotePropertyName templateName -NotePropertyValue $TemplateName -Force
+    }
     $meta | Add-Member -NotePropertyName serverBase -NotePropertyValue $ServerBase.TrimEnd("/") -Force
     $meta | Add-Member -NotePropertyName ribbonToken -NotePropertyValue $RibbonToken -Force
     $meta | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $metaPath -Encoding UTF8
+}
+
+function Move-OtherTemplateAside {
+    param(
+        [string]$DocumentPath,
+        [string]$TemplateId
+    )
+
+    # Same file name, different template row (localhost and production, or deleted and added again).
+    # Opening that file here would let Sync put its content over the template Edit was clicked on.
+    $metaPath = $DocumentPath + ".meta.json"
+    if ([string]::IsNullOrWhiteSpace($TemplateId) -or -not (Test-Path -LiteralPath $DocumentPath) -or -not (Test-Path -LiteralPath $metaPath)) {
+        return
+    }
+
+    $localId = [string](Get-Content -LiteralPath $metaPath -Raw -Encoding UTF8 | ConvertFrom-Json).templateId
+    if ([string]::IsNullOrWhiteSpace($localId) -or $localId -eq $TemplateId) {
+        return
+    }
+
+    $name = [System.IO.Path]::GetFileName($DocumentPath)
+    $previous = Join-Path (Split-Path -Parent $DocumentPath) "Previous"
+    if (-not (Test-Path -LiteralPath $previous)) {
+        New-Item -ItemType Directory -Force -Path $previous | Out-Null
+    }
+
+    $kept = Join-Path $previous ((Get-Date -Format "yyyyMMdd-HHmmss") + " " + $name)
+    try {
+        Move-Item -LiteralPath $DocumentPath -Destination $kept
+    }
+    catch {
+        throw "Close $name in Word or Excel, then click Edit template again."
+    }
+
+    Write-EditLog "Kept the copy of another template as $kept"
 }
 
 function Write-EditLog {
@@ -320,6 +365,7 @@ try {
     $sourceHash = [string]$payload.sourceContentHashSha256
     $code = "exported"
     $opened = $false
+    Move-OtherTemplateAside $docPath ([string]$payload.templateId)
     if (Test-Path -LiteralPath $docPath) {
         $existingHash = Get-Sha256Hex ([System.IO.File]::ReadAllBytes($docPath))
         if (-not [string]::IsNullOrWhiteSpace($sourceHash) -and $existingHash -ne $sourceHash) {
@@ -343,7 +389,7 @@ try {
     }
 
     Write-RibbonHost $folder $base ([string]$payload.ribbonToken)
-    Update-TemplateMetaHost $docPath $base ([string]$payload.ribbonToken)
+    Update-TemplateMetaHost $docPath $base ([string]$payload.ribbonToken) ([string]$payload.templateId) ([string]$payload.displayName)
     Open-TemplateFile $docPath
     $opened = $true
     Send-Complete -Base $base -Token $token -Body @{
