@@ -1,3 +1,12 @@
+## 2026-12-28 — Family member Address 1 comes from the sponsor
+
+- **Need**: On Linked Records a family member's Address 1 should start as the sponsoring employee's Address 1, and the officer can still change it.
+- **Cause**: `PersonLinkReview.ResolveAddress1Text` never looked at the sponsor.
+- **Fix**: Order for a family member: address saved for them on the case, residence already linked to them on the case, sponsor's Address 1 (on the case, then on the sponsor's person record), then the previous order (own saved address when sync is on, case default). Works on every profile that shows Address 1, whatever `SyncPersonSavedDetails` is. Employees and temporary visitors are unchanged.
+- **Officer**: Stop F5, rebuild, hard-refresh. Link a family member — Address 1 shows the sponsor's address. Edit it if needed, then Join.
+- **Prevent**: On the four profiles with `SyncPersonSavedDetails`, Join/Save still copies the dialog address onto the family member's person record, so it can replace a different address saved there. Documents use the same resolver, so an existing case with no saved address for the family member prints the sponsor's. A later change to the sponsor does not update a family member already saved on the case.
+- **Verify**: Module.Tests filter (session fmedu01), 220 passed. Not run against a database. Browser click-through was not completed.
+
 ## 2026-12-28 — pasport_change hides requested border zone and work permit location
 
 - **Need**: Wizany KP>Täze Pasporta Geçirmek does not use Soralýan serhet sebiti ýeri or Soralýan iş rugsady ýeri on the Case (create wizard, summary) or in Linked Records.

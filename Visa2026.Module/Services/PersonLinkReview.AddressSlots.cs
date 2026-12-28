@@ -41,22 +41,22 @@ public static partial class PersonLinkReview
     /// <summary>
     /// Address 1 text shown on Linked Record for this person: case note, saved person address,
     /// linked residence (region + city + street), then the case default.
+    /// A family member with nothing saved on this case takes the sponsor's Address 1 before their own.
     /// </summary>
     internal static string? ResolveAddress1Text(
         IObjectSpace? objectSpace,
         ApplicationProfileInstance application,
         Person person)
     {
-        string? text = null;
-        if (objectSpace != null && application.ID != Guid.Empty && person.ID != Guid.Empty)
-            text = CasePersonAddress2Note.GetAddress1Text(objectSpace, application.ID, person.ID);
+        var text = CaseAddress1Note(objectSpace, application, person);
 
-        if (string.IsNullOrWhiteSpace(text) && application.PersonAddress2Notes != null)
+        if (string.IsNullOrWhiteSpace(text)
+            && person.PersonRole == PersonRecordRole.FamilyMember
+            && !person.IsEmployee)
         {
-            text = application.PersonAddress2Notes
-                .FirstOrDefault(n => n != null && n.PersonId == person.ID)
-                ?.Address1Text;
-            text = CaseAddressAutocomplete.NormalizeDisplay(text);
+            // A residence already linked to the family member on this case stays ahead of the sponsor's address.
+            text = CaseLinkedResidence(objectSpace, application, person)
+                ?? SponsorAddress1(objectSpace, application, person.SponsoringEmployee);
         }
 
         // Profiles that sync Address 1: the person's saved address (Person Intake) before legacy rows and the profile default.
@@ -76,6 +76,61 @@ public static partial class PersonLinkReview
             text = CaseAddressAutocomplete.NormalizeDisplay(application.Address1DefaultText);
 
         return string.IsNullOrWhiteSpace(text) ? null : text;
+    }
+
+    /// <summary>
+    /// Sponsor's Address 1 for a family member: the one on this case, then the one on the sponsor's person record.
+    /// Does not depend on <see cref="ApplicationProfile.SyncPersonSavedDetails"/>.
+    /// </summary>
+    private static string? SponsorAddress1(
+        IObjectSpace? objectSpace,
+        ApplicationProfileInstance application,
+        Person? sponsor)
+    {
+        if (sponsor == null)
+            return null;
+
+        return CaseAddress1Note(objectSpace, application, sponsor)
+            ?? CaseLinkedResidence(objectSpace, application, sponsor)
+            ?? AddressTextOrNull(sponsor.Address1Text);
+    }
+
+    private static string? CaseAddress1Note(
+        IObjectSpace? objectSpace,
+        ApplicationProfileInstance application,
+        Person person)
+    {
+        string? text = null;
+        if (objectSpace != null && application.ID != Guid.Empty && person.ID != Guid.Empty)
+            text = CasePersonAddress2Note.GetAddress1Text(objectSpace, application.ID, person.ID);
+
+        return AddressTextOrNull(text)
+            ?? AddressTextOrNull(application.PersonAddress2Notes?
+                .FirstOrDefault(n => n != null && n.PersonId == person.ID)
+                ?.Address1Text);
+    }
+
+    /// <summary>Legacy catalog residence linked to this person on this case (not the case summary address).</summary>
+    private static string? CaseLinkedResidence(
+        IObjectSpace? objectSpace,
+        ApplicationProfileInstance application,
+        Person person)
+    {
+        if (objectSpace == null || person.ID == Guid.Empty)
+            return null;
+
+        var linkedId = ApplicationProfileInstanceAddressResolver.FindOverrideLinkedObjectId(
+            application, person, ApplicationProfileInstanceAddressResolver.Slot1, objectSpace);
+        return linkedId is Guid id && id != Guid.Empty
+            ? AddressTextOrNull(AddressOfResidenceReportText.CityAndStreet(
+                objectSpace.GetObjectByKey<AddressOfResidence>(id)))
+            : null;
+    }
+
+    private static string? AddressTextOrNull(string? text)
+    {
+        var normalized = CaseAddressAutocomplete.NormalizeDisplay(text);
+        return normalized.Length == 0 || normalized == "—" ? null : normalized;
     }
 
     internal static PersonLinkReviewLine Address1TextNoteLine(
