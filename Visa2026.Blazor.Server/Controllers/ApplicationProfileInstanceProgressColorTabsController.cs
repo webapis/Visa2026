@@ -39,6 +39,7 @@ public sealed class ApplicationProfileInstanceProgressColorTabsController : View
     private bool storageLoaded;
     private bool suppressCollectionHandler;
     private RenderFragment<GridToolbarTemplateContext>? previousToolbarTemplate;
+    private readonly OwnerCircuitDispatcher _ownerCircuit = new();
     private IApplicationProfileInstanceDeletedNotifier? _followUpNotifier;
     private readonly ApplicationProfileInstanceProgressColorTabsModel _stripModel = new();
     private bool _toolbarWired;
@@ -73,6 +74,7 @@ public sealed class ApplicationProfileInstanceProgressColorTabsController : View
         base.OnActivated();
         View.CollectionSource.CollectionChanged += CollectionSource_CollectionChanged;
         View.CollectionSource.CollectionReloaded += CollectionSource_CollectionReloaded;
+        _ownerCircuit.Attach();
         _followUpNotifier = Application?.ServiceProvider?.GetService<IApplicationProfileInstanceDeletedNotifier>();
         if (_followUpNotifier != null)
         {
@@ -102,6 +104,7 @@ public sealed class ApplicationProfileInstanceProgressColorTabsController : View
         }
 
         ApplicationProfileInstanceListDisplayHub.ProgressChanged -= OnHubProgressChanged;
+        _ownerCircuit.Detach();
         RestoreToolbar();
         _toolbarWired = false;
         _stripModel.LoadingKey = null;
@@ -112,7 +115,10 @@ public sealed class ApplicationProfileInstanceProgressColorTabsController : View
         base.OnDeactivated();
     }
 
-    private void OnSpecialFollowUpChanged(Guid instanceId, bool enabled)
+    private void OnSpecialFollowUpChanged(Guid instanceId, bool enabled) =>
+        _ownerCircuit.Post(() => ReloadAfterSpecialFollowUp(instanceId));
+
+    private void ReloadAfterSpecialFollowUp(Guid instanceId)
     {
         if (View is not { IsDisposed: false } || ObjectSpace == null || ObjectSpace.IsDisposed)
             return;
@@ -133,7 +139,7 @@ public sealed class ApplicationProfileInstanceProgressColorTabsController : View
         RebuildCountCacheAndApply(reloadToolbar: true);
     }
 
-    private void OnHubProgressChanged(Guid instanceId) => NotifyProgressDisplayChanged();
+    private void OnHubProgressChanged(Guid instanceId) => _ownerCircuit.Post(NotifyProgressDisplayChanged);
 
     /// <summary>
     /// Called after progress display cache is re-warmed so color-tab counts match the new tint.

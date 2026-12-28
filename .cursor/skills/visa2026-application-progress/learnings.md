@@ -6,6 +6,17 @@ Read **before** progress/approval work; **append** after verified fixes. Promoti
 
 ## Entries
 
+### 2026-12-28 — Advance showed "A second operation was started on this context instance"
+
+- **Symptom**: Case Workspace Advance showed the red EF Core banner about concurrent use of one `DbContext`.
+- **Evidence (prod `10.100.128.26`, `docker logs visa2026-prod-app-1`)**: `AuditData` shows case 2513 saved three steps at 10:34:25.120, 10:34:59.496 and 10:35:21.957 UTC. EF logged this error 226, 174 and 205 ms after each save. Case deletes at 10:29 and 11:20 UTC logged `The current thread is not associated with the Dispatcher` with the full path `DeleteCaseAsync` → `NotifyDeleted` → `RefreshList` → another session's grid. The EF entries carry only the top frame, so no trace names the Advance handler itself. `ApplicationRuntimeLogs` had 0 rows on prod: `ApplicationRuntimeLogBackgroundService` logs persistence failures at Debug only.
+- **Cause**: `ApplicationProfileInstanceListDisplayHub` and the singleton list notifier are process-wide, and their handlers ran inline on the advancing officer's thread. Each officer's open list then queried its own `ObjectSpace` from that foreign thread. When the list owner was loading data at the same moment, EF threw. `ApplicationProfileInstanceProgressColorTabsController` had no guard, so the exception reached the Advance `catch` after `CommitChanges` and before the case reload. Likely also the source of the 2026-12-23 stale step.
+- **Fix**: `OwnerCircuitDispatcher` captures the list's circuit on activation. The three instance-list controllers post their progress, delete, and special-follow-up reactions to it, and a failed list refresh is logged instead of thrown.
+- **Officer**: Redeploy Module + Blazor. Before that, a case showing this banner after Advance has probably saved the step: close and reopen the case before advancing again.
+- **Prevent**: A handler of a static or singleton event must not touch a View or ObjectSpace directly. Post through `OwnerCircuitDispatcher`.
+- **Verify**: `OwnerCircuitDispatcherTests` and `OfficerShellCaseProgressAdvanceGuardTests`; Blazor host isolated build (session advctx01). Not reproduced or clicked in the running app.
+- **Cross-skill**: visa2026-bo-state-colors (list refresh after progress)
+
 ### 2026-12-23 — Stale Advance after list refresh showed “already recorded” as a crash
 
 - **Symptom**: Prod Case Workspace Advance saved the step, then the open dialog still showed that step as current. The next Advance showed the red banner `Bu ösüş ädimi eýýäm ýazga alyndy…`. Officers treated it as a crash. Close and reopen cleared it.

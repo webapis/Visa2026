@@ -19,6 +19,7 @@ namespace Visa2026.Blazor.Server.Controllers;
 public sealed class ApplicationProfileInstanceListProgressDisplayRefreshController : ViewController<ListView>
 {
     private EventHandler<ComponentInstanceCapturedEventArgs<IGrid>>? _gridCapturedHandler;
+    private readonly OwnerCircuitDispatcher _ownerCircuit = new();
     private bool _reloadInFlight;
 
     public ApplicationProfileInstanceListProgressDisplayRefreshController()
@@ -30,6 +31,7 @@ public sealed class ApplicationProfileInstanceListProgressDisplayRefreshControll
     protected override void OnActivated()
     {
         base.OnActivated();
+        _ownerCircuit.Attach();
         ApplicationProfileInstanceListDisplayHub.ProgressChanged += OnProgressChanged;
         FlushPendingAndReload();
     }
@@ -44,6 +46,7 @@ public sealed class ApplicationProfileInstanceListProgressDisplayRefreshControll
     protected override void OnDeactivated()
     {
         ApplicationProfileInstanceListDisplayHub.ProgressChanged -= OnProgressChanged;
+        _ownerCircuit.Detach();
         UnhookGridCapture();
         base.OnDeactivated();
     }
@@ -69,7 +72,7 @@ public sealed class ApplicationProfileInstanceListProgressDisplayRefreshControll
         _gridCapturedHandler = null;
     }
 
-    private void OnProgressChanged(Guid instanceId) => ReloadListLikeToolbarRefresh();
+    private void OnProgressChanged(Guid instanceId) => _ownerCircuit.Post(ReloadListLikeToolbarRefresh);
 
     private void FlushPendingAndReload()
     {

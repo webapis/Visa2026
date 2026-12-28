@@ -10,6 +10,8 @@ namespace Visa2026.Module.Services.ApplicationWorkspace;
 /// <summary>
 /// Process-wide hub so Case Workspace progress commits always reach open instance ListViews.
 /// Does not depend on DI scope (scoped vs singleton mismatches cannot drop the event).
+/// Handlers run on the publisher's thread, for every officer's open list. A handler that touches
+/// a view or its ObjectSpace must go through <see cref="OwnerCircuitDispatcher"/>.
 /// </summary>
 public static class ApplicationProfileInstanceListDisplayHub
 {

@@ -15,6 +15,7 @@ namespace Visa2026.Module.Controllers;
 /// </summary>
 public sealed class ApplicationProfileInstanceListDeletedRefreshController : ViewController<ListView>
 {
+    private readonly OwnerCircuitDispatcher _ownerCircuit = new();
     private IApplicationProfileInstanceDeletedNotifier? _notifier;
 
     public ApplicationProfileInstanceListDeletedRefreshController()
@@ -26,6 +27,7 @@ public sealed class ApplicationProfileInstanceListDeletedRefreshController : Vie
     protected override void OnActivated()
     {
         base.OnActivated();
+        _ownerCircuit.Attach();
         _notifier = Application?.ServiceProvider?.GetService<IApplicationProfileInstanceDeletedNotifier>();
         if (_notifier != null)
         {
@@ -46,14 +48,17 @@ public sealed class ApplicationProfileInstanceListDeletedRefreshController : Vie
         }
 
         ApplicationProfileInstanceListDisplayHub.ProgressChanged -= OnProgressChanged;
+        _ownerCircuit.Detach();
         base.OnDeactivated();
     }
 
-    private void OnInstanceDeleted(Guid instanceId) => RefreshList();
+    private void OnInstanceDeleted(Guid instanceId) => _ownerCircuit.Post(RefreshList);
 
-    private void OnSpecialFollowUpChanged(Guid instanceId, bool enabled) => RefreshList();
+    private void OnSpecialFollowUpChanged(Guid instanceId, bool enabled) => _ownerCircuit.Post(RefreshList);
 
-    private void OnProgressChanged(Guid instanceId)
+    private void OnProgressChanged(Guid instanceId) => _ownerCircuit.Post(ReloadAfterProgress);
+
+    private void ReloadAfterProgress()
     {
         if (View?.CollectionSource == null || View.IsDisposed)
             return;
