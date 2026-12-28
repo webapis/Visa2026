@@ -1,3 +1,20 @@
+## 2026-12-28 — pasport_change hides requested border zone and work permit location
+
+- **Need**: Wizany KP>Täze Pasporta Geçirmek does not use Soralýan serhet sebiti ýeri or Soralýan iş rugsady ýeri on the Case (create wizard, summary) or in Linked Records.
+- **Fix**: Calik JSON `RequireBorderZone` and `RequireWorkPermitLocation` false. Postgres heal `ClearPassportChangeRequestedLocationsPostgres` covers existing databases. Case and Linked Records read the same two flags, so there is no screen change.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. New and existing cases of this profile no longer show the two fields.
+- **Prevent**: The case still stores `Ýok` as border zone because the profile produces a visa (`EffectiveRequireBorderZone`), so a new visa starts with `Ýok` unless the person has a saved requested zone. Lists print these two values only when one was saved for the person on the case.
+- **Verify**: Module.Tests filter (session fmedu01), 156 passed. Not run against a database. Browser click-through was not completed.
+
+## 2026-12-28 — Family member Education on Linked Records
+
+- **Need**: Linking a child showed Education red and empty. A child should show Çaga. An adult family member with no Education should get the Orta default.
+- **Cause**: `PersonLinkReview.Build` had no Education rule for family members. People & links tiles and report merge already used `ChildDependentEducationCaption`.
+- **Fix**: Child (under 18 or marital status Çaga) is a read-only `Çaga` row; no Education is created or linked. Adult family member with no Education shows Orta, Orta mekdep, Orta bilim, and Join/Save creates that row through `FamilyMemberDefaultEducation.Ensure` and links it. An existing Education is kept. Employees are unchanged.
+- **Officer**: Stop F5, rebuild, hard-refresh. Link a child — Education is green with Çaga. Link an adult family member without Education — the Orta default shows, and the record is on the person after Join.
+- **Prevent**: Show the default only when `CanEnsure` is true. With no birth country, no date of birth, a pending Education mark, or a missing lookup, the row stays red.
+- **Verify**: Module.Tests filter (session fmedu01), 80 passed. Creating the record on Join was not run against a database. Browser click-through was not completed.
+
 ## 2026-12-25 — Case Close shows a circle spinner
 
 - **Need**: Ribbon Close on an Application Profile instance closed the view immediately, so the screen could sit frozen with no busy state.

@@ -66,9 +66,15 @@ public sealed class PersonLinkReviewLine
     public bool Required { get; set; } = true;
 
     /// <summary>
-    /// Read-only text row (family-member Wezipesi). Join does not pin a child record.
+    /// Read-only text row (family-member Wezipesi, child Education). Join does not pin a child record.
     /// </summary>
     public bool IsCaptionOnly { get; init; }
+
+    /// <summary>
+    /// Adult family member with no Education: the row shows the Orta default and Join creates and links it.
+    /// Ignored once the officer picks or adds a real record (<see cref="ObjectId"/> is set).
+    /// </summary>
+    public bool CreatesDefaultEducation { get; init; }
 
     public string ResolveTabKey()
     {
@@ -174,6 +180,21 @@ public static partial class PersonLinkReview
             {
                 lines.Add(FamilyMemberPositionCaptionLine(person, definition.Label));
                 continue;
+            }
+
+            if (definition.Kind == ApplicationProfileInstancePersonLinkKind.Education)
+            {
+                if (ChildDependentEducationCaption.Applies(person))
+                {
+                    lines.Add(ChildEducationCaptionLine(definition.Label));
+                    continue;
+                }
+
+                if (FamilyMemberDefaultEducation.CanEnsure(objectSpace, person))
+                {
+                    lines.Add(FamilyMemberDefaultEducationLine(definition.Label));
+                    continue;
+                }
             }
 
             if (definition.Kind == ApplicationProfileInstancePersonLinkKind.AddressOfResidence)
@@ -690,7 +711,17 @@ public static partial class PersonLinkReview
                 .Distinct()
                 .ToList();
             if (ids.Count == 0)
+            {
+                // Do not write the new id back to the line: a failed commit must stay retryable.
+                if (group.Any(line => line.CreatesDefaultEducation && IsFilled(line))
+                    && FamilyMemberDefaultEducation.Ensure(objectSpace, person) is { } education)
+                {
+                    ApplicationProfileInstancePersonResolver.EnsureResolvedLink(
+                        objectSpace, application, person, group.Key, education.ID);
+                }
+
                 continue;
+            }
 
             if (ApplicationProfilePersonLastCount.SupportsLastCount(group.Key)
                 && ApplicationProfilePersonLastCount.For(application, group.Key) > 1)
@@ -1080,6 +1111,38 @@ public static partial class PersonLinkReview
         };
         return line;
     }
+
+    /// <summary>Child family member: read-only Çaga. No Education record is linked or created.</summary>
+    internal static PersonLinkReviewLine ChildEducationCaptionLine(string label) => new()
+    {
+        Kind = ApplicationProfileInstancePersonLinkKind.Education,
+        Label = label,
+        Summary = ChildDependentEducationCaption.Text,
+        OmitFromJoin = true,
+        IsCaptionOnly = true,
+        Fields = new[] { Field(label, ChildDependentEducationCaption.Text, true, false) },
+    };
+
+    /// <summary>
+    /// Adult family member with no Education: Orta / Orta mekdep / Orta bilim, created on Join.
+    /// Choices stay empty so the gear view shows the text and the plus button, not a blank dropdown.
+    /// </summary>
+    internal static PersonLinkReviewLine FamilyMemberDefaultEducationLine(string label) => new()
+    {
+        Kind = ApplicationProfileInstancePersonLinkKind.Education,
+        Label = label,
+        Summary = JoinParts(
+            FamilyMemberDefaultEducation.LevelNameTm,
+            FamilyMemberDefaultEducation.InstitutionNameTm,
+            FamilyMemberDefaultEducation.SpecialtyNameTm),
+        CreatesDefaultEducation = true,
+        Fields = new[]
+        {
+            Field(T("EducationLevel"), FamilyMemberDefaultEducation.LevelNameTm, true, true),
+            Field(T("Institution"), FamilyMemberDefaultEducation.InstitutionNameTm, true, true),
+            Field(T("Specialty"), FamilyMemberDefaultEducation.SpecialtyNameTm, true, true),
+        },
+    };
 
     private static PersonLinkReviewLine Line(
         IObjectSpace objectSpace,

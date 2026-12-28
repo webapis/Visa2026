@@ -839,6 +839,18 @@ public static class ApplicationProfileSchemaSql
           AND (COALESCE("RequireBorderZone", false) = true
                OR COALESCE("RequireWorkPermitLocation", false) = true);
         """;
+
+    /// <summary>Wizany KP>Täze Pasporta Geçirmek: hide Case + Linked Records requested BZ / WP location (matrix APPLICATION_PROFILE_CASE_FIELDS.md).</summary>
+    internal const string ClearPassportChangeRequestedLocationsPostgres = """
+        UPDATE "ApplicationProfiles"
+        SET
+            "RequireBorderZone" = false,
+            "RequireWorkPermitLocation" = false
+        WHERE lower(COALESCE("Code", '')) = 'pasport_change'
+          AND (COALESCE("RequireBorderZone", false) = true
+               OR COALESCE("RequireWorkPermitLocation", false) = true);
+        """;
+
     /// <summary>Cancellation templates do not show case Address 1 or Address 2. ActionFamily 1 = Cancellation.</summary>
     internal const string ClearCancellationRequireAddressPostgres = """
         UPDATE "ApplicationProfiles"
@@ -1172,6 +1184,7 @@ public static class ApplicationProfileSchemaSql
         ClearCaseAddress1OffProfilesPostgres,
         ClearPersonSalaryAndMedicalPostgres,
         ClearChangeInvitationRequestedLocationsPostgres,
+        ClearPassportChangeRequestedLocationsPostgres,
         ClearCancellationRequireAddressPostgres,
         ClearCancellationPersonAddressPostgres,
         ClearGetInvitationWpPersonWorkPermitItemPostgres,

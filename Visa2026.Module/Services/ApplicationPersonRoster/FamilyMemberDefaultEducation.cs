@@ -58,6 +58,18 @@ public static class FamilyMemberDefaultEducation
         return true;
     }
 
+    /// <summary>
+    /// True when <see cref="Ensure"/> would create the default row now (birth country and the three
+    /// lookups exist). Linked Records shows the default only in that case, so a green row always saves.
+    /// </summary>
+    public static bool CanEnsure(IObjectSpace? objectSpace, Person? person) =>
+        objectSpace != null
+        && ShouldEnsure(person)
+        && person!.CountryOfBirth != null
+        && FindLookup<EducationLevel>(objectSpace, LevelNameTm) != null
+        && FindLookup<EducationInstitution>(objectSpace, InstitutionNameTm) != null
+        && FindLookup<Specialty>(objectSpace, SpecialtyNameTm) != null;
+
     public static Education? Ensure(IObjectSpace? objectSpace, Person person, bool ignoreImportGuard = false)
     {
         if (objectSpace == null || !ShouldEnsure(person, ignoreImportGuard))

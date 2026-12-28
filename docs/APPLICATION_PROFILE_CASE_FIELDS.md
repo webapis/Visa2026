@@ -57,7 +57,7 @@ To change visibility for a profile, say the **Code** and the field abbr (or labe
 | cancel_workpermit | Iş Rugsatnamany Ýatyrmak | Cancellation | — | — | — | — | — | — | — | — | — | — | — | — | — | — | ✓ | — | — | — | — | — | — | — | — | — |
 | seretmezlik | Seretmezlik | Cancellation | — | — | — | — | — | — | — | — | — | — | — | — | — | — | ✓ | ✓ | ✓ | — | — | — | — | — | ✓ | ✓ |
 | change_invitation | Çakylygy üýtgetmek | Change | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| pasport_change | Wizany KP>Täze Pasporta Geçirmek | Change | — | — | — | ✓ | — | — | — | — | — | — | — | — | — | — | — | — | — | ✓ | — | ✓ | — | — | — | — |
+| pasport_change | Wizany KP>Täze Pasporta Geçirmek | Change | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | ✓ | — | — | — | — | — | — |
 | visa_category_change | Wiza Kategoriýasyny üýtgetmek | Change | — | ✓ | — | ✓ | — | — | — | — | — | — | — | — | — | — | — | — | — | ✓ | — | ✓ | — | — | — | — |
 | change_workpermit | Iş Rugsatnama goşmaça  barjak ýeri | Issuance | — | — | — | ✓ | — | — | — | — | — | — | — | — | — | — | — | ✓ | ✓ | — | — | ✓ | — | — | — | — |
 | extend_visa_wp | Wiza we Iş Rugsatnamasyny Uzaltmak | Issuance | ✓ | ✓ | ✓ | — | — | — | — | — | — | — | — | — | — | — | — | ✓ | ✓ | ✓ | — | — | — | — | — | — |
