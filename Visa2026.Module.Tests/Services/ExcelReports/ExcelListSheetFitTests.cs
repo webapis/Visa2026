@@ -73,6 +73,10 @@ public class ExcelListSheetFitTests
         using var workbook = new XLWorkbook();
         var sheet = workbook.AddWorksheet("Sanaw");
         sheet.Column(4).Width = 6;
+        sheet.Cell(1, 1).Value = "Daşary ýurt raýatlarynyň sanawy";
+        sheet.Cell(5, 1).Value = "№";
+        sheet.Cell(5, 2).Value = "Familiýasy";
+        sheet.Cell(5, 3).Value = "Ady";
         var header = sheet.Cell(5, 4);
         header.Value = "Doglan senesi we ýeri";
         header.Style.Font.FontName = "Times New Roman";
@@ -99,9 +103,9 @@ public class ExcelListSheetFitTests
             output,
             [new ApplicationRosterMergeLine()]);
 
-        Assert.Equal("Sanaw!$1:$5", PrintTitles(output.ToArray()));
+        Assert.Equal("Sanaw!$5:$5", PrintTitles(output.ToArray()));
         Assert.Equal(
-            "Sanaw!$1:$5",
+            "Sanaw!$5:$5",
             PrintTitles(ExcelPreviewPageLayout.PersistForLibreOffice(output.ToArray())));
 
         output.Position = 0;
@@ -112,11 +116,59 @@ public class ExcelListSheetFitTests
         Assert.Equal(11, result.Cell(5, 4).Style.Font.FontSize);
         Assert.Equal(11, result.Cell(6, 4).Style.Font.FontSize);
         Assert.Equal("Times New Roman", result.Cell(6, 4).Style.Font.FontName);
-        Assert.Equal(1, result.PageSetup.FirstRowToRepeatAtTop);
+        Assert.Equal(5, result.PageSetup.FirstRowToRepeatAtTop);
         Assert.Equal(5, result.PageSetup.LastRowToRepeatAtTop);
         Assert.Equal(XLPaperSize.A4Paper, result.PageSetup.PaperSize);
         Assert.Equal(0.25, result.PageSetup.Margins.Left, 3);
         Assert.Equal(0.25, result.PageSetup.Margins.Right, 3);
+    }
+
+    [Fact]
+    public void ApplyPrintFit_includes_the_second_row_of_a_merged_signatory()
+    {
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.AddWorksheet("Sanaw");
+        sheet.Cell(1, 1).Value = "Daşary ýurt raýatlarynyň sanawy";
+        sheet.Cell(3, 1).Value = "№";
+        sheet.Cell(3, 2).Value = "Familiýasy";
+        sheet.Cell(3, 3).Value = "Ady";
+        sheet.Cell(4, 1).Value = "1";
+        sheet.Cell(4, 2).Value = "Başkurt";
+        sheet.Cell(6, 2).Value = "“Türkmengaz” döwlet konserniniň\nbaşlygynyň orunbasary";
+        sheet.Range("B6:F7").Merge();
+        sheet.Cell(6, 11).Value = "M.Arçaýew";
+        sheet.Range("K6:M7").Merge();
+        sheet.Row(6).Height = 55;
+        sheet.Row(7).Height = 35;
+
+        ExcelListSheetFit.ApplyPrintFit(sheet);
+
+        var printArea = sheet.PageSetup.PrintAreas.Single().RangeAddress;
+        Assert.Equal(7, printArea.LastAddress.RowNumber);
+    }
+
+    [Fact]
+    public void RepeatHeaderRows_keeps_the_column_names_and_the_number_row()
+    {
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.AddWorksheet("Sanaw");
+        sheet.Cell(1, 1).Value = "\"Türkmengaz\" döwlet konserniniň";
+        sheet.Cell(2, 1).Value = "Daşary ýurt raýatlarynyň sanawy";
+        sheet.Cell(4, 1).Value = "№";
+        sheet.Cell(4, 2).Value = "Familiýasy";
+        sheet.Cell(4, 3).Value = "Ady";
+        sheet.Cell(4, 4).Value = "Doglan senesi we ýeri";
+        sheet.Cell(5, 1).Value = "1";
+        sheet.Cell(5, 2).Value = "2";
+        sheet.Cell(5, 3).Value = "3";
+        sheet.Cell(5, 4).Value = "4";
+        sheet.Cell(6, 1).Value = "1";
+        sheet.Cell(6, 2).Value = "Aydogan";
+
+        ExcelListSheetFit.RepeatHeaderRows(sheet, firstDataRow: 6);
+
+        Assert.Equal(4, sheet.PageSetup.FirstRowToRepeatAtTop);
+        Assert.Equal(5, sheet.PageSetup.LastRowToRepeatAtTop);
     }
 
     [Fact]

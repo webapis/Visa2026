@@ -520,17 +520,20 @@ namespace Visa2026.Module.Services.UserReports
             if (applicationItems is { Count: > 0 })
                 photosByKey = WordUserReportMergeImageExtractor.CoalesceWithApplicationItems(photosByKey, applicationItems);
 
+            byte[] generated;
             if (TemplateUsesImageInjector(template, content))
             {
                 using var injected = new MemoryStream();
                 WordUserReportImageInjector.Inject(merged, injected, photosByKey);
-                injected.Position = 0;
-                injected.CopyTo(outputStream);
+                generated = injected.ToArray();
             }
             else
             {
-                merged.CopyTo(outputStream);
+                generated = merged.ToArray();
             }
+
+            generated = WordListRepeatingHeader.Apply(generated);
+            outputStream.Write(generated, 0, generated.Length);
 
             return Task.CompletedTask;
         }

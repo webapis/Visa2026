@@ -475,7 +475,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             sb.AppendLine("- Set the left and right page margins to 0.64 cm (0.25 inch). Leave the top and bottom margins as they are.");
             sb.AppendLine("- Set the font to Times New Roman at 11 point on every cell in the table and on the rows above the table. Keep each cell's bold and alignment.");
             sb.AppendLine("- Set the font to Times New Roman at 18 point on every cell below the table (the signatory and the other footer lines).");
-            sb.AppendLine("- Repeat the rows above the table and the column-header row at the top of the second page and every later page.");
+            sb.AppendLine("- Repeat only the table-header rows at the top of the second page and every later page: the column-header row, and the number row under it when the table has one. Do not repeat the letter heading or the list title.");
             sb.AppendLine("- Turn wrap text on for every cell. A long value wraps inside its column at a word boundary. Do not split a word in the middle.");
             sb.AppendLine("- Auto-fit every column width and every row height when the workbook is generated, including the column-header row, every data row, every row above the table (the letter heading and the list title), and every row below the table (the signatory and the other footer lines). Each of those rows grows or shrinks to its text. A downloaded workbook must already fit, so the officer does not adjust column widths, the header row height, the rows above the table, the rows below the table, or data row heights by hand.");
             sb.AppendLine("- Stretch the table to use as much of the page width as possible. Do not leave a narrow table with empty page beside it. Size each column to its own content. Do not stretch a column to fill the page.");
@@ -512,7 +512,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine("- Remove every yellow highlight from the finished document.");
         sb.AppendLine("- Keep the original layout. Do not move paragraphs or table columns, and do not change alignment, borders, or bold.");
         sb.AppendLine("- In a yellow cell, write the placeholder and remove the yellow. Leave the words in every other cell as they are.");
-        sb.AppendLine("- Set the column-header row to repeat at the top of every page (Word: Table Layout, **Repeat Header Rows**). Do not set it on the row with the placeholders.");
+        sb.AppendLine("- Set the table-header rows to repeat at the top of every page (Word: Table Layout, **Repeat Header Rows**): the column-header row, and the number row under it when the table has one. Do not set Repeat Header Rows on the row with the placeholders, and do not repeat the letter heading or the list title.");
         sb.AppendLine();
     }
 

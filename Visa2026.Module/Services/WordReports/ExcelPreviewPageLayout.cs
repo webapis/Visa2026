@@ -45,6 +45,7 @@ public static class ExcelPreviewPageLayout
         var range = worksheet.GetDataRange();
         if (range == null || range.RowCount <= 0 || range.ColumnCount <= 0)
             range = worksheet.GetUsedRange();
+        range = ExpandPrintRangeToMergedCells(worksheet, range);
 
         var columns = 0;
         var width = 0d;
@@ -77,6 +78,26 @@ public static class ExcelPreviewPageLayout
         printOptions.CenterVertically = false;
     }
 
+    private static CellRange? ExpandPrintRangeToMergedCells(Worksheet worksheet, CellRange? range)
+    {
+        if (range == null)
+            return null;
+
+        var top = range.TopRowIndex;
+        var bottom = range.BottomRowIndex;
+        var left = range.LeftColumnIndex;
+        var right = range.RightColumnIndex;
+        foreach (var merged in range.GetMergedRanges())
+        {
+            top = Math.Min(top, merged.TopRowIndex);
+            bottom = Math.Max(bottom, merged.BottomRowIndex);
+            left = Math.Min(left, merged.LeftColumnIndex);
+            right = Math.Max(right, merged.RightColumnIndex);
+        }
+
+        return worksheet.Range.FromLTRB(left, top, right, bottom);
+    }
+
     public static byte[] StampFromContent(byte[] content)
     {
         if (content == null || content.Length == 0)
@@ -90,7 +111,7 @@ public static class ExcelPreviewPageLayout
             if (sheet == null)
                 return content;
 
-            var used = sheet.RangeUsed();
+            var used = ExcelListSheetFit.UsedRangeIncludingMerges(sheet);
             var columns = used?.ColumnCount() ?? 0;
             var width = 0d;
             if (used != null)
@@ -272,7 +293,7 @@ public static class ExcelPreviewPageLayout
     {
         ArgumentNullException.ThrowIfNull(sheet);
 
-        var used = sheet.RangeUsed();
+        var used = ExcelListSheetFit.UsedRangeIncludingMerges(sheet);
         var columns = used?.ColumnCount() ?? 0;
         var width = 0d;
         if (used != null)

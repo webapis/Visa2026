@@ -1,3 +1,8 @@
+### 2026-12-28 — List later pages repeat only table-header rows
+
+- **Need**: Word and Excel lists should keep the letter heading and list title on page 1. Later pages show the column-header row, and a number row when the table has one.
+- **Fix**: Generation applies this to every saved list. Author prompts now say the same. See visa2026-resminamalar learnings for the Preview symptom.
+- **Cross-skill**: visa2026-resminamalar
 
 ### 2026-12-26 — Requested locations shown in Linked Records but empty in the sanaw
 

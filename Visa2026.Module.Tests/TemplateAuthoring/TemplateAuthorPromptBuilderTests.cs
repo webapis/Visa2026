@@ -60,7 +60,8 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("Set the left and right page margins to 0.64 cm (0.25 inch).", file.Markdown);
         Assert.Contains("Leave the top and bottom margins as they are.", file.Markdown);
         Assert.Contains("Set the font to Times New Roman at 11 point on every cell in the table and on the rows above the table.", file.Markdown);
-        Assert.Contains("Repeat the rows above the table and the column-header row at the top of the second page and every later page.", file.Markdown);
+        Assert.Contains("Repeat only the table-header rows at the top of the second page and every later page", file.Markdown);
+        Assert.Contains("Do not repeat the letter heading or the list title.", file.Markdown);
         Assert.Contains("Set the font to Times New Roman at 18 point on every cell below the table", file.Markdown);
         Assert.Contains("Turn wrap text on for every cell.", file.Markdown);
         Assert.Contains("{{.PDBT}}", file.Markdown);
@@ -111,6 +112,7 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("at the end of the last cell of that same person row", file.Markdown);
         Assert.Contains("Also read that cell's **column header**.", file.Markdown);
         Assert.Contains("**Repeat Header Rows**", file.Markdown);
+        Assert.Contains("do not repeat the letter heading or the list title.", file.Markdown);
         Assert.Contains("| PGNI | {{.PGNI}} |", file.Markdown);
         Assert.Contains("| # | Column header | Sample | Will write | Prints |", file.Markdown);
         Assert.Contains("{{.PBZLN}}", file.Markdown);

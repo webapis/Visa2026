@@ -42,17 +42,151 @@ internal static class ExcelListSheetFit
     }
 
     /// <summary>
-    /// Repeat the letter heading, the list title, and the column-header row at the top
-    /// of the second page and every later page.
+    /// Repeat only the table-header rows (column names, and a number row when the table
+    /// has one) at the top of the second page and every later page. The letter heading
+    /// and the list title stay on the first page.
     /// </summary>
     internal static void RepeatHeaderRows(IXLWorksheet worksheet, int firstDataRow)
     {
         ArgumentNullException.ThrowIfNull(worksheet);
         var lastHeaderRow = firstDataRow - 1;
-        if (lastHeaderRow < 1)
-            return;
+        while (lastHeaderRow >= 1 && RowIsBlank(worksheet, lastHeaderRow))
+            lastHeaderRow--;
 
-        worksheet.PageSetup.SetRowsToRepeatAtTop(1, lastHeaderRow);
+        if (lastHeaderRow < 1 || !IsRepeatingTableHeaderRow(worksheet, lastHeaderRow))
+        {
+            ClearRowsToRepeatAtTop(worksheet);
+            return;
+        }
+
+        var firstHeaderRow = lastHeaderRow;
+        while (firstHeaderRow > 1 && IsRepeatingTableHeaderRow(worksheet, firstHeaderRow - 1))
+            firstHeaderRow--;
+
+        worksheet.PageSetup.SetRowsToRepeatAtTop(firstHeaderRow, lastHeaderRow);
+    }
+
+    internal static bool IsRepeatingTableHeaderRow(IXLWorksheet worksheet, int row)
+    {
+        ArgumentNullException.ThrowIfNull(worksheet);
+        if (row < 1)
+            return false;
+
+        var values = FilledCellTexts(worksheet, row);
+        if (values.Count < 3)
+            return false;
+
+        return IsColumnNumberRow(values) || IsColumnNameHeaderRow(values);
+    }
+
+    private static bool IsColumnNameHeaderRow(IReadOnlyList<string> values)
+    {
+        if (LooksLikeColumnHeaderLabel(values[0]))
+            return true;
+
+        foreach (var value in values)
+        {
+            if (value.Contains("Familiýasy", StringComparison.OrdinalIgnoreCase)
+                || value.Contains("Familiyasy", StringComparison.OrdinalIgnoreCase)
+                || value.Contains("Doglan", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return values.Count >= 5 && values.All(static value => !LooksLikePersonDataCell(value));
+    }
+
+    private static bool IsColumnNumberRow(IReadOnlyList<string> values)
+    {
+        if (values.Count < 3)
+            return false;
+
+        var numbers = new List<int>(values.Count);
+        foreach (var value in values)
+        {
+            if (!int.TryParse(value, out var number) || number < 1 || number > 40)
+                return false;
+            numbers.Add(number);
+        }
+
+        return numbers.Distinct().Count() == numbers.Count;
+    }
+
+    private static bool LooksLikeColumnHeaderLabel(string value)
+    {
+        var trimmed = value.Trim();
+        return trimmed is "№" or "No" or "T/N" or "T/n" or "S.No" or "S.№"
+            || trimmed.StartsWith("№", StringComparison.Ordinal);
+    }
+
+    private static bool LooksLikePersonDataCell(string value) =>
+        value.Contains("{{", StringComparison.Ordinal)
+        || value.Any(char.IsDigit) && value.Length >= 8;
+
+    private static bool RowIsBlank(IXLWorksheet worksheet, int row) =>
+        FilledCellTexts(worksheet, row).Count == 0;
+
+    private static List<string> FilledCellTexts(IXLWorksheet worksheet, int row)
+    {
+        var lastColumn = worksheet.LastColumnUsed()?.ColumnNumber() ?? 0;
+        var values = new List<string>();
+        for (var column = 1; column <= lastColumn; column++)
+        {
+            var text = worksheet.Cell(row, column).GetFormattedString()?.Trim();
+            if (!string.IsNullOrWhiteSpace(text))
+                values.Add(text);
+        }
+
+        return values;
+    }
+
+    /// <summary>
+    /// ClosedXML <see cref="IXLWorksheet.RangeUsed"/> stops at the first row of a merge.
+    /// A signatory merged across two rows must stay inside the print area, or Preview
+    /// clips the second line while Excel still shows the full cell.
+    /// </summary>
+    internal static IXLRange? UsedRangeIncludingMerges(IXLWorksheet worksheet)
+    {
+        ArgumentNullException.ThrowIfNull(worksheet);
+        var used = worksheet.RangeUsed();
+        if (used == null)
+            return null;
+
+        var firstRow = used.FirstRow().RowNumber();
+        var lastRow = used.LastRow().RowNumber();
+        var firstColumn = used.FirstColumn().ColumnNumber();
+        var lastColumn = used.LastColumn().ColumnNumber();
+
+        foreach (var merged in worksheet.MergedRanges)
+        {
+            var mergeFirstRow = merged.FirstRow().RowNumber();
+            var mergeLastRow = merged.LastRow().RowNumber();
+            var mergeFirstColumn = merged.FirstColumn().ColumnNumber();
+            var mergeLastColumn = merged.LastColumn().ColumnNumber();
+            var intersects = mergeLastRow >= firstRow
+                && mergeFirstRow <= lastRow
+                && mergeLastColumn >= firstColumn
+                && mergeFirstColumn <= lastColumn;
+            if (!intersects)
+                continue;
+
+            firstRow = Math.Min(firstRow, mergeFirstRow);
+            lastRow = Math.Max(lastRow, mergeLastRow);
+            firstColumn = Math.Min(firstColumn, mergeFirstColumn);
+            lastColumn = Math.Max(lastColumn, mergeLastColumn);
+        }
+
+        return worksheet.Range(firstRow, firstColumn, lastRow, lastColumn);
+    }
+
+    private static void ClearRowsToRepeatAtTop(IXLWorksheet worksheet)
+    {
+        var defined = worksheet.Workbook.DefinedNames
+            .Where(static name => name.Name.Contains("Print_Titles", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        foreach (var name in defined)
+            worksheet.Workbook.DefinedNames.Delete(name.Name);
     }
 
     public static void Apply(IXLWorksheet worksheet)
@@ -112,7 +246,7 @@ internal static class ExcelListSheetFit
         for (var row = 1; row <= lastRow; row++)
             FitRowHeight(worksheet, row, lastColumn, engine, mdw);
 
-        var usedAfter = worksheet.RangeUsed() ?? used;
+        var usedAfter = UsedRangeIncludingMerges(worksheet) ?? used;
         worksheet.PageSetup.PrintAreas.Clear();
         worksheet.PageSetup.PrintAreas.Add(usedAfter.RangeAddress.ToString());
         worksheet.PageSetup.PageOrientation = landscape

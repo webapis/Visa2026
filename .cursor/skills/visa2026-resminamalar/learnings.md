@@ -1,3 +1,21 @@
+### 2026-12-28 — Excel Preview clipped the signatory line
+
+- **Need**: Turkmengaz Excel sanaw shows the full signatory in desktop Excel. Preview hid the bottom of **başlygynyň orunbasary**.
+- **Cause**: The title and name are merged across two rows (`B11:F12`, `K11:M12`). Print area was taken from `RangeUsed()`, which stops at the first row of the merge (`A1:O11`). Excel still draws the whole merge; PDF Preview prints only the print area, so the second line is cut off.
+- **Fix**: `ExcelListSheetFit.UsedRangeIncludingMerges` expands the print area through the last row of those merges. Generation, LibreOffice Preview, and DevExpress Preview all use it.
+- **Officer**: Restart Visa2026 and Preview the same Excel list. The full signatory title and name stay visible under the table.
+- **Prevent**: Do not set a sanaw print area from `RangeUsed()` alone when a footer cell is merged onto the next row.
+- **Cross-skill**: —
+
+### 2026-12-28 — Later list pages repeated the letter heading
+
+- **Need**: Word and Excel sanaw lists, every application type. Page 2 showed the addressee, the date, and **Daşary ýurt raýatlarynyň sanawy** above the table. Later pages should show only the table-header rows.
+- **Cause**: Excel generation set print titles from row 1 through the last row above the data (`Sanaw!$1:$5` on Turkmengaz). Word list merge could also leave **Repeat Header Rows** on the person row after the prototype was cloned.
+- **Fix**: `ExcelListSheetFit.RepeatHeaderRows` now repeats only the column-header row, plus a number row when the table has one. `WordListRepeatingHeader.Apply` marks those same table rows and clears Repeat Header Rows on person rows. Existing saved templates pick this up on Preview / ZIP; officers do not re-upload.
+- **Officer**: Restart Visa2026 and Preview the list again. Page 1 still has the heading. Page 2 starts with the table headers.
+- **Prevent**: Do not set Excel print titles from row 1 on a sanaw. Do not leave `tblHeader` on a data row.
+- **Cross-skill**: visa2026-user-report-templates
+
 ### 2026-12-26 — Open in Word/Excel shows a linear progress line
 
 - **Need**: After click, Open in Word / Open in Excel should show async loading only. The officer asked for a linear progress line, not a circular spinner and not the long opening text.

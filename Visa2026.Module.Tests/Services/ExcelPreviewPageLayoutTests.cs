@@ -154,6 +154,32 @@ public class ExcelPreviewPageLayoutTests
         Assert.Equal(11, printArea.LastAddress.ColumnNumber);
     }
 
+    [Fact]
+    public void PersistForLibreOffice_includes_the_second_row_of_a_merged_signatory()
+    {
+        byte[] source;
+        using (var workbook = new XLWorkbook())
+        {
+            var sheet = workbook.AddWorksheet("Sanaw");
+            sheet.Cell(1, 1).Value = "Daşary ýurt raýatlarynyň sanawy";
+            sheet.Cell(3, 1).Value = "Familiýasy";
+            sheet.Cell(4, 1).Value = "Başkurt";
+            sheet.Cell(6, 2).Value = "“Türkmengaz” döwlet konserniniň\nbaşlygynyň orunbasary";
+            sheet.Range("B6:F7").Merge();
+            sheet.Cell(6, 11).Value = "M.Arçaýew";
+            sheet.Range("K6:M7").Merge();
+            sheet.PageSetup.PrintAreas.Add("A1:O6");
+            using var stream = new MemoryStream();
+            workbook.SaveAs(stream);
+            source = stream.ToArray();
+        }
+
+        var persisted = ExcelPreviewPageLayout.PersistForLibreOffice(source);
+        using var check = new XLWorkbook(new MemoryStream(persisted));
+        var printArea = check.Worksheet(1).PageSetup.PrintAreas.Single().RangeAddress;
+        Assert.Equal(7, printArea.LastAddress.RowNumber);
+    }
+
     private static byte[] WideSanawLetterPaper()
     {
         using var workbook = new XLWorkbook();
