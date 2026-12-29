@@ -33,8 +33,8 @@ public static class ApplicationProfileClonableTemplate
         }
 
         var sourceUser = ApplicationProfileNestedTemplateCatalogHelper.TryResolveMergeTemplate(objectSpace, source);
-        if (sourceUser == null || !HasPassedValidation(sourceUser))
-            throw new UserFriendlyException("This template did not pass validation, so it cannot be cloned.");
+        if (sourceUser == null)
+            throw new UserFriendlyException("The clonable template is not linked, so it cannot be cloned.");
 
         var viaMinistry = profile.ProgressRoute == ApplicationProfileInstanceProgressRouteKind.ViaMinistries;
         var bytes = source.TemplateFile?.Content;
@@ -68,15 +68,6 @@ public static class ApplicationProfileClonableTemplate
         CopyMergeSetup(objectSpace, sourceUser, savedUser, inherited);
         objectSpace.CommitChanges();
         return saved;
-    }
-
-    /// <summary>True when add-to-clonable already extracted placeholders and every one is valid.</summary>
-    public static bool HasPassedValidation(UserReportTemplate? userTemplate)
-    {
-        var placeholders = userTemplate?.Placeholders;
-        return placeholders != null
-            && placeholders.Count > 0
-            && placeholders.All(placeholder => placeholder != null && placeholder.IsValid);
     }
 
     private static List<PlaceholderSnapshot> SnapshotPlaceholders(UserReportTemplate sourceUser)

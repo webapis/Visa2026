@@ -1,3 +1,11 @@
+### 2026-12-29 — Clonable catalog rows hide placeholder validation
+
+- **Need**: Klonlanýan row **1 AY ÝARLISA** showed **Barla** and a placeholder validation line. Officers asked to remove that validation warning from clonable template items.
+- **Cause**: `BuildClonableEntries` used `EvaluateClonableReadiness`, which flagged missing or invalid placeholders and attached `WithInvalidPlaceholderHints`. Case rows already use `EvaluateCaseReadiness` and ignore placeholder problems.
+- **Fix**: Clonable rows use `EvaluateCaseReadiness` and carry no placeholder hints. **Check** remains only when the file or the merge template is missing. `CloneOntoCase` no longer refuses a linked template because a placeholder failed validation.
+- **Officer**: Restart, hard-refresh, open Templates → **Klonlanýan**. **1 AY ÝARLISA** shows **Taýýar** and no validation line. **Göçür** still copies the file onto the case.
+- **Prevent**: Do not put placeholder validation back on the Clonable catalog. A missing file or an unlinked merge template is still flagged.
+
 ### 2026-12-29 — Klonlanýan catalog rows preview
 
 - **Need**: Templates on the Resminamalar **Klonlanýan** tab could be cloned, renamed, edited, and downloaded, but clicking the row did not open Preview. This profile and Shared rows did.

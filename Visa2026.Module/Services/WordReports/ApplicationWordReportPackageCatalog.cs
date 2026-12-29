@@ -286,7 +286,7 @@ public sealed class ApplicationWordReportPackageCatalogService
                 if (userTemplate != null)
                     userFileSize = profileFileSize;
             }
-            var (level, messageKey) = EvaluateClonableReadiness(
+            var (level, messageKey) = EvaluateCaseReadiness(
                 userTemplate,
                 profileFileSize,
                 userFileSize);
@@ -302,11 +302,7 @@ public sealed class ApplicationWordReportPackageCatalogService
                     userTemplate),
                 Readiness = level,
                 ReadinessMessageKey = messageKey,
-                ReadinessHints = level == ApplicationWordReportPackageReadinessLevel.Warning
-                    ? ApplicationWordReportPackageReadinessEvaluator.WithInvalidPlaceholderHints(
-                        userTemplate,
-                        Array.Empty<ApplicationWordReportPackageReadinessHint>())
-                    : Array.Empty<ApplicationWordReportPackageReadinessHint>(),
+                ReadinessHints = Array.Empty<ApplicationWordReportPackageReadinessHint>(),
                 UserReportTemplateId = userTemplate?.ID,
                 ApplicationProfileTemplateId = profileTemplate.ID,
                 CanMoveToRecycleBin = ApplicationProfileTemplateRecycleBin.CanMoveToRecycleBin(
@@ -485,40 +481,6 @@ public sealed class ApplicationWordReportPackageCatalogService
         {
             return (ApplicationWordReportPackageReadinessLevel.Warning,
                 "ApplicationReportPackage.Readiness.NoTemplateFile");
-        }
-
-        return (ApplicationWordReportPackageReadinessLevel.Ready, null);
-    }
-
-    /// <summary>
-    /// Validation stored when the template was added to Clonable. Not a case dry-run.
-    /// </summary>
-    private static (ApplicationWordReportPackageReadinessLevel Level, string? MessageKey)
-        EvaluateClonableReadiness(UserReportTemplate? userTemplate, int profileFileSize, int userFileSize)
-    {
-        if (userTemplate == null)
-        {
-            return (ApplicationWordReportPackageReadinessLevel.Warning,
-                "ApplicationReportPackage.Readiness.ProfileTemplateUnlinked");
-        }
-
-        if (profileFileSize <= 0 && userFileSize <= 0)
-        {
-            return (ApplicationWordReportPackageReadinessLevel.Warning,
-                "ApplicationReportPackage.Readiness.NoTemplateFile");
-        }
-
-        var placeholders = userTemplate.Placeholders;
-        if (placeholders == null || placeholders.Count == 0)
-        {
-            return (ApplicationWordReportPackageReadinessLevel.Warning,
-                "ApplicationReportPackage.Readiness.NotValidated");
-        }
-
-        if (placeholders.Any(placeholder => placeholder != null && !placeholder.IsValid))
-        {
-            return (ApplicationWordReportPackageReadinessLevel.Warning,
-                "ApplicationReportPackage.Readiness.InvalidPlaceholders");
         }
 
         return (ApplicationWordReportPackageReadinessLevel.Ready, null);
