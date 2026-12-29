@@ -7131,6 +7131,34 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Paýlaşylýan şablon görkezmesi entek ýok.",
             ["ru-RU"] = "Подсказок для общих шаблонов пока нет.",
         },
+        ["ApplicationProfileInstance.TemplatePrompts.NoneClonable"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "No clonable template prompts yet.",
+            ["tr-TR"] = "Klonlanabilir şablon yönergesi henüz yok.",
+            ["tk-TM"] = "Klonlanýan şablon görkezmesi entek ýok.",
+            ["ru-RU"] = "Подсказок для клонируемых шаблонов пока нет.",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.Tab.Instance"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "This application ({0})",
+            ["tr-TR"] = "Bu başvuru ({0})",
+            ["tk-TM"] = "Şu ýüz tutma görkezmeleri ({0})",
+            ["ru-RU"] = "Это заявление ({0})",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.Tab.Shared"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Shared prompts ({0})",
+            ["tr-TR"] = "Genel yönergeler ({0})",
+            ["tk-TM"] = "Umumy görkezmeler ({0})",
+            ["ru-RU"] = "Общие подсказки ({0})",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.Tab.Clonable"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Clonable prompts ({0})",
+            ["tr-TR"] = "Klonlanabilir yönergeler ({0})",
+            ["tk-TM"] = "Klonlanýan görkezmeler ({0})",
+            ["ru-RU"] = "Клонируемые подсказки ({0})",
+        },
         ["ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Employee invitation. The letter prompts list only number, date, urgency, visa period, visa category, person count, company, signatory, and representative. The list prompts also include the person fields. A stay such as 30 (otuz) gün is the visa period.",
@@ -7249,6 +7277,13 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Üst bilgi yer tutucuları (yazıda bir kez)",
             ["tk-TM"] = "Hat ýer tutujylary (hatda bir gezek)",
             ["ru-RU"] = "Заполнители шапки (один раз в письме)",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.List.PersonHeading"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Person placeholders (this person's file)",
+            ["tr-TR"] = "Kişi yer tutucuları (bu kişinin dosyası)",
+            ["tk-TM"] = "Adam ýer tutujylary (şu adamyň faýly)",
+            ["ru-RU"] = "Заполнители человека (файл этого человека)",
         },
         ["ApplicationProfileInstance.TemplatePrompts.List.PeopleHeading"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -7403,6 +7438,20 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Elektronik Gurluşyk listesi için kullanılır. Proje satırları (Buýrujy, Potratçy, Obýektiň ady) tablonun üstünde yazılır. Çagyrýan Tarap sütunu ve imza yoktur.",
             ["tk-TM"] = "Elektron Gurluşyk sanawy üçin ulanylýar. Taslama setirleri (Buýrujy, Potratçy, Obýektiň ady) tablisanyň üstünde ýazylýar. Çagyrýan Tarap sütüni we gol çekiji ýok.",
             ["ru-RU"] = "Для электронного списка Gurluşyk. Строки проекта (Buýrujy, Potratçy, Obýektiň ady) печатаются над таблицей. Столбца Çagyrýan Tarap и подписи нет.",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.Borcnama.Title"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "BORÇNAMA",
+            ["tr-TR"] = "BORÇNAMA",
+            ["tk-TM"] = "BORÇNAMA",
+            ["ru-RU"] = "BORÇNAMA",
+        },
+        ["ApplicationProfileInstance.TemplatePrompts.Borcnama.Body"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Shared undertaking. Visa2026 prints one Word file for each selected person. Company, signatory, and representative fields use {{ds.CODE}}. The person on that file uses {{.CODE}}.",
+            ["tr-TR"] = "Paylaşılan taahhütname. Visa2026 seçilen her kişi için bir Word dosyası yazar. Şirket, imza yetkilisi ve temsilci alanları {{ds.CODE}} kullanır. O dosyadaki kişi {{.CODE}} kullanır.",
+            ["tk-TM"] = "Umumy borçnama. Visa2026 saýlanan her adam üçin bir Word faýl ýazýar. Kärhana, gol çekiji we wekil meýdanlary {{ds.CODE}} ulanýar. Şol faýldaky adam {{.CODE}} ulanýar.",
+            ["ru-RU"] = "Общее обязательство. Visa2026 печатает один файл Word на каждого выбранного человека. Поля компании, подписанта и представителя используют {{ds.CODE}}. Человек в этом файле использует {{.CODE}}.",
         },
         ["ApplicationProfileInstance.TemplatePrompts.VisaWorkPermitExtension.WordList.Title"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

@@ -135,6 +135,37 @@ public class TemplateAuthorPromptBuilderTests
     }
 
     [Fact]
+    public void Borcnama_prints_one_file_per_person_with_case_and_person_tokens()
+    {
+        var file = _builder.Build(FullProfile("Case"), TemplateAuthorPromptShape.Borcnama);
+
+        Assert.EndsWith("-borcnama.md", file.FileName);
+        Assert.Contains("Visa2026 template prompt — BORÇNAMA", file.Markdown);
+        Assert.Contains("one Word file for each selected person", file.Markdown);
+        Assert.Contains("Do not add `{{#ds.rows}}`", file.Markdown);
+        Assert.Contains("| ACNAM | {{ds.ACNAM}} |", file.Markdown);
+        Assert.Contains("| PFN | {{.PFN}} |", file.Markdown);
+        Assert.Contains("| PDBT | {{.PDBT}} |", file.Markdown);
+        Assert.Contains("| CHFN | {{ds.CHFN}} |", file.Markdown);
+        Assert.Contains("| RPFN | {{ds.RPFN}} |", file.Markdown);
+        Assert.Contains("Write `{{ds.ACNAM}}` there.", file.Markdown);
+        Assert.Contains("Do not write `{{ds.ACADR}}` on that line.", file.Markdown);
+        Assert.DoesNotContain("{{#ds.rows}}` in its **own paragraph**", file.Markdown);
+        Assert.Equal("Both", file.UploadDataLabel);
+
+        var tables = _builder.PlaceholderTables(FullProfile("Case"), TemplateAuthorPromptShape.Borcnama);
+        Assert.Equal(2, tables.Count);
+        Assert.Contains(tables[0].Rows, row => row.Code == "ACNAM" && row.Write == "{{ds.ACNAM}}");
+        Assert.Contains(tables[1].Rows, row => row.Code == "PFN" && row.Write == "{{.PFN}}");
+
+        var invitation = FullProfile("Çakylyk Almak");
+        invitation.Code = EmployeeInvitationLetterPrompt.ProfileCode;
+        var invitationBorcnama = _builder.Build(invitation, TemplateAuthorPromptShape.Borcnama);
+        Assert.Contains("| PFN | {{.PFN}} |", invitationBorcnama.Markdown);
+        Assert.DoesNotContain("employee invitation letter", invitationBorcnama.Markdown);
+    }
+
+    [Fact]
     public void Header_with_people_lists_the_letter_once_and_the_repeating_row()
     {
         var file = _builder.Build(FullProfile("Case"), TemplateAuthorPromptShape.HeaderWithPeopleList);
@@ -190,28 +221,40 @@ public class TemplateAuthorPromptBuilderTests
         var invitation = FullProfile("Çakylyk Almak");
         invitation.Code = EmployeeInvitationLetterPrompt.ProfileCode;
         Assert.Equal(
-            [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList],
+            [TemplateAuthorPromptShape.CaseHeader],
             TemplateAuthorPromptCatalog.ForProfile(invitation));
+        Assert.Equal(
+            [TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList],
+            TemplateAuthorPromptCatalog.ClonableForProfile(invitation));
 
         var extension = FullProfile("Wiza we Iş Rugsatnamasyny Uzaltmak");
         extension.Code = VisaWorkPermitExtensionLetterPrompt.ProfileCode;
         Assert.Equal(
-            [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList, TemplateAuthorPromptShape.ExcelListGurlusyk, TemplateAuthorPromptShape.ExcelListGurlusykElektron],
+            [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.WordList],
             TemplateAuthorPromptCatalog.ForProfile(extension));
-        Assert.Empty(TemplateAuthorPromptCatalog.Shared);
-
+        Assert.Equal(
+            [TemplateAuthorPromptShape.ExcelList, TemplateAuthorPromptShape.ExcelListGurlusyk, TemplateAuthorPromptShape.ExcelListGurlusykElektron],
+            TemplateAuthorPromptCatalog.ClonableForProfile(extension));
+        Assert.Equal(
+            [TemplateAuthorPromptShape.Borcnama],
+            TemplateAuthorPromptCatalog.Shared);
         var invitationWorkPermit = FullProfile("Çakylyk we Iş Rugsatnamasyny Almak");
         invitationWorkPermit.Code = GurlusykListPrompt.InvitationWorkPermitProfileCode;
         Assert.Equal(
-            [TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList, TemplateAuthorPromptShape.ExcelListGurlusyk, TemplateAuthorPromptShape.ExcelListGurlusykElektron],
+            [TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList],
             TemplateAuthorPromptCatalog.ForProfile(invitationWorkPermit));
+        Assert.Equal(
+            [TemplateAuthorPromptShape.ExcelListGurlusyk, TemplateAuthorPromptShape.ExcelListGurlusykElektron],
+            TemplateAuthorPromptCatalog.ClonableForProfile(invitationWorkPermit));
 
         var otherExtension = FullProfile("Iş Rugsatnamasyny Uzaltmak");
         otherExtension.Code = "workpermit_extension";
         Assert.Equal(
             [TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList],
             TemplateAuthorPromptCatalog.ForProfile(otherExtension));
+        Assert.Empty(TemplateAuthorPromptCatalog.ClonableForProfile(otherExtension));
         Assert.Empty(TemplateAuthorPromptCatalog.ForProfile(null));
+        Assert.Empty(TemplateAuthorPromptCatalog.ClonableForProfile(null));
     }
 
     [Theory]
@@ -223,8 +266,11 @@ public class TemplateAuthorPromptBuilderTests
     {
         var profile = FullProfile("Case");
         profile.Code = code;
-        Assert.Contains(TemplateAuthorPromptShape.ExcelList, TemplateAuthorPromptCatalog.ForProfile(profile));
-        Assert.Contains(TemplateAuthorPromptShape.WordList, TemplateAuthorPromptCatalog.ForProfile(profile));
+        var offered = TemplateAuthorPromptCatalog.ForProfile(profile)
+            .Concat(TemplateAuthorPromptCatalog.ClonableForProfile(profile))
+            .ToList();
+        Assert.Contains(TemplateAuthorPromptShape.ExcelList, offered);
+        Assert.Contains(TemplateAuthorPromptShape.WordList, offered);
 
         const string lastPerson = "moves the last person to the next page, with the table header above and the signatory below";
         var excel = _builder.Build(profile, TemplateAuthorPromptShape.ExcelList).Markdown;

@@ -19,69 +19,74 @@
         <p class="cw-prompts__error" role="alert">@_error</p>
     }
 
-    <section class="cw-prompts__group">
-        @if (!string.IsNullOrWhiteSpace(_profileName))
-        {
-            <h2>@_profileName</h2>
-        }
-        @if (_employeeInvitationLetter)
-        {
-            <p class="cw-prompts__scope">@Msg("ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation")</p>
-        }
-        @if (_visaWorkPermitExtensionLetter)
-        {
-            <p class="cw-prompts__scope">@Msg("ApplicationProfileInstance.TemplatePrompts.VisaWorkPermitExtension")</p>
-        }
-        @if (_profileShapes.Count == 0)
-        {
-            <p class="cw-prompts__empty">@Msg("ApplicationProfileInstance.TemplatePrompts.NoneForProfile")</p>
-        }
-        else
-        {
-            <div class="cw-prompts__list">
-                @foreach (var shape in _profileShapes)
-                {
-                    var current = shape;
-                    <section class="cw-prompts__card">
-                        <h3>@Msg(TitleKey(current))</h3>
-                        <p>@Msg(BodyKey(current))</p>
-                        <p class="cw-prompts__data">
-                            <span>@Msg("ApplicationProfileInstance.TemplatePrompts.Data")</span>
-                            <code>@TemplateAuthorPromptBuilder.UploadDataLabel(current)</code>
-                        </p>
-                        <div class="cw-prompts__actions">
-                            <button type="button"
-                                    class="cw-prompts__download"
-                                    disabled="@_busy"
-                                    @onclick="() => DownloadAsync(current)">
-                                @Msg("ApplicationProfileInstance.TemplatePrompts.Download")
-                            </button>
-                            <button type="button"
-                                    class="cw-prompts__doc"
-                                    aria-label="@Msg("ApplicationProfileInstance.TemplatePrompts.Placeholders")"
-                                    title="@Msg("ApplicationProfileInstance.TemplatePrompts.Placeholders")"
-                                    @onclick="() => OpenPlaceholdersAsync(current)">
-                                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-                                    <path fill="currentColor" d="M4 1.5h5.2L13 5.3V14a.5.5 0 0 1-.5.5h-8A.5.5 0 0 1 4 14zm1 1V13.5h7V6H9V2.5zm5 .7V5h1.8z" />
-                                </svg>
-                            </button>
-                        </div>
-                    </section>
-                }
-            </div>
-        }
-    </section>
+    <div class="cw-prompts__tabs" role="tablist" aria-label="@Msg("ApplicationProfileInstance.Workspace.TemplatePrompts")">
+        <button type="button"
+                role="tab"
+                aria-selected="@(_tab == PromptTab.Instance ? "true" : "false")"
+                class="@TabCss(PromptTab.Instance)"
+                @onclick="() => ShowTab(PromptTab.Instance)">
+            @FormatMsg("ApplicationProfileInstance.TemplatePrompts.Tab.Instance", _profileShapes.Count)
+        </button>
+        <button type="button"
+                role="tab"
+                aria-selected="@(_tab == PromptTab.Shared ? "true" : "false")"
+                class="@TabCss(PromptTab.Shared)"
+                @onclick="() => ShowTab(PromptTab.Shared)">
+            @FormatMsg("ApplicationProfileInstance.TemplatePrompts.Tab.Shared", TemplateAuthorPromptCatalog.Shared.Count)
+        </button>
+        <button type="button"
+                role="tab"
+                aria-selected="@(_tab == PromptTab.Clonable ? "true" : "false")"
+                class="@TabCss(PromptTab.Clonable)"
+                @onclick="() => ShowTab(PromptTab.Clonable)">
+            @FormatMsg("ApplicationProfileInstance.TemplatePrompts.Tab.Clonable", _clonableShapes.Count)
+        </button>
+    </div>
 
     <section class="cw-prompts__group">
-        <h2>@Msg("ApplicationProfileInstance.TemplatePrompts.Shared")</h2>
-        @if (TemplateAuthorPromptCatalog.Shared.Count == 0)
+        @if (_tab == PromptTab.Instance)
+        {
+            @if (!string.IsNullOrWhiteSpace(_profileName))
+            {
+                <h2>@_profileName</h2>
+            }
+            @if (_employeeInvitationLetter)
+            {
+                <p class="cw-prompts__scope">@Msg("ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation")</p>
+            }
+            @if (_visaWorkPermitExtensionLetter)
+            {
+                <p class="cw-prompts__scope">@Msg("ApplicationProfileInstance.TemplatePrompts.VisaWorkPermitExtension")</p>
+            }
+            @if (VisibleShapes.Count == 0)
+            {
+                <p class="cw-prompts__empty">@Msg("ApplicationProfileInstance.TemplatePrompts.NoneForProfile")</p>
+            }
+        }
+        else if (_tab == PromptTab.Shared && VisibleShapes.Count == 0)
         {
             <p class="cw-prompts__empty">@Msg("ApplicationProfileInstance.TemplatePrompts.NoneShared")</p>
         }
-        else
+        else if (_tab == PromptTab.Clonable)
+        {
+            @if (_employeeInvitationLetter)
+            {
+                <p class="cw-prompts__scope">@Msg("ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation")</p>
+            }
+            @if (_visaWorkPermitExtensionLetter)
+            {
+                <p class="cw-prompts__scope">@Msg("ApplicationProfileInstance.TemplatePrompts.VisaWorkPermitExtension")</p>
+            }
+            @if (VisibleShapes.Count == 0)
+            {
+                <p class="cw-prompts__empty">@Msg("ApplicationProfileInstance.TemplatePrompts.NoneClonable")</p>
+            }
+        }
+
+        @if (VisibleShapes.Count > 0)
         {
             <div class="cw-prompts__list">
-                @foreach (var shape in TemplateAuthorPromptCatalog.Shared)
+                @foreach (var shape in VisibleShapes)
                 {
                     var current = shape;
                     <section class="cw-prompts__card">
@@ -191,9 +196,18 @@
     private bool _visaWorkPermitExtensionLetter;
     private string? _profileName;
     private IReadOnlyList<TemplateAuthorPromptShape> _profileShapes = [];
+    private IReadOnlyList<TemplateAuthorPromptShape> _clonableShapes = [];
+    private PromptTab _tab = PromptTab.Instance;
     private Guid _notedFor;
     private string? _error;
     private PlaceholderView? _list;
+
+    private IReadOnlyList<TemplateAuthorPromptShape> VisibleShapes => _tab switch
+    {
+        PromptTab.Shared => TemplateAuthorPromptCatalog.Shared,
+        PromptTab.Clonable => _clonableShapes,
+        _ => _profileShapes,
+    };
 
     protected override void OnParametersSet()
     {
@@ -205,6 +219,8 @@
         _visaWorkPermitExtensionLetter = false;
         _profileName = null;
         _profileShapes = [];
+        _clonableShapes = [];
+        _tab = PromptTab.Instance;
         if (ApplicationProfileInstanceId == Guid.Empty)
             return;
 
@@ -217,6 +233,7 @@
             _employeeInvitationLetter = profile != null && EmployeeInvitationLetterPrompt.Applies(profile);
             _visaWorkPermitExtensionLetter = profile != null && VisaWorkPermitExtensionLetterPrompt.Applies(profile);
             _profileShapes = TemplateAuthorPromptCatalog.ForProfile(profile);
+            _clonableShapes = TemplateAuthorPromptCatalog.ClonableForProfile(profile);
         }
         catch (Exception)
         {
@@ -224,6 +241,7 @@
             _visaWorkPermitExtensionLetter = false;
             _profileName = null;
             _profileShapes = [];
+            _clonableShapes = [];
         }
     }
 
@@ -231,7 +249,21 @@
         TemplateAuthorPromptShape Shape,
         IReadOnlyList<TemplateAuthorPromptPlaceholderTable> Tables);
 
+    private enum PromptTab
+    {
+        Instance,
+        Shared,
+        Clonable,
+    }
+
     private static string Msg(string key) => VisaUiMessages.Get(key);
+
+    private static string FormatMsg(string key, object arg) => VisaUiMessages.Format(key, arg);
+
+    private string TabCss(PromptTab tab) =>
+        _tab == tab ? "cw-prompts__tab cw-prompts__tab--active" : "cw-prompts__tab";
+
+    private void ShowTab(PromptTab tab) => _tab = tab;
 
     private string TitleKey(TemplateAuthorPromptShape shape) => CardKey(shape, "Title");
 
@@ -247,10 +279,14 @@
             TemplateAuthorPromptShape.ExcelListGurlusyk => "ExcelListGurlusyk",
             TemplateAuthorPromptShape.ExcelListGurlusykElektron => "ExcelListGurlusykElektron",
             TemplateAuthorPromptShape.WordList => "WordList",
+            TemplateAuthorPromptShape.Borcnama => "Borcnama",
             _ => "HeaderPeople",
         };
-        // One card text for every profile that offers the Gurlusyk lists.
-        var family = shape is TemplateAuthorPromptShape.ExcelListGurlusyk or TemplateAuthorPromptShape.ExcelListGurlusykElektron ? ""
+        // One card text for every profile that offers the Gurlusyk lists or the shared BORÇNAMA.
+        var family = shape is TemplateAuthorPromptShape.ExcelListGurlusyk
+                or TemplateAuthorPromptShape.ExcelListGurlusykElektron
+                or TemplateAuthorPromptShape.Borcnama
+            ? ""
             : _employeeInvitationLetter ? "EmployeeInvitation."
             : _visaWorkPermitExtensionLetter ? "VisaWorkPermitExtension."
             : "";

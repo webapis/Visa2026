@@ -24,6 +24,9 @@ public enum TemplateAuthorPromptShape
 
     /// <summary>The same list with project lines above the table, without Çagyrýan Tarap and signatory.</summary>
     ExcelListGurlusykElektron = 6,
+
+    /// <summary>Shared BORÇNAMA undertaking. One Word file per person, with case fields.</summary>
+    Borcnama = 7,
 }
 
 public sealed class TemplateAuthorPromptFile
@@ -95,7 +98,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         TemplateAuthorPromptShape.ExcelList => "People — one row or document per person",
         TemplateAuthorPromptShape.ExcelListGurlusyk or TemplateAuthorPromptShape.ExcelListGurlusykElektron => "People — one row or document per person",
         TemplateAuthorPromptShape.WordList => "People — one row or document per person",
-        TemplateAuthorPromptShape.HeaderWithPeopleList => "Both",
+        TemplateAuthorPromptShape.HeaderWithPeopleList or TemplateAuthorPromptShape.Borcnama => "Both",
         _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
     };
 
@@ -116,6 +119,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             TemplateAuthorPromptShape.ExcelListGurlusykElektron => BuildExcelList(profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile), GurlusykListVariant.Elektron),
             TemplateAuthorPromptShape.WordList => BuildWordList(profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile)),
             TemplateAuthorPromptShape.HeaderWithPeopleList => BuildHeaderWithPeople(profileName, uploadData, tables, guidance),
+            TemplateAuthorPromptShape.Borcnama => BuildBorcnama(profileName, uploadData, tables, guidance),
             _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
         };
 
@@ -161,7 +165,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             && shape != TemplateAuthorPromptShape.ExcelList
             && shape != TemplateAuthorPromptShape.ExcelListGurlusyk
             && shape != TemplateAuthorPromptShape.ExcelListGurlusykElektron
-            && shape != TemplateAuthorPromptShape.WordList)
+            && shape != TemplateAuthorPromptShape.WordList
+            && shape != TemplateAuthorPromptShape.Borcnama)
             allowed = allowed.Where(EmployeeInvitationLetterPrompt.Allows);
 
         if (VisaWorkPermitExtensionLetterPrompt.Applies(profile)
@@ -175,7 +180,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
 
     private static string? LetterGuidance(ApplicationProfile profile, TemplateAuthorPromptShape shape)
     {
-        if (EmployeeInvitationLetterPrompt.Applies(profile))
+        if (EmployeeInvitationLetterPrompt.Applies(profile)
+            && shape != TemplateAuthorPromptShape.Borcnama)
             return EmployeeInvitationLetterPrompt.Guidance(shape);
 
         if (VisaWorkPermitExtensionLetterPrompt.Applies(profile)
@@ -225,7 +231,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
                 allowed,
                 UserReportPlaceholderScope.Row),
         ],
-        TemplateAuthorPromptShape.HeaderWithPeopleList =>
+        TemplateAuthorPromptShape.HeaderWithPeopleList or TemplateAuthorPromptShape.Borcnama =>
         [
             Table(
                 "Header placeholders (once per letter)",
@@ -234,8 +240,12 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
                 allowed.Where(static entry => entry.Scope != UserReportPlaceholderScope.Row).ToList(),
                 UserReportPlaceholderScope.Header),
             Table(
-                "People-list placeholders (inside the repeating block)",
-                "ApplicationProfileInstance.TemplatePrompts.List.PeopleHeading",
+                shape == TemplateAuthorPromptShape.Borcnama
+                    ? "Person placeholders (this person's file)"
+                    : "People-list placeholders (inside the repeating block)",
+                shape == TemplateAuthorPromptShape.Borcnama
+                    ? "ApplicationProfileInstance.TemplatePrompts.List.PersonHeading"
+                    : "ApplicationProfileInstance.TemplatePrompts.List.PeopleHeading",
                 excel: false,
                 allowed.Where(static entry => entry.Scope != UserReportPlaceholderScope.Header).ToList(),
                 UserReportPlaceholderScope.Row),
@@ -281,7 +291,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             (ApplicationProfileTemplateKind.Excel, ApplicationProfileTemplateDataScope.PeopleM2M),
         TemplateAuthorPromptShape.WordList =>
             (ApplicationProfileTemplateKind.Word, ApplicationProfileTemplateDataScope.PeopleM2M),
-        TemplateAuthorPromptShape.HeaderWithPeopleList =>
+        TemplateAuthorPromptShape.HeaderWithPeopleList or TemplateAuthorPromptShape.Borcnama =>
             (ApplicationProfileTemplateKind.Word, ApplicationProfileTemplateDataScope.Both),
         _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
     };
@@ -295,6 +305,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         TemplateAuthorPromptShape.ExcelListGurlusykElektron => "excel-list-gurlusyk-elektron",
         TemplateAuthorPromptShape.WordList => "word-list",
         TemplateAuthorPromptShape.HeaderWithPeopleList => "header-with-people",
+        TemplateAuthorPromptShape.Borcnama => "borcnama",
         _ => "prompt",
     };
 
@@ -449,6 +460,34 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         sb.AppendLine("- If the file has no green mark, do not add a people loop.");
         sb.AppendLine("- Remove yellow and green highlighting from the finished file.");
         sb.AppendLine();
+        AppendTable(sb, tables[0]);
+        AppendTable(sb, tables[1]);
+        AppendClose(sb, excel: false);
+        return sb.ToString();
+    }
+
+    private static string BuildBorcnama(
+        string profileName,
+        string uploadData,
+        IReadOnlyList<TemplateAuthorPromptPlaceholderTable> tables,
+        string? guidance)
+    {
+        var sb = new StringBuilder();
+        AppendIntro(
+            sb,
+            "Visa2026 template prompt — BORÇNAMA",
+            profileName,
+            "Microsoft Word (.docx)",
+            uploadData,
+            guidance);
+        sb.AppendLine("Visa2026 prints **one Word file for each selected person**.");
+        sb.AppendLine();
+        AppendYellowRules(sb, excel: false);
+        sb.AppendLine("- Company, signatory, and representative fields use the header table (`{{ds.CODE}}`).");
+        sb.AppendLine("- The invited person on this file uses the person table (`{{.CODE}}`).");
+        sb.AppendLine("- Do not add `{{#ds.rows}}` or `{{/ds.rows}}`.");
+        sb.AppendLine();
+        BorcnamaPrompt.AppendRules(sb);
         AppendTable(sb, tables[0]);
         AppendTable(sb, tables[1]);
         AppendClose(sb, excel: false);

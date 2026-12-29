@@ -4923,7 +4923,53 @@ body:has(.os-link-review-popup) .os-duty-add .pi-dlg__textarea {
 }
 .cw-prompts {
   padding: 4px 2px 16px;
-  max-width: 46rem;
+  max-width: 52rem;
+}
+.cw-prompts__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.35rem 1.2rem;
+  margin: 0 0 14px;
+  border-bottom: 1px solid var(--os-line);
+}
+.cw-prompts__tab {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  padding: 0.2rem 0.05rem 0.65rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--os-ink);
+  cursor: pointer;
+  position: relative;
+}
+.cw-prompts__tab:hover {
+  color: var(--os-ink);
+  background: transparent;
+}
+.cw-prompts__tab:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--bs-primary, #0f766e) 55%, transparent);
+  outline-offset: 2px;
+}
+.cw-prompts__tab--active {
+  font-weight: 700;
+}
+.cw-prompts__tab--active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--bs-primary, #0f766e);
+  border-radius: 2px 2px 0 0;
 }
 .cw-prompts__intro {
   margin: 0 0 14px;

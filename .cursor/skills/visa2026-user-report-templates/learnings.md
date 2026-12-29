@@ -1,3 +1,22 @@
+### 2026-12-29 — Employee invitation list prompts on the clonable tab
+
+- **Need**: On the employee invitation case (`get_invitation`), **Işgär çakylygy — Word sanawy** and **Işgär çakylygy — Excel sanawy** belong on **Klonlanýan görkezmeler**.
+- **Placement**: `ForProfile` keeps only the case header on that tab. `ClonableForProfile` offers the Word list and the Excel list. Other invitation types keep their ordinary lists on the case tab.
+
+### 2026-12-29 — Gurluşyk and extension Excel prompts on the clonable tab
+
+- **Need**: **Excel sanawy Gurluşyk**, **Excel sanawy Gurluşyk — 2-nji görnüş (Elektron)**, and **Wiza we iş rugsatnamasyny uzaltmak — Excel sanawy** belong on **Klonlanýan görkezmeler**, not on the case prompt list.
+- **Placement**: `ClonableForProfile` offers the two Gurluşyk lists on `extend_visa_wp` and `get_invitation_wp`. It offers the extension Excel list only on `extend_visa_wp`. Other types keep their ordinary Excel list on the case tab.
+- **Do not**: move those Gurluşyk prompts onto every case. They stay with the profiles that already offered them.
+
+### 2026-12-29 — Prompt tabs, shared BORÇNAMA
+
+- **Need**: Shared-template prompts must not sit on the same list as the case prompts. The case **Şablon görkezmeleri** pane is three tabs: this application, shared, clonable.
+- **Tabs**: Turkmen labels are **Şu ýüz tutma görkezmeleri**, **Umumy görkezmeler**, and **Klonlanýan görkezmeler**. Counts sit on the tab. Resminamalar still uses **Göçürilýän** for its clonable catalog; do not rename that unless asked.
+- **BORÇNAMA**: Shared catalog prompt. One Word file per person. Data is **Both**. Company, signatory, and representative use `{{ds.CODE}}`. The person on that file uses `{{.CODE}}`. No `{{#ds.rows}}` loop. The company-name line is `ACNAM`; the address stays on the registration line as `ACADR`.
+- **Invitation filter**: The employee-invitation letter prompt hides person fields. A shared BORÇNAMA download from that case must still list the person codes.
+- **UI texts**: Added the tab and BORÇNAMA strings to the JSON source and to `VisaUiMessageCatalog.g.cs` by hand. Do not run a full generator without reading the diff.
+
 ### 2026-12-28 — Excel list Gurlusyk prompt (`extend_visa_wp`, `get_invitation_wp`)
 
 - **Need**: The construction ministry list has two columns the ordinary list lacks: **Gelmeginiň maksady** and **Çagyrýan Tarap**.
