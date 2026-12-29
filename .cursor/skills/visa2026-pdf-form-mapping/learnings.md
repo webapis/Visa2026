@@ -25,6 +25,26 @@ Purpose: **XFA fill, PdfFormMapping rules, template, gates, converters** — not
 
 ## Entries
 
+### 2026-12-29 — Field 35 keeps region and city from Address 1 and Address 2 (mapping)
+
+- **Symptom**: Application form field 35 Boljak salgysy printed the linked residence street only. Region and city names were left off, even though fields 33 and 34 already showed them. On Wiza we Iş Rugsatnamasyny Uzaltmak, Ali Berk Doğan field 35 was `SATLYK GURBANDURDY YOLUNYN 57 KM...` while Linked Records Address 1 already held the full line.
+- **Try**: That profile has `RequireAddress1` off, so fill skipped Address 1 and Address 2 and left the seed mapping `CurrentAddressOfResidence.FullAddress`. The work-permit form also dropped Address 2.
+- **Test**: `PdfMappingHelperTests.MapApplicationData_Field35KeepsRegionAndCityFromLinkedAddresses`, `MapApplicationData_WorkPermitForm_StayFieldsFromPersonAddress1Only`, and `PdfWorkPermitFormFieldDisplayTests.FillForm_Field35KeepsRegionAndCityFromLinkedAddresses`. Both templates filled `_35` as `MARY WELAYATYNYN, SERHETABAT ETRABY, MARY WELAYATYNYN, MARY ETRABY, SATLYK GURBANDURDY YOLUNYN 57 KM. YERLESYAN CALYK ENERJI UYJ`. 37 mapping and fill tests passed.
+- **Root cause**: Field 35 used Address 1 and Address 2 only when `RequireAddress1` was on. The catalog street omits region and city. The work-permit form printed Address 1 only.
+- **Fix**: Both forms print field 35 as the full Address 2 text, then Address 1, including region and city, joined with `, `. Address 2 stays optional. This runs whenever those Linked Records lines have text, including profiles with `RequireAddress1` off.
+- **Prevent**: Do not strip region or city from field 35 because fields 33 and 34 already show them. Do not drop Address 2 on the work-permit form.
+- **Cross-skill**: pdf-form-mapping
+
+### 2026-12-29 — Pack item 18 family members left to right (mapping)
+
+- **Symptom**: Family members under item 18 Maşgala ýagdaýy printed one member per line, top to bottom. The ministry sample form packs members across the first line, then the next line when that line is full.
+- **Try**: XFA dump of the sample stored four members on `_181` only (171 characters). `_181`–`_183` are each 182.875 mm, Times New Roman 8 pt bold. Current split used `ceil(count / 3)`, so three members became three lines.
+- **Test**: `VisaFamilyMemberLinesHelperTests.SplitVisaPdfMaritalFamilyLines_keepsThreeMembersOnTheFirstLineWhenTheyFit`, `SplitVisaPdfMaritalFamilyLines_startsTheNextLineWhenTheCurrentLineIsFull`, `PdfMappingHelperTests.MapApplicationData_PacksFamilyMembersLeftToRightOnItem18`, and `PdfWorkPermitFormFieldDisplayTests.FillForm_PacksFamilyMembersLeftToRightOnItem18`. Both templates filled `_181` with the three Bhimrao members on one line and left `_182` and `_183` empty. Underage parent tests still passed. 38 mapping and fill tests passed.
+- **Root cause**: `SplitVisaPdfMaritalFamilyLines` divided members evenly across the three item 18 fields.
+- **Fix**: Pack members onto `_181`, then `_182`, then `_183`. Keep the current member text. Start the next line when the printed folded length would exceed 171 characters. Members left after line 3 stay on line 3. Underage parent overwrite of `_181` is unchanged.
+- **Prevent**: Item 18 family lines fill left to right by printed length. Do not split members evenly across the three fields. GDI `MeasureString` overestimates XFA width; use the sample line capacity.
+- **Cross-skill**: pdf-form-mapping
+
 ### 2026-12-21 — Fields 31 and 37 from Linked Records locations (mapping)
 
 - **Symptom**: Application form field 31 Barjak serhet ýakalary and field 37 Hereket çägi stayed empty. Linked Records already stored Requested border zone location and Requested work permit location.

@@ -19,6 +19,9 @@ namespace Visa2026.Module.Services
     {
         private static string NormalizePdfText(string value) => FoldPdfTextSingleLetter(value);
 
+        /// <summary>Same fold the application form prints, used to measure item 18 family lines.</summary>
+        internal static string ToPrintedPdfText(string value) => FoldPdfTextSingleLetter(value);
+
         /// <summary>
         /// One Latin letter per Turkish or Turkmen character, then uppercase.
         /// ç→C, ş→S, ý→Y, ň→N, ž→Z. Digraphs such as SH and CH are not used.
@@ -363,7 +366,7 @@ namespace Visa2026.Module.Services
             }
 
             ApplyPreviousSurname(data, item);
-            ApplyInvitationStayFields(data, application, item, objectSpace, formVariant);
+            ApplyInvitationStayFields(data, application, item, objectSpace);
             ApplyRequestedLocationFields(data, application, item, objectSpace);
             ApplyUnderageParentFields(data, item, formVariant);
             RememberVisaDegreeLocalizationKey(data, application);
@@ -509,34 +512,37 @@ namespace Visa2026.Module.Services
         }
 
         /// <summary>
-        /// Fields 33–34: region and city codes inferred from Address 1 free text.
-        /// Field 35: Address 2 when present, then Address 1. Address 2 is optional.
-        /// Legacy InvitationAddress remains only when the profile does not use Address 1.
+        /// Fields 33–34: region and city codes inferred from Address 1 free text when the profile uses Address 1.
+        /// Field 35: the full Linked Records Address 2 text, then Address 1, including region and city.
+        /// Address 2 is optional. Both application forms use this order.
+        /// Legacy InvitationAddress remains only when neither Address 1 nor Address 2 has text.
         /// </summary>
         private static void ApplyInvitationStayFields(
             Dictionary<string, object> data,
             ApplicationProfileInstance application,
             ApplicationRosterMergeLine? item,
-            IObjectSpace? objectSpace,
-            ApplicationFormVariant formVariant)
+            IObjectSpace? objectSpace)
         {
             var profile = application?.ApplicationProfile;
             if (profile == null)
                 return;
 
-            if (profile.RequireAddress1)
+            var address1 = FirstStayText(item?.Address1Text, application.Address1DefaultText);
+            var address2 = FirstStayText(item?.Address2Text, application.Address2DefaultText);
+            var stayAddress = PdfStayAddressFromFreeText.Combine(address2, address1);
+
+            if (profile.RequireAddress1 || stayAddress.Length > 0)
             {
-                var address1 = FirstStayText(item?.Address1Text, application.Address1DefaultText);
-                var address2 = FirstStayText(item?.Address2Text, application.Address2DefaultText);
-                var stayAddress = formVariant == ApplicationFormVariant.WorkPermit
-                    ? address1
-                    : PdfStayAddressFromFreeText.Combine(address2, address1);
                 SetInvitationStayField(data, InvitationStayAddressKey, stayAddress);
 
-                var catalog = PdfStayAddressFromFreeText.ResolveCatalog(objectSpace);
-                var codes = PdfStayAddressFromFreeText.Extract(address1, catalog.Regions, catalog.Cities);
-                SetInvitationStayField(data, InvitationStayRegionKey, codes.RegionCode);
-                SetInvitationStayField(data, InvitationStayCityKey, codes.CityCode);
+                if (profile.RequireAddress1)
+                {
+                    var catalog = PdfStayAddressFromFreeText.ResolveCatalog(objectSpace);
+                    var codes = PdfStayAddressFromFreeText.Extract(address1, catalog.Regions, catalog.Cities);
+                    SetInvitationStayField(data, InvitationStayRegionKey, codes.RegionCode);
+                    SetInvitationStayField(data, InvitationStayCityKey, codes.CityCode);
+                }
+
                 return;
             }
 

@@ -134,6 +134,120 @@ public class PdfWorkPermitFormFieldDisplayTests
         }
     }
 
+    [Theory]
+    [InlineData(ApplicationFormVariant.Standard)]
+    [InlineData(ApplicationFormVariant.WorkPermit)]
+    public void FillForm_PacksFamilyMembersLeftToRightOnItem18(ApplicationFormVariant variant)
+    {
+        var application = new ApplicationProfileInstance();
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Person = new Person
+            {
+                IsEmployee = true,
+                VisaApplicationFamilyMembersText =
+                    "Maya Bhimrao Hanvate; 01.01.1994; aýaly; IND" + "\n" +
+                    "Kririka Bhimrao Hanvate; 26.12.2014; gyzy; IND" + "\n" +
+                    "Advika Bhimrao Hanvate; 04.10.2017; ogly; IND",
+            },
+        };
+        var data = new Dictionary<string, object>();
+        var mappings = PdfMappingHelper.FinalizeMappings(Array.Empty<PdfFormMappingDefinition>());
+        PdfMappingHelper.MapApplicationData(
+            data,
+            application,
+            item,
+            objectSpace: null,
+            logger: null,
+            mappings,
+            formVariant: variant);
+
+        var templatePath = ApplicationFilledFormPdfGenerator.ResolveTemplatePath(
+            "Resources/Visa_Application_TM_QR_08.pdf",
+            variant,
+            out var temporaryPath);
+        Assert.False(string.IsNullOrWhiteSpace(templatePath));
+
+        try
+        {
+            var filler = new PdfFormFillerService(new CollectingLogger());
+            using var output = new MemoryStream();
+            filler.FillForm(templatePath!, output, data);
+            output.Position = 0;
+
+            var pdf = new PdfDocument();
+            pdf.LoadFromStream(output);
+            var form = (PdfFormWidget)pdf.Form;
+            var datasets = form.XFAForm.XmlDatasets;
+            Assert.Equal(
+                "AYALY MAYA BHIMRAO HANVATE 01.01.1994 IND., GYZY KRIRIKA BHIMRAO HANVATE 26.12.2014 IND., OGLY ADVIKA BHIMRAO HANVATE 04.10.2017 IND.",
+                NodeText(datasets, "_181"));
+            Assert.Equal(string.Empty, NodeText(datasets, "_182"));
+            Assert.Equal(string.Empty, NodeText(datasets, "_183"));
+        }
+        finally
+        {
+            if (!string.IsNullOrWhiteSpace(temporaryPath) && File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+        }
+    }
+
+    [Theory]
+    [InlineData(ApplicationFormVariant.Standard)]
+    [InlineData(ApplicationFormVariant.WorkPermit)]
+    public void FillForm_Field35KeepsRegionAndCityFromLinkedAddresses(ApplicationFormVariant variant)
+    {
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile { RequireAddress1 = false },
+        };
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Person = new Person { IsEmployee = true },
+            Address1Text = "Mary welaýatynyň, Mary etraby, Şatlyk Gurbandurdy ýolunyň 57 km. Ýerleşýän Çalyk Enerji UÝJ",
+            Address2Text = "Mary welaýatynyň, Serhetabat etraby",
+        };
+        var data = new Dictionary<string, object>();
+        PdfMappingHelper.MapApplicationData(
+            data,
+            application,
+            item,
+            objectSpace: null,
+            logger: null,
+            mappings: Array.Empty<PdfFormMappingDefinition>(),
+            formVariant: variant);
+
+        var templatePath = ApplicationFilledFormPdfGenerator.ResolveTemplatePath(
+            "Resources/Visa_Application_TM_QR_08.pdf",
+            variant,
+            out var temporaryPath);
+        Assert.False(string.IsNullOrWhiteSpace(templatePath));
+
+        try
+        {
+            var filler = new PdfFormFillerService(new CollectingLogger());
+            using var output = new MemoryStream();
+            filler.FillForm(templatePath!, output, data);
+            output.Position = 0;
+
+            var pdf = new PdfDocument();
+            pdf.LoadFromStream(output);
+            var form = (PdfFormWidget)pdf.Form;
+            Assert.Equal(
+                "MARY WELAYATYNYN, SERHETABAT ETRABY, MARY WELAYATYNYN, MARY ETRABY, SATLYK GURBANDURDY YOLUNYN 57 KM. YERLESYAN CALYK ENERJI UYJ",
+                NodeText(form.XFAForm.XmlDatasets, "_35"));
+        }
+        finally
+        {
+            if (!string.IsNullOrWhiteSpace(temporaryPath) && File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+        }
+    }
+
     [Fact]
     public void FillForm_Standard_FoldsPositionToSingleLetters()
     {

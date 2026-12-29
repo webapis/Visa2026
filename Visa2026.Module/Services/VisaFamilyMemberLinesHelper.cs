@@ -166,8 +166,14 @@ public static class VisaFamilyMemberLinesHelper
     }
 
     /// <summary>
-    /// Splits family segments across the three text fields under item 18 (<c>_181</c>–<c>_183</c>).
-    /// When there are more than three members, segments are packed evenly (comma-separated within each line).
+    /// Printed character capacity of one item 18 family line.
+    /// The ministry sample form placed 171 characters on the first line.
+    /// </summary>
+    internal const int VisaPdfMaritalFamilyLineCapacity = 171;
+
+    /// <summary>
+    /// Packs family segments onto the three text fields under item 18 (<c>_181</c>–<c>_183</c>).
+    /// Members stay on the current line from the left until the next member no longer fits, then continue on the next line.
     /// </summary>
     public static (string? line1, string? line2, string? line3) SplitVisaPdfMaritalFamilyLines(
         IReadOnlyList<VisaFamilyMemberLineDto>? rows)
@@ -178,17 +184,44 @@ public static class VisaFamilyMemberLinesHelper
             return (null, null, null);
         }
 
-        const int lineCount = 3;
-        var chunkSize = (segments.Count + lineCount - 1) / lineCount;
-        var lines = new string?[lineCount];
-        for (var i = 0; i < lineCount; i++)
+        var lines = new string?[3];
+        var lineIndex = 0;
+        foreach (var segment in segments)
         {
-            var slice = segments.Skip(i * chunkSize).Take(chunkSize).ToList();
-            lines[i] = slice.Count == 0 ? null : string.Join(", ", slice);
+            if (lineIndex >= lines.Length)
+            {
+                lines[^1] = string.IsNullOrEmpty(lines[^1]) ? segment : lines[^1] + ", " + segment;
+                continue;
+            }
+
+            if (string.IsNullOrEmpty(lines[lineIndex]))
+            {
+                lines[lineIndex] = segment;
+                continue;
+            }
+
+            var candidate = lines[lineIndex] + ", " + segment;
+            if (PrintedFamilyLineLength(candidate) <= VisaPdfMaritalFamilyLineCapacity)
+            {
+                lines[lineIndex] = candidate;
+                continue;
+            }
+
+            lineIndex++;
+            if (lineIndex >= lines.Length)
+            {
+                lines[^1] = lines[^1] + ", " + segment;
+                continue;
+            }
+
+            lines[lineIndex] = segment;
         }
 
         return (lines[0], lines[1], lines[2]);
     }
+
+    private static int PrintedFamilyLineLength(string text) =>
+        PdfMappingHelper.ToPrintedPdfText(text)?.Length ?? 0;
 
     /// <summary>Şahsy kagyz Maşgala ýagdaýy (comma-separated segments).</summary>
     public static string? FormatSahsyKagyzFamilyStatus(string? text)

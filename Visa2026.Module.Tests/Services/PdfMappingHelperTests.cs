@@ -358,7 +358,54 @@ public class PdfMappingHelperTests
         Assert.Equal("BN", data[PdfMappingHelper.InvitationStayRegionKey]);
         Assert.Equal("BN15", data[PdfMappingHelper.InvitationStayCityKey]);
         Assert.Equal(
-            "BALKAN WELAYATYNYN, TURKMENBASY ETRABY, T-BASY-GARABOGAZ AWTOMOBIL YOL-N 6-7-NJI KM.GUNBATAR TARAPYNDA YERLESYAN CALYK ENERJI UYJ",
+            "JAY 9, BALKAN WELAYATYNYN, TURKMENBASY ETRABY, T-BASY-GARABOGAZ AWTOMOBIL YOL-N 6-7-NJI KM.GUNBATAR TARAPYNDA YERLESYAN CALYK ENERJI UYJ",
+            data[PdfMappingHelper.InvitationStayAddressKey]);
+    }
+
+    [Theory]
+    [InlineData(ApplicationFormVariant.Standard)]
+    [InlineData(ApplicationFormVariant.WorkPermit)]
+    public void MapApplicationData_Field35KeepsRegionAndCityFromLinkedAddresses(ApplicationFormVariant variant)
+    {
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile { RequireAddress1 = false },
+        };
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Address1Text = "Mary welaýatynyň, Mary etraby, Şatlyk Gurbandurdy ýolunyň 57 km. Ýerleşýän Çalyk Enerji UÝJ",
+            Address2Text = "Mary welaýatynyň, Serhetabat etraby",
+            CurrentAddressOfResidence = new AddressOfResidence
+            {
+                Region = new Region { PdfForm_Code = "MR" },
+                City = new City { PdfForm_Code = "MR" },
+                FullAddress = "Şatlyk Gurbandurdy ýolunyň 57 km. Ýerleşýän Çalyk Enerji UÝJ",
+            },
+        };
+        var data = new Dictionary<string, object>();
+        var mappings = new List<PdfFormMappingDefinition>
+        {
+            new()
+            {
+                PdfFieldKey = PdfMappingHelper.InvitationStayAddressKey,
+                MappingMode = PdfMappingMode.Property,
+                PropertyPath = "CurrentAddressOfResidence.FullAddress",
+            },
+        };
+
+        PdfMappingHelper.MapApplicationData(
+            data,
+            application,
+            item,
+            objectSpace: null,
+            logger: null,
+            mappings,
+            formVariant: variant);
+
+        Assert.Equal(
+            "MARY WELAYATYNYN, SERHETABAT ETRABY, MARY WELAYATYNYN, MARY ETRABY, SATLYK GURBANDURDY YOLUNYN 57 KM. YERLESYAN CALYK ENERJI UYJ",
             data[PdfMappingHelper.InvitationStayAddressKey]);
     }
 
@@ -502,6 +549,44 @@ public class PdfMappingHelperTests
 
         Assert.False(data.ContainsKey(PdfMappingHelper.RequestedBorderZoneKey));
         Assert.False(data.ContainsKey(PdfMappingHelper.RequestedWorkPermitLocationKey));
+    }
+
+    [Theory]
+    [InlineData(ApplicationFormVariant.Standard)]
+    [InlineData(ApplicationFormVariant.WorkPermit)]
+    public void MapApplicationData_PacksFamilyMembersLeftToRightOnItem18(ApplicationFormVariant variant)
+    {
+        var application = new ApplicationProfileInstance();
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Person = new Person
+            {
+                IsEmployee = true,
+                VisaApplicationFamilyMembersText =
+                    "Maya Bhimrao Hanvate; 01.01.1994; aýaly; IND" + "\n" +
+                    "Kririka Bhimrao Hanvate; 26.12.2014; gyzy; IND" + "\n" +
+                    "Advika Bhimrao Hanvate; 04.10.2017; ogly; IND",
+            },
+        };
+        var data = new Dictionary<string, object>();
+        var mappings = PdfMappingHelper.FinalizeMappings(Array.Empty<PdfFormMappingDefinition>());
+
+        PdfMappingHelper.MapApplicationData(
+            data,
+            application,
+            item,
+            objectSpace: null,
+            logger: null,
+            mappings,
+            formVariant: variant);
+
+        Assert.Equal(
+            "AYALY MAYA BHIMRAO HANVATE 01.01.1994 IND., GYZY KRIRIKA BHIMRAO HANVATE 26.12.2014 IND., OGLY ADVIKA BHIMRAO HANVATE 04.10.2017 IND.",
+            data[PdfFormMappingFamilyFieldKeys.Line1Key]);
+        Assert.False(data.ContainsKey(PdfFormMappingFamilyFieldKeys.Line2Key));
+        Assert.False(data.ContainsKey(PdfFormMappingFamilyFieldKeys.Line3Key));
     }
 
     [Fact]

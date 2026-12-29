@@ -10,7 +10,7 @@ namespace Visa2026.Module.Services;
 
 /// <summary>
 /// PDF fields 33–34 are choice codes inferred from Address 1 free text.
-/// Field 35 is Address 2 (optional) plus Address 1. Region and City rows are name catalogs only.
+/// Field 35 is the full Address 2 text, then Address 1, including region and city. Address 2 is optional.
 /// </summary>
 public static class PdfStayAddressFromFreeText
 {

@@ -72,4 +72,42 @@ public sealed class VisaFamilyMemberLinesHelperTests
     {
         Assert.Null(VisaFamilyMemberLinesHelper.FormatForVisaPdfMaritalFamilyBlock(VisaFamilyMemberLinesHelper.NoneValue));
     }
+
+    [Fact]
+    public void SplitVisaPdfMaritalFamilyLines_keepsThreeMembersOnTheFirstLineWhenTheyFit()
+    {
+        const string manual =
+            "Maya Bhimrao Hanvate; 01.01.1994; aýaly; IND" + "\n" +
+            "Kririka Bhimrao Hanvate; 26.12.2014; gyzy; IND" + "\n" +
+            "Advika Bhimrao Hanvate; 04.10.2017; ogly; IND";
+
+        var lines = VisaFamilyMemberLinesHelper.SplitVisaPdfMaritalFamilyLines(
+            VisaFamilyMemberLinesHelper.Parse(manual));
+
+        Assert.Equal(
+            "AÝALY Maya Bhimrao Hanvate 01.01.1994 IND., GYZY Kririka Bhimrao Hanvate 26.12.2014 IND., OGLY Advika Bhimrao Hanvate 04.10.2017 IND.",
+            lines.line1);
+        Assert.Null(lines.line2);
+        Assert.Null(lines.line3);
+    }
+
+    [Fact]
+    public void SplitVisaPdfMaritalFamilyLines_startsTheNextLineWhenTheCurrentLineIsFull()
+    {
+        const string manual =
+            "Maya Bhimrao Hanvate; 01.01.1994; aýaly; IND" + "\n" +
+            "Kririka Bhimrao Hanvate; 26.12.2014; gyzy; IND" + "\n" +
+            "Advika Bhimrao Hanvate; 04.10.2017; ogly; IND" + "\n" +
+            "Rohan Bhimrao Hanvate; 12.03.2019; ogly; IND" + "\n" +
+            "Sana Bhimrao Hanvate; 08.08.2021; gyzy; IND";
+
+        var lines = VisaFamilyMemberLinesHelper.SplitVisaPdfMaritalFamilyLines(
+            VisaFamilyMemberLinesHelper.Parse(manual));
+
+        Assert.False(string.IsNullOrWhiteSpace(lines.line1));
+        Assert.Contains("AÝALY Maya Bhimrao Hanvate", lines.line1);
+        Assert.True(PdfMappingHelper.ToPrintedPdfText(lines.line1!).Length <= VisaFamilyMemberLinesHelper.VisaPdfMaritalFamilyLineCapacity);
+        Assert.False(string.IsNullOrWhiteSpace(lines.line2));
+        Assert.DoesNotContain(lines.line2, lines.line1);
+    }
 }

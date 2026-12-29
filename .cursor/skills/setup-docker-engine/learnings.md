@@ -1570,6 +1570,21 @@ Promote to [SKILL.md](./SKILL.md) **scenarios** after **2+** hosts.
 - **Prevent**: Record the digest that was actually running before recreate; another session may have deployed in between.
 - **Skill**: setup-docker-engine
 
+### 2026-12-29 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1319`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. One script: `pull app`, `up -d --force-recreate --no-deps app`, poll, verify, using the three `-f` files. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`. Hub publish and unit tests for `63997152` had completed success. Production had stayed on `1.0.0.1317`; `1.0.0.1318` was published and not deployed.
+- **Test**: LoginPage 200 from the server and the LAN. Digest `sha256:3e231e626839` equals tag `1.0.0.1319`; it replaced `sha256:3d8b85d4ee78` (`1.0.0.1317`). Postgres container unchanged. No errors in the startup log. Disk 52% (135 GB free) after the previous image cleanup.
+- **Skill**: setup-docker-engine
+
+### 2026-12-28 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1317`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. One script: `pull app`, `up -d --force-recreate --no-deps app`, poll, verify, using the three `-f` files. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`. Hub publish and unit tests for `e18cf0c1` had completed success.
+- **Test**: LoginPage 200 from the server and the LAN. Digest `sha256:3d8b85d4ee78` equals tag `1.0.0.1317`; it replaced `sha256:20d785816c05` (`1.0.0.1314`). Postgres container unchanged. No errors in the startup log.
+- **Prevent**: End a script piped from PowerShell to `ssh ... bash -s` with a comment line. PowerShell adds a carriage return to the last line; on a `psql -d` line it became part of the database name and looked like a missing database. Disk is at 94% (18 GB free).
+- **Skill**: setup-docker-engine
+
 ### 2026-12-28 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1314`)
 
 - **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
@@ -1577,4 +1592,40 @@ Promote to [SKILL.md](./SKILL.md) **scenarios** after **2+** hosts.
 - **Test**: Image `sha256:20d785816c05` Created `2026-12-28T07:22:43Z` (replaces `69d33c734a42`). Module assembly `1.0.0.1314`. Prod postgres **healthy**. Host poll 7 `http://127.0.0.1/LoginPage` → **200**; LAN **200**. No errors in the startup log, 0 restarts. Scan override on; `FORCE_XAF` empty. `soffice --version` → LibreOffice 26.8.3.1.
 - **Fix**: Recreate **prod app only**.
 - **Prevent**: The template opener changed in this version. Each PC needs **Install on this PC** again.
+- **Skill**: setup-docker-engine
+
+### 2026-12-29 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1322`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. One script: `pull app`, `up -d --force-recreate --no-deps app`, poll, verify, using the three `-f` files. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`. Hub publish and unit tests for `76b2374f` had completed success. Production had stayed on `1.0.0.1319`; `1.0.0.1321` was published and not deployed.
+- **Test**: LoginPage 200 from the server and the LAN. Digest `sha256:317add9ee0aa` equals tag `1.0.0.1322`; it replaced `sha256:3e231e626839` (`1.0.0.1319`). Module assembly `1.0.0.1322` (ignore `1.0.0.20130303`). Postgres container unchanged and **healthy**. Staging app unchanged. No errors in the startup log, 0 restarts. Scan override on (`AzureOpenAI` / `true`); `FORCE_XAF` unset. `soffice --version` → LibreOffice 26.8.3.1. Disk 53% (134 GB free).
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: Keep the scan override in the prod `-f` chain. Confirm Module version from the running DLL; `python3` and `strings` are not in the app container, so copy the DLL to the host first.
+- **Skill**: setup-docker-engine
+
+### 2026-12-29 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1323`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. Pull `app`, then `up -d --force-recreate --no-deps app`, using the three `-f` files. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`. Hub `latest` and tag `1.0.0.1323` matched commit `e8ce50b2`. Production had been on `1.0.0.1322`.
+- **Test**: LoginPage 200 from the server and the LAN. Digest `sha256:494c1f84e367` equals tag `1.0.0.1323`; it replaced `sha256:317add9ee0aa` (`1.0.0.1322`). Module assembly `1.0.0.1323`. Postgres container unchanged and **healthy**. Staging app unchanged. No `fail:` / `Invalid column` in the startup log, 0 restarts. Scan override on (`AzureOpenAI` / `true`); `FORCE_XAF` unset. `soffice --version` → LibreOffice 26.8.3.1. Disk 53% (133 GB free).
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: Keep the scan override in the prod `-f` chain. On this Windows workstation, PowerShell strips nested quotes from `docker inspect --format`; inspect without a Go template, or pipe a bash script to `ssh ... bash -s` and end it with a comment line.
+- **Skill**: setup-docker-engine
+
+### 2026-12-29 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1324`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. Pull `app`, then `up -d --force-recreate --no-deps app`, using the three `-f` files. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`. Hub `latest` and tag `1.0.0.1324` matched commit `7d371fad`. Production had been on `1.0.0.1323`.
+- **Test**: LoginPage 200 from the server and the LAN. Digest `sha256:aa02758e4bc6` equals tag `1.0.0.1324`; it replaced `sha256:494c1f84e367` (`1.0.0.1323`). Module assembly `1.0.0.1324`. Postgres container unchanged and **healthy**. Staging app unchanged. No `fail:` / `Invalid column` in the startup log, 0 restarts. Scan override on (`AzureOpenAI` / `true`); `FORCE_XAF` unset. `soffice --version` → LibreOffice 26.8.3.1. Disk 53% (132 GB free).
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: Keep the scan override in the prod `-f` chain. A LAN LoginPage check started during recreate can fail while the app is still starting; retry after host poll returns 200.
+- **Skill**: setup-docker-engine
+
+### 2026-12-29 — Hub latest recreate on `10.100.128.26` prod only (`1.0.0.1325`)
+
+- **Symptom**: Deploy newest Docker Hub `webapia/visa2026:latest` to Ubuntu prod.
+- **Try**: SSH `visa2026-onprem-26`. Pull `app`, then `up -d --force-recreate --no-deps app`, using the three `-f` files. Did **not** recreate staging (still Created `2026-10-08T05:34:08Z`). Did **not** set `FORCE_XAF_DB_UPDATE`. Hub `latest` and tag `1.0.0.1325` matched commit `b0a16b16`. Production had been on `1.0.0.1324`.
+- **Test**: LoginPage 200 from the server and the LAN. Digest `sha256:d3fbfab5e373` equals tag `1.0.0.1325`; it replaced `sha256:aa02758e4bc6` (`1.0.0.1324`). Module assembly `1.0.0.1325`. Postgres container unchanged and **healthy**. Staging app unchanged. No `fail:` / `Invalid column` in the startup log, 0 restarts. Scan override on (`AzureOpenAI` / `true`); `FORCE_XAF` unset. `soffice --version` → LibreOffice 26.8.3.1. Disk 54% (131 GB free). Host poll 5.
+- **Fix**: Recreate **prod app only**.
+- **Prevent**: Keep the scan override in the prod `-f` chain. Wait for host LoginPage 200 before the LAN check.
 - **Skill**: setup-docker-engine
