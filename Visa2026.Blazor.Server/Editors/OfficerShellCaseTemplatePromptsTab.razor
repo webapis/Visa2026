@@ -276,12 +276,14 @@
             TemplateAuthorPromptShape.ExcelListGurlusykElektron => "ExcelListGurlusykElektron",
             TemplateAuthorPromptShape.WordList => "WordList",
             TemplateAuthorPromptShape.Borcnama => "Borcnama",
+            TemplateAuthorPromptShape.SahsyKagyz => "SahsyKagyz",
             _ => "HeaderPeople",
         };
-        // One card text for every profile that offers the Gurlusyk lists or the shared BORÇNAMA.
+        // One card text for every profile that offers the Gurlusyk lists or a shared prompt.
         var family = shape is TemplateAuthorPromptShape.ExcelListGurlusyk
                 or TemplateAuthorPromptShape.ExcelListGurlusykElektron
                 or TemplateAuthorPromptShape.Borcnama
+                or TemplateAuthorPromptShape.SahsyKagyz
             ? ""
             : _employeeInvitationLetter ? "EmployeeInvitation."
             : _visaWorkPermitExtensionLetter ? "VisaWorkPermitExtension."

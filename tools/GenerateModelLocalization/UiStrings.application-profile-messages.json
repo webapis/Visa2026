@@ -2122,10 +2122,22 @@
     "ru-RU": "BORÇNAMA"
   },
   "ApplicationProfileInstance.TemplatePrompts.Borcnama.Body": {
-    "en-US": "Shared undertaking. Visa2026 prints one Word file for each selected person. Company, signatory, and representative fields use {{ds.CODE}}. The person on that file uses {{.CODE}}.",
-    "tr-TR": "Paylaşılan taahhütname. Visa2026 seçilen her kişi için bir Word dosyası yazar. Şirket, imza yetkilisi ve temsilci alanları {{ds.CODE}} kullanır. O dosyadaki kişi {{.CODE}} kullanır.",
-    "tk-TM": "Umumy borçnama. Visa2026 saýlanan her adam üçin bir Word faýl ýazýar. Kärhana, gol çekiji we wekil meýdanlary {{ds.CODE}} ulanýar. Şol faýldaky adam {{.CODE}} ulanýar.",
-    "ru-RU": "Общее обязательство. Visa2026 печатает один файл Word на каждого выбранного человека. Поля компании, подписанта и представителя используют {{ds.CODE}}. Человек в этом файле использует {{.CODE}}."
+    "en-US": "Shared undertaking. Visa2026 prints one Word file for each selected person. The finished form fits on one page. Company, signatory, and representative fields use {{ds.CODE}}. The person on that file uses {{.CODE}}.",
+    "tr-TR": "Paylaşılan taahhütname. Visa2026 seçilen her kişi için bir Word dosyası yazar. Bitmiş form tek sayfaya sığar. Şirket, imza yetkilisi ve temsilci alanları {{ds.CODE}} kullanır. O dosyadaki kişi {{.CODE}} kullanır.",
+    "tk-TM": "Umumy borçnama. Visa2026 saýlanan her adam üçin bir Word faýl ýazýar. Taýýar forma bir sahypa sygýar. Kärhana, gol çekiji we wekil meýdanlary {{ds.CODE}} ulanýar. Şol faýldaky adam {{.CODE}} ulanýar.",
+    "ru-RU": "Общее обязательство. Visa2026 печатает один файл Word на каждого выбранного человека. Готовая форма помещается на одну страницу. Поля компании, подписанта и представителя используют {{ds.CODE}}. Человек в этом файле использует {{.CODE}}."
+  },
+  "ApplicationProfileInstance.TemplatePrompts.SahsyKagyz.Title": {
+    "en-US": "ŞAHSY KAGYZ",
+    "tr-TR": "ŞAHSY KAGYZ",
+    "tk-TM": "ŞAHSY KAGYZ",
+    "ru-RU": "ŞAHSY KAGYZ"
+  },
+  "ApplicationProfileInstance.TemplatePrompts.SahsyKagyz.Body": {
+    "en-US": "Shared personal form. Visa2026 prints one Word file for each selected person. The person uses {{.CODE}} and the photo is {{IMAGE:PPH}}. Company and signatory fields use {{ds.CODE}}.",
+    "tr-TR": "Paylaşılan şahsi form. Visa2026 seçilen her kişi için bir Word dosyası yazar. Kişi {{.CODE}} kullanır ve fotoğraf {{IMAGE:PPH}} olur. Şirket ve imza yetkilisi alanları {{ds.CODE}} kullanır.",
+    "tk-TM": "Umumy şahsy kagyz. Visa2026 saýlanan her adam üçin bir Word faýl ýazýar. Adam {{.CODE}} ulanýar, surat {{IMAGE:PPH}}. Kärhana we gol çekiji meýdanlary {{ds.CODE}} ulanýar.",
+    "ru-RU": "Общая личная анкета. Visa2026 печатает один файл Word на каждого выбранного человека. Человек использует {{.CODE}}, фото — {{IMAGE:PPH}}. Поля компании и подписанта используют {{ds.CODE}}."
   },
   "ApplicationProfileInstance.TemplatePrompts.VisaWorkPermitExtension.WordList.Title": {
     "en-US": "Visa and work permit extension — Word list",

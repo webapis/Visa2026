@@ -6,7 +6,7 @@ namespace Visa2026.Module.Services.TemplateAuthoring;
 
 /// <summary>
 /// Field mapping for the shared BORÇNAMA undertaking. One Word file per person.
-/// Page rules come from the shared Word text in <see cref="TemplateAuthorPromptBuilder"/>.
+/// One-page form rules come from the shared Word text in <see cref="TemplateAuthorPromptBuilder"/>.
 /// </summary>
 public static class BorcnamaPrompt
 {

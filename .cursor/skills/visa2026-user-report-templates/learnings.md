@@ -1,3 +1,20 @@
+### 2026-12-29 — BORÇNAMA fits on one page
+
+- **Need**: The shared BORÇNAMA author prompt produced a two-page file. The yellow-marked form is already one page. The letter rules then set Times New Roman 16 pt and letter margins, which pushed the signature block onto page 2.
+- **Prompt**: `AppendYellowRules(..., onePageForm: true)` for BORÇNAMA. Keep the yellow-marked file’s Times New Roman sizes, margins, line breaks, and paragraph spacing. If the signature block would sit on a second page, reduce paragraph spacing, then line spacing, then font size, until the whole form fits. Keep at least 0.64 cm on each margin. Print Preview must show one page.
+- **Letters**: Case header, one document per person, and ŞAHSY KAGYZ still use the 16 pt letter format.
+- **UI texts**: The BORÇNAMA card body says the finished form fits on one page. Strings were added to the JSON source and to `VisaUiMessageCatalog.g.cs` by hand.
+- **Test**: `Borcnama_prints_one_file_per_person_with_case_and_person_tokens`. `TemplateAuthorPromptBuilderTests` passed (25).
+
+### 2026-12-29 — Shared ŞAHSY KAGYZ prompt
+
+- **Need**: Officers need a shareable ŞAHSY KAGYZ author prompt, like BORÇNAMA. It lives on **Umumy görkezmeler**, not on a case or clonable tab.
+- **Shape**: One Word file per selected person. Data is **Both**. The person uses `{{.CODE}}`. The photo is `{{IMAGE:PPH}}`. Company and signatory use `{{ds.ACNAM}}`, `{{ds.ACPOS}}`, and `{{ds.ACFNM}}`. No `{{#ds.rows}}` loop.
+- **Field mapping**: **Wezipesi** is `POSN`, not `RGEL`. **Maşgala ýagdaýy** is `SKFM`, not `PVFM`. The birth line is `PDBT`, `PCBC`, `PBPL`. Keep the legal sentence, blank date, **M.Ý.**, and **goly** as printed words.
+- **Invitation filter**: A shared ŞAHSY KAGYZ download from an employee-invitation case still lists the person codes. The card text has no EmployeeInvitation or VisaWorkPermitExtension prefix.
+- **UI texts**: Added the ŞAHSY KAGYZ strings to the JSON source and to `VisaUiMessageCatalog.g.cs` by hand.
+- **Test**: `Sahsy_kagyz_prints_one_file_per_person_with_form_fields`. `TemplateAuthorPromptBuilderTests` passed (25).
+
 ### 2026-12-29 — Visa and work permit extension prompts on the clonable tab
 
 - **Need**: On the visa and work permit extension case (`extend_visa_wp`), **Wiza we iş rugsatnamasyny uzaltmak — ýüztutma haty** and **Wiza we iş rugsatnamasyny uzaltmak — Word sanawy** belong on **Klonlanýan görkezmeler**.

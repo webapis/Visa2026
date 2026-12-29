@@ -25,3 +25,7 @@ Every Word letter template in Visa2026 uses the same page and font layout (Examp
 The rules on repeating rows and the signatory are in the Word list prompt of every application type.
 
 The letter format is the default for every Word user prompt (case header, one document per person, and header with people list). `TemplateAuthorPromptBuilder` writes them into each Word prompt. **Add existing template** does not block on page size, margins, or font — officers may upload flexible layouts. Do not wait for a separate request. Prefer these defaults when a Word letter template is created or restored via the author prompt.
+
+## BORÇNAMA (one page)
+
+BORÇNAMA is a one-page form. The heading, every legal paragraph, and the signature block stay on one A4 portrait page. Keep Times New Roman, and keep the font sizes, margins, line breaks, and paragraph spacing from the yellow-marked file. If the signature block would sit on a second page, reduce spacing, then font size, until the whole form fits. Keep at least 0.64 cm on each margin. The 16 pt letter size and the letter margins do not apply to this form.

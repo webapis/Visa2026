@@ -150,6 +150,12 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("| RPFN | {{ds.RPFN}} |", file.Markdown);
         Assert.Contains("Write `{{ds.ACNAM}}` there.", file.Markdown);
         Assert.Contains("Do not write `{{ds.ACADR}}` on that line.", file.Markdown);
+        Assert.Contains("The finished BORÇNAMA is one A4 portrait page.", file.Markdown);
+        Assert.Contains("Keep the font sizes, the page margins, the line breaks, and the paragraph spacing from the yellow-marked file.", file.Markdown);
+        Assert.Contains("until the whole form fits on page 1", file.Markdown);
+        Assert.Contains("The returned file is one A4 page.", file.Markdown);
+        Assert.DoesNotContain("Set the font to Times New Roman at 16 point on every text.", file.Markdown);
+        Assert.DoesNotContain("Set the page margins to left 3 cm, right 1 cm, top 2 cm, and bottom 2.65 cm.", file.Markdown);
         Assert.DoesNotContain("{{#ds.rows}}` in its **own paragraph**", file.Markdown);
         Assert.Equal("Both", file.UploadDataLabel);
 
@@ -163,6 +169,42 @@ public class TemplateAuthorPromptBuilderTests
         var invitationBorcnama = _builder.Build(invitation, TemplateAuthorPromptShape.Borcnama);
         Assert.Contains("| PFN | {{.PFN}} |", invitationBorcnama.Markdown);
         Assert.DoesNotContain("employee invitation letter", invitationBorcnama.Markdown);
+    }
+
+    [Fact]
+    public void Sahsy_kagyz_prints_one_file_per_person_with_form_fields()
+    {
+        var file = _builder.Build(FullProfile("Case"), TemplateAuthorPromptShape.SahsyKagyz);
+
+        Assert.EndsWith("-sahsy-kagyz.md", file.FileName);
+        Assert.Contains("Visa2026 template prompt — ŞAHSY KAGYZ", file.Markdown);
+        Assert.Contains("one Word file for each selected person", file.Markdown);
+        Assert.Contains("Set the font to Times New Roman at 16 point on every text.", file.Markdown);
+        Assert.Contains("Do not add `{{#ds.rows}}`", file.Markdown);
+        Assert.Contains("| PFN | {{.PFN}} |", file.Markdown);
+        Assert.Contains("| SKFM | {{.SKFM}} |", file.Markdown);
+        Assert.Contains("| POSN | {{.POSN}} |", file.Markdown);
+        Assert.Contains("| PPH | {{IMAGE:PPH}} |", file.Markdown);
+        Assert.Contains("| ACNAM | {{ds.ACNAM}} |", file.Markdown);
+        Assert.Contains("| ACPOS | {{ds.ACPOS}} |", file.Markdown);
+        Assert.Contains("| ACFNM | {{ds.ACFNM}} |", file.Markdown);
+        Assert.Contains("Write `{{.POSN}}`. Do not write `{{.RGEL}}` there.", file.Markdown);
+        Assert.Contains("Write `{{.SKFM}}`. Do not write `{{.PVFM}}`.", file.Markdown);
+        Assert.Contains("`{{.PDBT}}`, `{{.PCBC}}`, `{{.PBPL}}`", file.Markdown);
+        Assert.Equal("Both", file.UploadDataLabel);
+
+        var tables = _builder.PlaceholderTables(FullProfile("Case"), TemplateAuthorPromptShape.SahsyKagyz);
+        Assert.Equal(2, tables.Count);
+        Assert.Contains(tables[0].Rows, row => row.Code == "ACNAM" && row.Write == "{{ds.ACNAM}}");
+        Assert.Contains(tables[1].Rows, row => row.Code == "PFN" && row.Write == "{{.PFN}}");
+        Assert.Contains(tables[1].Rows, row => row.Code == "SKFM" && row.Write == "{{.SKFM}}");
+
+        var invitation = FullProfile("Çakylyk Almak");
+        invitation.Code = EmployeeInvitationLetterPrompt.ProfileCode;
+        var invitationForm = _builder.Build(invitation, TemplateAuthorPromptShape.SahsyKagyz);
+        Assert.Contains("| PFN | {{.PFN}} |", invitationForm.Markdown);
+        Assert.Contains("| SKFM | {{.SKFM}} |", invitationForm.Markdown);
+        Assert.DoesNotContain("employee invitation letter", invitationForm.Markdown);
     }
 
     [Fact]
@@ -232,7 +274,7 @@ public class TemplateAuthorPromptBuilderTests
             [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList, TemplateAuthorPromptShape.ExcelListGurlusyk, TemplateAuthorPromptShape.ExcelListGurlusykElektron],
             TemplateAuthorPromptCatalog.ClonableForProfile(extension));
         Assert.Equal(
-            [TemplateAuthorPromptShape.Borcnama],
+            [TemplateAuthorPromptShape.Borcnama, TemplateAuthorPromptShape.SahsyKagyz],
             TemplateAuthorPromptCatalog.Shared);
         var invitationWorkPermit = FullProfile("Çakylyk we Iş Rugsatnamasyny Almak");
         invitationWorkPermit.Code = GurlusykListPrompt.InvitationWorkPermitProfileCode;

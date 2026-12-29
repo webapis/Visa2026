@@ -43,6 +43,7 @@ public static class TemplateAuthorPromptCatalog
     public static IReadOnlyList<TemplateAuthorPromptShape> Shared { get; } =
     [
         TemplateAuthorPromptShape.Borcnama,
+        TemplateAuthorPromptShape.SahsyKagyz,
     ];
 
     /// <summary>

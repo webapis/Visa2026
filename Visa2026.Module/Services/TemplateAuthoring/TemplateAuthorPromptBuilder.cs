@@ -27,6 +27,9 @@ public enum TemplateAuthorPromptShape
 
     /// <summary>Shared BORÇNAMA undertaking. One Word file per person, with case fields.</summary>
     Borcnama = 7,
+
+    /// <summary>Shared ŞAHSY KAGYZ form. One Word file per person, with case signatory fields.</summary>
+    SahsyKagyz = 8,
 }
 
 public sealed class TemplateAuthorPromptFile
@@ -98,7 +101,9 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         TemplateAuthorPromptShape.ExcelList => "People — one row or document per person",
         TemplateAuthorPromptShape.ExcelListGurlusyk or TemplateAuthorPromptShape.ExcelListGurlusykElektron => "People — one row or document per person",
         TemplateAuthorPromptShape.WordList => "People — one row or document per person",
-        TemplateAuthorPromptShape.HeaderWithPeopleList or TemplateAuthorPromptShape.Borcnama => "Both",
+        TemplateAuthorPromptShape.HeaderWithPeopleList
+            or TemplateAuthorPromptShape.Borcnama
+            or TemplateAuthorPromptShape.SahsyKagyz => "Both",
         _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
     };
 
@@ -120,6 +125,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             TemplateAuthorPromptShape.WordList => BuildWordList(profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile)),
             TemplateAuthorPromptShape.HeaderWithPeopleList => BuildHeaderWithPeople(profileName, uploadData, tables, guidance),
             TemplateAuthorPromptShape.Borcnama => BuildBorcnama(profileName, uploadData, tables, guidance),
+            TemplateAuthorPromptShape.SahsyKagyz => BuildSahsyKagyz(profileName, uploadData, tables, guidance),
             _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
         };
 
@@ -166,7 +172,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             && shape != TemplateAuthorPromptShape.ExcelListGurlusyk
             && shape != TemplateAuthorPromptShape.ExcelListGurlusykElektron
             && shape != TemplateAuthorPromptShape.WordList
-            && shape != TemplateAuthorPromptShape.Borcnama)
+            && shape != TemplateAuthorPromptShape.Borcnama
+            && shape != TemplateAuthorPromptShape.SahsyKagyz)
             allowed = allowed.Where(EmployeeInvitationLetterPrompt.Allows);
 
         if (VisaWorkPermitExtensionLetterPrompt.Applies(profile)
@@ -181,7 +188,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
     private static string? LetterGuidance(ApplicationProfile profile, TemplateAuthorPromptShape shape)
     {
         if (EmployeeInvitationLetterPrompt.Applies(profile)
-            && shape != TemplateAuthorPromptShape.Borcnama)
+            && shape != TemplateAuthorPromptShape.Borcnama
+            && shape != TemplateAuthorPromptShape.SahsyKagyz)
             return EmployeeInvitationLetterPrompt.Guidance(shape);
 
         if (VisaWorkPermitExtensionLetterPrompt.Applies(profile)
@@ -231,7 +239,9 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
                 allowed,
                 UserReportPlaceholderScope.Row),
         ],
-        TemplateAuthorPromptShape.HeaderWithPeopleList or TemplateAuthorPromptShape.Borcnama =>
+        TemplateAuthorPromptShape.HeaderWithPeopleList
+            or TemplateAuthorPromptShape.Borcnama
+            or TemplateAuthorPromptShape.SahsyKagyz =>
         [
             Table(
                 "Header placeholders (once per letter)",
@@ -240,10 +250,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
                 allowed.Where(static entry => entry.Scope != UserReportPlaceholderScope.Row).ToList(),
                 UserReportPlaceholderScope.Header),
             Table(
-                shape == TemplateAuthorPromptShape.Borcnama
+                shape is TemplateAuthorPromptShape.Borcnama or TemplateAuthorPromptShape.SahsyKagyz
                     ? "Person placeholders (this person's file)"
                     : "People-list placeholders (inside the repeating block)",
-                shape == TemplateAuthorPromptShape.Borcnama
+                shape is TemplateAuthorPromptShape.Borcnama or TemplateAuthorPromptShape.SahsyKagyz
                     ? "ApplicationProfileInstance.TemplatePrompts.List.PersonHeading"
                     : "ApplicationProfileInstance.TemplatePrompts.List.PeopleHeading",
                 excel: false,
@@ -291,7 +301,9 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             (ApplicationProfileTemplateKind.Excel, ApplicationProfileTemplateDataScope.PeopleM2M),
         TemplateAuthorPromptShape.WordList =>
             (ApplicationProfileTemplateKind.Word, ApplicationProfileTemplateDataScope.PeopleM2M),
-        TemplateAuthorPromptShape.HeaderWithPeopleList or TemplateAuthorPromptShape.Borcnama =>
+        TemplateAuthorPromptShape.HeaderWithPeopleList
+            or TemplateAuthorPromptShape.Borcnama
+            or TemplateAuthorPromptShape.SahsyKagyz =>
             (ApplicationProfileTemplateKind.Word, ApplicationProfileTemplateDataScope.Both),
         _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
     };
@@ -306,6 +318,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         TemplateAuthorPromptShape.WordList => "word-list",
         TemplateAuthorPromptShape.HeaderWithPeopleList => "header-with-people",
         TemplateAuthorPromptShape.Borcnama => "borcnama",
+        TemplateAuthorPromptShape.SahsyKagyz => "sahsy-kagyz",
         _ => "prompt",
     };
 
@@ -482,12 +495,41 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             guidance);
         sb.AppendLine("Visa2026 prints **one Word file for each selected person**.");
         sb.AppendLine();
-        AppendYellowRules(sb, excel: false);
+        AppendYellowRules(sb, excel: false, onePageForm: true);
         sb.AppendLine("- Company, signatory, and representative fields use the header table (`{{ds.CODE}}`).");
         sb.AppendLine("- The invited person on this file uses the person table (`{{.CODE}}`).");
         sb.AppendLine("- Do not add `{{#ds.rows}}` or `{{/ds.rows}}`.");
         sb.AppendLine();
         BorcnamaPrompt.AppendRules(sb);
+        AppendTable(sb, tables[0]);
+        AppendTable(sb, tables[1]);
+        AppendClose(sb, excel: false);
+        sb.AppendLine("The returned file is one A4 page. Print Preview shows the heading, every legal paragraph, and the signature block on that same page.");
+        return sb.ToString();
+    }
+
+    private static string BuildSahsyKagyz(
+        string profileName,
+        string uploadData,
+        IReadOnlyList<TemplateAuthorPromptPlaceholderTable> tables,
+        string? guidance)
+    {
+        var sb = new StringBuilder();
+        AppendIntro(
+            sb,
+            "Visa2026 template prompt — ŞAHSY KAGYZ",
+            profileName,
+            "Microsoft Word (.docx)",
+            uploadData,
+            guidance);
+        sb.AppendLine("Visa2026 prints **one Word file for each selected person**.");
+        sb.AppendLine();
+        AppendYellowRules(sb, excel: false);
+        sb.AppendLine("- Company and signatory fields use the header table (`{{ds.CODE}}`).");
+        sb.AppendLine("- The person on this file uses the person table (`{{.CODE}}`). The photo is `{{IMAGE:PPH}}`.");
+        sb.AppendLine("- Do not add `{{#ds.rows}}` or `{{/ds.rows}}`.");
+        sb.AppendLine();
+        SahsyKagyzPrompt.AppendRules(sb);
         AppendTable(sb, tables[0]);
         AppendTable(sb, tables[1]);
         AppendClose(sb, excel: false);
@@ -521,7 +563,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         }
     }
 
-    private static void AppendYellowRules(StringBuilder sb, bool excel)
+    private static void AppendYellowRules(StringBuilder sb, bool excel, bool onePageForm = false)
     {
         sb.AppendLine("## What to replace");
         sb.AppendLine();
@@ -551,12 +593,24 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             sb.AppendLine("- A yellow span that holds several values, often separated by commas, becomes several placeholders in that same order. Keep the commas and the surrounding words.");
             sb.AppendLine("- Remove every yellow highlight from the finished document.");
             sb.AppendLine("- Match the yellow words to the **Turkmen** column first, then English.");
-            sb.AppendLine("- Keep the original layout. Do not move paragraphs, and do not change alignment or bold.");
-            sb.AppendLine("- Set the page size to A4 portrait.");
-            sb.AppendLine("- Set the page margins to left 3 cm, right 1 cm, top 2 cm, and bottom 2.65 cm.");
-            sb.AppendLine("- Set the font to Times New Roman at 16 point on every text. Keep each run's bold and the paragraph alignment.");
+            if (onePageForm)
+            {
+                sb.AppendLine("- Keep every printed paragraph. Do not add a page break.");
+                sb.AppendLine("- The finished BORÇNAMA is one A4 portrait page. The heading, every legal paragraph, and the signature block stay on that page.");
+                sb.AppendLine("- Set the page size to A4 portrait.");
+                sb.AppendLine("- Keep Times New Roman. Keep the font sizes, the page margins, the line breaks, and the paragraph spacing from the yellow-marked file.");
+                sb.AppendLine("- If the signature block would sit on a second page, reduce paragraph spacing, then line spacing, then font size, until the whole form fits on page 1. Keep at least 0.64 cm on each margin. Keep every printed word.");
+                sb.AppendLine("- After the placeholders are written, open Print Preview and confirm the document is one page.");
+            }
+            else
+            {
+                sb.AppendLine("- Keep the original layout. Do not move paragraphs, and do not change alignment or bold.");
+                sb.AppendLine("- Set the page size to A4 portrait.");
+                sb.AppendLine("- Set the page margins to left 3 cm, right 1 cm, top 2 cm, and bottom 2.65 cm.");
+                sb.AppendLine("- Set the font to Times New Roman at 16 point on every text. Keep each run's bold and the paragraph alignment.");
+                sb.AppendLine("- Keep the line breaks and the paragraph spacing from the yellow-marked letter.");
+            }
             sb.AppendLine("- A right-aligned line stays right-aligned. A centered line stays centered. A justified line stays justified. Bold stays bold.");
-            sb.AppendLine("- Keep the line breaks and the paragraph spacing from the yellow-marked letter.");
             sb.AppendLine("- Change only the yellow words: write the placeholder in their place and remove the yellow. Leave every other word.");
         }
 
