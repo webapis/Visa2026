@@ -35,6 +35,7 @@ Generators: **`UserReportGenerator`**, **`ExcelReportGenerator`** (not code-back
 | `Services/WordReports/ApplicationWordReportPackageReadinessEvaluator.cs` | Ready vs Warning per row |
 | `Services/WordReports/ApplicationWordReportPackageSelectionHelper.cs` | `SelectedReportKeysJson` serialize/normalize |
 | `Services/WordReports/ApplicationWordReportEntryGenerator.cs` | Generate by `user:{Guid}` key |
+| `Services/WordReports/WordPerPersonDocumentMerger.cs` | Open in Word: join per-person `.docx` files, one page per person |
 | `Services/WordReports/ApplicationWordReportBatchEnqueueService.cs` | Create batch row |
 | `Services/WordReports/WordReportBundleBuilder.cs` | ZIP over selected keys |
 | `Services/WordReports/WordReportGenerationContext.cs` | Application vs Item scope + selected items |
@@ -90,6 +91,7 @@ Config: `TemplateEditStaging:Enabled`, `LocalFolderSubfolderName` in `appsetting
 | `Controllers/WordReportPackagePreviewController.cs` | Preview/download API |
 | `Services/ApplicationWordReportPackageFileAccess.cs` | Preview file access |
 | `Services/ApplicationWordReportOfficePreviewPdfConverter.cs` | Word/Excel → PDF |
+| `Services/ReportOfficePreviewBroker.cs` | Open in Word/Excel: generate Preview bytes; per-person Word files are joined first |
 | `Services/ApplicationWordReportPackageEnqueueService.cs` | Enqueue + toast |
 | `Services/WordReportGenerationBatchWorkerService.cs` | Background ZIP |
 | `Services/UserReportTemplateSeedGate.cs` | Post-DI template seed (fixes null ServiceProvider during XAF DB update) |

@@ -286,6 +286,12 @@ public sealed class ApplicationWordReportPackagePreviewBundle
 {
     public required IReadOnlyList<ApplicationWordReportGeneratedFile> Originals { get; init; }
 
+    /// <summary>
+    /// Template-level Word/Excel name. Open in Word uses this when several per-person
+    /// files are joined into one document. Preview download still uses <see cref="Originals"/>.
+    /// </summary>
+    public string? CatalogOutputFileName { get; init; }
+
     public ApplicationWordReportGeneratedFile Original => Originals[0];
 
     public byte[]? PdfContent { get; init; }

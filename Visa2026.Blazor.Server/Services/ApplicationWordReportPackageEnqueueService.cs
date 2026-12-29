@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Http;
 using Visa2026.Module.BusinessObjects;
 using Visa2026.Blazor.Server.Localization;
 using Visa2026.Module.Localization;
+using Visa2026.Module.Services;
 using Visa2026.Module.Services.WordReports;
 
 namespace Visa2026.Blazor.Server.Services;
@@ -116,8 +117,46 @@ public sealed class ApplicationWordReportPackageFileAccess
         return new ApplicationWordReportPackagePreviewBundle
         {
             Originals = originals,
+            CatalogOutputFileName = ResolveCatalogOutputFileName(objectSpace, entryKey, originals[0].FileName),
             PdfContent = pdfContent
         };
+    }
+
+    private static string ResolveCatalogOutputFileName(
+        IObjectSpace objectSpace,
+        string entryKey,
+        string fallback)
+    {
+        if (ApplicationProfileNestedTemplateCatalogHelper.TryParseEntryKey(entryKey, out var profileTemplateId))
+        {
+            var profileTemplate = ApplicationProfileNestedTemplateCatalogHelper.LoadProfileTemplate(
+                objectSpace,
+                profileTemplateId);
+            if (profileTemplate != null)
+            {
+                var userTemplate = ApplicationProfileNestedTemplateCatalogHelper.TryResolveMergeTemplate(
+                    objectSpace,
+                    profileTemplate);
+                return ApplicationProfileNestedTemplateCatalogHelper.ResolveOutputFileName(
+                    profileTemplate,
+                    userTemplate);
+            }
+        }
+
+        if (entryKey.StartsWith("user:", StringComparison.Ordinal)
+            && Guid.TryParse(entryKey.AsSpan(5), out var templateId))
+        {
+            var template = objectSpace.GetObjectByKey<UserReportTemplate>(templateId);
+            if (template != null)
+            {
+                var extension = template.GetEffectiveOutputFormat() == TemplateOutputFormat.Excel
+                    ? ".xlsx"
+                    : ".docx";
+                return ZipEntryFileNameSanitizer.BuildReportEntryName(template.TemplateName, extension);
+            }
+        }
+
+        return fallback;
     }
 
     private static string GetContentType(string fileName)

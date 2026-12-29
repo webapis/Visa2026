@@ -1,3 +1,13 @@
+### 2026-12-29 — Open in Word joins per-person files into one document
+
+- **Need**: **Word-da aç** on a people Word template (Şahsy kagyz, Borçnama, other per-person forms) opened one Word file per selected person. Officers want one file, with each person on a new page.
+- **Cause**: Generation still writes one `.docx` per person for Preview download and the ZIP. Open in Word wrote and started every one of those files.
+- **Fix**: `ReportOfficePreviewBroker` joins those Word files with `WordPerPersonDocumentMerger` before Office opens. Each person starts on a new page. Photos stay with that person. Preview **Download Word/Excel** and the package ZIP still keep one file per person. Word lists and Excel stay one file.
+- **Test**: `WordPerPersonDocumentMergerTests`. Isolated Blazor.Server build succeeded.
+- **Officer**: Stop F5, rebuild, hard-refresh. Templates → **Word-da aç** on Şahsy kagyz with several people selected. Word opens one file; each person is on a new page. Preview download still saves a ZIP of one file per person.
+- **Prevent**: Do not change Preview download or ZIP to the combined file unless officers ask. Keep the join on the Open in Word path only.
+- **Cross-skill**: —
+
 ### 2026-12-29 — Clonable catalog rows hide placeholder validation
 
 - **Need**: Klonlanýan row **1 AY ÝARLISA** showed **Barla** and a placeholder validation line. Officers asked to remove that validation warning from clonable template items.

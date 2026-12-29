@@ -217,7 +217,10 @@ public sealed class ReportOfficePreviewBroker
             }
             else
             {
-                session.Files = bundle.Originals.Select(ToPreviewFile).Where(file => file.Content.Length > 0).ToList();
+                var officeFiles = WordPerPersonDocumentMerger.CombineForOfficeOpen(
+                    bundle.Originals,
+                    bundle.CatalogOutputFileName);
+                session.Files = officeFiles.Select(ToPreviewFile).Where(file => file.Content.Length > 0).ToList();
                 session.Status = session.Files.Count == 0
                     ? ReportOfficePreviewStatus.Failed
                     : ReportOfficePreviewStatus.Ready;
