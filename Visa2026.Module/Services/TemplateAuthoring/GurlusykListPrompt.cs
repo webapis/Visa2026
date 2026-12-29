@@ -100,6 +100,12 @@ public static class GurlusykListPrompt
         sb.AppendLine();
         sb.AppendLine("The long text describes this person's work. It differs from person to person. Write `{{.WDUT}}`. Do not copy the sample text and do not write `{{.POSN}}` there.");
         sb.AppendLine();
+        sb.AppendLine("**Gelmeginiň maksady — column width**");
+        sb.AppendLine();
+        sb.AppendLine(elektron
+            ? "Set the width of this column to 68.6, the same as the marked file. Visa2026 keeps that width when the list is generated. Do not narrow it to the longest word."
+            : "Set the width of this column to 59.86, the same as the marked file. Visa2026 keeps that width when the list is generated. Do not narrow it to the longest word.");
+        sb.AppendLine();
         if (personVisa)
             AppendPersonVisa(sb, visaHeader, elektron);
         else

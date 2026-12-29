@@ -344,6 +344,7 @@ public class TemplateAuthorPromptBuilderTests
 
         Assert.Contains("Excel list Gurlusyk", file.Markdown);
         Assert.Contains("| Gelmeginiň maksady | `{{.WDUT}}` |", file.Markdown);
+        Assert.Contains("Set the width of this column to 59.86", file.Markdown);
         Assert.Contains("| Möhleti we gezekligi | `{{.VSTD}}`, `{{.VEDT}}`, `({{.VNUM}})`, `{{.VCTM}}` |", file.Markdown);
         Assert.Contains("| Çagyrýan Tarap | `leave as printed` | “Çalık Enerji Sanaýi ve Ticaret A.Ş” kompaniýasy |", file.Markdown);
         Assert.Contains("The position and the name below the table stay as printed.", file.Markdown);
@@ -378,6 +379,7 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("| Möhleti we gezekligi | `{{.AVPRD}}`, `{{.AVCAT}}` |", file.Markdown);
         Assert.Contains("`Çakylyk,` is printed words", file.Markdown);
         Assert.Contains("| Gelmeginiň maksady | `{{.WDUT}}` |", file.Markdown);
+        Assert.Contains("Set the width of this column to 59.86", file.Markdown);
         Assert.Contains("| Çagyrýan Tarap | `leave as printed` |", file.Markdown);
         Assert.DoesNotContain("{{.VSTD}}", file.Markdown);
         Assert.DoesNotContain("{{.VNUM}}", file.Markdown);
@@ -406,6 +408,7 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("The lines `Buýrujy`, `Potratçy`, `Obýektiň ady`", file.Markdown);
         Assert.Contains("This list has no signatory below the table.", file.Markdown);
         Assert.Contains("When no cell in the file is yellow", file.Markdown);
+        Assert.Contains("Set the width of this column to 68.6", file.Markdown);
         Assert.DoesNotContain("Çagyrýan Tarap", file.Markdown);
         Assert.DoesNotContain("position and the name below the table stay as printed", file.Markdown);
         Assert.Contains("page margins to 0.64 cm (0.25 inch)", file.Markdown);

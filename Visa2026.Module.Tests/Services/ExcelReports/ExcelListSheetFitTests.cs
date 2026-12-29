@@ -173,6 +173,36 @@ public class ExcelListSheetFitTests
         Assert.Equal(5, sheet.PageSetup.LastRowToRepeatAtTop);
     }
 
+    [Theory]
+    [InlineData(true, 59.86)]
+    [InlineData(false, 68.6)]
+    public void ApplyPrintFit_keeps_the_gurlusyk_purpose_column_as_wide_as_the_source_file(bool letter, double width)
+    {
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.AddWorksheet("Sanaw");
+        sheet.PageSetup.PageOrientation = XLPageOrientation.Landscape;
+        sheet.Cell(3, 10).Value = "Wezipesi";
+        sheet.Cell(3, 11).Value = letter ? "Gelmeginiň maksady" : "Gelmeginiň\r\nmaksady";
+        sheet.Cell(3, 12).Value = letter
+            ? "Çagyrýan Tarap"
+            : "Soralýan wizanyň (çakylygyň) möhleti we gezekligi";
+        sheet.Cell(4, 10).Value = "Taslamanyň gözegçilik bölüminiň başlygy";
+        sheet.Cell(4, 11).Value = "Taslamalaryň üstünlikli tamamlanmagyny üpjün etmek üçin zerur serişdeleri dolandyrýar we gözegçilikde saklaýar.";
+        sheet.Cell(4, 12).Value = letter ? "“Çalık Enerji Sanaýi ve Ticaret A.Ş” kompaniýasy" : "13.09.2026";
+        foreach (var column in new[] { 10, 11, 12 })
+        {
+            sheet.Column(column).Width = 18;
+            sheet.Cell(3, column).Style.Font.FontName = "Times New Roman";
+            sheet.Cell(4, column).Style.Font.FontName = "Times New Roman";
+            sheet.Cell(4, column).Style.Alignment.WrapText = true;
+        }
+
+        ExcelListSheetFit.ApplyPrintFit(sheet);
+
+        Assert.True(sheet.Column(11).Width >= width - 0.05, $"purpose column width {sheet.Column(11).Width}");
+        Assert.True(sheet.Column(10).Width < width, $"position column width {sheet.Column(10).Width}");
+    }
+
     [Fact]
     public void ApplyPrintFit_narrows_a_wide_list_onto_one_page_and_keeps_a_date_on_one_line()
     {

@@ -15,6 +15,12 @@ internal static class ExcelListSheetFit
     /// <summary>Lines longer than this wrap. Excel column width, in default-digit widths.</summary>
     internal const double MaxUnwrappedLineWidth = 36;
 
+    /// <summary>Gelmeginiň maksady on the letter Gurluşyk list, same width as 2196-gurlusyk.xls.</summary>
+    internal const double GurlusykLetterPurposeWidth = 59.86;
+
+    /// <summary>Gelmeginiň maksady on the Elektron Gurluşyk list, same width as 2196-ELEKTRON.xlsx.</summary>
+    internal const double GurlusykElektronPurposeWidth = 68.6;
+
     private const double Dpi = 96;
 
     /// <summary>ClosedXML adds this to every column width when it saves the workbook.</summary>
@@ -183,6 +189,40 @@ internal static class ExcelListSheetFit
         return worksheet.Range(firstRow, firstColumn, lastRow, lastColumn);
     }
 
+    /// <summary>
+    /// The Gurluşyk lists keep Gelmeginiň maksady as wide as the source file.
+    /// The longest-word fit would otherwise shrink that long text into a tall row.
+    /// </summary>
+    private static void WidenGurlusykPurposeColumn(IXLWorksheet worksheet)
+    {
+        var lastColumn = worksheet.LastColumnUsed()?.ColumnNumber() ?? 0;
+        var lastRow = worksheet.LastRowUsed()?.RowNumber() ?? 0;
+        var purposeColumn = 0;
+        var letter = false;
+        for (var row = 1; row <= Math.Min(lastRow, 20); row++)
+        {
+            for (var column = 1; column <= lastColumn; column++)
+            {
+                var text = CollapseHeader(worksheet.Cell(row, column).GetString());
+                if (purposeColumn == 0 && text.Contains("Gelmeginiň maksady", StringComparison.OrdinalIgnoreCase))
+                    purposeColumn = column;
+                if (text.Contains("Çagyrýan Tarap", StringComparison.OrdinalIgnoreCase))
+                    letter = true;
+            }
+        }
+
+        if (purposeColumn == 0)
+            return;
+
+        var width = letter ? GurlusykLetterPurposeWidth : GurlusykElektronPurposeWidth;
+        if (worksheet.Column(purposeColumn).Width < width)
+            worksheet.Column(purposeColumn).Width = width;
+    }
+
+    /// <summary>A header split across lines, or with a Windows line break, is one phrase.</summary>
+    private static string CollapseHeader(string text) =>
+        string.Join(" ", text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
     private static void ClearRowsToRepeatAtTop(IXLWorksheet worksheet)
     {
         var defined = worksheet.Workbook.DefinedNames
@@ -237,6 +277,8 @@ internal static class ExcelListSheetFit
             worksheet.Column(column).Width = PixelToNoC((int)Math.Max(1, Math.Round(minPx)), mdw);
             EnsureLongestWordFits(worksheet, column, lastRow, engine, mdw);
         }
+
+        WidenGurlusykPurposeColumn(worksheet);
 
         var smallestPx = ColumnPixels(worksheet, lastColumn, mdw);
         var portraitTarget = PrintablePixels(landscape: false);

@@ -4,6 +4,8 @@
 - **Decision**: Gelmeginiň maksady is `WDUT` (the work duty on the linked person). Çagyrýan Tarap and the signatory stay as printed words, with no placeholder.
 - **Visa column**: The extension prints the person's linked visa. `get_invitation_wp` has no linked visa, so it prints `Çakylyk,` and the case request (`AVPRD`, `AVCAT`).
 - **Variant 2 (Elektron)**: Same person columns, no Çagyrýan Tarap, no signatory, and five project lines above the table. A contract stores one free paragraph, so those lines have no placeholder and stay printed: one template per project.
+- **Purpose column width**: The source files keep **Gelmeginiň maksady** at 59.86 (letter) and 68.6 (Elektron). The longest-word fit shrank it to about 18 and made each person row tall. The prompts tell the author to set those widths, and `ExcelListSheetFit` restores them when the list is generated.
+- **Elektron header**: The uploaded Elektron template stores that header as `Gelmeginiň` and `maksady` on two lines. A Windows line break became two spaces, so the width restore missed the column. Collapse every run of whitespace before matching the header.
 - **Layout**: The heading and title are positioned with long runs of spaces, which wrap once the columns are fitted. The prompt replaces the spaces with alignment.
 - **UI texts**: Do not commit a full `GenerateModelLocalization` run without reading the diff. On this date it removed entries that exist only in the generated files (photo size labels, travel list columns). The two new texts were added to the JSON source and to `VisaUiMessageCatalog.g.cs` by hand.
 
