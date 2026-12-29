@@ -220,20 +220,16 @@ public class TemplateAuthorPromptBuilderTests
     {
         var invitation = FullProfile("Çakylyk Almak");
         invitation.Code = EmployeeInvitationLetterPrompt.ProfileCode;
+        Assert.Empty(TemplateAuthorPromptCatalog.ForProfile(invitation));
         Assert.Equal(
-            [TemplateAuthorPromptShape.CaseHeader],
-            TemplateAuthorPromptCatalog.ForProfile(invitation));
-        Assert.Equal(
-            [TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList],
+            [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList],
             TemplateAuthorPromptCatalog.ClonableForProfile(invitation));
 
         var extension = FullProfile("Wiza we Iş Rugsatnamasyny Uzaltmak");
         extension.Code = VisaWorkPermitExtensionLetterPrompt.ProfileCode;
+        Assert.Empty(TemplateAuthorPromptCatalog.ForProfile(extension));
         Assert.Equal(
-            [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.WordList],
-            TemplateAuthorPromptCatalog.ForProfile(extension));
-        Assert.Equal(
-            [TemplateAuthorPromptShape.ExcelList, TemplateAuthorPromptShape.ExcelListGurlusyk, TemplateAuthorPromptShape.ExcelListGurlusykElektron],
+            [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList, TemplateAuthorPromptShape.ExcelListGurlusyk, TemplateAuthorPromptShape.ExcelListGurlusykElektron],
             TemplateAuthorPromptCatalog.ClonableForProfile(extension));
         Assert.Equal(
             [TemplateAuthorPromptShape.Borcnama],

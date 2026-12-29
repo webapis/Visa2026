@@ -9025,7 +9025,7 @@ public static partial class VisaUiMessageCatalog
         {
             ["en-US"] = "Clonable ({0})",
             ["tr-TR"] = "Kopyalanabilir ({0})",
-            ["tk-TM"] = "Göçürilýän ({0})",
+            ["tk-TM"] = "Klonlanýan ({0})",
             ["ru-RU"] = "Копируемые ({0})",
         },
         ["ApplicationReportPackage.ClonableHint"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -9039,7 +9039,7 @@ public static partial class VisaUiMessageCatalog
         {
             ["en-US"] = "No clonable templates for this application type.",
             ["tr-TR"] = "Bu başvuru türü için kopyalanabilir şablon yok.",
-            ["tk-TM"] = "Bu ýüztutma görnüşi üçin göçürilýän şablon ýok.",
+            ["tk-TM"] = "Bu ýüztutma görnüşi üçin klonlanýan şablon ýok.",
             ["ru-RU"] = "Для этого типа заявления нет копируемых шаблонов.",
         },
         ["ApplicationReportPackage.Clone"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)

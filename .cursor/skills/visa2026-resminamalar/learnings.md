@@ -1,3 +1,9 @@
+### 2026-12-29 — Resminamalar clonable tab is Klonlanýan
+
+- **Need**: The Turkmen catalog tab **Göçürilýän** should be **Klonlanýan**, the same word as the prompt tab.
+- **Fix**: `ApplicationReportPackage.ClonableTab` and the empty text `ClonableEmpty` in `UiStrings.messages.json` and `VisaUiMessageCatalog.g.cs`. The Clone button stays **Göçür**.
+- **Officer**: Stop F5, rebuild, hard-refresh. Templates → the middle tab reads **Klonlanýan**.
+
 ### 2026-12-28 — Table header printed on a page that holds only the signatory
 
 - **Need**: Excel sanaw with every person on page 1. Page 2 showed the table header above the signatory, with no people under it.

@@ -22,10 +22,10 @@
     <div class="cw-prompts__tabs" role="tablist" aria-label="@Msg("ApplicationProfileInstance.Workspace.TemplatePrompts")">
         <button type="button"
                 role="tab"
-                aria-selected="@(_tab == PromptTab.Instance ? "true" : "false")"
-                class="@TabCss(PromptTab.Instance)"
-                @onclick="() => ShowTab(PromptTab.Instance)">
-            @FormatMsg("ApplicationProfileInstance.TemplatePrompts.Tab.Instance", _profileShapes.Count)
+                aria-selected="@(_tab == PromptTab.Clonable ? "true" : "false")"
+                class="@TabCss(PromptTab.Clonable)"
+                @onclick="() => ShowTab(PromptTab.Clonable)">
+            @FormatMsg("ApplicationProfileInstance.TemplatePrompts.Tab.Clonable", _clonableShapes.Count)
         </button>
         <button type="button"
                 role="tab"
@@ -34,13 +34,16 @@
                 @onclick="() => ShowTab(PromptTab.Shared)">
             @FormatMsg("ApplicationProfileInstance.TemplatePrompts.Tab.Shared", TemplateAuthorPromptCatalog.Shared.Count)
         </button>
-        <button type="button"
-                role="tab"
-                aria-selected="@(_tab == PromptTab.Clonable ? "true" : "false")"
-                class="@TabCss(PromptTab.Clonable)"
-                @onclick="() => ShowTab(PromptTab.Clonable)">
-            @FormatMsg("ApplicationProfileInstance.TemplatePrompts.Tab.Clonable", _clonableShapes.Count)
-        </button>
+        @if (_profileShapes.Count > 0)
+        {
+            <button type="button"
+                    role="tab"
+                    aria-selected="@(_tab == PromptTab.Instance ? "true" : "false")"
+                    class="@TabCss(PromptTab.Instance)"
+                    @onclick="() => ShowTab(PromptTab.Instance)">
+                @FormatMsg("ApplicationProfileInstance.TemplatePrompts.Tab.Instance", _profileShapes.Count)
+            </button>
+        }
     </div>
 
     <section class="cw-prompts__group">
@@ -49,14 +52,6 @@
             @if (!string.IsNullOrWhiteSpace(_profileName))
             {
                 <h2>@_profileName</h2>
-            }
-            @if (_employeeInvitationLetter)
-            {
-                <p class="cw-prompts__scope">@Msg("ApplicationProfileInstance.TemplatePrompts.EmployeeInvitation")</p>
-            }
-            @if (_visaWorkPermitExtensionLetter)
-            {
-                <p class="cw-prompts__scope">@Msg("ApplicationProfileInstance.TemplatePrompts.VisaWorkPermitExtension")</p>
             }
             @if (VisibleShapes.Count == 0)
             {
@@ -197,7 +192,7 @@
     private string? _profileName;
     private IReadOnlyList<TemplateAuthorPromptShape> _profileShapes = [];
     private IReadOnlyList<TemplateAuthorPromptShape> _clonableShapes = [];
-    private PromptTab _tab = PromptTab.Instance;
+    private PromptTab _tab = PromptTab.Clonable;
     private Guid _notedFor;
     private string? _error;
     private PlaceholderView? _list;
@@ -220,7 +215,7 @@
         _profileName = null;
         _profileShapes = [];
         _clonableShapes = [];
-        _tab = PromptTab.Instance;
+        _tab = PromptTab.Clonable;
         if (ApplicationProfileInstanceId == Guid.Empty)
             return;
 
@@ -242,6 +237,7 @@
             _profileName = null;
             _profileShapes = [];
             _clonableShapes = [];
+            _tab = PromptTab.Clonable;
         }
     }
 

@@ -16,21 +16,10 @@ public static class TemplateAuthorPromptCatalog
     public static IReadOnlyList<TemplateAuthorPromptShape> ForProfile(ApplicationProfile? profile)
     {
         if (profile != null && EmployeeInvitationLetterPrompt.Applies(profile))
-        {
-            return
-            [
-                TemplateAuthorPromptShape.CaseHeader,
-            ];
-        }
+            return [];
 
         if (profile != null && VisaWorkPermitExtensionLetterPrompt.Applies(profile))
-        {
-            return
-            [
-                TemplateAuthorPromptShape.CaseHeader,
-                TemplateAuthorPromptShape.WordList,
-            ];
-        }
+            return [];
 
         if (GurlusykListPrompt.Applies(profile))
         {
@@ -59,8 +48,8 @@ public static class TemplateAuthorPromptCatalog
     /// <summary>
     /// Clonable prompts for this profile.
     /// The Gurluşyk lists sit here on every profile that offers them.
-    /// The visa and work permit extension Excel list sits here on that profile only.
-    /// The employee invitation Word list and Excel list sit here on that profile only.
+    /// The visa and work permit extension letter, Word list, Excel list, and Gurluşyk lists sit here on that profile.
+    /// The employee invitation letter, Word list, and Excel list sit here on that profile only.
     /// </summary>
     public static IReadOnlyList<TemplateAuthorPromptShape> ClonableForProfile(ApplicationProfile? profile)
     {
@@ -68,6 +57,7 @@ public static class TemplateAuthorPromptCatalog
         {
             return
             [
+                TemplateAuthorPromptShape.CaseHeader,
                 TemplateAuthorPromptShape.WordList,
                 TemplateAuthorPromptShape.ExcelList,
             ];
@@ -77,6 +67,8 @@ public static class TemplateAuthorPromptCatalog
         {
             return
             [
+                TemplateAuthorPromptShape.CaseHeader,
+                TemplateAuthorPromptShape.WordList,
                 TemplateAuthorPromptShape.ExcelList,
                 TemplateAuthorPromptShape.ExcelListGurlusyk,
                 TemplateAuthorPromptShape.ExcelListGurlusykElektron,

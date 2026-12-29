@@ -1,7 +1,14 @@
-### 2026-12-29 — Employee invitation list prompts on the clonable tab
+### 2026-12-29 — Visa and work permit extension prompts on the clonable tab
 
-- **Need**: On the employee invitation case (`get_invitation`), **Işgär çakylygy — Word sanawy** and **Işgär çakylygy — Excel sanawy** belong on **Klonlanýan görkezmeler**.
-- **Placement**: `ForProfile` keeps only the case header on that tab. `ClonableForProfile` offers the Word list and the Excel list. Other invitation types keep their ordinary lists on the case tab.
+- **Need**: On the visa and work permit extension case (`extend_visa_wp`), **Wiza we iş rugsatnamasyny uzaltmak — ýüztutma haty** and **Wiza we iş rugsatnamasyny uzaltmak — Word sanawy** belong on **Klonlanýan görkezmeler**.
+- **Placement**: `ForProfile` is empty on that case, so **Şu ýüz tutma görkezmeleri** is hidden. `ClonableForProfile` offers the letter, the Word list, the Excel list, and the two Gurluşyk lists.
+
+### 2026-12-29 — Employee invitation prompts on the clonable tab
+
+- **Need**: On the employee invitation case (`get_invitation`), **Işgär çakylygy — ýüztutma haty**, **Işgär çakylygy — Word sanawy**, and **Işgär çakylygy — Excel sanawy** belong on **Klonlanýan görkezmeler**.
+- **Placement**: `ForProfile` is empty on that case. `ClonableForProfile` offers the letter, the Word list, and the Excel list. Other invitation types keep their ordinary lists on the case tab.
+- **Empty case tab**: When a case has no prompts on **Şu ýüz tutma görkezmeleri**, that tab is hidden and the pane opens on **Klonlanýan görkezmeler**.
+- **Tab order**: **Klonlanýan görkezmeler** is first, **Umumy görkezmeler** is next, and **Şu ýüz tutma görkezmeleri** is last when that case still has prompts there. The pane opens on the clonable tab.
 
 ### 2026-12-29 — Gurluşyk and extension Excel prompts on the clonable tab
 
@@ -12,7 +19,7 @@
 ### 2026-12-29 — Prompt tabs, shared BORÇNAMA
 
 - **Need**: Shared-template prompts must not sit on the same list as the case prompts. The case **Şablon görkezmeleri** pane is three tabs: this application, shared, clonable.
-- **Tabs**: Turkmen labels are **Şu ýüz tutma görkezmeleri**, **Umumy görkezmeler**, and **Klonlanýan görkezmeler**. Counts sit on the tab. Resminamalar still uses **Göçürilýän** for its clonable catalog; do not rename that unless asked.
+- **Tabs**: Turkmen labels are **Şu ýüz tutma görkezmeleri**, **Umumy görkezmeler**, and **Klonlanýan görkezmeler**. Counts sit on the tab. Resminamalar uses **Klonlanýan** for its clonable catalog.
 - **BORÇNAMA**: Shared catalog prompt. One Word file per person. Data is **Both**. Company, signatory, and representative use `{{ds.CODE}}`. The person on that file uses `{{.CODE}}`. No `{{#ds.rows}}` loop. The company-name line is `ACNAM`; the address stays on the registration line as `ACADR`.
 - **Invitation filter**: The employee-invitation letter prompt hides person fields. A shared BORÇNAMA download from that case must still list the person codes.
 - **UI texts**: Added the tab and BORÇNAMA strings to the JSON source and to `VisaUiMessageCatalog.g.cs` by hand. Do not run a full generator without reading the diff.
