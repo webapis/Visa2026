@@ -647,7 +647,10 @@
         @((MarkupString)AddExistingTemplateIconSvg)
     </button>;
 
-    private RenderFragment TemplatePreviewTarget(ApplicationWordReportPackageCatalogEntry entry, bool extraBusy) =>
+    private RenderFragment TemplatePreviewTarget(
+        ApplicationWordReportPackageCatalogEntry entry,
+        bool extraBusy,
+        string? summary = null) =>
     @<button type="button"
              class="resminamalar-catalog__preview-hit"
              title="@Msg("ApplicationReportPackage.Preview")"
@@ -658,7 +661,7 @@
         </span>
         <span class="resminamalar-catalog__main">
             <span class="resminamalar-catalog__title">@entry.DisplayName</span>
-            <span class="resminamalar-catalog__summary">@FormatKindSummary(entry)</span>
+            <span class="resminamalar-catalog__summary">@(summary ?? FormatKindSummary(entry))</span>
             @if (entry.ShowsSharedChip)
             {
                 <span class="resminamalar-catalog__shared-chip">@Msg("ApplicationReportPackage.SharedChip")</span>
@@ -1182,7 +1185,7 @@
     protected override async Task OnParametersSetAsync()
     {
         if (string.IsNullOrWhiteSpace(FocusEntryKey)
-            || (CatalogEntries.Count == 0 && SharedEntries.Count == 0)
+            || (CatalogEntries.Count == 0 && SharedEntries.Count == 0 && ClonableEntries.Count == 0)
             || string.Equals(_handledFocusEntryKey, FocusEntryKey, StringComparison.Ordinal))
         {
             return;
@@ -1191,6 +1194,8 @@
         var entry = CatalogEntries.FirstOrDefault(e =>
             string.Equals(e.EntryKey, FocusEntryKey, StringComparison.Ordinal))
             ?? SharedEntries.FirstOrDefault(e =>
+                string.Equals(e.EntryKey, FocusEntryKey, StringComparison.Ordinal))
+            ?? ClonableEntries.FirstOrDefault(e =>
                 string.Equals(e.EntryKey, FocusEntryKey, StringComparison.Ordinal));
         if (entry == null)
             return;
@@ -1850,15 +1855,7 @@
                         }
                         else
                         {
-                            <div class="resminamalar-catalog__identity">
-                                <span class="resminamalar-catalog__nav-icon @ResminamalarCatalogFormatIcons.CssClass(entry.Kind)" aria-hidden="true">
-                                    @((MarkupString)ResminamalarCatalogFormatIcons.Svg(entry.Kind))
-                                </span>
-                                <span class="resminamalar-catalog__main">
-                                    <span class="resminamalar-catalog__title">@entry.DisplayName</span>
-                                    <span class="resminamalar-catalog__summary">@FormatDataScope(entry.DataScope)</span>
-                                </span>
-                            </div>
+                            @TemplatePreviewTarget(entry, _cloneBusy || _renameBusy, FormatDataScope(entry.DataScope))
                         }
                         <div class="resminamalar-catalog__actions">
                             <span class="app-report-package__readiness @GetReadinessCssClass(entry)">
@@ -1868,7 +1865,19 @@
                             {
                                 <span class="resminamalar-catalog__folder-chip">@Msg("ApplicationReportPackage.EditTemplate.OnLocalFolder")</span>
                             }
-                            @if (IsRenaming(entry))
+                            @if (IsPreviewingEntry(entry))
+                            {
+                                <span class="app-report-package__preview-busy-label" role="status">
+                                    @FormatMsg("ApplicationReportPackage.Preview.Downloading", entry.DisplayName)
+                                </span>
+                            }
+                            else if (IsOpeningOffice(entry))
+                            {
+                                <span class="app-report-package__preview-busy-label" role="status">
+                                    @Msg("ApplicationReportPackage.OpenOffice.Opening")
+                                </span>
+                            }
+                            else if (IsRenaming(entry))
                             {
                                 <DxButton Text="@Msg("ApplicationReportPackage.Rename.Save")"
                                           RenderStyle="ButtonRenderStyle.Link"
@@ -1901,9 +1910,10 @@
                                 {
                                     @DownloadTemplateIconButton(entry)
                                 }
+                                @OpenOfficeButton(entry)
                                 <button type="button"
                                         class="dxbl-btn dxbl-btn-link app-item-doc-copies__action-btn"
-                                        disabled="@(_cloneBusy || !CanCloneEntry(entry))"
+                                        disabled="@(_cloneBusy || _previewBusy || !CanCloneEntry(entry))"
                                         title="@(CanCloneEntry(entry) ? null : ClonableBlockedTitle(entry))"
                                         @onclick="() => BeginClone(entry)">
                                     @Msg("ApplicationReportPackage.Clone")
@@ -1950,6 +1960,20 @@
                         </div>
                     }
                     @EditStatusFor(entry)
+                    @if (IsPreviewingEntry(entry) || IsOpeningOffice(entry))
+                    {
+                        <div class="resminamalar-catalog__card-body">
+                            <div class="app-report-package__entry-progress @(IsOpeningOffice(entry) ? "resminamalar-catalog__office-progress" : string.Empty)"
+                                 role="progressbar" aria-busy="true"
+                                 aria-label="@(IsOpeningOffice(entry)
+                                     ? Msg("ApplicationReportPackage.OpenOffice.Opening")
+                                     : FormatMsg("ApplicationReportPackage.Preview.Downloading", entry.DisplayName))">
+                                <div class="app-report-package__preview-progress-track">
+                                    <div class="app-report-package__preview-progress-indeterminate"></div>
+                                </div>
+                            </div>
+                        </div>
+                    }
                 </section>
             }
         </div>;
@@ -1978,6 +2002,8 @@
         var css = "resminamalar-catalog__card app-report-package__entry";
         if (entry.Readiness == ApplicationWordReportPackageReadinessLevel.Warning)
             css += " app-report-package__entry--warning";
+        if (IsPreviewingEntry(entry) || IsOpeningOffice(entry))
+            css += " app-report-package__entry--previewing";
         return css + JustSavedClass(entry);
     }
 

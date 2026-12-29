@@ -1,3 +1,11 @@
+### 2026-12-29 — Klonlanýan catalog rows preview
+
+- **Need**: Templates on the Resminamalar **Klonlanýan** tab could be cloned, renamed, edited, and downloaded, but clicking the row did not open Preview. This profile and Shared rows did.
+- **Cause**: RenderClonableCards drew a static identity block. This profile and Shared wrap the same block in TemplatePreviewTarget, which calls PreviewEntryAsync. Generation already accepts the clonable profile:{id} key.
+- **Fix**: Clonable rows use TemplatePreviewTarget (data-scope summary kept), the Preview busy bar, and **Open in Word** / **Open in Excel**. FocusEntryKey also looks in ClonableEntries.
+- **Officer**: Stop F5, rebuild, hard-refresh. Templates → **Klonlanýan** → click ISG_YUZTUTMA_YS. Preview opens for the case people. **Göçür** still clones the file onto the case.
+- **Prevent**: A new Resminamalar catalog pane must use TemplatePreviewTarget for the row identity, or the row cannot preview.
+
 ### 2026-12-29 — Resminamalar clonable tab is Klonlanýan
 
 - **Need**: The Turkmen catalog tab **Göçürilýän** should be **Klonlanýan**, the same word as the prompt tab.
