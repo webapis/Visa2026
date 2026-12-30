@@ -498,6 +498,8 @@ namespace Visa2026.Module.Services.UserReports
             if (content == null || content.Length == 0)
                 throw new InvalidOperationException("User report template file has no content.");
 
+            content = EducationJoinedPlaceholder.RewriteDocx(content);
+
             if (data.TryGetValue("rows", out var rowsObj)
                 && rowsObj is IEnumerable<Dictionary<string, object>> rowDicts)
             {

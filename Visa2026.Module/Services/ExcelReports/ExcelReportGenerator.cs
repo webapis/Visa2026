@@ -36,6 +36,7 @@ public class ExcelReportGenerator : IExcelReportGenerator
         using var templateStream = new MemoryStream(content, 0, content.Length, writable: false, publiclyVisible: true);
         using var workbook = new XLWorkbook(templateStream);
         var worksheet = workbook.Worksheets.First();
+        EducationJoinedPlaceholder.RewriteWorksheet(worksheet);
 
         var headerData = BuildHeaderData(template, application);
         var items = applicationItems != null && applicationItems.Count > 0

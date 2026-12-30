@@ -463,7 +463,9 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("### Täze pasportyň maglumatlary — new booklet", file.Markdown);
         Assert.Contains("| Pasport belgisi we möhleti | `{{.PRPN}}`, `{{.PRED}}` |", file.Markdown);
         Assert.Contains("| Pasport belgisi we möhleti | `{{.PPN}}`, `{{.PPED}}` |", file.Markdown);
-        Assert.Contains("| Bilimi we okan ýeri | `{{.EGLV}}`, `{{.EGIY}}` |", file.Markdown);
+        Assert.Contains("| Bilimi we okan ýeri | `{{.EGIY}}` |", file.Markdown);
+        Assert.Contains("Write `{{.EGIY}}` only.", file.Markdown);
+        Assert.DoesNotContain("| Bilimi we okan ýeri | `{{.EGLV}}`, `{{.EGIY}}` |", file.Markdown);
         Assert.Contains("| Wezipesi | `{{.RGEL}}` |", file.Markdown);
         Assert.Contains("| Möhleti we gezekligi | `{{.AVCAT}}`, `{{.VSTD}}`, `{{.VEDT}}` |", file.Markdown);
         Assert.Contains("| Doglan senesi we ýeri | `{{.PDBT}}` | Date of birth |", file.Markdown);

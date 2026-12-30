@@ -1,3 +1,10 @@
+### 2026-12-30 — List education cell prints Çaga without a leading comma
+
+- **Need**: The passport-change list printed `, Çaga` in **Bilimi we okan ýeri**. The saved cell is `{{.EGLV}}, {{.EGIY}}`. For a child, `EGLV` is empty and `EGIY` is already `Çaga`.
+- **Decision**: Print `EGIY` only. It already joins the level and the institution, and it prints `Çaga` for a child. The passport-change Excel prompt writes `{{.EGIY}}` and tells the author not to also write `{{.EGLV}}`.
+- **Generation**: On every Word and Excel list, a cell that joins the level with `EGIY` or `EGIN` by a comma is rewritten to `EGIY` before merge. Newline-separated education lines, and ŞAHSY KAGYZ `EGLV`, `EGCC`, `EGIN`, stay as written.
+- **Test**: `EducationJoinedPlaceholderTests`. Related prompt and list tests passed (46).
+
 ### 2026-12-30 — Passport-change letter prompt (`pasport_change`)
 
 - **Need**: Wizany KP>Täze Pasporta Geçirmek needed a case-header letter prompt. The yellow marks on the sample are `№12/-2489`, `22.12.2026 ý.`, and `1(bir)`.

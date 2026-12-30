@@ -27,7 +27,7 @@ public static class PassportChangeListPrompt
         new("Jynsy", ["PGND"], ["PGND"], "Gender, the full word", "Gender, the full word"),
         new("Raýatlygy", ["PNAT"], ["PNAT"], "Citizenship code, such as TUR", "Citizenship code, such as TUR"),
         new("Pasport belgisi we möhleti", ["PRPN", "PRED"], ["PPN", "PPED"], "Previous passport number and expiry", "New passport number and expiry"),
-        new("Bilimi we okan ýeri", ["EGLV", "EGIY"], ["EGLV", "EGIY"], "Education level, then level and institution", "Education level, then level and institution"),
+        new("Bilimi we okan ýeri", ["EGIY"], ["EGIY"], "Education level and institution, or Çaga for a child", "Education level and institution, or Çaga for a child"),
         new("Bilimine görä hünäri", ["EGSP"], ["EGSP"], "Specialty", "Specialty"),
         new("Wezipesi", ["RGEL"], ["RGEL"], "Position, or the family-member arrival line", "Position, or the family-member arrival line"),
         new("Möhleti we gezekligi", ["AVCAT", "VSTD", "VEDT"], [], "Visa category, start, and end", "Leave the visa cells empty"),
@@ -95,7 +95,7 @@ public static class PassportChangeListPrompt
         sb.AppendLine();
         sb.AppendLine("**Bilimi we okan ýeri**");
         sb.AppendLine();
-        sb.AppendLine("Write `{{.EGLV}}, {{.EGIY}}`. `{{.EGIY}}` is the joined education and institution already used on this list.");
+        sb.AppendLine("Write `{{.EGIY}}` only. Do not also write `{{.EGLV}}`. `{{.EGIY}}` already prints the education level and the institution, and it prints `Çaga` for a child. Writing both leaves a leading comma when the level is empty.");
         sb.AppendLine();
         sb.AppendLine("**Wezipesi**");
         sb.AppendLine();
