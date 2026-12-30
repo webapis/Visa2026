@@ -216,16 +216,10 @@ public static class UserReportMergeDataHelper
             && (RowTokenReferences(p.PlaceholderKey, "CancelVisa_NumberBlock")
                 || RowTokenReferences(p.PlaceholderKey, "CancelWorkPermit_NumberBlock")
                 || RowTokenReferences(p.PlaceholderKey, "CancelInvitation_NumberBlock")
-                || RowTokenReferences(p.PlaceholderKey, "CancelWorkPermit_PeriodBlock")
-                || RowTokenReferences(p.PlaceholderKey, "CVNB")
-                || RowTokenReferences(p.PlaceholderKey, "CWPB")
                 || (p.PlaceholderKey.StartsWith(".", StringComparison.Ordinal)
                     && (p.PlaceholderKey.Contains("CancelVisa_NumberBlock", StringComparison.OrdinalIgnoreCase)
                         || p.PlaceholderKey.Contains("CancelWorkPermit_NumberBlock", StringComparison.OrdinalIgnoreCase)
-                        || p.PlaceholderKey.Contains("CancelInvitation_NumberBlock", StringComparison.OrdinalIgnoreCase)
-                        || p.PlaceholderKey.Contains("CancelWorkPermit_PeriodBlock", StringComparison.OrdinalIgnoreCase)
-                        || p.PlaceholderKey.Contains("CVNB", StringComparison.OrdinalIgnoreCase)
-                        || p.PlaceholderKey.Contains("CWPB", StringComparison.OrdinalIgnoreCase))))));
+                        || p.PlaceholderKey.Contains("CancelInvitation_NumberBlock", StringComparison.OrdinalIgnoreCase))))));
 
     private static bool RowTokenReferences(string placeholderKey, string propertyName) =>
         !string.IsNullOrEmpty(placeholderKey)
@@ -631,9 +625,6 @@ public static class UserReportMergeDataHelper
             ["Visa_TypeTm"] = item.Visa_TypeTm ?? string.Empty,
             ["Registration_GelmeginMaksadyTm"] = item.Registration_GelmeginMaksadyTm ?? string.Empty,
             ["WorkPermit_WorkPermittedLocations"] = item.WorkPermit_WorkPermittedLocations ?? string.Empty,
-            ["CancelVisa_NumberBlock"] = item.CancelVisa_NumberBlock ?? string.Empty,
-            ["CancelVisa_StartDateBlock"] = item.CancelVisa_StartDateBlock ?? string.Empty,
-            ["CancelVisa_ExpirationDateBlock"] = item.CancelVisa_ExpirationDateBlock ?? string.Empty,
             ["CancelWorkPermit_NumberBlock"] = item.CancelWorkPermit_NumberBlock ?? string.Empty,
             ["CancelWorkPermit_ASNumberBlock"] = item.CancelWorkPermit_ASNumberBlock ?? string.Empty,
             ["CancelWorkPermit_StartDateBlock"] = item.CancelWorkPermit_StartDateBlock ?? string.Empty,

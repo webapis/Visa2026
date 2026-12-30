@@ -1,3 +1,12 @@
+### 2026-12-30 — Cancellation list numbers are dropped by profile, not by header text
+
+- **Symptom**: After two fixes the Wiza we Iş Rugsatnamany Ýatyrmak preview still showed `1)` and `2)`. The tests passed.
+- **Cause**: `JoinVisaFieldLines` adds those numbers to the cancel placeholders. Generation removed them only when the headers contained `tassyknama` or `as-no`. The saved template has `Tassyk-nama belgisi` and `AS-№`, and `NormalizeFolded` keeps hyphens and `№`, so nothing matched. The period column looked fixed only because the saved template already used `CWPB`.
+- **Fix**: `CancelVisaWorkPermitListGeneration.Applies` checks the profile code `cancel_visa_wp` on the case. Only the `Cancel*_…Block` placeholder values lose their numbers. A cell holding both work-permit dates becomes `CWPB`; separate start and end columns of an older list stay. A Word list on this profile always gets the cancel rows, whatever its file name. The global `CVNB`/`CWPB` detection in `TemplateUsesWizaYatyrylmakSanawRowPlaceholders` was taken back out.
+- **Prompt**: The example column of the Excel and Word list prompts on this profile shows the values without numbers.
+- **Lesson**: When a rule belongs to one application type, gate it on the profile code. Copy the real header spelling and file name into the test, and run the saved template once.
+- **Test**: `CancelVisaWorkPermitListGenerationTests`, `Cancel_visa_work_permit_excel_list_maps_the_saved_columns`. Related report and prompt tests passed (250). The saved `Wiza_we_Is_Rugsatnamany_Yatyrmak_template.xlsx` generated without numbers.
+
 ### 2026-12-30 — Cancellation Word and Excel lists drop 1) and 2) on every stacked column
 
 - **Need**: After the period column started printing start-end, the Wiza we Iş Rugsatnamany Ýatyrmak Excel preview still showed `1)` and `2)` on **AS-№**, **Tassyknama belgisi**, **Wiza belgisi**, and the two visa date columns. The Word list on this profile was still the ordinary list.

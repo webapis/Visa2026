@@ -17,10 +17,13 @@ namespace Visa2026.Module.Tests.Services.UserReports;
 
 public class CancelVisaWorkPermitListGenerationTests
 {
-    [Fact]
-    public async Task Saved_excel_list_drops_order_numbers_and_prints_each_permit_period_on_one_line()
+    [Theory]
+    [InlineData("{{.CWSB}}\n{{.CWEB}}")]
+    [InlineData("{{.CWPB}}")]
+    [InlineData("{{.WPED}}")]
+    public async Task Saved_excel_list_drops_order_numbers_and_prints_each_permit_period_on_one_line(string periodCell)
     {
-        var template = ExcelTemplate(periodCell: "{{.CWSB}}\n{{.CWEB}}");
+        var template = ExcelTemplate(periodCell);
         using (var input = new MemoryStream(template.TemplateFile!.Content!))
         using (var prepared = new XLWorkbook(input))
         {
@@ -32,7 +35,7 @@ public class CancelVisaWorkPermitListGenerationTests
         using var output = new MemoryStream();
         await new ExcelReportGenerator(new UnusedExtractor()).GenerateAsync(
             template,
-            new ApplicationProfileInstance(),
+            Case("cancel_visa_wp"),
             output,
             [TwoLinks(), OneLink()]);
 
@@ -53,13 +56,18 @@ public class CancelVisaWorkPermitListGenerationTests
         Assert.Equal("755/2", sheet.Cell(4, 3).GetString());
     }
 
-    [Fact]
-    public async Task Saved_word_list_drops_order_numbers_and_prints_each_permit_period_on_one_line()
+    [Theory]
+    [InlineData("{{.CWSB}}\n{{.CWEB}}", true)]
+    [InlineData("{{.CWPB}}", true)]
+    [InlineData("{{.CWSB}}-{{.CWEB}}", false)]
+    public async Task Saved_word_list_drops_order_numbers_and_prints_each_permit_period_on_one_line(
+        string periodCell,
+        bool loop)
     {
         using var output = new MemoryStream();
         await new UserReportGenerator(new UserReportPlaceholderExtractor()).GenerateAsync(
-            WordTemplate(),
-            new ApplicationProfileInstance(),
+            WordTemplate(periodCell, loop),
+            Case("cancel_visa_wp"),
             output,
             [TwoLinks(), OneLink()]);
 
@@ -79,38 +87,51 @@ public class CancelVisaWorkPermitListGenerationTests
     }
 
     [Fact]
-    public async Task Ordinary_excel_list_keeps_the_order_numbers()
+    public async Task Other_cancel_profile_keeps_the_order_numbers_on_the_same_lists()
     {
-        using var workbook = new XLWorkbook();
-        var sheet = workbook.AddWorksheet("Sanaw");
-        sheet.Cell(1, 1).Value = "Daşary ýurt raýatlarynyň sanawy";
-        sheet.Cell(2, 1).Value = "T/N";
-        sheet.Cell(2, 2).Value = "Wiza belgisi";
-        sheet.Cell(3, 1).Value = "{{#ds.rows}}{{.RNUM}}";
-        sheet.Cell(3, 2).Value = "{{.CVNB}}";
-        sheet.Cell(4, 1).Value = "{{/ds.rows}}";
-        using var stream = new MemoryStream();
-        workbook.SaveAs(stream);
+        using var excel = new MemoryStream();
+        await new ExcelReportGenerator(new UnusedExtractor()).GenerateAsync(
+            ExcelTemplate("{{.CWSB}}\n{{.CWEB}}"),
+            Case("cancel_visa"),
+            excel,
+            [TwoLinks()]);
 
-        var template = new UserReportTemplate
-        {
-            ExcelMergeMode = ExcelMergeMode.ItemList,
-            TemplateOutputFormat = TemplateOutputFormat.Excel,
-            TemplateFile = new FileData { FileName = "other-list.xlsx", Content = stream.ToArray() },
-        };
+        excel.Position = 0;
+        using var generated = new XLWorkbook(excel);
+        var sheet = generated.Worksheet(1);
+        Assert.Equal(Lines("1) A1733793", "2) A1674281"), Normalize(sheet.Cell(3, 11).GetString()));
+        Assert.Equal(Lines("1) COO198442", "2) COO221458"), Normalize(sheet.Cell(3, 2).GetString()));
+        Assert.StartsWith("1) 22.09.2026\n2) 22.03.2026", Normalize(sheet.Cell(3, 10).GetString()));
 
+        using var word = new MemoryStream();
+        await new UserReportGenerator(new UserReportPlaceholderExtractor()).GenerateAsync(
+            WordTemplate("{{.CWPB}}", loop: true),
+            Case("cancel_visa"),
+            word,
+            [TwoLinks()]);
+
+        word.Position = 0;
+        using var document = WordprocessingDocument.Open(word, false);
+        Assert.Contains("1) A1733793", document.MainDocumentPart!.Document.Body!.InnerText);
+    }
+
+    [Fact]
+    public async Task Older_excel_list_with_separate_date_columns_only_drops_the_order_numbers()
+    {
         using var output = new MemoryStream();
         await new ExcelReportGenerator(new UnusedExtractor()).GenerateAsync(
-            template,
-            new ApplicationProfileInstance(),
+            ExcelTemplate("{{.CWSB}}", periodHeader: "Rugsatnamanyň başlanýan senesi"),
+            Case("cancel_visa_wp"),
             output,
             [TwoLinks()]);
 
         output.Position = 0;
         using var generated = new XLWorkbook(output);
-        var value = Normalize(generated.Worksheet(1).Cell(3, 2).GetString());
-        Assert.Equal(Lines("1) A1733793", "2) A1674281"), value);
+        Assert.Equal(Lines("22.09.2026", "22.03.2026"), Normalize(generated.Worksheet(1).Cell(3, 10).GetString()));
     }
+
+    private static ApplicationProfileInstance Case(string profileCode) =>
+        new() { ApplicationProfile = new ApplicationProfile { Code = profileCode } };
 
     private static ApplicationRosterMergeLine TwoLinks() =>
         new()
@@ -169,7 +190,7 @@ public class CancelVisaWorkPermitListGenerationTests
             },
         };
 
-    private static UserReportTemplate ExcelTemplate(string periodCell)
+    private static UserReportTemplate ExcelTemplate(string periodCell, string periodHeader = "Rugsat edilen möhleti")
     {
         using var workbook = new XLWorkbook();
         var sheet = workbook.AddWorksheet("Sanaw");
@@ -178,14 +199,14 @@ public class CancelVisaWorkPermitListGenerationTests
         [
             "T/N",
             "AS-№",
-            "Tassyknama belgisi",
+            "Tassyk-\nnama\nbelgisi",
             "Familiýasy",
             "Ady",
             "Doglan senesi we ýurdy",
             "Pasport belgisi",
             "Hünäri we bilimi",
             "Hereket edýän çägi",
-            "Rugsat edilen möhleti",
+            periodHeader,
             "Wiza belgisi",
             "Wiza möhleti başlanýan senesi",
             "Wiza möhleti tamamlanýan sene",
@@ -214,7 +235,7 @@ public class CancelVisaWorkPermitListGenerationTests
         };
     }
 
-    private static UserReportTemplate WordTemplate()
+    private static UserReportTemplate WordTemplate(string periodCell, bool loop)
     {
         using var stream = new MemoryStream();
         using (var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
@@ -222,21 +243,21 @@ public class CancelVisaWorkPermitListGenerationTests
             var header = new TableRow(
                 Cell("T/N"),
                 Cell("AS-№"),
-                Cell("Tassyknama belgisi"),
+                Cell("Tassyk-nama belgisi"),
                 Cell("Familiýasy"),
                 Cell("Rugsat edilen möhleti"),
                 Cell("Wiza belgisi"),
                 Cell("Wiza möhleti başlanýan senesi"),
                 Cell("Wiza möhleti tamamlanýan sene"));
             var person = new TableRow(
-                Cell("{{#ds.rows}}{{.RNUM}}"),
+                Cell((loop ? "{{#ds.rows}}" : string.Empty) + "{{.RNUM}}"),
                 Cell("{{.CWAB}}"),
                 Cell("{{.CWNB}}"),
                 Cell("{{.PLN}}"),
-                Cell("{{.CWSB}}\n{{.CWEB}}"),
+                Cell(periodCell),
                 Cell("{{.CVNB}}"),
                 Cell("{{.CVSB}}"),
-                Cell("{{.CVEB}}{{/ds.rows}}"));
+                Cell("{{.CVEB}}" + (loop ? "{{/ds.rows}}" : string.Empty)));
             var body = new Body(
                 new Paragraph(new Run(new Text("Daşary ýurt raýatlarynyň sanawy"))),
                 new Table(header, person),
@@ -247,12 +268,13 @@ public class CancelVisaWorkPermitListGenerationTests
 
         var template = new UserReportTemplate
         {
-            TemplateName = "Wiza ýatyrmak sanaw",
+            TemplateName = "Wiza we Iş Rugsatnamany Ýatyrmak",
             RootBoType = UserReportBoType.ApplicationProfileInstance,
             TemplateOutputFormat = TemplateOutputFormat.Word,
-            TemplateFile = new FileData { FileName = "cancel-visa-wp-sanaw.docx", Content = stream.ToArray() },
+            TemplateFile = new FileData { FileName = "Wiza_we_Is_Rugsatnamany_Yatyrmak_template.docx", Content = stream.ToArray() },
         };
-        template.Placeholders.Add(new UserReportPlaceholder { PlaceholderKey = "#ds.rows", IsValid = true });
+        if (loop)
+            template.Placeholders.Add(new UserReportPlaceholder { PlaceholderKey = "#ds.rows", IsValid = true });
         template.Placeholders.Add(new UserReportPlaceholder { PlaceholderKey = ".CVNB", IsValid = true });
         return template;
     }

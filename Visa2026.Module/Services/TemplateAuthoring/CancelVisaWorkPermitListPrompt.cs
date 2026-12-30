@@ -2,6 +2,7 @@
 
 using System.Text;
 using Visa2026.Module.BusinessObjects;
+using Visa2026.Module.Services.UserReports;
 
 namespace Visa2026.Module.Services.TemplateAuthoring;
 
@@ -43,6 +44,30 @@ public static class CancelVisaWorkPermitListPrompt
         Columns.SelectMany(static column => column.Codes)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
+
+    /// <summary>Shows the placeholder examples the way this list prints them, without <c>1)</c> or <c>2)</c>.</summary>
+    public static IReadOnlyList<TemplateAuthorPromptPlaceholderTable> WithListExamples(
+        IReadOnlyList<TemplateAuthorPromptPlaceholderTable> tables)
+    {
+        ArgumentNullException.ThrowIfNull(tables);
+        return tables.Select(static table => new TemplateAuthorPromptPlaceholderTable
+        {
+            Heading = table.Heading,
+            HeadingKey = table.HeadingKey,
+            ExcelColumns = table.ExcelColumns,
+            Rows = table.Rows.Select(static row => CancelVisaWorkPermitListGeneration.IsCancelBlock(row.Code)
+                ? new TemplateAuthorPromptPlaceholderRow
+                {
+                    Code = row.Code,
+                    Write = row.Write,
+                    Outside = row.Outside,
+                    English = row.English,
+                    Turkmen = row.Turkmen,
+                    Example = CancelVisaWorkPermitListGeneration.Unnumber(row.Example),
+                }
+                : row).ToList(),
+        }).ToList();
+    }
 
     public static void AppendExcelLoopRules(StringBuilder sb)
     {
@@ -121,7 +146,7 @@ public static class CancelVisaWorkPermitListPrompt
         sb.AppendLine();
         sb.AppendLine("**No 1) or 2)**");
         sb.AppendLine();
-        sb.AppendLine("Do not write `1)` or `2)` in any cell. When two work permits or two visas are linked, each value stays on its own line without an order number.");
+        sb.AppendLine("Do not write `1)` or `2)` in any cell. When two work permits or two visas are linked, each value stays on its own line without an order number. The placeholders print that way on this list, so write only the placeholder.");
         sb.AppendLine();
         sb.AppendLine("**Signatory — printed words**");
         sb.AppendLine();

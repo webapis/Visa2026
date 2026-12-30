@@ -37,6 +37,7 @@ namespace Visa2026.Module.Services.UserReports
             EnsureSahsyKagyzRowsWhenNeeded(template, data, application, applicationItems);
             EnsureWizaYatyrylmakSanawRowsWhenNeeded(template, data, application, applicationItems);
             EnsureSanawyRowsWhenNeeded(template, data, application, applicationItems);
+            var cancelVisaWorkPermitList = EnsureCancelVisaWorkPermitListRows(template, data, application, applicationItems);
             await EnsureRowsCoverDocumentTokensAsync(
                     template,
                     data,
@@ -44,7 +45,7 @@ namespace Visa2026.Module.Services.UserReports
                         ? applicationItems
                         : UserReportMergeDataHelper.GetActiveApplicationItems(application))
                 .ConfigureAwait(false);
-            await RenderTemplateAsync(template, data, outputStream, applicationItems);
+            await RenderTemplateAsync(template, data, outputStream, applicationItems, cancelVisaWorkPermitList);
         }
 
         public async Task GenerateAsync(UserReportTemplate template, ApplicationRosterMergeLine applicationItem, Stream outputStream)
@@ -72,8 +73,29 @@ namespace Visa2026.Module.Services.UserReports
 
             await EnsureDataCoversDocumentPlaceholdersAsync(template, applicationItem, data, applicationItems)
                 .ConfigureAwait(false);
+            var cancelVisaWorkPermitList = EnsureCancelVisaWorkPermitListRows(
+                template, data, applicationItem.ApplicationProfileInstance, applicationItems);
             await EnsureRowsCoverDocumentTokensAsync(template, data, applicationItems).ConfigureAwait(false);
-            await RenderTemplateAsync(template, data, outputStream, applicationItems);
+            await RenderTemplateAsync(template, data, outputStream, applicationItems, cancelVisaWorkPermitList);
+        }
+
+        /// <summary>
+        /// A list of the <c>cancel_visa_wp</c> profile always gets the cancel rows, whatever its file name
+        /// and whether or not Extract stored its placeholders.
+        /// </summary>
+        private static bool EnsureCancelVisaWorkPermitListRows(
+            UserReportTemplate template,
+            Dictionary<string, object> data,
+            ApplicationProfileInstance? application,
+            IList<ApplicationRosterMergeLine>? applicationItems)
+        {
+            if (application == null
+                || !CancelVisaWorkPermitListGeneration.Applies(application)
+                || !CancelVisaWorkPermitListGeneration.IsWordList(template.TemplateFile?.Content))
+                return false;
+
+            data["rows"] = UserReportMergeDataHelper.BuildWizaYatyrylmakSanawStyleRows(application, applicationItems);
+            return true;
         }
 
         private Dictionary<string, object> BuildDataDictionary(
@@ -492,7 +514,8 @@ namespace Visa2026.Module.Services.UserReports
             UserReportTemplate template,
             Dictionary<string, object> data,
             Stream outputStream,
-            IList<ApplicationRosterMergeLine>? applicationItems = null)
+            IList<ApplicationRosterMergeLine>? applicationItems = null,
+            bool cancelVisaWorkPermitList = false)
         {
             var content = template.TemplateFile.Content;
             if (content == null || content.Length == 0)
@@ -500,7 +523,6 @@ namespace Visa2026.Module.Services.UserReports
 
             content = EducationJoinedPlaceholder.RewriteDocx(content);
             content = PassportChangeListGeneration.RewriteDocx(content);
-            var cancelVisaWorkPermitList = CancelVisaWorkPermitListGeneration.LooksLikeDocx(content);
             if (cancelVisaWorkPermitList)
             {
                 content = CancelVisaWorkPermitListGeneration.RewriteDocx(content);
@@ -544,8 +566,6 @@ namespace Visa2026.Module.Services.UserReports
 
             generated = WordListRepeatingHeader.Apply(generated);
             generated = WordListLastPage.Apply(generated);
-            if (cancelVisaWorkPermitList)
-                generated = CancelVisaWorkPermitListGeneration.StripDocx(generated);
             outputStream.Write(generated, 0, generated.Length);
 
             return Task.CompletedTask;
@@ -553,6 +573,7 @@ namespace Visa2026.Module.Services.UserReports
 
         private static void UnnumberCancelRows(Dictionary<string, object> data)
         {
+            CancelVisaWorkPermitListGeneration.UnnumberRow(data);
             if (!data.TryGetValue("rows", out var rowsObj) || rowsObj is not System.Collections.IEnumerable rows)
                 return;
 

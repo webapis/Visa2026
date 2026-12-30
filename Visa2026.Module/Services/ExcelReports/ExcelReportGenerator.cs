@@ -38,8 +38,9 @@ public class ExcelReportGenerator : IExcelReportGenerator
         var worksheet = workbook.Worksheets.First();
         EducationJoinedPlaceholder.RewriteWorksheet(worksheet);
         PassportChangeListGeneration.PrepareWorksheet(worksheet);
-        CancelVisaWorkPermitListGeneration.PrepareWorksheet(worksheet);
-        var cancelVisaWorkPermitList = CancelVisaWorkPermitListGeneration.LooksLikeList(worksheet);
+        var cancelVisaWorkPermitList = CancelVisaWorkPermitListGeneration.Applies(application);
+        if (cancelVisaWorkPermitList)
+            CancelVisaWorkPermitListGeneration.PrepareWorksheet(worksheet);
 
         var headerData = BuildHeaderData(template, application);
         var items = applicationItems != null && applicationItems.Count > 0
@@ -72,9 +73,6 @@ public class ExcelReportGenerator : IExcelReportGenerator
 
         foreach (var templateRowIndex in prototypeRows.OrderByDescending(static r => r))
             ExpandPrototypeRow(worksheet, templateRowIndex, template, headerData, items, cancelVisaWorkPermitList);
-
-        if (cancelVisaWorkPermitList)
-            CancelVisaWorkPermitListGeneration.StripOrderPrefixes(worksheet, alreadyKnownList: true);
 
         ExcelListSheetFit.ApplyListFontSizes(worksheet);
         ExcelListSheetFit.Apply(worksheet);
@@ -154,9 +152,6 @@ public class ExcelReportGenerator : IExcelReportGenerator
             var rowData = BuildItemListRowDictionary(template, items[i], i + 1);
             if (overlayPrevious)
                 PassportChangeSanawSection.OverlayCurrentPassportFromPrevious(rowData);
-            if (unnumberCancelBlocks)
-                CancelVisaWorkPermitListGeneration.UnnumberRow(rowData);
-
             MergeRow(worksheet, row, headerData, rowData, template, items[i], unnumberCancelBlocks);
         }
 
@@ -385,6 +380,16 @@ public class ExcelReportGenerator : IExcelReportGenerator
 
         text = ReplaceTokens(text, token =>
         {
+            var value = Resolve(token);
+            return unnumberCancelBlocks && CancelVisaWorkPermitListGeneration.IsCancelBlock(token)
+                ? CancelVisaWorkPermitListGeneration.Unnumber(value)
+                : value;
+        });
+
+        cell.Value = text;
+
+        string Resolve(string token)
+        {
             if (token.StartsWith("/", StringComparison.Ordinal)
                 || string.Equals(token, "#ds.rows", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(token, "ds.rows", StringComparison.OrdinalIgnoreCase))
@@ -419,11 +424,7 @@ public class ExcelReportGenerator : IExcelReportGenerator
                 return FormatValue(UserReportMergeDataHelper.GetPropertyValue(item, bindKey));
 
             return string.Empty;
-        });
-
-        cell.Value = unnumberCancelBlocks
-            ? CancelVisaWorkPermitListGeneration.Unnumber(text)
-            : text;
+        }
     }
 
     private static string ReplaceTokens(string text, Func<string, string> resolve)

@@ -586,6 +586,13 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("| CWPB |", word.Markdown);
         Assert.Contains("Put `{{/ds.rows}}` at the end of the last cell of that same person row", word.Markdown);
 
+        foreach (var shape in new[] { TemplateAuthorPromptShape.ExcelList, TemplateAuthorPromptShape.WordList })
+        {
+            var examples = _builder.PlaceholderTables(profile, shape)[0].Rows;
+            Assert.Equal("A1634366\nA17327411", examples.Single(static row => row.Code == "CVNB").Example);
+            Assert.Equal("COO1797500\nCOO200711", examples.Single(static row => row.Code == "CWAB").Example);
+        }
+
         var other = FullProfile("Case");
         var ordinary = _builder.Build(other, TemplateAuthorPromptShape.ExcelList);
         Assert.Contains("Keep a single data row.", ordinary.Markdown);
