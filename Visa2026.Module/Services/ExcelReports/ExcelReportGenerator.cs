@@ -62,6 +62,9 @@ public class ExcelReportGenerator : IExcelReportGenerator
         prototypeRows = StripOrDeleteCloseRows(worksheet, prototypeRows);
         var firstDataRow = prototypeRows.Count > 0 ? prototypeRows.Min() : 0;
 
+        var cancelVisaColumns = CancelVisaListColumns.Find(application, worksheet, firstDataRow);
+        CancelVisaListColumns.FillTypedCoNumber(application, worksheet, firstDataRow);
+
         var prototypeSet = prototypeRows.ToHashSet();
         foreach (var cell in worksheet.CellsUsed())
         {
@@ -76,7 +79,7 @@ public class ExcelReportGenerator : IExcelReportGenerator
 
         ExcelListSheetFit.ApplyListFontSizes(worksheet);
         ExcelListSheetFit.Apply(worksheet);
-        ExcelListSheetFit.ApplyPrintFit(worksheet);
+        ExcelListSheetFit.ApplyPrintFit(worksheet, cancelVisaColumns);
         ExcelListSheetFit.RepeatHeaderRows(worksheet, firstDataRow);
 
         // Each prototype row grew by one row per extra person, and pushed the ones below it down.

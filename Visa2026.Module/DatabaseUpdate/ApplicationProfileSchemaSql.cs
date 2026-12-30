@@ -861,11 +861,12 @@ public static class ApplicationProfileSchemaSql
           AND (COALESCE("RequireAddress1", false) = true OR COALESCE("RequireAddress2", false) = true);
         """;
 
-    /// <summary>Cancellation templates do not show Linked person Address. ActionFamily 1 = Cancellation.</summary>
+    /// <summary>Cancellation templates do not show Linked person Address, except Wizany Ýatyrmak (<c>cancel_visa</c>), whose list prints it. ActionFamily 1 = Cancellation.</summary>
     internal const string ClearCancellationPersonAddressPostgres = """
         UPDATE "ApplicationProfiles"
         SET "RequirePersonAddressOfResidence" = false
         WHERE "ActionFamily" = 1
+          AND lower(COALESCE("Code", '')) <> 'cancel_visa'
           AND COALESCE("RequirePersonAddressOfResidence", false) = true;
         """;
 

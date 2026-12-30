@@ -51,7 +51,7 @@ To change Person data for a profile, say the **Code** and the field abbr (or lab
 | cancel_borderzone | Serhet Ýaka Rugsady Ýatyrmak | Cancellation | ✓ | ✓ | ✓ | — | — | — | — | ✓ | — | — | — | — |
 | cancel_invitation | Çakylygy Ýatyrmak | Cancellation | ✓ | ✓ | ✓ | — | — | ✓ | — | — | — | — | — | — |
 | cancel_invitation_wp | Çakylyk we Iş Rugsatnamasyny Ýatyrmak | Cancellation | ✓ | ✓ | ✓ | — | — | ✓ | ✓ | — | — | — | — | — |
-| cancel_visa | Wizany Ýatyrmak | Cancellation | ✓ | — | ✓ | — | ✓ | — | — | — | — | — | — | — |
+| cancel_visa | Wizany Ýatyrmak | Cancellation | ✓ | — | ✓ | ✓ | ✓ | — | — | — | — | — | — | — |
 | cancel_visa_wp | Wiza we Iş Rugsatnamany Ýatyrmak | Cancellation | ✓ | — | ✓ | — | ✓ | — | ✓ | — | — | — | — | — |
 | cancel_workpermit | Iş Rugsatnamany Ýatyrmak | Cancellation | ✓ | ✓ | ✓ | — | — | — | ✓ | — | — | — | — | — |
 | seretmezlik | Seretmezlik | Cancellation | ✓ | — | ✓ | — | — | — | — | — | — | — | — | — |
@@ -91,7 +91,7 @@ To change Person data for a profile, say the **Code** and the field abbr (or lab
 | cancel_borderzone | Serhet Ýaka Rugsady Ýatyrmak | Cancellation | 1 | — | — | — | — | 1 |
 | cancel_invitation | Çakylygy Ýatyrmak | Cancellation | 1 | — | — | 2 | — | — |
 | cancel_invitation_wp | Çakylyk we Iş Rugsatnamasyny Ýatyrmak | Cancellation | 1 | — | — | 2 | 2 | — |
-| cancel_visa | Wizany Ýatyrmak | Cancellation | 1 | — | 2 | — | — | — |
+| cancel_visa | Wizany Ýatyrmak | Cancellation | 1 | 1 | 2 | — | — | — |
 | cancel_visa_wp | Wiza we Iş Rugsatnamany Ýatyrmak | Cancellation | 1 | — | 2 | — | 2 | — |
 | cancel_workpermit | Iş Rugsatnamany Ýatyrmak | Cancellation | 1 | — | — | — | 2 | — |
 | seretmezlik | Seretmezlik | Cancellation | 1 | — | — | — | — | — |
@@ -131,6 +131,7 @@ To change Person data for a profile, say the **Code** and the field abbr (or lab
 - **Salary** (`RequirePersonSalary`) and **Medical** (`RequirePersonMedical`) are **off** on every Calik profile. Linked Records and the Person data wizard step hide those rows. Existing linked salary/medical rows on instances are not deleted by this seed change alone.
 - **Work permit item** (`RequirePersonWorkPermitItem`) is **off** on **Çakylyk we Iş Rugsatnamasyny Almak** (`get_invitation_wp`). May produce Work permit stays on. Extension, cancel-WP, and according-to-WP templates still link the existing item.
 - Address of residence is a **single** seed flag (`RequirePersonAddressOfResidence`) plus `PersonAddressOfResidenceMaxCount` (1 or 2). Case summary Address 1 / Address 2 Use fields remain in [`APPLICATION_PROFILE_CASE_FIELDS.md`](APPLICATION_PROFILE_CASE_FIELDS.md) (`RequireAddress1` / `RequireAddress2`).
+- Among cancellation profiles, only **Wizany Ýatyrmak** (`cancel_visa`) shows the address on Linked Records. It reuses the person's saved address (`SyncPersonSavedDetails`). Case summary Address 1 stays off.
 - Case / Results & fields Use visibility stays in [`APPLICATION_PROFILE_CASE_FIELDS.md`](APPLICATION_PROFILE_CASE_FIELDS.md).
 - Progress timeline steps stay in [`APPLICATION_PROFILE_PROGRESS_STEPS.md`](APPLICATION_PROFILE_PROGRESS_STEPS.md).
 

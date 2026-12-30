@@ -203,6 +203,114 @@ public class ExcelListSheetFitTests
         Assert.True(sheet.Column(10).Width < width, $"position column width {sheet.Column(10).Width}");
     }
 
+    [Theory]
+    [InlineData("Gelmeginiň maksady", "{{.RGEL}}", "Türkmenistandaky salgysy", "{{.ADRS}}")]
+    [InlineData("Maksady", "{{.WDUT}}", "Salgy", "{{.ADRS}}")]
+    [InlineData("Gelme-\nginiň maksady", "Gözegçi", "Türkmenistandaky\nsalgysy", "Aşgabat")]
+    public async Task Generate_keeps_the_cancel_visa_purpose_and_address_widths(
+        string purposeHeader, string purposeCell, string addressHeader, string addressCell)
+    {
+        using var generated = await GeneratePurposeList("cancel_visa", purposeHeader, purposeCell, addressHeader, addressCell);
+        var sheet = generated.Worksheet(1);
+
+        Assert.Equal(28, sheet.Column(3).Width, 1);
+        Assert.Equal(32, sheet.Column(4).Width, 1);
+        Assert.True(sheet.Cell(3, 3).Style.Alignment.WrapText);
+    }
+
+    [Fact]
+    public async Task Generate_keeps_the_wide_purpose_column_on_other_profiles()
+    {
+        using var generated = await GeneratePurposeList(
+            "extend_visa_wp", "Gelmeginiň maksady", "{{.WDUT}}", "Türkmenistandaky salgysy", "{{.ADRS}}");
+        var sheet = generated.Worksheet(1);
+
+        Assert.Equal(ExcelListSheetFit.GurlusykElektronPurposeWidth, sheet.Column(3).Width, 1);
+        Assert.True(sheet.Column(4).Width < 28, $"address column width {sheet.Column(4).Width}");
+    }
+
+    [Theory]
+    [InlineData("cancel_visa", "CO-belgesi", "{{.VCON}}", "CO0219309")]
+    [InlineData("cancel_visa", "CO-belgesi", "CO0200117", "CO0219309")]
+    [InlineData("cancel_visa", "CO belgisi", "CO0200117", "CO0219309")]
+    [InlineData("cancel_visa", "CO-belgesi", "{{.VNUM}}", "A1733485")]
+    [InlineData("extend_visa_wp", "CO-belgesi", "CO0200117", "CO0200117")]
+    public async Task Generate_prints_the_co_number_of_the_case_that_issued_the_visa(
+        string profileCode, string header, string cell, string expected)
+    {
+        var visa = new Visa
+        {
+            VisaNumber = "A1733485",
+            ProcessNumber = "CO0000001",
+            IssuingApplicationProfileInstance = new ApplicationProfileInstance { ProcessNumber = "CO0219309" },
+        };
+
+        using var generated = await GeneratePurposeList(profileCode, "Gelmeginiň maksady", "{{.RGEL}}", header, cell, visa);
+
+        Assert.Equal(expected, generated.Worksheet(1).Cell(4, 4).GetString());
+    }
+
+    [Theory]
+    [InlineData("CO0200117", "CO0200117")]
+    [InlineData("A1690337", "")]
+    [InlineData(null, "")]
+    public void Co_number_falls_back_to_the_visa_without_an_issuing_case(string stored, string expected)
+    {
+        var line = new ApplicationRosterMergeLine
+        {
+            CurrentVisa = new Visa { VisaNumber = "A1690337", ProcessNumber = stored },
+        };
+
+        Assert.Equal(expected, line.Visa_ProcessNumber);
+    }
+
+    private static async Task<XLWorkbook> GeneratePurposeList(
+        string profileCode, string purposeHeader, string purposeCell, string addressHeader, string addressCell, Visa visa = null)
+    {
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.AddWorksheet("Sanaw");
+        sheet.Cell(1, 1).Value = "Daşary ýurt raýatynyň sanawy";
+        sheet.Range(1, 1, 1, 4).Merge();
+        sheet.Cell(3, 1).Value = "№";
+        sheet.Cell(3, 2).Value = "Familiýasy";
+        sheet.Cell(3, 3).Value = purposeHeader;
+        sheet.Cell(3, 4).Value = addressHeader;
+        sheet.Cell(4, 1).Value = "{{#ds.rows}}{{.RNUM}}";
+        sheet.Cell(4, 2).Value = "{{.PLN}}";
+        sheet.Cell(4, 3).Value = purposeCell;
+        sheet.Cell(4, 4).Value = addressCell;
+        sheet.Cell(5, 1).Value = "{{/ds.rows}}";
+        sheet.Column(3).Width = 20;
+        sheet.Column(4).Width = 26;
+
+        using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        var template = new UserReportTemplate
+        {
+            ExcelMergeMode = ExcelMergeMode.ItemList,
+            TemplateOutputFormat = TemplateOutputFormat.Excel,
+            TemplateFile = new FileData { FileName = "Wizany_Yatyrmak_template.xlsx", Content = stream.ToArray() },
+        };
+
+        var output = new MemoryStream();
+        await new ExcelReportGenerator(new UnusedExtractor()).GenerateAsync(
+            template,
+            new ApplicationProfileInstance { ApplicationProfile = new ApplicationProfile { Code = profileCode } },
+            output,
+            [
+                new ApplicationRosterMergeLine
+                {
+                    Person = new Person { LastName = "Alparslan" },
+                    CurrentVisa = visa,
+                    CurrentWorkDuty = new WorkDuty { Description = "Güýç we paýlaýjy transformatorlary işe girizmek işleriniň gözegçisi" },
+                    Address1Text = "Balkan wel.T-başy-Garabogaz awtomobil ýol-ň 6-7-nji km.günbatar tarapynda ýerleşýän Çalyk Enerji UÝJ",
+                },
+            ]);
+
+        output.Position = 0;
+        return new XLWorkbook(output);
+    }
+
     [Fact]
     public void ApplyPrintFit_narrows_a_wide_list_onto_one_page_and_keeps_a_date_on_one_line()
     {

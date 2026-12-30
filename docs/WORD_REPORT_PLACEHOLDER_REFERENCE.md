@@ -250,6 +250,7 @@ Use **`{{ds.Property}}`** when the root is **ApplicationItem**.
 | Property | Type | Example output | Notes |
 |----------|------|----------------|--------|
 | `Visa_Number` | `string` | `A1688318` | |
+| `Visa_ProcessNumber` | `string` | `CO0200117` | Short **VCON**. CO number of the case that issued the visa; falls back to the copy on the visa |
 | `Visa_IssueDate` | `DateTime?` | `20.01.2026` | |
 | `Visa_IssueDateText` | `string` | `20.01.2026` | |
 | `Visa_StartDate` | `DateTime?` | `20.01.2026` | |

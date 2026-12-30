@@ -437,6 +437,7 @@ public class UserReportPlaceholderRelatedBoTests
     [Theory]
     [InlineData("VNUM", "Visa_Number")]
     [InlineData("VTYP", "Visa_TypeTm")]
+    [InlineData("VCON", "Visa_ProcessNumber")]
     [InlineData("VCTM", "Visa_CategoryTm")]
     [InlineData("VNAT", "Visa_NumberAndType")]
     [InlineData("VPLC", "Visa_IssuedPlaceTm")]

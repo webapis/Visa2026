@@ -256,7 +256,7 @@ internal static class ExcelListSheetFit
     /// the row height so every wrapped line stays visible. Narrower columns keep print
     /// closer to the 11 pt print size.
     /// </summary>
-    internal static void ApplyPrintFit(IXLWorksheet worksheet)
+    internal static void ApplyPrintFit(IXLWorksheet worksheet, CancelVisaListColumns? cancelVisaColumns = null)
     {
         ArgumentNullException.ThrowIfNull(worksheet);
         var used = worksheet.RangeUsed();
@@ -278,7 +278,10 @@ internal static class ExcelListSheetFit
             EnsureLongestWordFits(worksheet, column, lastRow, engine, mdw);
         }
 
-        WidenGurlusykPurposeColumn(worksheet);
+        if (cancelVisaColumns is { } columns)
+            columns.ApplyWidths(worksheet);
+        else
+            WidenGurlusykPurposeColumn(worksheet);
 
         var smallestPx = ColumnPixels(worksheet, lastColumn, mdw);
         var portraitTarget = PrintablePixels(landscape: false);

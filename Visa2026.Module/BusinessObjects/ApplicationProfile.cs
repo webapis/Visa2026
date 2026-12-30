@@ -369,7 +369,7 @@ public class ApplicationProfile : BaseObject
     /// Reuse the person's saved details in Linked Records: Address 1 (<see cref="Person.Address1Text"/>),
     /// requested work permit location and requested border zone location (Person Intake "Saved data").
     /// The dialog autofills from them when the case has no value, and saving the dialog updates them.
-    /// Address 1 also needs an Address 1 slot on this profile. Off by default; on for the visa extension profile codes.
+    /// Address 1 also needs an Address 1 slot on this profile. Off by default; on for the visa extension profile codes and <c>cancel_visa</c>.
     /// </summary>
     [XafDisplayName("Reuse saved person details")]
     public virtual bool SyncPersonSavedDetails { get; set; }

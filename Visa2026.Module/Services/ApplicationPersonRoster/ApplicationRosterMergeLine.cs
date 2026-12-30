@@ -763,6 +763,31 @@ namespace Visa2026.Module.BusinessObjects
         [XafDisplayName("Visa Number"), VisibleInDetailView(false), VisibleInListView(false)]
         public string Visa_Number => CurrentVisa?.VisaNumber;
 
+        /// <summary>
+        /// CO number of the case that issued <see cref="CurrentVisa"/>. Imported visas often have no
+        /// issuing case, so the copy stored on the visa fills in. That copy is skipped when it only
+        /// repeats the visa number, which issuing writes when the case has no CO number.
+        /// </summary>
+        [NotMapped, VisibleInDetailView(false), VisibleInListView(false)]
+        public string Visa_ProcessNumber
+        {
+            get
+            {
+                var visa = CurrentVisa;
+                if (visa == null)
+                    return string.Empty;
+
+                var issued = ApplicationProcessNumberHelper.CopyForIssuedDocument(visa.IssuingApplicationProfileInstance);
+                if (issued.Length > 0)
+                    return issued;
+
+                var stored = ApplicationProcessNumberHelper.Normalize(visa.ProcessNumber) ?? string.Empty;
+                return string.Equals(stored, visa.VisaNumber?.Trim(), StringComparison.OrdinalIgnoreCase)
+                    ? string.Empty
+                    : stored;
+            }
+        }
+
         [XafDisplayName("Visa Issue Date"), VisibleInDetailView(false), VisibleInListView(false)]
         public DateTime? Visa_IssueDate => CurrentVisa?.IssueDate;
 

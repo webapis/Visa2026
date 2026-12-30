@@ -1,3 +1,20 @@
+### 2026-12-30 — Wizany Ýatyrmak Excel prompt settles purpose, CO number, and signatory
+
+- **Symptom**: The template assistant questioned three points on the `cancel_visa` list: `WDUT` or `RGEL`, the CO number left as printed `CO0200117`, and the signatory staying printed.
+- **Cause**: The header matched the `WDUT` label while the sample matched the `RGEL` example. No placeholder existed for the CO number.
+- **Decision**: **Gelmeginiň maksady** is `RGEL`. **CO-belgesi** is the CO number (`ProcessNumber`) of the case that issued the visa. The signatory was not specified; it stays printed words, as on the other lists.
+- **Fix**: New `VCON` → `Visa_ProcessNumber` reads `Visa.IssuingApplicationProfileInstance`. In local data only 113 of 6651 visas have that link, so the copy on `Visa.ProcessNumber` fills in, except when it repeats the visa number. Some stored values start with `AS`; they print as stored. `CancelVisaListPrompt` drops `WDUT`, relabels `RGEL`, and adds a settled-choices section. `CancelVisaListColumns.FillTypedCoNumber` replaces a typed number under that header on a saved list.
+- **Test**: `Generate_prints_the_co_number_of_the_case_that_issued_the_visa`, `Co_number_falls_back_to_the_visa_without_an_issuing_case`, `Cancel_visa_excel_list_settles_its_choices_and_column_widths`. Report, Excel, and prompt tests passed. Eight TemplateScan and TemplateConvert tests failed on unrelated checks (travel history, comma-split yellow spans, Forma 16 ranking).
+
+### 2026-12-30 — Wizany Ýatyrmak list narrows Gelmeginiň maksady and widens the address
+
+- **Symptom**: On `Wizany_Yatyrmak_template.xlsx` the **Gelmeginiň maksady** column took a third of the page, although the template set 20.
+- **Cause**: `ExcelListSheetFit.WidenGurlusykPurposeColumn` widens that column to 59.86 or 68.6 on any Excel list with that header.
+- **Decision**: Only `cancel_visa`. **Gelmeginiň maksady** is 28 and **Türkmenistandaky salgysy** is 32, the widths of the yellow sample. Other lists keep the Gurluşyk width. The user asked for the width only: the fixed `CO0200117` text, the long visa type, and the single visa were left alone.
+- **Fix**: `CancelVisaListColumns.Find` locates both columns by placeholder before the merge, with a tolerant header match as fallback. `ApplyPrintFit` then sets those widths before it fits the row heights. A list on this profile without a purpose column keeps the ordinary fit.
+- **Prompt**: `CancelVisaListPrompt` adds only the width rule to the ordinary Excel list prompt.
+- **Test**: `Generate_keeps_the_cancel_visa_purpose_and_address_widths`, `Generate_keeps_the_wide_purpose_column_on_other_profiles`, `Cancel_visa_excel_list_adds_only_the_column_widths`. Related tests passed (311). The saved template rendered with the sample text on three lines.
+
 ### 2026-12-30 — Cancellation list numbers are dropped by profile, not by header text
 
 - **Symptom**: After two fixes the Wiza we Iş Rugsatnamany Ýatyrmak preview still showed `1)` and `2)`. The tests passed.

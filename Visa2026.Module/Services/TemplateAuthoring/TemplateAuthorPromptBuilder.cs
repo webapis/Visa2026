@@ -161,6 +161,9 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             && shape is TemplateAuthorPromptShape.ExcelList or TemplateAuthorPromptShape.WordList)
             return CancelVisaWorkPermitListPrompt.WithListExamples(tables);
 
+        if (CancelVisaListPrompt.Applies(profile) && shape == TemplateAuthorPromptShape.ExcelList)
+            return CancelVisaListPrompt.WithListExamples(tables);
+
         return tables;
     }
 
@@ -205,6 +208,9 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         if (CancelVisaWorkPermitLetterPrompt.Applies(profile)
             && shape == TemplateAuthorPromptShape.CaseHeader)
             allowed = allowed.Where(CancelVisaWorkPermitLetterPrompt.Allows);
+
+        if (CancelVisaListPrompt.Applies(profile) && shape == TemplateAuthorPromptShape.ExcelList)
+            allowed = allowed.Where(static entry => CancelVisaListPrompt.Allows(entry.ShortCode));
 
         return allowed.ToList();
     }
@@ -456,6 +462,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         }
 
         sb.AppendLine();
+        if (gurlusyk is null && CancelVisaListPrompt.Applies(profile))
+            CancelVisaListPrompt.AppendRules(sb);
         if (gurlusyk is { } variant)
             GurlusykListPrompt.AppendRules(sb, personVisa: extensionList, variant);
         else if (passportChange)

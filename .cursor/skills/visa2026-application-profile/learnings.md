@@ -1,3 +1,11 @@
+## 2026-12-30 — cancel_visa shows Address 1 on Linked Records
+
+- **Need**: Wizany Ýatyrmak needs Address 1 on the Linked Records dialog, because its Excel list prints the address (`ADRS`).
+- **Fix**: Calik JSON `RequirePersonAddressOfResidence` and `SyncPersonSavedDetails` true for `cancel_visa` only. `ClearCancellationPersonAddressPostgres` skips that code. Case `RequireAddress1` stays off, and every other cancellation profile still hides the address.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. Open a linked person on Wizany Ýatyrmak. The address row shows the saved person address, and saving updates it. A person linked before this change shows a missing address until the dialog is saved.
+- **Prevent**: A JSON change alone is undone by the host-start SQL. Exempt any further cancellation code in both places.
+- **Verify**: Module.Tests filter (session pchgp01), 153 passed. Not run against a database. Browser click-through was not completed.
+
 ## 2026-12-28 — Family member Address 1 comes from the sponsor
 
 - **Need**: On Linked Records a family member's Address 1 should start as the sponsoring employee's Address 1, and the officer can still change it.

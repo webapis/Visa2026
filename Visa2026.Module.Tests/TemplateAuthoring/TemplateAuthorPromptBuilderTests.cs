@@ -542,6 +542,32 @@ public class TemplateAuthorPromptBuilderTests
     }
 
     [Fact]
+    public void Cancel_visa_excel_list_settles_its_choices_and_column_widths()
+    {
+        var profile = FullProfile("Wizany Ýatyrmak");
+        profile.Code = CancelVisaListPrompt.ProfileCode;
+
+        var excel = _builder.Build(profile, TemplateAuthorPromptShape.ExcelList).Markdown;
+        Assert.Contains("| Gelmeginiň maksady | `{{.RGEL}}` |", excel);
+        Assert.Contains("| CO-belgesi | `{{.VCON}}` |", excel);
+        Assert.Contains("| VCON |", excel);
+        Assert.Contains("| RGEL |", excel);
+        Assert.Contains(CancelVisaListPrompt.PurposeExample, excel);
+        Assert.DoesNotContain("WDUT", excel);
+        Assert.Contains("stay as printed words, also when they are yellow.", excel);
+        Assert.Contains("Do not ask the officer about them", excel);
+        Assert.Contains("**Gelmeginiň maksady** column, set its width to 28.", excel);
+        Assert.Contains("**Türkmenistandaky salgysy** to 32.", excel);
+        Assert.Contains("## Same column title, two sources", excel);
+        Assert.Contains("page margins to 0.64 cm (0.25 inch)", excel);
+
+        Assert.DoesNotContain("Column widths of the visa cancellation list", _builder.Build(profile, TemplateAuthorPromptShape.WordList).Markdown);
+        var other = _builder.Build(FullProfile("Case"), TemplateAuthorPromptShape.ExcelList).Markdown;
+        Assert.DoesNotContain("Column widths of the visa cancellation list", other);
+        Assert.DoesNotContain("Settled choices of the visa cancellation list", other);
+    }
+
+    [Fact]
     public void Cancel_visa_work_permit_excel_list_maps_the_saved_columns()
     {
         var profile = FullProfile("Wiza we Iş Rugsatnamany Ýatyrmak");
