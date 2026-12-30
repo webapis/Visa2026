@@ -292,6 +292,13 @@ public class TemplateAuthorPromptBuilderTests
             TemplateAuthorPromptCatalog.ForProfile(passportChange));
         Assert.Empty(TemplateAuthorPromptCatalog.ClonableForProfile(passportChange));
 
+        var cancelVisaWorkPermit = FullProfile("Wiza we Iş Rugsatnamany Ýatyrmak");
+        cancelVisaWorkPermit.Code = CancelVisaWorkPermitLetterPrompt.ProfileCode;
+        Assert.Equal(
+            [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList],
+            TemplateAuthorPromptCatalog.ForProfile(cancelVisaWorkPermit));
+        Assert.Empty(TemplateAuthorPromptCatalog.ClonableForProfile(cancelVisaWorkPermit));
+
         var otherExtension = FullProfile("Iş Rugsatnamasyny Uzaltmak");
         otherExtension.Code = "workpermit_extension";
         Assert.Equal(
@@ -307,6 +314,7 @@ public class TemplateAuthorPromptBuilderTests
     [InlineData("extend_visa_wp")]
     [InlineData("workpermit_extension")]
     [InlineData("check_out")]
+    [InlineData("cancel_visa_wp")]
     public void List_prompts_carry_the_page_rules_for_every_application_type(string code)
     {
         var profile = FullProfile("Case");
@@ -353,6 +361,41 @@ public class TemplateAuthorPromptBuilderTests
         Assert.DoesNotContain("| VPER |", header.Markdown);
         Assert.Contains("Do not add `{{#ds.rows}}`", header.Markdown);
         Assert.Equal("Case header — one document per case", header.UploadDataLabel);
+    }
+
+    [Fact]
+    public void Cancel_visa_work_permit_letter_keeps_the_three_counts_and_the_signatory()
+    {
+        var profile = FullProfile("Wiza we Iş Rugsatnamany Ýatyrmak");
+        profile.Code = CancelVisaWorkPermitLetterPrompt.ProfileCode;
+
+        var header = _builder.Build(profile, TemplateAuthorPromptShape.CaseHeader);
+        Assert.EndsWith("-case-header.md", header.FileName);
+        Assert.Contains("| AFNUM | {{ds.AFNUM}} |", header.Markdown);
+        Assert.Contains("| YAT-2402 |", header.Markdown);
+        Assert.Contains("| ADAT | {{ds.ADAT}} |", header.Markdown);
+        Assert.Contains("| 24.12.2026 |", header.Markdown);
+        Assert.Contains("| TPCNT |", header.Markdown);
+        Assert.Contains("| 1 |", header.Markdown);
+        Assert.Contains("| TPCTX |", header.Markdown);
+        Assert.Contains("| bir |", header.Markdown);
+        Assert.Contains("| CVCNT | {{ds.CVCNT}} |", header.Markdown);
+        Assert.Contains("| CVCTX | {{ds.CVCTX}} |", header.Markdown);
+        Assert.Contains("| iki |", header.Markdown);
+        Assert.Contains("| CWCNT | {{ds.CWCNT}} |", header.Markdown);
+        Assert.Contains("| CWCTX | {{ds.CWCTX}} |", header.Markdown);
+        Assert.Contains("| ACPOS | {{ds.ACPOS}} |", header.Markdown);
+        Assert.Contains("| ACFNM | {{ds.ACFNM}} |", header.Markdown);
+        Assert.Contains("visa and work-permit cancellation letter", header.Markdown);
+        Assert.Contains("The signatory position is {{ds.ACPOS}}.", header.Markdown);
+        Assert.Contains("Do not use the person count for the visa count or the work-permit count.", header.Markdown);
+        Assert.DoesNotContain("| PLN |", header.Markdown);
+        Assert.DoesNotContain("| CVNB |", header.Markdown);
+        Assert.Contains("Do not add `{{#ds.rows}}`", header.Markdown);
+        Assert.Equal("Case header — one document per case", header.UploadDataLabel);
+
+        var excel = _builder.Build(profile, TemplateAuthorPromptShape.ExcelList);
+        Assert.Contains("| AS-№ | `{{.CWAB}}` |", excel.Markdown);
     }
 
     [Fact]
@@ -496,6 +539,48 @@ public class TemplateAuthorPromptBuilderTests
         var ordinary = _builder.Build(other, TemplateAuthorPromptShape.ExcelList);
         Assert.Contains("Keep a single data row.", ordinary.Markdown);
         Assert.DoesNotContain("Köne pasportyň maglumatlary", ordinary.Markdown);
+    }
+
+    [Fact]
+    public void Cancel_visa_work_permit_excel_list_maps_the_saved_columns()
+    {
+        var profile = FullProfile("Wiza we Iş Rugsatnamany Ýatyrmak");
+        profile.Code = CancelVisaWorkPermitListPrompt.ProfileCode;
+        profile.RequirePersonEducation = false;
+
+        var file = _builder.Build(profile, TemplateAuthorPromptShape.ExcelList);
+        var codes = _builder.PlaceholderTables(profile, TemplateAuthorPromptShape.ExcelList)[0].Rows
+            .Select(static row => row.Code)
+            .ToHashSet();
+
+        Assert.All(CancelVisaWorkPermitListPrompt.Codes(), code => Assert.Contains(code, codes));
+        Assert.Contains("| AS-№ | `{{.CWAB}}` |", file.Markdown);
+        Assert.Contains("| Tassyknama belgisi | `{{.CWNB}}` |", file.Markdown);
+        Assert.Contains("| Doglan senesi we ýurdy | `{{.PDBT}}`, `{{.PCBT}}`, `{{.PBPL}}` |", file.Markdown);
+        Assert.Contains("| Pasport belgisi | `{{.PPN}}`, `{{.PPED}}` |", file.Markdown);
+        Assert.Contains("| Hünäri we bilimi | `{{.EGIY}}` |", file.Markdown);
+        Assert.Contains("Write `{{.EGIY}}` only.", file.Markdown);
+        Assert.DoesNotContain("| Hünäri we bilimi | `{{.EGLV}}`, `{{.EGIY}}` |", file.Markdown);
+        Assert.Contains("| Hereket edýän çägi | `{{.CWLB}}` |", file.Markdown);
+        Assert.Contains("| Wiza belgisi | `{{.CVNB}}` |", file.Markdown);
+        Assert.Contains("| EGIY |", file.Markdown);
+        Assert.Contains("The column-header row stays white.", file.Markdown);
+        Assert.Contains("The position and the name below the table stay as printed", file.Markdown);
+        Assert.Contains("Keep a single data row.", file.Markdown);
+        Assert.DoesNotContain("use the **Outside the list** column", file.Markdown);
+        Assert.Contains("page margins to 0.64 cm (0.25 inch)", file.Markdown);
+        Assert.Contains("moves the last person to the next page", file.Markdown);
+        Assert.Equal("People — one row or document per person", file.UploadDataLabel);
+
+        var word = _builder.Build(profile, TemplateAuthorPromptShape.WordList);
+        Assert.Contains("Keep a single person row.", word.Markdown);
+        Assert.DoesNotContain("| AS-№ | `{{.CWAB}}` |", word.Markdown);
+
+        var other = FullProfile("Case");
+        var ordinary = _builder.Build(other, TemplateAuthorPromptShape.ExcelList);
+        Assert.Contains("Keep a single data row.", ordinary.Markdown);
+        Assert.DoesNotContain("| AS-№ | `{{.CWAB}}` |", ordinary.Markdown);
+        Assert.DoesNotContain("| EGIY |", ordinary.Markdown);
     }
 
     [Fact]

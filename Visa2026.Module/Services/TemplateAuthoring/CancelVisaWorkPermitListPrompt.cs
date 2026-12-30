@@ -1,0 +1,114 @@
+#nullable enable
+
+using System.Text;
+using Visa2026.Module.BusinessObjects;
+
+namespace Visa2026.Module.Services.TemplateAuthoring;
+
+/// <summary>
+/// Column mapping for the visa and work-permit cancellation ministry list
+/// (Wiza we Iş Rugsatnamany Ýatyrmak).
+/// Page and format rules are not here:
+/// they come from the shared Excel text in <see cref="TemplateAuthorPromptBuilder"/>.
+/// </summary>
+public static class CancelVisaWorkPermitListPrompt
+{
+    public const string ProfileCode = "cancel_visa_wp";
+
+    private sealed record Column(string Header, string[] Codes, string Prints);
+
+    private static readonly Column[] Columns =
+    [
+        new("T/N", ["RNUM"], "Row number"),
+        new("AS-№", ["CWAB"], "Work permit AS numbers. Two linked permits print 1) and 2), each on its own line"),
+        new("Tassyknama belgisi", ["CWNB"], "Work permit numbers. Two linked permits print 1) and 2), each on its own line"),
+        new("Familiýasy", ["PLN"], "Last name"),
+        new("Ady", ["PFNM"], "First name"),
+        new("Doglan senesi we ýurdy", ["PDBT", "PCBT", "PBPL"], "Date of birth, birth country, birth place"),
+        new("Pasport belgisi", ["PPN", "PPED"], "Passport number and expiry"),
+        new("Hünäri we bilimi", ["EGIY"], "Education level and institution"),
+        new("Hereket edýän çägi", ["CWLB"], "Work permitted location. Print the place once, without 1) or 2)"),
+        new("Rugsatnamanyň başlanýan senesi", ["CWSB"], "Work permit start dates. Two linked permits print 1) and 2), each on its own line"),
+        new("Rugsatnamanyň tamamlanýan senesi", ["CWEB"], "Work permit end dates. Two linked permits print 1) and 2), each on its own line"),
+        new("Wiza belgisi", ["CVNB"], "Visa numbers. Two linked visas print 1) and 2), each on its own line"),
+        new("Wizanyň başlanýan senesi", ["CVSB"], "Visa start dates. Two linked visas print 1) and 2), each on its own line"),
+        new("Wiza tamamlanýan senesi", ["CVEB"], "Visa end dates. Two linked visas print 1) and 2), each on its own line"),
+    ];
+
+    public static bool Applies(ApplicationProfile? profile) =>
+        profile != null
+        && string.Equals(profile.Code?.Trim(), ProfileCode, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Every placeholder this list writes.</summary>
+    public static IReadOnlyList<string> Codes() =>
+        Columns.SelectMany(static column => column.Codes)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+    public static void AppendExcelLoopRules(StringBuilder sb)
+    {
+        ArgumentNullException.ThrowIfNull(sb);
+        sb.AppendLine("- Keep a single data row. Delete extra sample person rows.");
+        sb.AppendLine("- On that data row, write person placeholders as the column table below (`{{.CODE}}`).");
+        sb.AppendLine("- Put `{{#ds.rows}}` at the start of the first cell of that data row, before the placeholder already in the cell.");
+        sb.AppendLine("- Put `{{/ds.rows}}` in an empty cell on the **next** row. Visa2026 deletes that row after the merge.");
+        sb.AppendLine("- Do not merge cells on the data row.");
+        sb.AppendLine("- The column-header row has **no background color**. Remove any gray or other fill from those header cells and leave them white. Keep the borders.");
+        sb.AppendLine("- The signatory below the table stays as printed words. Do not put `{{#ds.rows}}` in the footer, and do not replace the signatory with `{{ds.ACPOS}}`, `{{.ACPOS}}`, `{{ds.CHFN}}`, or `{{.CHFN}}`.");
+        sb.AppendLine("- Excel cannot place photos. Do not write `{{IMAGE:…}}`.");
+    }
+
+    public static void AppendRules(StringBuilder sb)
+    {
+        ArgumentNullException.ThrowIfNull(sb);
+        sb.AppendLine("## Columns of the visa and work-permit cancellation list");
+        sb.AppendLine();
+        sb.AppendLine("This is the list titled **Daşary ýurt raýatlarynyň sanawy** for **Wiza we Iş Rugsatnamany Ýatyrmak**. Use this table for the columns. Still show every yellow cell in the confirmation table. When a header or a sample in the file does not fit this table, show it and ask the officer.");
+        sb.AppendLine();
+        sb.AppendLine("When no cell in the file is yellow, treat every cell of the first person row under the column headers as yellow. If the file already has placeholders, keep the mapping in this table.");
+        sb.AppendLine();
+        sb.AppendLine("| Column header | Write on the person row | Prints |");
+        sb.AppendLine("| --- | --- | --- |");
+        foreach (var column in Columns)
+            sb.AppendLine($"| {column.Header} | {WriteCell(column.Codes)} | {column.Prints} |");
+
+        sb.AppendLine();
+        sb.AppendLine("Where a cell has several placeholders, keep them on the same line and separate them with a comma and a space, as in `{{.PDBT}}, {{.PCBT}}, {{.PBPL}}`.");
+        sb.AppendLine();
+        sb.AppendLine("**Column headers — no background color**");
+        sb.AppendLine();
+        sb.AppendLine("The column-header row stays white. Do not add a gray, yellow, or other background color to the headers. If a header cell already has a fill, remove it. Keep the header words and the borders.");
+        sb.AppendLine();
+        sb.AppendLine("**AS-№ and Tassyknama belgisi**");
+        sb.AppendLine();
+        sb.AppendLine("Write `{{.CWAB}}` under **AS-№**. Write `{{.CWNB}}` under **Tassyknama belgisi**. Do not swap those two columns. Do not write `{{.WPNM}}` or `{{.WPAS}}`.");
+        sb.AppendLine();
+        sb.AppendLine("**Doglan senesi we ýurdy**");
+        sb.AppendLine();
+        sb.AppendLine("Write `{{.PDBT}}, {{.PCBT}}, {{.PBPL}}`.");
+        sb.AppendLine();
+        sb.AppendLine("**Pasport belgisi**");
+        sb.AppendLine();
+        sb.AppendLine("Write `{{.PPN}}, {{.PPED}}`.");
+        sb.AppendLine();
+        sb.AppendLine("**Hünäri we bilimi**");
+        sb.AppendLine();
+        sb.AppendLine("Write `{{.EGIY}}` only. Do not also write `{{.EGLV}}`. `{{.EGIY}}` already prints the education level and the institution. Writing both leaves a leading comma when the level is empty.");
+        sb.AppendLine();
+        sb.AppendLine("**Hereket edýän çägi**");
+        sb.AppendLine();
+        sb.AppendLine("Write `{{.CWLB}}`. Do not write `{{.WPLC}}`. The place prints once, without `1)` or `2)`.");
+        sb.AppendLine();
+        sb.AppendLine("**Work permit dates and visa columns**");
+        sb.AppendLine();
+        sb.AppendLine("Write `{{.CWSB}}`, `{{.CWEB}}`, `{{.CVNB}}`, `{{.CVSB}}`, and `{{.CVEB}}` as the column table says. Do not write the single-visa codes `{{.VNUM}}`, `{{.VSTD}}`, or `{{.VEDT}}`, and do not write the single work-permit codes `{{.WPST}}` or `{{.WPED}}`. When two visas or two work permits are linked, each of those cells prints `1)` and then `2)`, each value on its own line.");
+        sb.AppendLine();
+        sb.AppendLine("**Signatory — printed words**");
+        sb.AppendLine();
+        sb.AppendLine("The position and the name below the table stay as printed, such as `Türkmenistandaky şahamçasynyň müdiri` and `Mehmet Çırak`. Do not replace them with `{{ds.ACPOS}}`, `{{.ACPOS}}`, `{{ds.CHFN}}`, `{{.CHFN}}`, or `{{ds.ACFNM}}`.");
+        sb.AppendLine();
+    }
+
+    private static string WriteCell(string[] codes) =>
+        string.Join(", ", codes.Select(static code => $"`{{{{.{code}}}}}`"));
+}

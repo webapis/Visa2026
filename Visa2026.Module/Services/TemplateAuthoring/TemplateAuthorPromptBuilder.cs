@@ -153,6 +153,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         if (PassportChangeLetterPrompt.Applies(profile))
             return PassportChangeLetterPrompt.WithLetterExamples(tables);
 
+        if (CancelVisaWorkPermitLetterPrompt.Applies(profile)
+            && shape == TemplateAuthorPromptShape.CaseHeader)
+            return CancelVisaWorkPermitLetterPrompt.WithLetterExamples(tables);
+
         return tables;
     }
 
@@ -170,9 +174,11 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
 
         var allowed = set.Allowed
             .Where(entry => !OmittedShortCodes.Contains(entry.ShortCode)
-                || (PassportChangeListPrompt.Applies(profile)
-                    && (shape == TemplateAuthorPromptShape.ExcelList || shape == TemplateAuthorPromptShape.WordList)
-                    && entry.ShortCode.Equals("EGIY", StringComparison.OrdinalIgnoreCase)));
+                || (entry.ShortCode.Equals("EGIY", StringComparison.OrdinalIgnoreCase)
+                    && ((PassportChangeListPrompt.Applies(profile)
+                            && (shape == TemplateAuthorPromptShape.ExcelList || shape == TemplateAuthorPromptShape.WordList))
+                        || (CancelVisaWorkPermitListPrompt.Applies(profile)
+                            && shape == TemplateAuthorPromptShape.ExcelList))));
         if (EmployeeInvitationLetterPrompt.Applies(profile)
             && shape != TemplateAuthorPromptShape.ExcelList
             && shape != TemplateAuthorPromptShape.ExcelListGurlusyk
@@ -192,6 +198,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             && shape == TemplateAuthorPromptShape.CaseHeader)
             allowed = allowed.Where(PassportChangeLetterPrompt.Allows);
 
+        if (CancelVisaWorkPermitLetterPrompt.Applies(profile)
+            && shape == TemplateAuthorPromptShape.CaseHeader)
+            allowed = allowed.Where(CancelVisaWorkPermitLetterPrompt.Allows);
+
         return allowed.ToList();
     }
 
@@ -209,6 +219,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         if (PassportChangeLetterPrompt.Applies(profile)
             && shape == TemplateAuthorPromptShape.CaseHeader)
             return PassportChangeLetterPrompt.Guidance();
+
+        if (CancelVisaWorkPermitLetterPrompt.Applies(profile)
+            && shape == TemplateAuthorPromptShape.CaseHeader)
+            return CancelVisaWorkPermitLetterPrompt.Guidance();
 
         return null;
     }
@@ -399,6 +413,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         GurlusykListVariant? gurlusyk = null)
     {
         var passportChange = gurlusyk is null && PassportChangeListPrompt.Applies(profile);
+        var cancelVisaWorkPermit = gurlusyk is null && !passportChange && CancelVisaWorkPermitListPrompt.Applies(profile);
         var sb = new StringBuilder();
         AppendIntro(
             sb,
@@ -421,6 +436,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         {
             PassportChangeListPrompt.AppendExcelLoopRules(sb);
         }
+        else if (cancelVisaWorkPermit)
+        {
+            CancelVisaWorkPermitListPrompt.AppendExcelLoopRules(sb);
+        }
         else
         {
             sb.AppendLine("- Keep a single data row. Delete extra sample person rows.");
@@ -437,6 +456,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             GurlusykListPrompt.AppendRules(sb, personVisa: extensionList, variant);
         else if (passportChange)
             PassportChangeListPrompt.AppendRules(sb);
+        else if (cancelVisaWorkPermit)
+            CancelVisaWorkPermitListPrompt.AppendRules(sb);
         else
             AppendExcelSourceChoice(sb, table, extensionList);
         AppendTable(sb, table);

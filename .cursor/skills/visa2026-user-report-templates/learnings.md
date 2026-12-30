@@ -1,3 +1,18 @@
+### 2026-12-30 — Visa and work-permit cancellation letter prompt (`cancel_visa_wp`)
+
+- **Need**: Wiza we Iş Rugsatnamany Ýatyrmak needed a case-header letter prompt. The saved letter `Yuztutma-Wiza we iş rugsatnamany yatyrmak.docx` already has the placeholders.
+- **Placement**: The letter sits on **Şu ýüz tutma görkezmeleri** with the Word list and the Excel list. It is not clonable.
+- **Mapping**: `{{ds.AFNUM}}` for `YAT-2402`, `{{ds.ADAT}}` for `24.12.2026`. Person count is `{{ds.TPCNT}}` / `{{ds.TPCTX}}` (`1` / `bir`). Visa count is `{{ds.CVCNT}}` / `{{ds.CVCTX}}` (`2` / `iki`). Work-permit count is `{{ds.CWCNT}}` / `{{ds.CWCTX}}` (`2` / `iki`). The signatory stays `{{ds.ACPOS}}` and `{{ds.ACFNM}}`. The ministry name, the letter paragraphs, and the letterhead stay printed words.
+- **Counts**: Do not use the person count for the visa count or the work-permit count.
+- **Test**: `Cancel_visa_work_permit_letter_keeps_the_three_counts_and_the_signatory`. `TemplateAuthorPromptBuilderTests` passed (30).
+
+### 2026-12-30 — Visa and work-permit cancellation Excel list prompt (`cancel_visa_wp`)
+
+- **Need**: Wiza we Iş Rugsatnamany Ýatyrmak needed an Excel list prompt that follows the saved `Sanaw-Wiza we iş rugsatnamany yatyrmak.xlsx`. The ordinary Excel list prompt does not name those columns.
+- **Decision**: The Excel list prompt on this profile is that cancellation list. **AS-№** is `CWAB`. **Tassyknama belgisi** is `CWNB`. Birth is `PDBT`, `PCBT`, `PBPL`. Passport is `PPN`, `PPED`. **Hünäri we bilimi** is `EGIY` only. **Hereket edýän çägi** is `CWLB` and prints without `1)` or `2)`. Work-permit dates are `CWSB` and `CWEB`. Visa columns are `CVNB`, `CVSB`, and `CVEB`. Two linked visas or work permits print `1)` and `2)`. The column-header row stays white. The signatory stays printed words. The Word list on this profile stays the ordinary list.
+- **Education**: People & links Education stays off. The prompt still lists `EGIY`, because the saved list maps education.
+- **Test**: `Cancel_visa_work_permit_excel_list_maps_the_saved_columns`. `TemplateAuthorPromptBuilderTests` passed (29).
+
 ### 2026-12-30 — Passport-change list fills missing birth, visa number, and child specialty
 
 - **Need**: On **Wizany KP>Täze Pasporta Geçirmek**, the saved Excel and Word lists left **Doglan senesi we ýeri** empty on **Täze pasportyň maglumatlary**. **Möhleti we gezekligi** on the previous table printed visa category, start, and end, without the visa number. **Bilimine görä hünäri** used `EGSP`, so a child did not print `Çaga`.

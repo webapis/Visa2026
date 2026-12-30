@@ -9,8 +9,10 @@ namespace Visa2026.Module.Services.TemplateAuthoring;
 /// Every profile offers the Word list, except where those list prompts sit on the clonable tab.
 /// Most profiles also offer the Excel list on this tab.
 /// On Wizany KP>Täze Pasporta Geçirmek that Excel list prompt is the two-table passport-change list.
+/// On Wiza we Iş Rugsatnamany Ýatyrmak that Excel list prompt is the cancellation list.
 /// The case header is listed only where a letter prompt was written for the profile.
 /// On Wizany KP>Täze Pasporta Geçirmek the case header is the passport-change letter.
+/// On Wiza we Iş Rugsatnamany Ýatyrmak the case header is the cancellation letter.
 /// Shared-catalog prompts and clonable prompts are separate lists.
 /// </summary>
 public static class TemplateAuthorPromptCatalog
@@ -32,7 +34,8 @@ public static class TemplateAuthorPromptCatalog
             ];
         }
 
-        if (PassportChangeLetterPrompt.Applies(profile))
+        if (PassportChangeLetterPrompt.Applies(profile)
+            || CancelVisaWorkPermitLetterPrompt.Applies(profile))
         {
             return
             [
