@@ -285,6 +285,13 @@ public class TemplateAuthorPromptBuilderTests
             [TemplateAuthorPromptShape.ExcelListGurlusyk, TemplateAuthorPromptShape.ExcelListGurlusykElektron],
             TemplateAuthorPromptCatalog.ClonableForProfile(invitationWorkPermit));
 
+        var passportChange = FullProfile("Wizany KP>Täze Pasporta Geçirmek");
+        passportChange.Code = PassportChangeLetterPrompt.ProfileCode;
+        Assert.Equal(
+            [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList],
+            TemplateAuthorPromptCatalog.ForProfile(passportChange));
+        Assert.Empty(TemplateAuthorPromptCatalog.ClonableForProfile(passportChange));
+
         var otherExtension = FullProfile("Iş Rugsatnamasyny Uzaltmak");
         otherExtension.Code = "workpermit_extension";
         Assert.Equal(
@@ -318,6 +325,34 @@ public class TemplateAuthorPromptBuilderTests
         var word = _builder.Build(profile, TemplateAuthorPromptShape.WordList).Markdown;
         Assert.Contains(lastPerson, word);
         Assert.Contains("Do not set **Keep with next** on the row with the placeholders.", word);
+    }
+
+    [Fact]
+    public void Passport_change_letter_keeps_the_case_number_date_and_person_count()
+    {
+        var profile = FullProfile("Wizany KP>Täze Pasporta Geçirmek");
+        profile.Code = PassportChangeLetterPrompt.ProfileCode;
+
+        var header = _builder.Build(profile, TemplateAuthorPromptShape.CaseHeader);
+        Assert.EndsWith("-case-header.md", header.FileName);
+        Assert.Contains("| AFNUM | {{ds.AFNUM}} |", header.Markdown);
+        Assert.Contains("| 12/-2489 |", header.Markdown);
+        Assert.Contains("Write {{ds.AFNUM}}", header.Markdown);
+        Assert.Contains("| ADAT | {{ds.ADAT}} |", header.Markdown);
+        Assert.Contains("| 22.12.2026 |", header.Markdown);
+        Assert.Contains("| TPCNT |", header.Markdown);
+        Assert.Contains("| 1 |", header.Markdown);
+        Assert.Contains("| TPCTX |", header.Markdown);
+        Assert.Contains("| bir |", header.Markdown);
+        Assert.Contains("passport-change letter", header.Markdown);
+        Assert.Contains("The signatory position and the signatory name stay as printed.", header.Markdown);
+        Assert.Contains("Set the font to Times New Roman at 16 point on every text.", header.Markdown);
+        Assert.DoesNotContain("| PLN |", header.Markdown);
+        Assert.DoesNotContain("| ACPOS |", header.Markdown);
+        Assert.DoesNotContain("| ACFNM |", header.Markdown);
+        Assert.DoesNotContain("| VPER |", header.Markdown);
+        Assert.Contains("Do not add `{{#ds.rows}}`", header.Markdown);
+        Assert.Equal("Case header — one document per case", header.UploadDataLabel);
     }
 
     [Fact]
@@ -409,6 +444,45 @@ public class TemplateAuthorPromptBuilderTests
                 .Where(static row => !row.Write.Contains("IMAGE:", StringComparison.Ordinal))
                 .Select(static row => row.Code + " " + row.Write)
                 .ToList();
+    }
+
+    [Fact]
+    public void Passport_change_excel_list_maps_both_tables()
+    {
+        var profile = FullProfile("Wizany KP>Täze Pasporta Geçirmek");
+        profile.Code = PassportChangeListPrompt.ProfileCode;
+
+        var file = _builder.Build(profile, TemplateAuthorPromptShape.ExcelList);
+        var codes = _builder.PlaceholderTables(profile, TemplateAuthorPromptShape.ExcelList)[0].Rows
+            .Select(static row => row.Code)
+            .ToHashSet();
+
+        Assert.All(PassportChangeListPrompt.Codes(), code => Assert.Contains(code, codes));
+        Assert.Contains("one data row for each selected person in each of the two tables", file.Markdown);
+        Assert.Contains("### Köne pasportyň maglumatlary — previous booklet", file.Markdown);
+        Assert.Contains("### Täze pasportyň maglumatlary — new booklet", file.Markdown);
+        Assert.Contains("| Pasport belgisi we möhleti | `{{.PRPN}}`, `{{.PRED}}` |", file.Markdown);
+        Assert.Contains("| Pasport belgisi we möhleti | `{{.PPN}}`, `{{.PPED}}` |", file.Markdown);
+        Assert.Contains("| Bilimi we okan ýeri | `{{.EGLV}}`, `{{.EGIY}}` |", file.Markdown);
+        Assert.Contains("| Wezipesi | `{{.RGEL}}` |", file.Markdown);
+        Assert.Contains("| Möhleti we gezekligi | `{{.AVCAT}}`, `{{.VSTD}}`, `{{.VEDT}}` |", file.Markdown);
+        Assert.Contains("| Doglan senesi we ýeri | `{{.PDBT}}` | Date of birth |", file.Markdown);
+        Assert.Contains("Leave these visa cells empty.", file.Markdown);
+        Assert.Contains("| Barjak serhet ýakasy | `{{.ABZLN}}` | Case border zone |", file.Markdown);
+        Assert.Contains("The column-header rows have **no background color**.", file.Markdown);
+        Assert.Contains("Both column-header rows stay white.", file.Markdown);
+        Assert.Contains("| EGIY |", file.Markdown);
+        Assert.Contains("The position and the name below the table stay as printed", file.Markdown);
+        Assert.DoesNotContain("Keep a single data row.", file.Markdown);
+        Assert.Contains("page margins to 0.64 cm (0.25 inch)", file.Markdown);
+        Assert.Contains("moves the last person to the next page", file.Markdown);
+        Assert.DoesNotContain("passport-change letter", file.Markdown);
+        Assert.Equal("People — one row or document per person", file.UploadDataLabel);
+
+        var other = FullProfile("Case");
+        var ordinary = _builder.Build(other, TemplateAuthorPromptShape.ExcelList);
+        Assert.Contains("Keep a single data row.", ordinary.Markdown);
+        Assert.DoesNotContain("Köne pasportyň maglumatlary", ordinary.Markdown);
     }
 
     [Fact]

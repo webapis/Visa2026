@@ -1,3 +1,24 @@
+### 2026-12-30 — Passport-change letter prompt (`pasport_change`)
+
+- **Need**: Wizany KP>Täze Pasporta Geçirmek needed a case-header letter prompt. The yellow marks on the sample are `№12/-2489`, `22.12.2026 ý.`, and `1(bir)`.
+- **Placement**: The letter sits on **Şu ýüz tutma görkezmeleri** with the Word list and the Excel list. It is not clonable.
+- **Mapping**: `{{ds.AFNUM}}` for `12/-2489`, `{{ds.ADAT}}` for `22.12.2026`, `{{ds.TPCNT}}` and `{{ds.TPCTX}}` for `1(bir)`. Leave printed `№` and `ý.`. The ministry name, the letter paragraphs, the letterhead, and the signatory stay printed words.
+- **Table**: The case-header prompt lists only those four codes, so the author does not replace the signatory.
+- **Test**: `Passport_change_letter_keeps_the_case_number_date_and_person_count`. `TemplateAuthorPromptBuilderTests` passed (27).
+
+### 2026-12-30 — Passport-change Excel prompt follows the existing sanaw
+
+- **Need**: The first passport-change prompt followed `2489.xls`. The saved list `Daşary ýurt raýatynyň sanawy.xlsx` uses different placeholders, and its column headers have a gray fill the officer does not want.
+- **Mapping**: Previous table: `PDBT`, `PCBT`, `PBPL`; `PRPN`, `PRED`; `EGLV`, `EGIY`; `RGEL`; `AVCAT`, `VSTD`, `VEDT`; `PFAC`, `PFAD`; `ABZLN`. New table: `PDBT` only; `PPN`, `PPED`; visa cells empty; the other columns match. Several placeholders stay on one line, separated by a comma.
+- **Header**: Both column-header rows stay white. The prompt tells the author to remove any gray or other fill and keep the borders.
+- **EGIY**: This Excel prompt lists `EGIY`, because the saved list uses it. Other prompts still omit `EGIY`.
+- **Test**: `Passport_change_excel_list_maps_both_tables`. Filter passed 31.
+### 2026-12-30 — Passport-change Excel list prompt (`pasport_change`)
+
+- **Need**: Wizany KP>Täze Pasporta Geçirmek uses a two-table ministry list. The ordinary Excel list prompt keeps one data row, so it cannot author `2489.xls`.
+- **Decision**: The Excel list prompt on this profile is the two-table list. The first table, **Köne pasportyň maglumatlary**, prints the previous booklet (`PRPN`, `PRED`) and the linked visa (`VSTD`, `VEDT`, `VNUM`). The second table, **Täze pasportyň maglumatlary**, prints the new booklet (`PPN`, `PPED`) and leaves the visa cells empty. **Barjak serhet ýakasy** stays empty. The signatory stays printed words. Both person rows keep `{{#ds.rows}}`. The close marker is not written on the Täze title row.
+- **Title**: Generation treated only **Kiçirak** / **öňki** as the previous booklet. The sample title is **Köne pasport**. `PassportChangeSanawSection` now also matches `kone pasport`.
+- **Test**: `Passport_change_excel_list_maps_both_tables`, `IsPreviousBand_true_under_kone_title`. Filter passed 34.
 ### 2026-12-29 — BORÇNAMA fits on one page
 
 - **Need**: The shared BORÇNAMA author prompt produced a two-page file. The yellow-marked form is already one page. The letter rules then set Times New Roman 16 pt and letter margins, which pushed the signature block onto page 2.

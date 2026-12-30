@@ -21,6 +21,19 @@ public class PassportChangeSanawSectionTests
     }
 
     [Fact]
+    public void IsPreviousBand_true_under_kone_title()
+    {
+        using var workbook = BuildStackedSheet();
+        var sheet = workbook.Worksheet(1);
+        sheet.Cell("A2").Value = "Köne pasportyň maglumatlary";
+
+        Assert.True(PassportChangeSanawSection.IsPreviousBand(sheet, 4));
+        Assert.False(PassportChangeSanawSection.IsNewBand(sheet, 4));
+        Assert.True(PassportChangeSanawSection.IsRosterBand(sheet, 4));
+        Assert.True(PassportChangeSanawSection.IsNewBand(sheet, 7));
+    }
+
+    [Fact]
     public void IsNewBand_true_under_taze_title()
     {
         using var workbook = BuildStackedSheet();

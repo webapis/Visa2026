@@ -119,9 +119,9 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         {
             TemplateAuthorPromptShape.CaseHeader => BuildCaseHeader(profileName, uploadData, tables[0], guidance),
             TemplateAuthorPromptShape.OneDocumentPerPerson => BuildPerPerson(profileName, uploadData, tables[0], guidance),
-            TemplateAuthorPromptShape.ExcelList => BuildExcelList(profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile)),
-            TemplateAuthorPromptShape.ExcelListGurlusyk => BuildExcelList(profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile), GurlusykListVariant.Letter),
-            TemplateAuthorPromptShape.ExcelListGurlusykElektron => BuildExcelList(profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile), GurlusykListVariant.Elektron),
+            TemplateAuthorPromptShape.ExcelList => BuildExcelList(profile, profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile)),
+            TemplateAuthorPromptShape.ExcelListGurlusyk => BuildExcelList(profile, profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile), GurlusykListVariant.Letter),
+            TemplateAuthorPromptShape.ExcelListGurlusykElektron => BuildExcelList(profile, profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile), GurlusykListVariant.Elektron),
             TemplateAuthorPromptShape.WordList => BuildWordList(profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile)),
             TemplateAuthorPromptShape.HeaderWithPeopleList => BuildHeaderWithPeople(profileName, uploadData, tables, guidance),
             TemplateAuthorPromptShape.Borcnama => BuildBorcnama(profileName, uploadData, tables, guidance),
@@ -150,6 +150,9 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         if (VisaWorkPermitExtensionLetterPrompt.Applies(profile))
             return VisaWorkPermitExtensionLetterPrompt.WithLetterExamples(tables);
 
+        if (PassportChangeLetterPrompt.Applies(profile))
+            return PassportChangeLetterPrompt.WithLetterExamples(tables);
+
         return tables;
     }
 
@@ -166,7 +169,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         });
 
         var allowed = set.Allowed
-            .Where(static entry => !OmittedShortCodes.Contains(entry.ShortCode));
+            .Where(entry => !OmittedShortCodes.Contains(entry.ShortCode)
+                || (PassportChangeListPrompt.Applies(profile)
+                    && shape == TemplateAuthorPromptShape.ExcelList
+                    && entry.ShortCode.Equals("EGIY", StringComparison.OrdinalIgnoreCase)));
         if (EmployeeInvitationLetterPrompt.Applies(profile)
             && shape != TemplateAuthorPromptShape.ExcelList
             && shape != TemplateAuthorPromptShape.ExcelListGurlusyk
@@ -182,6 +188,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         else if (VisaWorkPermitExtensionLetterPrompt.Applies(profile))
             allowed = allowed.Where(static entry => !VisaWorkPermitExtensionLetterPrompt.IsCasePrefillLocation(entry));
 
+        if (PassportChangeLetterPrompt.Applies(profile)
+            && shape == TemplateAuthorPromptShape.CaseHeader)
+            allowed = allowed.Where(PassportChangeLetterPrompt.Allows);
+
         return allowed.ToList();
     }
 
@@ -195,6 +205,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         if (VisaWorkPermitExtensionLetterPrompt.Applies(profile)
             && shape == TemplateAuthorPromptShape.CaseHeader)
             return VisaWorkPermitExtensionLetterPrompt.Guidance();
+
+        if (PassportChangeLetterPrompt.Applies(profile)
+            && shape == TemplateAuthorPromptShape.CaseHeader)
+            return PassportChangeLetterPrompt.Guidance();
 
         return null;
     }
@@ -376,6 +390,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
     }
 
     private static string BuildExcelList(
+        ApplicationProfile profile,
         string profileName,
         string uploadData,
         TemplateAuthorPromptPlaceholderTable table,
@@ -383,6 +398,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         bool extensionList,
         GurlusykListVariant? gurlusyk = null)
     {
+        var passportChange = gurlusyk is null && PassportChangeListPrompt.Applies(profile);
         var sb = new StringBuilder();
         AppendIntro(
             sb,
@@ -396,19 +412,31 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             "Microsoft Excel (.xlsx)",
             uploadData,
             guidance);
-        sb.AppendLine("Visa2026 copies **one data row for each selected person** into a single workbook.");
+        sb.AppendLine(passportChange
+            ? "Visa2026 copies **one data row for each selected person in each of the two tables** into a single workbook."
+            : "Visa2026 copies **one data row for each selected person** into a single workbook.");
         sb.AppendLine();
         AppendYellowRules(sb, excel: true);
-        sb.AppendLine("- Keep a single data row. Delete extra sample person rows.");
-        sb.AppendLine("- On that data row, write person placeholders as the **On the person row** column (`{{.CODE}}`).");
-        sb.AppendLine("- Put `{{#ds.rows}}` at the start of the first cell of that data row, before the placeholder already in the cell.");
-        sb.AppendLine("- Put `{{/ds.rows}}` in an empty cell on the **next** row. Visa2026 deletes that row after the merge.");
-        sb.AppendLine("- Do not merge cells on the data row.");
-        sb.AppendLine("- Cells above the data row, and a signatory footer below it, use the **Outside the list** column (`{{ds.CODE}}`) when that column has a token. Do not put `{{#ds.rows}}` in the footer.");
-        sb.AppendLine("- Excel cannot place photos. Do not write `{{IMAGE:…}}`.");
+        if (passportChange)
+        {
+            PassportChangeListPrompt.AppendLoopRules(sb);
+        }
+        else
+        {
+            sb.AppendLine("- Keep a single data row. Delete extra sample person rows.");
+            sb.AppendLine("- On that data row, write person placeholders as the **On the person row** column (`{{.CODE}}`).");
+            sb.AppendLine("- Put `{{#ds.rows}}` at the start of the first cell of that data row, before the placeholder already in the cell.");
+            sb.AppendLine("- Put `{{/ds.rows}}` in an empty cell on the **next** row. Visa2026 deletes that row after the merge.");
+            sb.AppendLine("- Do not merge cells on the data row.");
+            sb.AppendLine("- Cells above the data row, and a signatory footer below it, use the **Outside the list** column (`{{ds.CODE}}`) when that column has a token. Do not put `{{#ds.rows}}` in the footer.");
+            sb.AppendLine("- Excel cannot place photos. Do not write `{{IMAGE:…}}`.");
+        }
+
         sb.AppendLine();
         if (gurlusyk is { } variant)
             GurlusykListPrompt.AppendRules(sb, personVisa: extensionList, variant);
+        else if (passportChange)
+            PassportChangeListPrompt.AppendRules(sb);
         else
             AppendExcelSourceChoice(sb, table, extensionList);
         AppendTable(sb, table);

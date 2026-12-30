@@ -7,7 +7,7 @@ using Visa2026.Module.Services.TemplateConvert;
 namespace Visa2026.Module.Services.UserReports;
 
 /// <summary>
-/// Passport-change sanaw has two stacked tables: Kiçirak / previous booklet, then Täze / new.
+/// Passport-change sanaw has two stacked tables: Kiçirak or Köne / previous booklet, then Täze / new.
 /// Both tables use the same column headers; section titles choose current vs previous passport tokens.
 /// </summary>
 public static class PassportChangeSanawSection
@@ -108,6 +108,7 @@ public static class PassportChangeSanawSection
         if (text.Contains("kicirak", StringComparison.Ordinal)
             || text.Contains("kici pasport", StringComparison.Ordinal)
             || text.Contains("onki pasport", StringComparison.Ordinal)
+            || text.Contains("kone pasport", StringComparison.Ordinal)
             || text.Contains("previouspassport", StringComparison.Ordinal)
             || text.Contains("oldpassport", StringComparison.Ordinal))
         {
