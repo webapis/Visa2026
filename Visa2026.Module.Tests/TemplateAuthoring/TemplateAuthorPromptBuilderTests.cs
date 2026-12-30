@@ -467,12 +467,23 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("Write `{{.EGIY}}` only.", file.Markdown);
         Assert.DoesNotContain("| Bilimi we okan ýeri | `{{.EGLV}}`, `{{.EGIY}}` |", file.Markdown);
         Assert.Contains("| Wezipesi | `{{.RGEL}}` |", file.Markdown);
-        Assert.Contains("| Möhleti we gezekligi | `{{.AVCAT}}`, `{{.VSTD}}`, `{{.VEDT}}` |", file.Markdown);
-        Assert.Contains("| Doglan senesi we ýeri | `{{.PDBT}}` | Date of birth |", file.Markdown);
+        Assert.Contains("| Möhleti we gezekligi | `{{.VSTD}}`, `{{.VEDT}}`, `{{.VNUM}}` |", file.Markdown);
+        Assert.Contains("| Doglan senesi we ýeri | `{{.PDBT}}`, `{{.PCBT}}`, `{{.PBPL}}` |", file.Markdown);
+        Assert.Contains("| Bilimine görä hünäri | `{{.FMESP}}` |", file.Markdown);
         Assert.Contains("Leave these visa cells empty.", file.Markdown);
+        Assert.DoesNotContain("Do not write the visa number.", file.Markdown);
+        Assert.DoesNotContain("Write only `{{.PDBT}}`", file.Markdown);
+
+        var word = _builder.Build(profile, TemplateAuthorPromptShape.WordList);
+        Assert.Contains("one table row for each selected person in each of the two tables", word.Markdown);
+        Assert.Contains("| Doglan senesi we ýeri | `{{.PDBT}}`, `{{.PCBT}}`, `{{.PBPL}}` |", word.Markdown);
+        Assert.Contains("| Möhleti we gezekligi | `{{.VSTD}}`, `{{.VEDT}}`, `{{.VNUM}}` |", word.Markdown);
+        Assert.Contains("| Bilimine görä hünäri | `{{.FMESP}}` |", word.Markdown);
+        Assert.Contains("Leave these visa cells empty.", word.Markdown);
+        Assert.DoesNotContain("Keep a single person row.", word.Markdown);
         Assert.Contains("| Barjak serhet ýakasy | `{{.ABZLN}}` | Case border zone |", file.Markdown);
         Assert.Contains("The column-header rows have **no background color**.", file.Markdown);
-        Assert.Contains("Both column-header rows stay white.", file.Markdown);
+        Assert.Contains("both column-header rows stay white.", file.Markdown);
         Assert.Contains("| EGIY |", file.Markdown);
         Assert.Contains("The position and the name below the table stay as printed", file.Markdown);
         Assert.DoesNotContain("Keep a single data row.", file.Markdown);

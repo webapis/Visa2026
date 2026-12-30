@@ -499,12 +499,14 @@ namespace Visa2026.Module.Services.UserReports
                 throw new InvalidOperationException("User report template file has no content.");
 
             content = EducationJoinedPlaceholder.RewriteDocx(content);
+            content = PassportChangeListGeneration.RewriteDocx(content);
 
             if (data.TryGetValue("rows", out var rowsObj)
                 && rowsObj is IEnumerable<Dictionary<string, object>> rowDicts)
             {
                 var list = rowDicts.Cast<IDictionary<string, object>>().ToList();
                 data["rows"] = list;
+                content = PassportChangeListGeneration.ExpandDocx(content, list);
                 content = WordScanTableRowExpander.ExpandPrototypeTableRow(content, list);
                 content = WordScanTableRowExpander.ExpandPrototypeParagraph(content, list);
             }

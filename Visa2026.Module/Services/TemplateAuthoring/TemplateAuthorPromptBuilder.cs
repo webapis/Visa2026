@@ -122,7 +122,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             TemplateAuthorPromptShape.ExcelList => BuildExcelList(profile, profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile)),
             TemplateAuthorPromptShape.ExcelListGurlusyk => BuildExcelList(profile, profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile), GurlusykListVariant.Letter),
             TemplateAuthorPromptShape.ExcelListGurlusykElektron => BuildExcelList(profile, profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile), GurlusykListVariant.Elektron),
-            TemplateAuthorPromptShape.WordList => BuildWordList(profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile)),
+            TemplateAuthorPromptShape.WordList => BuildWordList(profile, profileName, uploadData, tables[0], guidance, VisaWorkPermitExtensionLetterPrompt.Applies(profile)),
             TemplateAuthorPromptShape.HeaderWithPeopleList => BuildHeaderWithPeople(profileName, uploadData, tables, guidance),
             TemplateAuthorPromptShape.Borcnama => BuildBorcnama(profileName, uploadData, tables, guidance),
             TemplateAuthorPromptShape.SahsyKagyz => BuildSahsyKagyz(profileName, uploadData, tables, guidance),
@@ -171,7 +171,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         var allowed = set.Allowed
             .Where(entry => !OmittedShortCodes.Contains(entry.ShortCode)
                 || (PassportChangeListPrompt.Applies(profile)
-                    && shape == TemplateAuthorPromptShape.ExcelList
+                    && (shape == TemplateAuthorPromptShape.ExcelList || shape == TemplateAuthorPromptShape.WordList)
                     && entry.ShortCode.Equals("EGIY", StringComparison.OrdinalIgnoreCase)));
         if (EmployeeInvitationLetterPrompt.Applies(profile)
             && shape != TemplateAuthorPromptShape.ExcelList
@@ -419,7 +419,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         AppendYellowRules(sb, excel: true);
         if (passportChange)
         {
-            PassportChangeListPrompt.AppendLoopRules(sb);
+            PassportChangeListPrompt.AppendExcelLoopRules(sb);
         }
         else
         {
@@ -445,12 +445,14 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
     }
 
     private static string BuildWordList(
+        ApplicationProfile profile,
         string profileName,
         string uploadData,
         TemplateAuthorPromptPlaceholderTable table,
         string? guidance,
         bool extensionList)
     {
+        var passportChange = PassportChangeListPrompt.Applies(profile);
         var sb = new StringBuilder();
         AppendIntro(
             sb,
@@ -459,18 +461,31 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             "Microsoft Word (.docx)",
             uploadData,
             guidance);
-        sb.AppendLine("Visa2026 copies **one table row for each selected person** into a single Word file.");
+        sb.AppendLine(passportChange
+            ? "Visa2026 copies **one table row for each selected person in each of the two tables** into a single Word file."
+            : "Visa2026 copies **one table row for each selected person** into a single Word file.");
         sb.AppendLine();
         AppendWordListRules(sb);
-        sb.AppendLine("- Keep a single person row. Delete extra sample person rows.");
-        sb.AppendLine("- On that person row, write person placeholders as the **On the person row** column (`{{.CODE}}`).");
-        sb.AppendLine("- Put `{{#ds.rows}}` at the start of the first cell of that person row, before the placeholder already in the cell.");
-        sb.AppendLine("- Put `{{/ds.rows}}` at the end of the last cell of that same person row, after the placeholder already in the cell.");
-        sb.AppendLine("- A photo cell uses `{{IMAGE:CODE}}` from the **On the person row** column. Do not use `:img()` and do not write `{{.PPH}}`.");
-        sb.AppendLine("- Paragraphs above the table, and a signatory footer below it, use the **Outside the list** column (`{{ds.CODE}}`) when that column has a token. Do not put `{{#ds.rows}}` in the footer.");
-        sb.AppendLine("- Do not write `{{ds.CODE}}` on the person row.");
+        if (passportChange)
+        {
+            PassportChangeListPrompt.AppendWordLoopRules(sb);
+        }
+        else
+        {
+            sb.AppendLine("- Keep a single person row. Delete extra sample person rows.");
+            sb.AppendLine("- On that person row, write person placeholders as the **On the person row** column (`{{.CODE}}`).");
+            sb.AppendLine("- Put `{{#ds.rows}}` at the start of the first cell of that person row, before the placeholder already in the cell.");
+            sb.AppendLine("- Put `{{/ds.rows}}` at the end of the last cell of that same person row, after the placeholder already in the cell.");
+            sb.AppendLine("- A photo cell uses `{{IMAGE:CODE}}` from the **On the person row** column. Do not use `:img()` and do not write `{{.PPH}}`.");
+            sb.AppendLine("- Paragraphs above the table, and a signatory footer below it, use the **Outside the list** column (`{{ds.CODE}}`) when that column has a token. Do not put `{{#ds.rows}}` in the footer.");
+            sb.AppendLine("- Do not write `{{ds.CODE}}` on the person row.");
+        }
+
         sb.AppendLine();
-        AppendExcelSourceChoice(sb, table, extensionList);
+        if (passportChange)
+            PassportChangeListPrompt.AppendRules(sb);
+        else
+            AppendExcelSourceChoice(sb, table, extensionList);
         AppendTable(sb, table);
         AppendClose(sb, excel: true);
         return sb.ToString();

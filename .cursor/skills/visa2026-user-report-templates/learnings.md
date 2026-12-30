@@ -1,3 +1,10 @@
+### 2026-12-30 — Passport-change list fills missing birth, visa number, and child specialty
+
+- **Need**: On **Wizany KP>Täze Pasporta Geçirmek**, the saved Excel and Word lists left **Doglan senesi we ýeri** empty on **Täze pasportyň maglumatlary**. **Möhleti we gezekligi** on the previous table printed visa category, start, and end, without the visa number. **Bilimine görä hünäri** used `EGSP`, so a child did not print `Çaga`.
+- **Decision**: Both tables print `PDBT`, `PCBT`, and `PBPL`. The previous table prints visa start, end, and number (`VSTD`, `VEDT`, `VNUM`) and no category. The new-passport visa cells stay empty. Specialty is `FMESP`: a child prints `Çaga`. An employee prints the specialty. An adult family member with no specialty prints `Orta bilim`. The Word list prompt uses the same two tables as the Excel list.
+- **Generation**: `PassportChangeListGeneration` rewrites those person-row cells on a saved list before merge, and expands both Word person rows. The visa header is **Möhleti we gezekligi**. Matching only `mohleti` also hit **Pasport belgisi we möhleti** and overwrote the passport cell.
+- **Test**: `Passport_change_excel_list_maps_both_tables`, `PassportChangeListGenerationTests`. Related prompt and list tests passed (47).
+
 ### 2026-12-30 — List education cell prints Çaga without a leading comma
 
 - **Need**: The passport-change list printed `, Çaga` in **Bilimi we okan ýeri**. The saved cell is `{{.EGLV}}, {{.EGIY}}`. For a child, `EGLV` is empty and `EGIY` is already `Çaga`.
