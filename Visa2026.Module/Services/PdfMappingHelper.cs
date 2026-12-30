@@ -512,7 +512,7 @@ namespace Visa2026.Module.Services
         }
 
         /// <summary>
-        /// Fields 33–34: region and city codes inferred from Address 1 free text when the profile uses Address 1.
+        /// Fields 33–34: region and city codes inferred from Address 1, then Address 2 when Address 1 has no match.
         /// Field 35: the full Linked Records Address 2 text, then Address 1, including region and city.
         /// Address 2 is optional. Both application forms use this order.
         /// Legacy InvitationAddress remains only when neither Address 1 nor Address 2 has text.
@@ -535,12 +535,12 @@ namespace Visa2026.Module.Services
             {
                 SetInvitationStayField(data, InvitationStayAddressKey, stayAddress);
 
-                if (profile.RequireAddress1)
+                if (address1.Length > 0 || address2.Length > 0)
                 {
                     var catalog = PdfStayAddressFromFreeText.ResolveCatalog(objectSpace);
-                    var codes = PdfStayAddressFromFreeText.Extract(address1, catalog.Regions, catalog.Cities);
-                    SetInvitationStayField(data, InvitationStayRegionKey, codes.RegionCode);
-                    SetInvitationStayField(data, InvitationStayCityKey, codes.CityCode);
+                    var codes = ExtractStayCodes(address1, address2, stayAddress, catalog);
+                    SetInvitationStayCode(data, InvitationStayRegionKey, codes.RegionCode);
+                    SetInvitationStayCode(data, InvitationStayCityKey, codes.CityCode);
                 }
 
                 return;
@@ -569,6 +569,37 @@ namespace Visa2026.Module.Services
             data[PdfVisaDegreeChoiceList.LocalizationKeyDataKey] = key.Trim();
         }
 
+        /// <summary>
+        /// Address 1 is the stay region and city. Address 2 fills a missing code when field 35 prints Address 2 first.
+        /// </summary>
+        private static PdfStayAddressFromFreeText.Codes ExtractStayCodes(
+            string address1,
+            string address2,
+            string stayAddress,
+            (IReadOnlyList<PdfStayAddressFromFreeText.Place> Regions, IReadOnlyList<PdfStayAddressFromFreeText.Place> Cities) catalog)
+        {
+            var fromAddress1 = PdfStayAddressFromFreeText.Extract(address1, catalog.Regions, catalog.Cities);
+            if (!string.IsNullOrWhiteSpace(fromAddress1.RegionCode) && !string.IsNullOrWhiteSpace(fromAddress1.CityCode))
+                return fromAddress1;
+
+            var fromAddress2 = PdfStayAddressFromFreeText.Extract(address2, catalog.Regions, catalog.Cities);
+            var fromStay = PdfStayAddressFromFreeText.Extract(stayAddress, catalog.Regions, catalog.Cities);
+            return new PdfStayAddressFromFreeText.Codes(
+                FirstCode(fromAddress1.RegionCode, fromAddress2.RegionCode, fromStay.RegionCode),
+                FirstCode(fromAddress1.CityCode, fromAddress2.CityCode, fromStay.CityCode));
+        }
+
+        private static string? FirstCode(params string?[] codes)
+        {
+            foreach (var code in codes)
+            {
+                if (!string.IsNullOrWhiteSpace(code))
+                    return code;
+            }
+
+            return null;
+        }
+
         private static string FirstStayText(string? preferred, string? fallback)
         {
             var first = CaseAddressAutocomplete.NormalizeDisplay(preferred);
@@ -585,6 +616,18 @@ namespace Visa2026.Module.Services
                 data.Remove(key);
                 return;
             }
+
+            data[key] = NormalizePdfValue(value);
+        }
+
+        /// <summary>Writes a stay choice code and leaves the mapped code in place when Address 1 has no match.</summary>
+        private static void SetInvitationStayCode(
+            Dictionary<string, object> data,
+            string key,
+            string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return;
 
             data[key] = NormalizePdfValue(value);
         }

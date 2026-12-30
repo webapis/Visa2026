@@ -25,6 +25,26 @@ Purpose: **XFA fill, PdfFormMapping rules, template, gates, converters** — not
 
 ## Entries
 
+### 2026-12-30 — Fields 33 and 34 stay filled after field 35 uses Address 2 then Address 1 (mapping)
+
+- **Symptom**: Work-permit preview for Yücel Akarslan on Çakylyk Almak `12/-2516` left fields 33 Boljak welaýaty and 34 Boljak etraby empty. Field 35 already printed `ASGABATS, AHAL WEL, AKBUGDAY ETR, AYLOW AWTOMOBIL YOL...`. The officer said those two fields had been filling.
+- **Try**: The field 35 change kept the Address 1 lookup when `RequireAddress1` is on. Field 35 then printed Address 2 first. Extract still read Address 1 only, matched only full catalog names, and a failed match removed any region or city code already mapped from the linked residence.
+- **Test**: `PdfMappingHelperTests.Extract_ReadsRegionAndCityFromAddress1`, `MapApplicationData_Fields33And34ComeFromAddress1`, `MapApplicationData_Fields33And34ComeFromAddress1WhenRequireAddress1IsOff`, `MapApplicationData_Fields33And34ComeFromAddress2WhenAddress1HasNoPlace`, `MapApplicationData_KeepsMappedStayCodesWhenAddress1HasNoPlace`, `PdfWorkPermitFormFieldDisplayTests.FillForm_Fields33And34ComeFromAddress1`, and `FillForm_Fields33And34ComeFromAddress2WhenAddress1HasNoPlace`. Both templates filled `_33` as `AH` and `_34` as `AH48`. 46 mapping and fill tests passed.
+- **Root cause**: Fields 33 and 34 stopped showing after field 35 started with Address 2. The stay lookup missed `Ahal wel` and `Akbugdaý etr`, skipped Address 2, and cleared the mapped residence codes.
+- **Fix**: Address 1 matching accepts the catalog name, the genitive, and the `wel` / `etr` / `şäher` abbreviations. Fields 33 and 34 read Address 1, then Address 2 when Address 1 has no place. A failed match leaves any code already mapped. This runs on both forms, including profiles with `RequireAddress1` off.
+- **Prevent**: After field 35 prints Address 2 then Address 1, keep fields 33 and 34 filled from those same stay lines. Do not clear a mapped region or city code when the free text uses `wel` or `etr`.
+- **Cross-skill**: pdf-form-mapping
+
+### 2026-12-29 — Fields 33 and 34 from abbreviated Address 1 (mapping)
+
+- **Symptom**: Work-permit application form fields 33 Boljak welaýaty and 34 Boljak etraby stayed empty. Field 35 already showed Address 1 as `ASGABATS, AHAL WEL, AKBUGDAY ETR, AYLOW AWTOMOBIL YOL...`.
+- **Try**: Region and city extract matched only the full catalog names `Ahal welaýaty` and `Akbugdaý etraby`. Address 1 on that form used `Ahal wel` and `Akbugdaý etr`. A failed match then cleared the stay choice codes.
+- **Test**: `PdfMappingHelperTests.Extract_ReadsRegionAndCityFromAddress1`, `MapApplicationData_Fields33And34ComeFromAddress1`, and `PdfWorkPermitFormFieldDisplayTests.FillForm_Fields33And34ComeFromAddress1`. Both templates filled `_33` as `AH` and `_34` as `AH48` from that abbreviated Address 1. Full `Ahal welaýatynyň, Akbugdaý etraby` still resolved to the same codes. 39 mapping and fill tests passed.
+- **Root cause**: Address 1 abbreviations did not match the region and city catalog names, so fields 33 and 34 were left empty.
+- **Fix**: Address 1 matching accepts the catalog name, the genitive, and the `wel` / `etr` / `şäher` abbreviations. Both forms read fields 33 and 34 from Address 1. A failed match leaves any code already mapped.
+- **Prevent**: Infer 33 and 34 from Address 1, including `Ahal wel` and `Akbugdaý etr`. Do not clear those fields when the Address 1 text uses those abbreviations.
+- **Cross-skill**: pdf-form-mapping
+
 ### 2026-12-29 — Field 35 keeps region and city from Address 1 and Address 2 (mapping)
 
 - **Symptom**: Application form field 35 Boljak salgysy printed the linked residence street only. Region and city names were left off, even though fields 33 and 34 already showed them. On Wiza we Iş Rugsatnamasyny Uzaltmak, Ali Berk Doğan field 35 was `SATLYK GURBANDURDY YOLUNYN 57 KM...` while Linked Records Address 1 already held the full line.

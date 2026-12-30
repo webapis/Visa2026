@@ -407,6 +407,152 @@ public class PdfMappingHelperTests
         Assert.Equal(
             "MARY WELAYATYNYN, SERHETABAT ETRABY, MARY WELAYATYNYN, MARY ETRABY, SATLYK GURBANDURDY YOLUNYN 57 KM. YERLESYAN CALYK ENERJI UYJ",
             data[PdfMappingHelper.InvitationStayAddressKey]);
+        Assert.Equal("MR", data[PdfMappingHelper.InvitationStayRegionKey]);
+        Assert.Equal("MR36", data[PdfMappingHelper.InvitationStayCityKey]);
+    }
+
+    [Theory]
+    [InlineData("Ahal welaýatynyň, Akbugdaý etraby, aýlow awtomobil ýolunyň", "AH", "AH48")]
+    [InlineData("Aşgabat, Ahal wel, Akbugdaý etr, aýlow awtomobil ýolunyň", "AH", "AH48")]
+    public void Extract_ReadsRegionAndCityFromAddress1(string address1, string region, string city)
+    {
+        var codes = PdfStayAddressFromFreeText.Extract(address1);
+        Assert.Equal(region, codes.RegionCode);
+        Assert.Equal(city, codes.CityCode);
+    }
+
+    [Theory]
+    [InlineData(ApplicationFormVariant.Standard)]
+    [InlineData(ApplicationFormVariant.WorkPermit)]
+    public void MapApplicationData_Fields33And34ComeFromAddress1(ApplicationFormVariant variant)
+    {
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile { RequireAddress1 = true },
+        };
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Address1Text = "Aşgabat, Ahal wel, Akbugdaý etr, aýlow awtomobil ýolunyň D/G-G/D tarapynda ýerleşýän Çalyk Enerji UÝJ",
+        };
+        var data = new Dictionary<string, object>();
+
+        PdfMappingHelper.MapApplicationData(
+            data,
+            application,
+            item,
+            objectSpace: null,
+            logger: null,
+            mappings: Array.Empty<PdfFormMappingDefinition>(),
+            formVariant: variant);
+
+        Assert.Equal("AH", data[PdfMappingHelper.InvitationStayRegionKey]);
+        Assert.Equal("AH48", data[PdfMappingHelper.InvitationStayCityKey]);
+    }
+
+    [Theory]
+    [InlineData(ApplicationFormVariant.Standard)]
+    [InlineData(ApplicationFormVariant.WorkPermit)]
+    public void MapApplicationData_Fields33And34ComeFromAddress1WhenRequireAddress1IsOff(ApplicationFormVariant variant)
+    {
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile { RequireAddress1 = false },
+        };
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Address1Text = "Ahal welaýatynyň, Akbugdaý etraby, aýlow awtomobil ýolunyň",
+        };
+        var data = new Dictionary<string, object>();
+
+        PdfMappingHelper.MapApplicationData(
+            data,
+            application,
+            item,
+            objectSpace: null,
+            logger: null,
+            mappings: Array.Empty<PdfFormMappingDefinition>(),
+            formVariant: variant);
+
+        Assert.Equal("AH", data[PdfMappingHelper.InvitationStayRegionKey]);
+        Assert.Equal("AH48", data[PdfMappingHelper.InvitationStayCityKey]);
+    }
+
+    [Theory]
+    [InlineData(ApplicationFormVariant.Standard)]
+    [InlineData(ApplicationFormVariant.WorkPermit)]
+    public void MapApplicationData_Fields33And34ComeFromAddress2WhenAddress1HasNoPlace(ApplicationFormVariant variant)
+    {
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile { RequireAddress1 = true },
+        };
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Address1Text = "aýlow awtomobil ýolunyň D/G-G/D tarapynda ýerleşýän Çalyk Enerji UÝJ",
+            Address2Text = "Aşgabat, Ahal wel, Akbugdaý etr",
+        };
+        var data = new Dictionary<string, object>();
+
+        PdfMappingHelper.MapApplicationData(
+            data,
+            application,
+            item,
+            objectSpace: null,
+            logger: null,
+            mappings: Array.Empty<PdfFormMappingDefinition>(),
+            formVariant: variant);
+
+        Assert.Equal("AH", data[PdfMappingHelper.InvitationStayRegionKey]);
+        Assert.Equal("AH48", data[PdfMappingHelper.InvitationStayCityKey]);
+        Assert.StartsWith("ASGABAT, AHAL WEL, AKBUGDAY ETR,", data[PdfMappingHelper.InvitationStayAddressKey]?.ToString());
+    }
+
+    [Fact]
+    public void MapApplicationData_KeepsMappedStayCodesWhenAddress1HasNoPlace()
+    {
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationType = new ApplicationType { ShowCurrentAddressOfResidence = true },
+            ApplicationProfile = new ApplicationProfile { RequireAddress1 = true },
+        };
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Address1Text = "aýlow awtomobil ýolunyň",
+            CurrentAddressOfResidence = new AddressOfResidence
+            {
+                Region = new Region { PdfForm_Code = "AH" },
+                City = new City { PdfForm_Code = "AH48" },
+            },
+        };
+        var data = new Dictionary<string, object>();
+        var mappings = new List<PdfFormMappingDefinition>
+        {
+            new()
+            {
+                PdfFieldKey = PdfMappingHelper.InvitationStayRegionKey,
+                MappingMode = PdfMappingMode.Property,
+                PropertyPath = "CurrentAddressOfResidence.Region.PdfForm_Code",
+            },
+            new()
+            {
+                PdfFieldKey = PdfMappingHelper.InvitationStayCityKey,
+                MappingMode = PdfMappingMode.Property,
+                PropertyPath = "CurrentAddressOfResidence.City.PdfForm_Code",
+            },
+        };
+
+        PdfMappingHelper.MapApplicationData(data, application, item, objectSpace: null, logger: null, mappings);
+
+        Assert.Equal("AH", data[PdfMappingHelper.InvitationStayRegionKey]);
+        Assert.Equal("AH48", data[PdfMappingHelper.InvitationStayCityKey]);
     }
 
     [Fact]

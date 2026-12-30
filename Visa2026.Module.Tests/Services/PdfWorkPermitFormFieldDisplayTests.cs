@@ -248,6 +248,113 @@ public class PdfWorkPermitFormFieldDisplayTests
         }
     }
 
+    [Theory]
+    [InlineData(ApplicationFormVariant.Standard)]
+    [InlineData(ApplicationFormVariant.WorkPermit)]
+    public void FillForm_Fields33And34ComeFromAddress1(ApplicationFormVariant variant)
+    {
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile { RequireAddress1 = true },
+        };
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Person = new Person { IsEmployee = true },
+            Address1Text = "Aşgabat, Ahal wel, Akbugdaý etr, aýlow awtomobil ýolunyň D/G-G/D tarapynda ýerleşýän Çalyk Enerji UÝJ",
+        };
+        var data = new Dictionary<string, object>();
+        PdfMappingHelper.MapApplicationData(
+            data,
+            application,
+            item,
+            objectSpace: null,
+            logger: null,
+            mappings: Array.Empty<PdfFormMappingDefinition>(),
+            formVariant: variant);
+
+        var templatePath = ApplicationFilledFormPdfGenerator.ResolveTemplatePath(
+            "Resources/Visa_Application_TM_QR_08.pdf",
+            variant,
+            out var temporaryPath);
+        Assert.False(string.IsNullOrWhiteSpace(templatePath));
+
+        try
+        {
+            var filler = new PdfFormFillerService(new CollectingLogger());
+            using var output = new MemoryStream();
+            filler.FillForm(templatePath!, output, data);
+            output.Position = 0;
+
+            var pdf = new PdfDocument();
+            pdf.LoadFromStream(output);
+            var form = (PdfFormWidget)pdf.Form;
+            var datasets = form.XFAForm.XmlDatasets;
+            Assert.Equal("AH", NodeText(datasets, "_33"));
+            Assert.Equal("AH48", NodeText(datasets, "_34"));
+        }
+        finally
+        {
+            if (!string.IsNullOrWhiteSpace(temporaryPath) && File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+        }
+    }
+
+    [Theory]
+    [InlineData(ApplicationFormVariant.Standard)]
+    [InlineData(ApplicationFormVariant.WorkPermit)]
+    public void FillForm_Fields33And34ComeFromAddress2WhenAddress1HasNoPlace(ApplicationFormVariant variant)
+    {
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile { RequireAddress1 = true },
+        };
+        var item = new ApplicationRosterMergeLine
+        {
+            SuppressPersonCurrentFieldSync = true,
+            ApplicationProfileInstance = application,
+            Person = new Person { IsEmployee = true },
+            Address1Text = "aýlow awtomobil ýolunyň D/G-G/D tarapynda ýerleşýän Çalyk Enerji UÝJ",
+            Address2Text = "Aşgabat, Ahal wel, Akbugdaý etr",
+        };
+        var data = new Dictionary<string, object>();
+        PdfMappingHelper.MapApplicationData(
+            data,
+            application,
+            item,
+            objectSpace: null,
+            logger: null,
+            mappings: Array.Empty<PdfFormMappingDefinition>(),
+            formVariant: variant);
+
+        var templatePath = ApplicationFilledFormPdfGenerator.ResolveTemplatePath(
+            "Resources/Visa_Application_TM_QR_08.pdf",
+            variant,
+            out var temporaryPath);
+        Assert.False(string.IsNullOrWhiteSpace(templatePath));
+
+        try
+        {
+            var filler = new PdfFormFillerService(new CollectingLogger());
+            using var output = new MemoryStream();
+            filler.FillForm(templatePath!, output, data);
+            output.Position = 0;
+
+            var pdf = new PdfDocument();
+            pdf.LoadFromStream(output);
+            var form = (PdfFormWidget)pdf.Form;
+            var datasets = form.XFAForm.XmlDatasets;
+            Assert.Equal("AH", NodeText(datasets, "_33"));
+            Assert.Equal("AH48", NodeText(datasets, "_34"));
+        }
+        finally
+        {
+            if (!string.IsNullOrWhiteSpace(temporaryPath) && File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+        }
+    }
+
     [Fact]
     public void FillForm_Standard_FoldsPositionToSingleLetters()
     {

@@ -88,16 +88,49 @@ public static class PdfStayAddressFromFreeText
         var bestLength = 0;
         foreach (var place in places)
         {
-            var name = CaseAddressAutocomplete.FoldKey(place.Name);
-            if (name.Length <= bestLength)
-                continue;
-            if (!ContainsBounded(foldedAddress, name))
-                continue;
-            best = place;
-            bestLength = name.Length;
+            foreach (var name in MatchKeys(place.Name))
+            {
+                if (name.Length <= bestLength)
+                    continue;
+                if (!ContainsBounded(foldedAddress, name))
+                    continue;
+                best = place;
+                bestLength = name.Length;
+            }
         }
 
         return best;
+    }
+
+    /// <summary>
+    /// Catalog name plus the Address 1 forms officers type: genitive, and wel / etr abbreviations.
+    /// </summary>
+    private static IEnumerable<string> MatchKeys(string? placeName)
+    {
+        var name = CaseAddressAutocomplete.FoldKey(placeName);
+        if (name.Length == 0)
+            yield break;
+
+        yield return name;
+
+        if (name.EndsWith(" welayaty", StringComparison.Ordinal))
+        {
+            var stem = name[..^" welayaty".Length];
+            yield return stem + " welayatynyn";
+            yield return stem + " wel";
+        }
+        else if (name.EndsWith(" etraby", StringComparison.Ordinal))
+        {
+            var stem = name[..^" etraby".Length];
+            yield return stem + " etrabynyn";
+            yield return stem + " etr";
+        }
+        else if (name.EndsWith(" saheri", StringComparison.Ordinal))
+        {
+            var stem = name[..^" saheri".Length];
+            yield return stem + " saherinin";
+            yield return stem + " saher";
+        }
     }
 
     private static string? CodeForName(IReadOnlyList<Place> regions, string regionName)
