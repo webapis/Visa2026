@@ -579,7 +579,12 @@ public class TemplateAuthorPromptBuilderTests
 
         var word = _builder.Build(profile, TemplateAuthorPromptShape.WordList);
         Assert.Contains("Keep a single person row.", word.Markdown);
-        Assert.DoesNotContain("| AS-№ | `{{.CWAB}}` |", word.Markdown);
+        Assert.Contains("| AS-№ | `{{.CWAB}}` |", word.Markdown);
+        Assert.Contains("| Rugsat edilen möhleti | `{{.CWPB}}` |", word.Markdown);
+        Assert.Contains("| Wiza belgisi | `{{.CVNB}}` |", word.Markdown);
+        Assert.Contains("Do not write `1)` or `2)`", word.Markdown);
+        Assert.Contains("| CWPB |", word.Markdown);
+        Assert.Contains("Put `{{/ds.rows}}` at the end of the last cell of that same person row", word.Markdown);
 
         var other = FullProfile("Case");
         var ordinary = _builder.Build(other, TemplateAuthorPromptShape.ExcelList);

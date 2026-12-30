@@ -57,6 +57,19 @@ public static class CancelVisaWorkPermitListPrompt
         sb.AppendLine("- Excel cannot place photos. Do not write `{{IMAGE:…}}`.");
     }
 
+    public static void AppendWordLoopRules(StringBuilder sb)
+    {
+        ArgumentNullException.ThrowIfNull(sb);
+        sb.AppendLine("- Keep a single person row. Delete extra sample person rows.");
+        sb.AppendLine("- On that person row, write person placeholders as the column table below (`{{.CODE}}`).");
+        sb.AppendLine("- Put `{{#ds.rows}}` at the start of the first cell of that person row, before the placeholder already in the cell.");
+        sb.AppendLine("- Put `{{/ds.rows}}` at the end of the last cell of that same person row, after the placeholder already in the cell.");
+        sb.AppendLine("- Do not merge cells on the person row.");
+        sb.AppendLine("- The signatory below the table stays as printed words. Do not put `{{#ds.rows}}` in the footer, and do not replace the signatory with `{{ds.ACPOS}}`, `{{.ACPOS}}`, `{{ds.CHFN}}`, or `{{.CHFN}}`.");
+        sb.AppendLine("- Do not write `{{IMAGE:…}}` on this list.");
+        sb.AppendLine("- Do not write `{{ds.CODE}}` on the person row.");
+    }
+
     public static void AppendRules(StringBuilder sb)
     {
         ArgumentNullException.ThrowIfNull(sb);

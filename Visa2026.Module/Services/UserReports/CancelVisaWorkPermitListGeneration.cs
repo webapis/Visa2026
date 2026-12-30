@@ -2,12 +2,14 @@
 
 using System.Text.RegularExpressions;
 using ClosedXML.Excel;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Visa2026.Module.Services.TemplateConvert;
 
 namespace Visa2026.Module.Services.UserReports;
 
 /// <summary>
-/// The visa and work-permit cancellation Excel list prints stacked values without
+/// The visa and work-permit cancellation list prints stacked values without
 /// <c>1)</c> or <c>2)</c>, and each work permit period as start-end on one line.
 /// Other cancel lists keep the numbered blocks.
 /// </summary>
@@ -47,10 +49,10 @@ internal static class CancelVisaWorkPermitListGeneration
         }
     }
 
-    public static void StripOrderPrefixes(IXLWorksheet worksheet)
+    public static void StripOrderPrefixes(IXLWorksheet worksheet, bool alreadyKnownList = false)
     {
         ArgumentNullException.ThrowIfNull(worksheet);
-        if (!LooksLikeList(worksheet))
+        if (!alreadyKnownList && !LooksLikeList(worksheet))
             return;
 
         foreach (var cell in worksheet.CellsUsed())
@@ -59,18 +61,156 @@ internal static class CancelVisaWorkPermitListGeneration
             if (string.IsNullOrEmpty(text) || !OrderPrefix.IsMatch(text))
                 continue;
 
-            cell.Value = OrderPrefix.Replace(text, string.Empty);
+            cell.Value = Unnumber(text);
         }
     }
 
-    internal static bool LooksLikeList(IXLWorksheet worksheet)
+    public static byte[] RewriteDocx(byte[] content)
     {
-        var folded = FoldWorksheet(worksheet);
+        ArgumentNullException.ThrowIfNull(content);
+        if (content.Length == 0)
+            return content;
+
+        try
+        {
+            using var buffer = new MemoryStream();
+            buffer.Write(content, 0, content.Length);
+            buffer.Position = 0;
+
+            var changed = false;
+            using (var document = WordprocessingDocument.Open(buffer, true))
+            {
+                var body = document.MainDocumentPart?.Document?.Body;
+                if (body == null || !LooksLikeListText(body.InnerText))
+                    return content;
+
+                foreach (var table in body.Elements<Table>())
+                    changed |= RewriteWordTable(table);
+
+                if (changed)
+                    document.MainDocumentPart!.Document.Save();
+            }
+
+            return changed ? buffer.ToArray() : content;
+        }
+        catch (Exception ex) when (ex is InvalidDataException or OpenXmlPackageException or IOException)
+        {
+            return content;
+        }
+    }
+
+    public static byte[] StripDocx(byte[] content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        if (content.Length == 0)
+            return content;
+
+        try
+        {
+            using var buffer = new MemoryStream();
+            buffer.Write(content, 0, content.Length);
+            buffer.Position = 0;
+
+            var changed = false;
+            using (var document = WordprocessingDocument.Open(buffer, true))
+            {
+                var body = document.MainDocumentPart?.Document?.Body;
+                if (body == null || !LooksLikeListText(body.InnerText))
+                    return content;
+
+                foreach (var text in body.Descendants<Text>())
+                {
+                    if (string.IsNullOrEmpty(text.Text) || !OrderPrefix.IsMatch(text.Text))
+                        continue;
+
+                    text.Text = Unnumber(text.Text);
+                    changed = true;
+                }
+
+                if (changed)
+                    document.MainDocumentPart!.Document.Save();
+            }
+
+            return changed ? buffer.ToArray() : content;
+        }
+        catch (Exception ex) when (ex is InvalidDataException or OpenXmlPackageException or IOException)
+        {
+            return content;
+        }
+    }
+
+    public static bool LooksLikeDocx(byte[]? content)
+    {
+        if (content == null || content.Length == 0)
+            return false;
+
+        try
+        {
+            using var stream = new MemoryStream(content, writable: false);
+            using var document = WordprocessingDocument.Open(stream, false);
+            return LooksLikeListText(document.MainDocumentPart?.Document?.Body?.InnerText);
+        }
+        catch (Exception ex) when (ex is InvalidDataException or OpenXmlPackageException or IOException)
+        {
+            return false;
+        }
+    }
+
+    internal static bool LooksLikeList(IXLWorksheet worksheet) =>
+        LooksLikeListText(FoldWorksheet(worksheet));
+
+    internal static bool LooksLikeListText(string? text)
+    {
+        var folded = TemplateTextNormalizer.NormalizeFolded(text);
         return folded.Contains("rugsat edilen", StringComparison.Ordinal)
             && folded.Contains("wiza belgisi", StringComparison.Ordinal)
             && (folded.Contains("tassyknama", StringComparison.Ordinal)
                 || folded.Contains("as-no", StringComparison.Ordinal)
                 || folded.Contains("as no", StringComparison.Ordinal));
+    }
+
+    internal static void UnnumberRow(IDictionary<string, object> row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        foreach (var key in row.Keys.ToList())
+        {
+            if (row[key] is string text && OrderPrefix.IsMatch(text))
+                row[key] = Unnumber(text);
+        }
+    }
+
+    internal static string Unnumber(string? text) =>
+        string.IsNullOrEmpty(text) ? string.Empty : OrderPrefix.Replace(text, string.Empty);
+
+    private static bool RewriteWordTable(Table table)
+    {
+        var changed = false;
+        TableRow? header = null;
+        foreach (var row in table.Elements<TableRow>())
+        {
+            var folded = TemplateTextNormalizer.NormalizeFolded(RowText(row));
+            if (header == null && LooksLikeHeader(folded))
+            {
+                header = row;
+                continue;
+            }
+
+            if (header == null || !RowText(row).Contains("{{.", StringComparison.Ordinal))
+                continue;
+
+            var cell = FindWordCell(row, header, IsPeriodHeader);
+            if (cell == null)
+                continue;
+
+            var current = CellText(cell);
+            if (current.Contains("CWPB", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            SetCellText(cell, PreserveLoopMarkers(current, "{{.CWPB}}"));
+            changed = true;
+        }
+
+        return changed;
     }
 
     private static bool IsPersonRow(IXLWorksheet worksheet, int row, int lastColumn)
@@ -110,6 +250,10 @@ internal static class CancelVisaWorkPermitListGeneration
         return 0;
     }
 
+    private static bool LooksLikeHeader(string folded) =>
+        folded.Contains("familiya", StringComparison.Ordinal)
+        || folded.Contains("wiza belgisi", StringComparison.Ordinal);
+
     private static bool IsPeriodHeader(string folded) =>
         folded.Contains("rugsat edilen", StringComparison.Ordinal);
 
@@ -141,5 +285,49 @@ internal static class CancelVisaWorkPermitListGeneration
         }
 
         return TemplateTextNormalizer.NormalizeFolded(string.Join(' ', parts));
+    }
+
+    private static TableCell? FindWordCell(TableRow row, TableRow header, Func<string, bool> headerMatch)
+    {
+        var headers = header.Elements<TableCell>().ToList();
+        var cells = row.Elements<TableCell>().ToList();
+        var count = Math.Min(headers.Count, cells.Count);
+        for (var i = 0; i < count; i++)
+        {
+            if (headerMatch(TemplateTextNormalizer.NormalizeFolded(CellText(headers[i]))))
+                return cells[i];
+        }
+
+        return null;
+    }
+
+    private static string RowText(TableRow row) =>
+        string.Join(' ', row.Elements<TableCell>().Select(CellText));
+
+    private static string CellText(TableCell cell) =>
+        string.Concat(cell.Descendants<Paragraph>().Select(WordTemplateAddressing.GetParagraphText));
+
+    private static void SetCellText(TableCell cell, string value)
+    {
+        var paragraph = cell.Elements<Paragraph>().FirstOrDefault();
+        if (paragraph == null)
+        {
+            paragraph = new Paragraph();
+            cell.AppendChild(paragraph);
+        }
+
+        var texts = paragraph.Descendants<Text>().ToList();
+        if (texts.Count == 0)
+            paragraph.AppendChild(new Run(new Text(value)));
+        else
+        {
+            texts[0].Text = value;
+            texts[0].Space = DocumentFormat.OpenXml.SpaceProcessingModeValues.Preserve;
+            for (var i = 1; i < texts.Count; i++)
+                texts[i].Remove();
+        }
+
+        foreach (var extra in cell.Elements<Paragraph>().Skip(1).ToList())
+            extra.Remove();
     }
 }

@@ -39,6 +39,7 @@ public class ExcelReportGenerator : IExcelReportGenerator
         EducationJoinedPlaceholder.RewriteWorksheet(worksheet);
         PassportChangeListGeneration.PrepareWorksheet(worksheet);
         CancelVisaWorkPermitListGeneration.PrepareWorksheet(worksheet);
+        var cancelVisaWorkPermitList = CancelVisaWorkPermitListGeneration.LooksLikeList(worksheet);
 
         var headerData = BuildHeaderData(template, application);
         var items = applicationItems != null && applicationItems.Count > 0
@@ -70,9 +71,10 @@ public class ExcelReportGenerator : IExcelReportGenerator
         }
 
         foreach (var templateRowIndex in prototypeRows.OrderByDescending(static r => r))
-            ExpandPrototypeRow(worksheet, templateRowIndex, template, headerData, items);
+            ExpandPrototypeRow(worksheet, templateRowIndex, template, headerData, items, cancelVisaWorkPermitList);
 
-        CancelVisaWorkPermitListGeneration.StripOrderPrefixes(worksheet);
+        if (cancelVisaWorkPermitList)
+            CancelVisaWorkPermitListGeneration.StripOrderPrefixes(worksheet, alreadyKnownList: true);
 
         ExcelListSheetFit.ApplyListFontSizes(worksheet);
         ExcelListSheetFit.Apply(worksheet);
@@ -132,7 +134,8 @@ public class ExcelReportGenerator : IExcelReportGenerator
         int templateRowIndex,
         UserReportTemplate template,
         IReadOnlyDictionary<string, object> headerData,
-        IList<ApplicationRosterMergeLine> items)
+        IList<ApplicationRosterMergeLine> items,
+        bool unnumberCancelBlocks = false)
     {
         var overlayPrevious = PassportChangeSanawSection.IsPreviousBand(worksheet, templateRowIndex);
         var templateRow = worksheet.Row(templateRowIndex);
@@ -151,8 +154,10 @@ public class ExcelReportGenerator : IExcelReportGenerator
             var rowData = BuildItemListRowDictionary(template, items[i], i + 1);
             if (overlayPrevious)
                 PassportChangeSanawSection.OverlayCurrentPassportFromPrevious(rowData);
+            if (unnumberCancelBlocks)
+                CancelVisaWorkPermitListGeneration.UnnumberRow(rowData);
 
-            MergeRow(worksheet, row, headerData, rowData, template, items[i]);
+            MergeRow(worksheet, row, headerData, rowData, template, items[i], unnumberCancelBlocks);
         }
 
         if (items.Count == 0)
@@ -162,7 +167,8 @@ public class ExcelReportGenerator : IExcelReportGenerator
                 headerData,
                 new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase),
                 template,
-                items.FirstOrDefault());
+                items.FirstOrDefault(),
+                unnumberCancelBlocks);
     }
 
     private static void EnsureRowsLoopMarker(IXLWorksheet worksheet)
@@ -354,14 +360,15 @@ public class ExcelReportGenerator : IExcelReportGenerator
         IReadOnlyDictionary<string, object> headerData,
         IReadOnlyDictionary<string, object> rowData,
         UserReportTemplate template,
-        ApplicationRosterMergeLine? item)
+        ApplicationRosterMergeLine? item,
+        bool unnumberCancelBlocks = false)
     {
         var lastColumn = worksheet.LastColumnUsed()?.ColumnNumber()
             ?? row.LastCellUsed()?.Address.ColumnNumber
             ?? 1;
 
         for (int column = 1; column <= lastColumn; column++)
-            MergeCellText(row.Cell(column), headerData, rowData, template, item);
+            MergeCellText(row.Cell(column), headerData, rowData, template, item, unnumberCancelBlocks);
     }
 
     private static void MergeCellText(
@@ -369,7 +376,8 @@ public class ExcelReportGenerator : IExcelReportGenerator
         IReadOnlyDictionary<string, object> headerData,
         IReadOnlyDictionary<string, object>? rowData,
         UserReportTemplate? template,
-        ApplicationRosterMergeLine? item = null)
+        ApplicationRosterMergeLine? item = null,
+        bool unnumberCancelBlocks = false)
     {
         var text = cell.GetFormattedString();
         if (string.IsNullOrEmpty(text) || !text.Contains("{{", StringComparison.Ordinal))
@@ -413,7 +421,9 @@ public class ExcelReportGenerator : IExcelReportGenerator
             return string.Empty;
         });
 
-        cell.Value = text;
+        cell.Value = unnumberCancelBlocks
+            ? CancelVisaWorkPermitListGeneration.Unnumber(text)
+            : text;
     }
 
     private static string ReplaceTokens(string text, Func<string, string> resolve)

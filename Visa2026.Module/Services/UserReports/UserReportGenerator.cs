@@ -500,6 +500,12 @@ namespace Visa2026.Module.Services.UserReports
 
             content = EducationJoinedPlaceholder.RewriteDocx(content);
             content = PassportChangeListGeneration.RewriteDocx(content);
+            var cancelVisaWorkPermitList = CancelVisaWorkPermitListGeneration.LooksLikeDocx(content);
+            if (cancelVisaWorkPermitList)
+            {
+                content = CancelVisaWorkPermitListGeneration.RewriteDocx(content);
+                UnnumberCancelRows(data);
+            }
 
             if (data.TryGetValue("rows", out var rowsObj)
                 && rowsObj is IEnumerable<Dictionary<string, object>> rowDicts)
@@ -538,9 +544,23 @@ namespace Visa2026.Module.Services.UserReports
 
             generated = WordListRepeatingHeader.Apply(generated);
             generated = WordListLastPage.Apply(generated);
+            if (cancelVisaWorkPermitList)
+                generated = CancelVisaWorkPermitListGeneration.StripDocx(generated);
             outputStream.Write(generated, 0, generated.Length);
 
             return Task.CompletedTask;
+        }
+
+        private static void UnnumberCancelRows(Dictionary<string, object> data)
+        {
+            if (!data.TryGetValue("rows", out var rowsObj) || rowsObj is not System.Collections.IEnumerable rows)
+                return;
+
+            foreach (var row in rows)
+            {
+                if (row is IDictionary<string, object> dictionary)
+                    CancelVisaWorkPermitListGeneration.UnnumberRow(dictionary);
+            }
         }
 
         private static bool TemplateUsesImageInjector(UserReportTemplate template, byte[] templateContent)

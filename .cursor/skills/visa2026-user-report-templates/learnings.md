@@ -1,3 +1,9 @@
+### 2026-12-30 — Cancellation Word and Excel lists drop 1) and 2) on every stacked column
+
+- **Need**: After the period column started printing start-end, the Wiza we Iş Rugsatnamany Ýatyrmak Excel preview still showed `1)` and `2)` on **AS-№**, **Tassyknama belgisi**, **Wiza belgisi**, and the two visa date columns. The Word list on this profile was still the ordinary list.
+- **Decision**: Only this application type. Both the Excel list and the Word list use the same cancellation columns. Every stacked value prints on its own line without `1)` or `2)`. Generation rewrites a saved period cell that still has `CWSB` and `CWEB` to `CWPB`, unnumbers the cancel blocks while merging, and drops any remaining order prefix after the merge. Other cancel lists keep the numbered blocks.
+- **Prompt**: The Excel list prompt and the Word list prompt both name those columns and tell the author not to write `1)` or `2)`. The Word loop close stays at the end of the last cell of the person row. The signatory stays printed words.
+- **Test**: `Saved_excel_list_drops_order_numbers_and_prints_each_permit_period_on_one_line`, `Saved_word_list_drops_order_numbers_and_prints_each_permit_period_on_one_line`, `Cancel_visa_work_permit_excel_list_maps_the_saved_columns`. Related prompt and list tests passed (144).
 ### 2026-12-30 — Cancellation Excel list prints periods on one line without 1) or 2)
 
 - **Need**: The Wiza we Iş Rugsatnamany Ýatyrmak Excel list preview numbered every stacked value. **Rugsat edilen möhleti** printed start dates and then end dates, so the numbers restarted. The saved list should match the attached Excel: each value on its own line, with no `1)` or `2)`, and each work permit as start-end on one line, such as `22.03.2026-21.09.2026`.

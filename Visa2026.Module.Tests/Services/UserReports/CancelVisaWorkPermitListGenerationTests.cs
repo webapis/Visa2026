@@ -4,6 +4,9 @@ using System.IO;
 using System.Threading.Tasks;
 using ClosedXML.Excel;
 using DevExpress.Persistent.BaseImpl.EF;
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.Services.ApplicationPersonRoster;
 using Visa2026.Module.Services.ExcelReports;
@@ -48,6 +51,31 @@ public class CancelVisaWorkPermitListGenerationTests
         Assert.Equal("23.05.2026-22.11.2026", sheet.Cell(4, 10).GetString());
         Assert.Equal("A1710407", sheet.Cell(4, 11).GetString());
         Assert.Equal("755/2", sheet.Cell(4, 3).GetString());
+    }
+
+    [Fact]
+    public async Task Saved_word_list_drops_order_numbers_and_prints_each_permit_period_on_one_line()
+    {
+        using var output = new MemoryStream();
+        await new UserReportGenerator(new UserReportPlaceholderExtractor()).GenerateAsync(
+            WordTemplate(),
+            new ApplicationProfileInstance(),
+            output,
+            [TwoLinks(), OneLink()]);
+
+        output.Position = 0;
+        using var document = WordprocessingDocument.Open(output, false);
+        var text = document.MainDocumentPart!.Document.Body!.InnerText;
+        Assert.Contains("COO198442", text);
+        Assert.Contains("COO221458", text);
+        Assert.Contains("22.09.2026-21.03.2027", text);
+        Assert.Contains("22.03.2026-21.09.2026", text);
+        Assert.Contains("A1733793", text);
+        Assert.Contains("A1674281", text);
+        Assert.Contains("23.05.2026-22.11.2026", text);
+        Assert.DoesNotContain("1)", text);
+        Assert.DoesNotContain("2)", text);
+        Assert.DoesNotContain("{{.", text);
     }
 
     [Fact]
@@ -185,6 +213,52 @@ public class CancelVisaWorkPermitListGenerationTests
             TemplateFile = new FileData { FileName = "cancel-visa-wp-sanaw.xlsx", Content = stream.ToArray() },
         };
     }
+
+    private static UserReportTemplate WordTemplate()
+    {
+        using var stream = new MemoryStream();
+        using (var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
+        {
+            var header = new TableRow(
+                Cell("T/N"),
+                Cell("AS-№"),
+                Cell("Tassyknama belgisi"),
+                Cell("Familiýasy"),
+                Cell("Rugsat edilen möhleti"),
+                Cell("Wiza belgisi"),
+                Cell("Wiza möhleti başlanýan senesi"),
+                Cell("Wiza möhleti tamamlanýan sene"));
+            var person = new TableRow(
+                Cell("{{#ds.rows}}{{.RNUM}}"),
+                Cell("{{.CWAB}}"),
+                Cell("{{.CWNB}}"),
+                Cell("{{.PLN}}"),
+                Cell("{{.CWSB}}\n{{.CWEB}}"),
+                Cell("{{.CVNB}}"),
+                Cell("{{.CVSB}}"),
+                Cell("{{.CVEB}}{{/ds.rows}}"));
+            var body = new Body(
+                new Paragraph(new Run(new Text("Daşary ýurt raýatlarynyň sanawy"))),
+                new Table(header, person),
+                new Paragraph(new Run(new Text("Mehmet Çırak"))));
+            document.AddMainDocumentPart().Document = new Document(body);
+            document.MainDocumentPart!.Document.Save();
+        }
+
+        var template = new UserReportTemplate
+        {
+            TemplateName = "Wiza ýatyrmak sanaw",
+            RootBoType = UserReportBoType.ApplicationProfileInstance,
+            TemplateOutputFormat = TemplateOutputFormat.Word,
+            TemplateFile = new FileData { FileName = "cancel-visa-wp-sanaw.docx", Content = stream.ToArray() },
+        };
+        template.Placeholders.Add(new UserReportPlaceholder { PlaceholderKey = "#ds.rows", IsValid = true });
+        template.Placeholders.Add(new UserReportPlaceholder { PlaceholderKey = ".CVNB", IsValid = true });
+        return template;
+    }
+
+    private static TableCell Cell(string text) =>
+        new(new Paragraph(new Run(new Text(text))));
 
     private static string Lines(params string[] lines) => string.Join("\n", lines);
 
