@@ -20,19 +20,18 @@ public static class CancelVisaWorkPermitListPrompt
     private static readonly Column[] Columns =
     [
         new("T/N", ["RNUM"], "Row number"),
-        new("AS-№", ["CWAB"], "Work permit AS numbers. Two linked permits print 1) and 2), each on its own line"),
-        new("Tassyknama belgisi", ["CWNB"], "Work permit numbers. Two linked permits print 1) and 2), each on its own line"),
+        new("AS-№", ["CWAB"], "Work permit AS numbers. Two linked permits print on two lines, without 1) or 2)"),
+        new("Tassyknama belgisi", ["CWNB"], "Work permit numbers. Two linked permits print on two lines, without 1) or 2)"),
         new("Familiýasy", ["PLN"], "Last name"),
         new("Ady", ["PFNM"], "First name"),
         new("Doglan senesi we ýurdy", ["PDBT", "PCBT", "PBPL"], "Date of birth, birth country, birth place"),
         new("Pasport belgisi", ["PPN", "PPED"], "Passport number and expiry"),
         new("Hünäri we bilimi", ["EGIY"], "Education level and institution"),
         new("Hereket edýän çägi", ["CWLB"], "Work permitted location. Print the place once, without 1) or 2)"),
-        new("Rugsatnamanyň başlanýan senesi", ["CWSB"], "Work permit start dates. Two linked permits print 1) and 2), each on its own line"),
-        new("Rugsatnamanyň tamamlanýan senesi", ["CWEB"], "Work permit end dates. Two linked permits print 1) and 2), each on its own line"),
-        new("Wiza belgisi", ["CVNB"], "Visa numbers. Two linked visas print 1) and 2), each on its own line"),
-        new("Wizanyň başlanýan senesi", ["CVSB"], "Visa start dates. Two linked visas print 1) and 2), each on its own line"),
-        new("Wiza tamamlanýan senesi", ["CVEB"], "Visa end dates. Two linked visas print 1) and 2), each on its own line"),
+        new("Rugsat edilen möhleti", ["CWPB"], "Each work permit start and end on one line, such as 22.03.2026-21.09.2026. Two permits print on two lines, without 1) or 2)"),
+        new("Wiza belgisi", ["CVNB"], "Visa numbers. Two linked visas print on two lines, without 1) or 2)"),
+        new("Wiza möhleti başlanýan senesi", ["CVSB"], "Visa start dates. Two linked visas print on two lines, without 1) or 2)"),
+        new("Wiza möhleti tamamlanýan sene", ["CVEB"], "Visa end dates. Two linked visas print on two lines, without 1) or 2)"),
     ];
 
     public static bool Applies(ApplicationProfile? profile) =>
@@ -99,9 +98,17 @@ public static class CancelVisaWorkPermitListPrompt
         sb.AppendLine();
         sb.AppendLine("Write `{{.CWLB}}`. Do not write `{{.WPLC}}`. The place prints once, without `1)` or `2)`.");
         sb.AppendLine();
-        sb.AppendLine("**Work permit dates and visa columns**");
+        sb.AppendLine("**Rugsat edilen möhleti**");
         sb.AppendLine();
-        sb.AppendLine("Write `{{.CWSB}}`, `{{.CWEB}}`, `{{.CVNB}}`, `{{.CVSB}}`, and `{{.CVEB}}` as the column table says. Do not write the single-visa codes `{{.VNUM}}`, `{{.VSTD}}`, or `{{.VEDT}}`, and do not write the single work-permit codes `{{.WPST}}` or `{{.WPED}}`. When two visas or two work permits are linked, each of those cells prints `1)` and then `2)`, each value on its own line.");
+        sb.AppendLine("Write `{{.CWPB}}`. Each linked work permit prints its start date and end date on one line, as in `22.03.2026-21.09.2026`. Two permits print on two lines. Do not write `{{.CWSB}}` or `{{.CWEB}}` in this column, and do not write `{{.WPST}}` or `{{.WPED}}`.");
+        sb.AppendLine();
+        sb.AppendLine("**Visa columns**");
+        sb.AppendLine();
+        sb.AppendLine("Write `{{.CVNB}}`, `{{.CVSB}}`, and `{{.CVEB}}` as the column table says. Do not write the single-visa codes `{{.VNUM}}`, `{{.VSTD}}`, or `{{.VEDT}}`. When two visas are linked, each of those cells prints both values on two lines.");
+        sb.AppendLine();
+        sb.AppendLine("**No 1) or 2)**");
+        sb.AppendLine();
+        sb.AppendLine("Do not write `1)` or `2)` in any cell. When two work permits or two visas are linked, each value stays on its own line without an order number.");
         sb.AppendLine();
         sb.AppendLine("**Signatory — printed words**");
         sb.AppendLine();

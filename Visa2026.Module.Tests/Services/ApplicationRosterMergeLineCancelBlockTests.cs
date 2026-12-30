@@ -13,16 +13,18 @@ public class ApplicationRosterMergeLineCancelBlockTests
     {
         var line = new ApplicationRosterMergeLine
         {
-            CurrentVisa = new Visa { VisaNumber = "A1634366" },
-            NextVisa = new Visa { VisaNumber = "A17327411" },
+            CurrentVisa = new Visa { ID = Guid.Parse("11111111-1111-1111-1111-111111111111"), VisaNumber = "A1634366" },
+            NextVisa = new Visa { ID = Guid.Parse("22222222-2222-2222-2222-222222222222"), VisaNumber = "A17327411" },
             CurrentWorkPermitItem = new WorkPermitItem
             {
+                ID = Guid.Parse("33333333-3333-3333-3333-333333333333"),
                 WorkPermitNumber = "1022/18",
                 ASNumber = "COO1797500",
                 WorkPermittedLocations = "Turkmenbashy",
             },
             PreviousWorkPermitItem = new WorkPermitItem
             {
+                ID = Guid.Parse("44444444-4444-4444-4444-444444444444"),
                 WorkPermitNumber = "110/21",
                 ASNumber = "COO200711",
                 WorkPermittedLocations = "Ashgabat",
@@ -34,6 +36,31 @@ public class ApplicationRosterMergeLineCancelBlockTests
         Assert.Equal($"1) COO1797500{nl}2) COO200711", line.CancelWorkPermit_ASNumberBlock);
         Assert.Equal($"1) 1022/18{nl}2) 110/21", line.CancelWorkPermit_NumberBlock);
         Assert.Equal($"Turkmenbashy{nl}Ashgabat", line.CancelWorkPermit_LocationsBlock);
+    }
+
+    [Fact]
+    public void Cancel_work_permit_period_prints_start_and_end_on_one_line()
+    {
+        var line = new ApplicationRosterMergeLine
+        {
+            CurrentWorkPermitItem = new WorkPermitItem
+            {
+                ID = Guid.Parse("33333333-3333-3333-3333-333333333333"),
+                StartDate = new DateTime(2026, 9, 22),
+                ExpirationDate = new DateTime(2027, 3, 21),
+            },
+            PreviousWorkPermitItem = new WorkPermitItem
+            {
+                ID = Guid.Parse("44444444-4444-4444-4444-444444444444"),
+                StartDate = new DateTime(2026, 3, 22),
+                ExpirationDate = new DateTime(2026, 9, 21),
+            },
+        };
+
+        Assert.Equal(
+            $"22.09.2026-21.03.2027{Environment.NewLine}22.03.2026-21.09.2026",
+            line.CancelWorkPermit_PeriodBlock);
+        Assert.DoesNotContain("1)", line.CancelWorkPermit_PeriodBlock);
     }
 
     [Fact]

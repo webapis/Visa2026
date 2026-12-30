@@ -38,6 +38,7 @@ public class ExcelReportGenerator : IExcelReportGenerator
         var worksheet = workbook.Worksheets.First();
         EducationJoinedPlaceholder.RewriteWorksheet(worksheet);
         PassportChangeListGeneration.PrepareWorksheet(worksheet);
+        CancelVisaWorkPermitListGeneration.PrepareWorksheet(worksheet);
 
         var headerData = BuildHeaderData(template, application);
         var items = applicationItems != null && applicationItems.Count > 0
@@ -70,6 +71,8 @@ public class ExcelReportGenerator : IExcelReportGenerator
 
         foreach (var templateRowIndex in prototypeRows.OrderByDescending(static r => r))
             ExpandPrototypeRow(worksheet, templateRowIndex, template, headerData, items);
+
+        CancelVisaWorkPermitListGeneration.StripOrderPrefixes(worksheet);
 
         ExcelListSheetFit.ApplyListFontSizes(worksheet);
         ExcelListSheetFit.Apply(worksheet);

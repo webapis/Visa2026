@@ -199,6 +199,7 @@ public class UserReportPlaceholderRelatedBoTests
     [InlineData("CWSB", "CancelWorkPermit_StartDateBlock")]
     [InlineData("CWEB", "CancelWorkPermit_ExpirationDateBlock")]
     [InlineData("CWLB", "CancelWorkPermit_LocationsBlock")]
+    [InlineData("CWPB", "CancelWorkPermit_PeriodBlock")]
     [InlineData("WPLC", "WorkPermit_WorkPermittedLocations")]
     [InlineData("WPNM", "WorkPermit_Number")]
     [InlineData("WPAS", "WorkPermit_ASNumber")]

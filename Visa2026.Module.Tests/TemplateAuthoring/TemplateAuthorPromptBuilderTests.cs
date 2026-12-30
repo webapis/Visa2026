@@ -562,7 +562,12 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("Write `{{.EGIY}}` only.", file.Markdown);
         Assert.DoesNotContain("| Hünäri we bilimi | `{{.EGLV}}`, `{{.EGIY}}` |", file.Markdown);
         Assert.Contains("| Hereket edýän çägi | `{{.CWLB}}` |", file.Markdown);
+        Assert.Contains("| Rugsat edilen möhleti | `{{.CWPB}}` |", file.Markdown);
+        Assert.Contains("22.03.2026-21.09.2026", file.Markdown);
+        Assert.Contains("Do not write `1)` or `2)`", file.Markdown);
+        Assert.DoesNotContain("| Rugsatnamanyň başlanýan senesi | `{{.CWSB}}` |", file.Markdown);
         Assert.Contains("| Wiza belgisi | `{{.CVNB}}` |", file.Markdown);
+        Assert.Contains("| CWPB |", file.Markdown);
         Assert.Contains("| EGIY |", file.Markdown);
         Assert.Contains("The column-header row stays white.", file.Markdown);
         Assert.Contains("The position and the name below the table stay as printed", file.Markdown);

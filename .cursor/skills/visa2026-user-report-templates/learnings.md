@@ -1,3 +1,9 @@
+### 2026-12-30 — Cancellation Excel list prints periods on one line without 1) or 2)
+
+- **Need**: The Wiza we Iş Rugsatnamany Ýatyrmak Excel list preview numbered every stacked value. **Rugsat edilen möhleti** printed start dates and then end dates, so the numbers restarted. The saved list should match the attached Excel: each value on its own line, with no `1)` or `2)`, and each work permit as start-end on one line, such as `22.03.2026-21.09.2026`.
+- **Decision**: This Excel list only. Other cancel lists keep the numbered blocks. **Rugsat edilen möhleti** is one column and writes `CWPB`. Two permits print on two lines. Visa number, start, and end stay separate columns. Generation rewrites a saved period cell that still has `CWSB` and `CWEB`, then drops a leading `1)` or `2)` from each line after merge.
+- **Prompt**: The Excel list prompt names **Rugsat edilen möhleti** / `CWPB` and tells the author not to write `1)` or `2)`. The Word list on this profile stays the ordinary list.
+- **Test**: `Saved_excel_list_drops_order_numbers_and_prints_each_permit_period_on_one_line`, `Ordinary_excel_list_keeps_the_order_numbers`, `Cancel_work_permit_period_prints_start_and_end_on_one_line`, `Cancel_visa_work_permit_excel_list_maps_the_saved_columns`. Related prompt, catalog, and list tests passed (145).
 ### 2026-12-30 — Visa and work-permit cancellation letter prompt (`cancel_visa_wp`)
 
 - **Need**: Wiza we Iş Rugsatnamany Ýatyrmak needed a case-header letter prompt. The saved letter `Yuztutma-Wiza we iş rugsatnamany yatyrmak.docx` already has the placeholders.

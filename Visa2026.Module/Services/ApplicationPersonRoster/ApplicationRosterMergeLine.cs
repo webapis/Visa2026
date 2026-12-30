@@ -862,6 +862,17 @@ namespace Visa2026.Module.BusinessObjects
         private static string FormatVisaDateText(DateTime? date) =>
             date is DateTime d && d != default ? $"{d:dd.MM.yyyy}" : string.Empty;
 
+        private static string FormatWorkPermitPeriod(DateTime? start, DateTime? end)
+        {
+            var startText = FormatVisaDateText(start);
+            var endText = FormatVisaDateText(end);
+            if (startText.Length == 0)
+                return endText;
+            if (endText.Length == 0)
+                return startText;
+            return startText + "-" + endText;
+        }
+
         /// <summary>
         /// Newline-separated Current then Previous/Next values. Number/date/AS blocks get
         /// <c>1)</c>, <c>2)</c> only when two or more lines are present. One value prints
@@ -1291,6 +1302,18 @@ namespace Visa2026.Module.BusinessObjects
         [NotMapped, VisibleInDetailView(false), VisibleInListView(false)]
         public string CancelWorkPermit_ExpirationDateBlock =>
             JoinVisaFieldLines(CancelWorkPermitRows().Select(w => FormatVisaDateText(w.ExpirationDate)).ToArray());
+
+        /// <summary>
+        /// Each linked work permit as start-end on one line, with no <c>1)</c> prefix.
+        /// Two permits print on two lines.
+        /// </summary>
+        [NotMapped, VisibleInDetailView(false), VisibleInListView(false)]
+        public string CancelWorkPermit_PeriodBlock =>
+            string.Join(
+                Environment.NewLine,
+                CancelWorkPermitRows()
+                    .Select(static w => FormatWorkPermitPeriod(w.StartDate, w.ExpirationDate))
+                    .Where(static line => line.Length > 0));
 
         [NotMapped, VisibleInDetailView(false), VisibleInListView(false)]
         public string CancelWorkPermit_LocationsBlock =>
