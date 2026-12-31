@@ -161,6 +161,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             && shape == TemplateAuthorPromptShape.CaseHeader)
             return CancelVisaWorkPermitLetterPrompt.WithLetterExamples(tables);
 
+        if (CancelInvitationWorkPermitLetterPrompt.Applies(profile)
+            && shape == TemplateAuthorPromptShape.CaseHeader)
+            return CancelInvitationWorkPermitLetterPrompt.WithLetterExamples(tables);
+
         if (CancelVisaWorkPermitListPrompt.Applies(profile)
             && shape is TemplateAuthorPromptShape.ExcelList or TemplateAuthorPromptShape.WordList)
             return CancelVisaWorkPermitListPrompt.WithListExamples(tables);
@@ -191,6 +195,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
                         || (CancelVisaWorkPermitListPrompt.Applies(profile)
                             && (shape == TemplateAuthorPromptShape.ExcelList || shape == TemplateAuthorPromptShape.WordList))
                         || (ChangeInvitationListPrompt.Applies(profile)
+                            && (shape == TemplateAuthorPromptShape.ExcelList || shape == TemplateAuthorPromptShape.WordList))
+                        || (CancelInvitationWorkPermitListPrompt.Applies(profile)
                             && (shape == TemplateAuthorPromptShape.ExcelList || shape == TemplateAuthorPromptShape.WordList)))));
         if (EmployeeInvitationLetterPrompt.Applies(profile)
             && shape != TemplateAuthorPromptShape.ExcelList
@@ -218,6 +224,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         if (CancelVisaWorkPermitLetterPrompt.Applies(profile)
             && shape == TemplateAuthorPromptShape.CaseHeader)
             allowed = allowed.Where(CancelVisaWorkPermitLetterPrompt.Allows);
+
+        if (CancelInvitationWorkPermitLetterPrompt.Applies(profile)
+            && shape == TemplateAuthorPromptShape.CaseHeader)
+            allowed = allowed.Where(CancelInvitationWorkPermitLetterPrompt.Allows);
 
         if (CancelVisaListPrompt.Applies(profile) && shape == TemplateAuthorPromptShape.ExcelList)
             allowed = allowed.Where(static entry => CancelVisaListPrompt.Allows(entry.ShortCode));
@@ -247,6 +257,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         if (CancelVisaWorkPermitLetterPrompt.Applies(profile)
             && shape == TemplateAuthorPromptShape.CaseHeader)
             return CancelVisaWorkPermitLetterPrompt.Guidance();
+
+        if (CancelInvitationWorkPermitLetterPrompt.Applies(profile)
+            && shape == TemplateAuthorPromptShape.CaseHeader)
+            return CancelInvitationWorkPermitLetterPrompt.Guidance();
 
         return null;
     }
@@ -439,6 +453,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         var passportChange = gurlusyk is null && PassportChangeListPrompt.Applies(profile);
         var cancelVisaWorkPermit = gurlusyk is null && !passportChange && CancelVisaWorkPermitListPrompt.Applies(profile);
         var changeInvitation = gurlusyk is null && !passportChange && !cancelVisaWorkPermit && ChangeInvitationListPrompt.Applies(profile);
+        var cancelInvitationWorkPermit = gurlusyk is null && !passportChange && !cancelVisaWorkPermit && !changeInvitation && CancelInvitationWorkPermitListPrompt.Applies(profile);
         var sb = new StringBuilder();
         AppendIntro(
             sb,
@@ -469,6 +484,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         {
             ChangeInvitationListPrompt.AppendExcelLoopRules(sb);
         }
+        else if (cancelInvitationWorkPermit)
+        {
+            CancelInvitationWorkPermitListPrompt.AppendExcelLoopRules(sb);
+        }
         else
         {
             sb.AppendLine("- Keep a single data row. Delete extra sample person rows.");
@@ -491,6 +510,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             CancelVisaWorkPermitListPrompt.AppendRules(sb);
         else if (changeInvitation)
             ChangeInvitationListPrompt.AppendRules(sb);
+        else if (cancelInvitationWorkPermit)
+            CancelInvitationWorkPermitListPrompt.AppendRules(sb);
         else
             AppendExcelSourceChoice(sb, table, extensionList);
         AppendTable(sb, table);
@@ -509,6 +530,7 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         var passportChange = PassportChangeListPrompt.Applies(profile);
         var cancelVisaWorkPermit = !passportChange && CancelVisaWorkPermitListPrompt.Applies(profile);
         var changeInvitation = !passportChange && !cancelVisaWorkPermit && ChangeInvitationListPrompt.Applies(profile);
+        var cancelInvitationWorkPermit = !passportChange && !cancelVisaWorkPermit && !changeInvitation && CancelInvitationWorkPermitListPrompt.Applies(profile);
         var sb = new StringBuilder();
         AppendIntro(
             sb,
@@ -534,6 +556,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         {
             ChangeInvitationListPrompt.AppendWordLoopRules(sb);
         }
+        else if (cancelInvitationWorkPermit)
+        {
+            CancelInvitationWorkPermitListPrompt.AppendWordLoopRules(sb);
+        }
         else
         {
             sb.AppendLine("- Keep a single person row. Delete extra sample person rows.");
@@ -552,6 +578,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             CancelVisaWorkPermitListPrompt.AppendRules(sb);
         else if (changeInvitation)
             ChangeInvitationListPrompt.AppendRules(sb);
+        else if (cancelInvitationWorkPermit)
+            CancelInvitationWorkPermitListPrompt.AppendRules(sb);
         else
             AppendExcelSourceChoice(sb, table, extensionList);
         AppendTable(sb, table);

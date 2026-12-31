@@ -1,3 +1,17 @@
+### 2026-12-31 — Invitation and work-permit cancellation Excel and Word list prompts (`cancel_invitation_wp`)
+
+- **Need**: Çakylyk we Iş Rugsatnamasyny Ýatyrmak needed Excel and Word list prompts. The yellow list `Dasary_yurt_rayatlarynyn_sanawy_yellow.xlsx` marks the person row. The saved `Sanaw-Çakylyk we iş rugsatnamany yatyrmak.xlsx` already has placeholders, with combined birth and passport columns, `EGLV` beside `EGIY`, separate work-permit start and end dates, gray headers, and the signatory written as `ACPOS` / `ACFNM`. The printed sanawy of letter `2/-276` keeps birth date with country, passport number with expiry, and one **Rugsat edilen möhleti** cell `06.08.2026`.
+- **Decision**: Follow the yellow columns. **Doglan senesi** is `PDBT`. **Doglan ýurdy** is `PCBT`/`PBPL`. **Pasport belgisi** is `PPN`. **Pasportyň möhleti** is `PPED`. **Hünäri we bilimi** is `EGIY` only. **Rugsat edilen möhleti** is `CWEB`, the work-permit end date. Invitation columns are `CINB`, `CISB`, and `CIEB`. Two linked permits or invitations keep `1)` and `2)`. The column-header row stays white. The signatory stays printed words. The Word list uses the same columns. A combined birth or passport header still maps those same codes. Separate start and end columns on a saved file are shown and asked.
+- **Placement**: Both lists sit on **Şu ýüz tutma görkezmeleri** with the case-header letter.
+- **Test**: `Cancel_invitation_work_permit_lists_map_the_yellow_columns`. `TemplateAuthorPromptBuilderTests` passed (37).
+
+### 2026-12-31 — Invitation and work-permit cancellation letter prompt (`cancel_invitation_wp`)
+
+- **Need**: Çakylyk we Iş Rugsatnamasyny Ýatyrmak needed a case-header letter prompt. The yellow letter `Hat_2-276 yellow.docx` marks the application number, date, person count, work-permit count, and invitation count. The saved `Yuztutma-Rugsatnama we cakylygy yatyrmak.docx` already has the count placeholders, with the recipient changed to the Aşgabat directorate and the signatory written as `{{ds.ACPOS}}` / `{{ds.ACFNM}}`.
+- **Decision**: `{{ds.AFNUM}}` for `2/-276`, leaving the printed `№`. `{{ds.ADAT}}` for `17.02.2026`, leaving the printed `ý`. Person count is `{{ds.TPCNT}}` / `{{ds.TPCTX}}` (`1` / `bir`). Work-permit count is `{{ds.CWCNT}}` / `{{ds.CWCTX}}`. Invitation count is `{{ds.CICNT}}` / `{{ds.CICTX}}`. The recipient stays `Türkmenistanyň Döwlet migrasiýa gullugynyň başlygyna`. The signatory stays printed words.
+- **Placement**: The letter sits on **Şu ýüz tutma görkezmeleri** with the Word list and the Excel list. It is not clonable.
+- **Test**: `Cancel_invitation_work_permit_letter_keeps_the_three_counts_and_printed_signatory`. `TemplateAuthorPromptBuilderTests` passed (34).
+
 ### 2026-12-31 — Change-invitation list prints the linked person's border zone (`PBZLN`)
 
 - **Need**: **Barjak serhet ýakasy** on the Çakylygy üýtgetmek list is the zone saved on the linked person. The first prompt wrote `ABZLN`, which prints the case zone.

@@ -299,6 +299,13 @@ public class TemplateAuthorPromptBuilderTests
             TemplateAuthorPromptCatalog.ForProfile(cancelVisaWorkPermit));
         Assert.Empty(TemplateAuthorPromptCatalog.ClonableForProfile(cancelVisaWorkPermit));
 
+        var cancelInvitationWorkPermit = FullProfile("Çakylyk we Iş Rugsatnamasyny Ýatyrmak");
+        cancelInvitationWorkPermit.Code = CancelInvitationWorkPermitLetterPrompt.ProfileCode;
+        Assert.Equal(
+            [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList],
+            TemplateAuthorPromptCatalog.ForProfile(cancelInvitationWorkPermit));
+        Assert.Empty(TemplateAuthorPromptCatalog.ClonableForProfile(cancelInvitationWorkPermit));
+
         var changeInvitation = FullProfile("Çakylygy üýtgetmek");
         changeInvitation.Code = ChangeInvitationLetterPrompt.ProfileCode;
         Assert.Equal(
@@ -322,6 +329,8 @@ public class TemplateAuthorPromptBuilderTests
     [InlineData("workpermit_extension")]
     [InlineData("check_out")]
     [InlineData("cancel_visa_wp")]
+    [InlineData("cancel_invitation_wp")]
+    [InlineData("change_invitation")]
     public void List_prompts_carry_the_page_rules_for_every_application_type(string code)
     {
         var profile = FullProfile("Case");
@@ -481,6 +490,97 @@ public class TemplateAuthorPromptBuilderTests
 
         var excel = _builder.Build(profile, TemplateAuthorPromptShape.ExcelList);
         Assert.Contains("| AS-№ | `{{.CWAB}}` |", excel.Markdown);
+    }
+
+    [Fact]
+    public void Cancel_invitation_work_permit_letter_keeps_the_three_counts_and_printed_signatory()
+    {
+        var profile = FullProfile("Çakylyk we Iş Rugsatnamasyny Ýatyrmak");
+        profile.Code = CancelInvitationWorkPermitLetterPrompt.ProfileCode;
+
+        var header = _builder.Build(profile, TemplateAuthorPromptShape.CaseHeader);
+        Assert.EndsWith("-case-header.md", header.FileName);
+        Assert.Contains("| AFNUM | {{ds.AFNUM}} |", header.Markdown);
+        Assert.Contains("| 2/-276 |", header.Markdown);
+        Assert.Contains("Write {{ds.AFNUM}}", header.Markdown);
+        Assert.Contains("| ADAT | {{ds.ADAT}} |", header.Markdown);
+        Assert.Contains("| 17.02.2026 |", header.Markdown);
+        Assert.Contains("| TPCNT |", header.Markdown);
+        Assert.Contains("| 1 |", header.Markdown);
+        Assert.Contains("| TPCTX |", header.Markdown);
+        Assert.Contains("| bir |", header.Markdown);
+        Assert.Contains("| CWCNT | {{ds.CWCNT}} |", header.Markdown);
+        Assert.Contains("| CWCTX | {{ds.CWCTX}} |", header.Markdown);
+        Assert.Contains("| CICNT | {{ds.CICNT}} |", header.Markdown);
+        Assert.Contains("| CICTX | {{ds.CICTX}} |", header.Markdown);
+        Assert.Contains("invitation and work-permit cancellation letter", header.Markdown);
+        Assert.Contains("migrasiýa gullugynyň başlygyna", header.Markdown);
+        Assert.Contains("The signatory position and the signatory name stay as printed.", header.Markdown);
+        Assert.Contains("Do not write {{ds.ACPOS}} or {{ds.ACFNM}}.", header.Markdown);
+        Assert.Contains("Do not use the person count for the work-permit count or the invitation count.", header.Markdown);
+        Assert.Contains("Set the font to Times New Roman at 16 point on every text.", header.Markdown);
+        Assert.DoesNotContain("| PLN |", header.Markdown);
+        Assert.DoesNotContain("| ACPOS |", header.Markdown);
+        Assert.DoesNotContain("| ACFNM |", header.Markdown);
+        Assert.DoesNotContain("| INVN |", header.Markdown);
+        Assert.Contains("Do not add `{{#ds.rows}}`", header.Markdown);
+        Assert.Equal("Case header — one document per case", header.UploadDataLabel);
+
+        var other = _builder.Build(FullProfile("Case"), TemplateAuthorPromptShape.CaseHeader);
+        Assert.DoesNotContain("invitation and work-permit cancellation letter", other.Markdown);
+    }
+
+    [Fact]
+    public void Cancel_invitation_work_permit_lists_map_the_yellow_columns()
+    {
+        var profile = FullProfile("Çakylyk we Iş Rugsatnamasyny Ýatyrmak");
+        profile.Code = CancelInvitationWorkPermitListPrompt.ProfileCode;
+        profile.RequirePersonEducation = false;
+
+        var excel = _builder.Build(profile, TemplateAuthorPromptShape.ExcelList);
+        var codes = _builder.PlaceholderTables(profile, TemplateAuthorPromptShape.ExcelList)[0].Rows
+            .Select(static row => row.Code)
+            .ToHashSet();
+
+        Assert.All(CancelInvitationWorkPermitListPrompt.Codes(), code => Assert.Contains(code, codes));
+        Assert.Contains("Columns of the invitation and work-permit cancellation list", excel.Markdown);
+        Assert.Contains("| № | `{{.RNUM}}` |", excel.Markdown);
+        Assert.Contains("| AS-№ | `{{.CWAB}}` |", excel.Markdown);
+        Assert.Contains("| Tassyk-nama belgisi | `{{.CWNB}}` |", excel.Markdown);
+        Assert.Contains("| Doglan senesi | `{{.PDBT}}` |", excel.Markdown);
+        Assert.Contains("| Doglan ýurdy | `{{.PCBT}}`, `{{.PBPL}}` |", excel.Markdown);
+        Assert.Contains("| Pasport belgisi | `{{.PPN}}` |", excel.Markdown);
+        Assert.Contains("| Pasportyň möhleti | `{{.PPED}}` |", excel.Markdown);
+        Assert.Contains("| Hünäri we bilimi | `{{.EGIY}}` |", excel.Markdown);
+        Assert.Contains("Write `{{.EGIY}}` only.", excel.Markdown);
+        Assert.DoesNotContain("| Hünäri we bilimi | `{{.EGLV}}`, `{{.EGIY}}` |", excel.Markdown);
+        Assert.Contains("| Hereket edýän çägi | `{{.CWLB}}` |", excel.Markdown);
+        Assert.Contains("| Rugsat edilen möhleti | `{{.CWEB}}` |", excel.Markdown);
+        Assert.Contains("Do not write `{{.CWPB}}`", excel.Markdown);
+        Assert.Contains("| Çakylyk belgisi | `{{.CINB}}` |", excel.Markdown);
+        Assert.Contains("| Çakylygyň resmileşdirilen senesi | `{{.CISB}}` |", excel.Markdown);
+        Assert.Contains("| Çakylygyň möhleti tamamlanýan sene | `{{.CIEB}}` |", excel.Markdown);
+        Assert.Contains("| EGIY |", excel.Markdown);
+        Assert.Contains("| CWEB |", excel.Markdown);
+        Assert.Contains("| CINB |", excel.Markdown);
+        Assert.Contains("The column-header row has **no background color**.", excel.Markdown);
+        Assert.Contains("The position and the name below the table stay as printed", excel.Markdown);
+        Assert.Contains("On that data row, write person placeholders as the column table below", excel.Markdown);
+        Assert.Contains("page margins to 0.64 cm (0.25 inch)", excel.Markdown);
+        Assert.Contains("moves the last person to the next page", excel.Markdown);
+        Assert.DoesNotContain("use the **Outside the list** column", excel.Markdown);
+        Assert.Equal("People — one row or document per person", excel.UploadDataLabel);
+
+        var word = _builder.Build(profile, TemplateAuthorPromptShape.WordList);
+        Assert.Contains("Columns of the invitation and work-permit cancellation list", word.Markdown);
+        Assert.Contains("| Rugsat edilen möhleti | `{{.CWEB}}` |", word.Markdown);
+        Assert.Contains("| Çakylyk belgisi | `{{.CINB}}` |", word.Markdown);
+        Assert.Contains("at the end of the last cell of that same person row", word.Markdown);
+        Assert.Contains("On that person row, write person placeholders as the column table below", word.Markdown);
+
+        var other = _builder.Build(FullProfile("Case"), TemplateAuthorPromptShape.ExcelList);
+        Assert.DoesNotContain("Columns of the invitation and work-permit cancellation list", other.Markdown);
+        Assert.Contains("Keep a single data row.", other.Markdown);
     }
 
     [Fact]
