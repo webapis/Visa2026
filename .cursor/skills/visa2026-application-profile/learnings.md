@@ -1,3 +1,34 @@
+## 2026-12-31 — Seretmezlik Case and people letter prompt
+
+- **Need**: The Seretmezlik letter names the source case and lists the linked people. The open Seretmezlik case has no visa period, and its person count is the Seretmezlik roster.
+- **Fix**: Merge fills `SRNUM`, `SRDAT`, `SRVPR`, and `SRCNT` from Nyşanlanan ýüztutma. `SRCNT` counts the source roster. The Case and people prompt sits on Klonlanýan görkezmeler.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. On a Seretmezlik case, download the clonable Case and people prompt. Data is Case and people.
+- **Prevent**: Do not use `VPER` or `TPCNT` for the source visa period or the source person total.
+- **Verify**: Isolated Blazor.Server build (session cmin01), 0 errors. Module.Tests filter 203 passed. Browser click-through was not completed.
+## 2026-12-31 — Seretmezlik templates also match Gurama iber
+
+- **Need**: Gurama iber on the Seretmezlik case must also decide which This-profile template is shown. Application type and Contractor Ministry alone left a Gurluşyk case able to show an Energetika-destination template.
+- **Fix**: A new profile-specific save requires Gurama iber. Visibility matches target application type, optional Contractor Ministry, and Gurama iber together. Empty Contractor Ministry still means every contractor ministry. An older row with no Gurama iber stays visible until it is saved again. Add existing, Convert, and Create from yellow marks show Gurama iber. Bar bolan şablony goş locks it from the open case.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. On a Seretmezlik case, Add existing locks Application type, Potratçy ministrligi, and Gurama iber from the case. Convert and yellow marks ask for Gurama iber. A template saved for Gurluşyk stays hidden when the case Gurama iber is a different organization.
+- **Prevent**: Do not treat Gurama iber as the contractor ministry. Do not bind Seretmezlik templates to Taslama.
+- **Verify**: Isolated Blazor.Server build (session cmin01), 0 errors. Module.Tests filter 70 passed. Browser click-through was not completed.
+
+## 2026-12-31 — Seretmezlik Case uses Contractor Ministry and hides Taslama
+
+- **Need**: Gurama iber is where the Seretmezlik letter is sent. Template visibility follows the contractor ministry, which can differ from that destination. Taslama and Şertnama do not decide the form.
+- **Fix**: Required Case field **Potratçy ministrligi** (`ContractorMinistry`) uses the address-autocomplete saved list. Officers add and edit values with + and the pen. The list is free text, not ApprovingMinistry. Seretmezlik `RequireProject` and `RequireDepartment` are off. Template visibility uses the target application type and optional Contractor Ministry. Empty Contractor Ministry on a template means every contractor ministry. Gurama iber stays the send-to field.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. On Seretmezlik, Taslama and Şertnama are hidden. Potratçy ministrligi is required and starts empty. Add the ministry with +. A This-profile template saved for one contractor ministry shows only on matching Seretmezlik cases of that application type.
+- **Prevent**: Do not bind Seretmezlik templates to Taslama. Do not treat Gurama iber as the contractor ministry.
+- **Verify**: Isolated Blazor.Server build (session cmin01), 0 errors. Module.Tests filter 71 passed. Browser click-through was not completed.
+
+## 2026-12-31 — Seretmezlik templates bind target type and Gurama iber
+
+- **Need**: Seretmezlik template wizards showed Migration service. Visibility must follow the target application type and optional Gurama iber.
+- **Fix**: Profile-specific Seretmezlik templates store `ApplicableTargetApplicationProfileId` (required) and optional `ApplicableSubmitToApprovingMinistryId` / `ApplicableSubmitToMigrationServiceId`. Empty Gurama iber means every organization. Add existing, Convert, and Create from yellow marks show Application type plus Gurama iber instead of Migration service. The type list is every active profile except Seretmezlik. Older rows with no type stay visible until saved again. Restart so the Postgres columns are added.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. On a Seretmezlik case, Add existing / Convert / yellow marks: pick the target application type. Leave Gurama iber empty for every organization, or pick one. The template then shows only on matching Seretmezlik cases.
+- **Prevent**: Do not reuse Migration service visibility for Seretmezlik. Direct-route matching on `MigrationService` hides or mis-filters these templates.
+- **Verify**: Module.Tests filter (session pchgp01), 35 passed. Isolated Blazor.Server build succeeded. Browser click-through was not completed.
+
 ## 2026-12-31 — change_invitation shows requested border zone on Linked Records
 
 - **Need**: Çakylygy üýtgetmek Excel list uses requested border zone. The Linked Person dialog hid that row. Case stays hidden.

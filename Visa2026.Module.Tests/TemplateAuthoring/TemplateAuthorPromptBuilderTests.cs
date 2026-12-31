@@ -216,7 +216,9 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("{{.PLN}}", file.Markdown);
         Assert.Contains("{{#ds.rows}}", file.Markdown);
         Assert.Contains("{{IMAGE:PPH}}", file.Markdown);
-        Assert.Equal("Both", file.UploadDataLabel);
+        Assert.Equal("Case and people", file.UploadDataLabel);
+        Assert.DoesNotContain("| SRNUM |", file.Markdown);
+        Assert.DoesNotContain("| SRCNT |", file.Markdown);
     }
 
     [Fact]
@@ -326,6 +328,17 @@ public class TemplateAuthorPromptBuilderTests
             [TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList],
             TemplateAuthorPromptCatalog.ForProfile(otherExtension));
         Assert.Empty(TemplateAuthorPromptCatalog.ClonableForProfile(otherExtension));
+
+        var seretmezlik = FullProfile("Seretmezlik");
+        seretmezlik.Code = SeretmezlikLetterPrompt.ProfileCode;
+        seretmezlik.RequireTargetApplicationProfileInstance = true;
+        Assert.Equal(
+            [TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList],
+            TemplateAuthorPromptCatalog.ForProfile(seretmezlik));
+        Assert.Equal(
+            [TemplateAuthorPromptShape.HeaderWithPeopleList],
+            TemplateAuthorPromptCatalog.ClonableForProfile(seretmezlik));
+
         Assert.Empty(TemplateAuthorPromptCatalog.ForProfile(null));
         Assert.Empty(TemplateAuthorPromptCatalog.ClonableForProfile(null));
     }
@@ -574,6 +587,54 @@ public class TemplateAuthorPromptBuilderTests
 
         var other = _builder.Build(FullProfile("Case"), TemplateAuthorPromptShape.CaseHeader);
         Assert.DoesNotContain("This prompt is the invitation cancellation letter.", other.Markdown);
+    }
+
+    [Fact]
+    public void Seretmezlik_letter_uses_the_source_case_and_numbered_people()
+    {
+        var profile = FullProfile("Seretmezlik");
+        profile.Code = SeretmezlikLetterPrompt.ProfileCode;
+        profile.RequireTargetApplicationProfileInstance = true;
+        profile.RequirePersonPassport = true;
+
+        var letter = _builder.Build(profile, TemplateAuthorPromptShape.HeaderWithPeopleList);
+        Assert.EndsWith("-header-with-people.md", letter.FileName);
+        Assert.Contains("| AFNUM | {{ds.AFNUM}} |", letter.Markdown);
+        Assert.Contains("| 02/-06 |", letter.Markdown);
+        Assert.Contains("| ADAT | {{ds.ADAT}} |", letter.Markdown);
+        Assert.Contains("| 10.02.2026 |", letter.Markdown);
+        Assert.Contains("| SRNUM | {{ds.SRNUM}} |", letter.Markdown);
+        Assert.Contains("| 7/637 |", letter.Markdown);
+        Assert.Contains("| SRDAT | {{ds.SRDAT}} |", letter.Markdown);
+        Assert.Contains("| SRVPR | {{ds.SRVPR}} |", letter.Markdown);
+        Assert.Contains("| 6 (alty) aý |", letter.Markdown);
+        Assert.Contains("| SRCNT | {{ds.SRCNT}} |", letter.Markdown);
+        Assert.Contains("| 16 |", letter.Markdown);
+        Assert.Contains("| RNUM | {{.RNUM}} |", letter.Markdown);
+        Assert.Contains("| PFN | {{.PFN}} |", letter.Markdown);
+        Assert.Contains("| Celil Kocaeli |", letter.Markdown);
+        Assert.Contains("| PPN | {{.PPN}} |", letter.Markdown);
+        Assert.Contains("| U32377166 |", letter.Markdown);
+        Assert.Contains("This prompt is the Seretmezlik letter.", letter.Markdown);
+        Assert.Contains("Data is Case and people.", letter.Markdown);
+        Assert.Contains("Write {{ds.SRDAT}}", letter.Markdown);
+        Assert.Contains("Write {{ds.SRNUM}}", letter.Markdown);
+        Assert.Contains("Write {{ds.SRVPR}}", letter.Markdown);
+        Assert.Contains("Write {{ds.SRCNT}}", letter.Markdown);
+        Assert.Contains("{{.RNUM}}. {{.PFN}}-{{.PPN}}", letter.Markdown);
+        Assert.Contains("The recipient, the contractor ministry name, the visa and work-permit extension sentence, and the signatory stay as printed.", letter.Markdown);
+        Assert.Contains("Do not write {{ds.ACPOS}} or {{ds.ACFNM}}.", letter.Markdown);
+        Assert.Contains("{{#ds.rows}}", letter.Markdown);
+        Assert.DoesNotContain("| TPCNT |", letter.Markdown);
+        Assert.DoesNotContain("| VPER |", letter.Markdown);
+        Assert.DoesNotContain("| PLN |", letter.Markdown);
+        Assert.DoesNotContain("| ACPOS |", letter.Markdown);
+        Assert.DoesNotContain("| ACFNM |", letter.Markdown);
+        Assert.Equal("Case and people", letter.UploadDataLabel);
+
+        var other = _builder.Build(FullProfile("Case"), TemplateAuthorPromptShape.HeaderWithPeopleList);
+        Assert.DoesNotContain("This prompt is the Seretmezlik letter.", other.Markdown);
+        Assert.DoesNotContain("| SRNUM |", other.Markdown);
     }
 
     [Fact]

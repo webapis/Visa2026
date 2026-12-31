@@ -195,6 +195,9 @@ public static class PersonBulkListUi
     public static string EnterAddress() => T("Enter an address.", "Adres girin.", "Salgy giriziň.", "Введите адрес.");
     public static string EnterReason() => T("Enter a reason.", "Neden girin.", "Sebäp giriziň.", "Введите причину.");
     public static string EnterPurpose() => T("Enter a purpose.", "Amaç girin.", "Maksat giriziň.", "Введите цель.");
+    public static string EnterContractorMinistry() => T("Enter a contractor ministry.", "Yüklenici bakanlığını girin.", "Potratçy ministrligini giriziň.", "Введите министерство подрядчика.");
+    public static string AddContractorMinistry() => T("Add contractor ministry", "Yüklenici bakanlığı ekle", "Potratçy ministrligini goş", "Добавить министерство подрядчика");
+    public static string ContractorMinistry() => T("Contractor Ministry", "Yüklenici bakanlığı", "Potratçy ministrligi", "Министерство подрядчика");
     public static string EnterLocation() => T("Enter a location.", "Konum girin.", "Ýer giriziň.", "Введите место.");
     public static string LocationName() => T("Location name", "Konum adı", "Ýeriň ady", "Название места");
     public static string Purpose() => T("Purpose", "Amaç", "Maksat", "Цель");

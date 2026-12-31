@@ -251,6 +251,7 @@ public static class ApplicationProfileWizardTemplateScopeHelper
         nested.ApplicableDepartmentId = null;
         nested.ApplicableMigrationService = null;
         nested.ApplicableMigrationServiceId = null;
+        ApplicationProfileSeretmezlikTemplateApplicability.ClearSeretmezlik(nested);
     }
 
     private static void ClearSharedApplicability(IObjectSpace objectSpace, UserReportTemplate template)

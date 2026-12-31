@@ -1,3 +1,27 @@
+### 2026-12-31 — Seretmezlik Resminamalar templates also match Gurama iber
+
+- **Need**: The case catalog must hide a This-profile template when Gurama iber differs, even if the application type and Contractor Ministry match.
+- **Fix**: `IsVisibleForInstance` matches target type, optional Contractor Ministry, and Gurama iber. A new save requires Gurama iber. Empty Contractor Ministry still means every contractor ministry. An older empty Gurama iber still means every organization. Add existing locks Gurama iber from the open case.
+- **Officer**: Restart, hard-refresh, open Templates on a Seretmezlik case. A template saved for Gurluşyk shows only when the case Gurama iber is Gurluşyk.
+- **Prevent**: Do not filter Seretmezlik This-profile rows by Taslama. Do not drop Gurama iber from the visibility match.
+- **Verify**: Same Module.Tests filter as the Application Profile entry, 70 passed.
+
+### 2026-12-31 — Seretmezlik templates follow Contractor Ministry
+
+- **Need**: Gurama iber is the letter destination. One contractor ministry can cover many Taslama, so the catalog must follow Contractor Ministry.
+- **Fix**: `IsVisibleForInstance` matches target application type and optional `ApplicableContractorMinistry`. Empty means every contractor ministry. Add existing, Convert, and yellow marks ask for that free-text ministry. Review restore uses the saved text.
+- **Officer**: Restart after the schema heal, hard-refresh. A This-profile template saved for Energetika stays hidden on a Seretmezlik case whose Potratçy ministrligi is Gurluşyk.
+- **Prevent**: Do not filter Seretmezlik This-profile rows by Gurama iber or Taslama.
+- **Verify**: Same Module.Tests filter as the Application Profile entry, 71 passed.
+
+### 2026-12-31 — Seretmezlik Resminamalar templates follow target type and Gurama iber
+
+- **Need**: A Seretmezlik case catalog used Migration service, which this profile does not have. Templates must appear by the target application type and optional Gurama iber.
+- **Fix**: `IsVisibleForInstance` uses `ApplicationProfileSeretmezlikTemplateApplicability` for Seretmezlik. Required target type, optional Gurama iber. Empty Gurama matches every organization. Add existing template locks those values from the open case when the target is set.
+- **Officer**: Restart after the schema heal, hard-refresh, open Templates on a Seretmezlik case. A This-profile template saved for Çakylyk and one ministry shows only on that combination.
+- **Prevent**: Do not filter Seretmezlik This-profile rows by `MigrationService`.
+- **Verify**: Same Module.Tests filter as the Application Profile entry, 35 passed.
+
 ### 2026-12-29 — Open in Word joins per-person files into one document
 
 - **Need**: **Word-da aç** on a people Word template (Şahsy kagyz, Borçnama, other per-person forms) opened one Word file per selected person. Officers want one file, with each person on a new page.

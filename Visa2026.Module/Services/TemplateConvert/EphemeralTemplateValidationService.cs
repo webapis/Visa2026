@@ -238,6 +238,10 @@ public sealed class EphemeralTemplateValidationService : IEphemeralTemplateValid
                     token));
                 return false;
 
+            case PlaceholderExclusionReason.NotOnThisProfile:
+                issues.Add(Unknown(token));
+                return false;
+
             default:
                 issues.Add(Unknown(token));
                 return false;

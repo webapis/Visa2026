@@ -820,6 +820,7 @@ namespace Visa2026.Module.BusinessObjects
                     .OnDelete(DeleteBehavior.NoAction);
                 b.Property(a => a.BusinessTripPrivateHouseAddress).HasMaxLength(255);
                 b.Property(a => a.Purpose).HasMaxLength(700);
+                b.Property(a => a.ContractorMinistry).HasMaxLength(200);
                 b.Property(a => a.LetterheadCompanyCode).HasMaxLength(10);
                 b.HasOne(a => a.OrganizationCompany)
                     .WithMany()
@@ -1067,6 +1068,19 @@ namespace Visa2026.Module.BusinessObjects
                     .WithMany()
                     .HasForeignKey(t => t.ApplicableMigrationServiceId)
                     .OnDelete(DeleteBehavior.SetNull);
+                b.HasOne(t => t.ApplicableTargetApplicationProfile)
+                    .WithMany()
+                    .HasForeignKey(t => t.ApplicableTargetApplicationProfileId)
+                    .OnDelete(DeleteBehavior.SetNull);
+                b.HasOne(t => t.ApplicableSubmitToApprovingMinistry)
+                    .WithMany()
+                    .HasForeignKey(t => t.ApplicableSubmitToApprovingMinistryId)
+                    .OnDelete(DeleteBehavior.SetNull);
+                b.HasOne(t => t.ApplicableSubmitToMigrationService)
+                    .WithMany()
+                    .HasForeignKey(t => t.ApplicableSubmitToMigrationServiceId)
+                    .OnDelete(DeleteBehavior.SetNull);
+                b.Property(t => t.ApplicableContractorMinistry).HasMaxLength(200);
             });
 
             modelBuilder.Entity<ApplicationProfileProgressStateSetting>(b =>

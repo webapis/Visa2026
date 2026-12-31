@@ -14,6 +14,7 @@ public static class CaseAddressAutocomplete
     public const int MaxResults = 6;
     public const int MaxLength = 500;
     public const int PurposeMaxLength = 700;
+    public const int ContractorMinistryMaxLength = 200;
 
     public sealed record SavedEntry(string Text, int UseCount, DateTime UsedAtUtc);
 

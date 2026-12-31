@@ -15,6 +15,8 @@ public class ScanPlaceholderRoleCatalogTests
     [InlineData("ACFNM", ScanPlaceholderRole.Signatory)]
     [InlineData("ASPN", ScanPlaceholderRole.Company)]
     [InlineData("AFNUM", ScanPlaceholderRole.Case)]
+    [InlineData("SRNUM", ScanPlaceholderRole.Case)]
+    [InlineData("SRCNT", ScanPlaceholderRole.Case)]
     [InlineData("RNUM", ScanPlaceholderRole.Applicant)]
     public void Resolve_maps_known_short_codes(string shortCode, ScanPlaceholderRole expected)
     {

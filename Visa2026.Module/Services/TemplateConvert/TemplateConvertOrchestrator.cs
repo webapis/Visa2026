@@ -120,6 +120,14 @@ public sealed class TemplateConvertSaveRequest
     public Guid? ApplicableDepartmentId { get; init; }
 
     public Guid? ApplicableMigrationServiceId { get; init; }
+
+    public Guid? ApplicableTargetApplicationProfileId { get; init; }
+
+    public Guid? ApplicableSubmitToApprovingMinistryId { get; init; }
+
+    public Guid? ApplicableSubmitToMigrationServiceId { get; init; }
+
+    public string? ApplicableContractorMinistry { get; init; }
 }
 
 public interface ITemplateConvertOrchestrator
@@ -431,6 +439,10 @@ public sealed class TemplateConvertOrchestrator : ITemplateConvertOrchestrator
             ApplicableProjectContractId = request.ApplicableProjectContractId,
             ApplicableDepartmentId = request.ApplicableDepartmentId,
             ApplicableMigrationServiceId = request.ApplicableMigrationServiceId,
+            ApplicableTargetApplicationProfileId = request.ApplicableTargetApplicationProfileId,
+            ApplicableSubmitToApprovingMinistryId = request.ApplicableSubmitToApprovingMinistryId,
+            ApplicableSubmitToMigrationServiceId = request.ApplicableSubmitToMigrationServiceId,
+            ApplicableContractorMinistry = request.ApplicableContractorMinistry,
         });
     }
 

@@ -125,6 +125,54 @@
     "tk-TM": "Migrasiýa gullugy",
     "ru-RU": "Миграционная служба"
   },
+  "TemplateScan.Field.TargetApplicationType": {
+    "en-US": "Application type",
+    "tr-TR": "Başvuru türü",
+    "tk-TM": "Ýüztutma görnüşi",
+    "ru-RU": "Тип заявки"
+  },
+  "TemplateScan.Field.SelectApplicationType": {
+    "en-US": "Select an application type",
+    "tr-TR": "Bir başvuru türü seçin",
+    "tk-TM": "Ýüztutma görnüşini saýlaň",
+    "ru-RU": "Выберите тип заявки"
+  },
+  "TemplateScan.Field.GuramaIber": {
+    "en-US": "Gurama iber",
+    "tr-TR": "Gurama iber",
+    "tk-TM": "Gurama iber",
+    "ru-RU": "Gurama iber"
+  },
+  "TemplateScan.Field.SelectGuramaIber": {
+    "en-US": "Select Gurama iber",
+    "tr-TR": "Gurama iber seçin",
+    "tk-TM": "Gurama iber saýlaň",
+    "ru-RU": "Выберите Gurama iber"
+  },
+  "TemplateScan.Field.ContractorMinistry": {
+    "en-US": "Contractor Ministry",
+    "tr-TR": "Yüklenici bakanlığı",
+    "tk-TM": "Potratçy ministrligi",
+    "ru-RU": "Министерство подрядчика"
+  },
+  "TemplateScan.Field.EveryContractorMinistry": {
+    "en-US": "Every contractor ministry",
+    "tr-TR": "Her yüklenici bakanlığı",
+    "tk-TM": "Ähli potratçy ministrlikleri",
+    "ru-RU": "Любое министерство подрядчика"
+  },
+  "TemplateScan.Field.ContractorMinistryPlaceholder": {
+    "en-US": "Start typing a contractor ministry",
+    "tr-TR": "Yüklenici bakanlığını yazmaya başlayın",
+    "tk-TM": "Potratçy ministrligini ýazyp başlaň",
+    "ru-RU": "Начните вводить министерство подрядчика"
+  },
+  "TemplateScan.Field.EveryOrganization": {
+    "en-US": "Every organization",
+    "tr-TR": "Her kurum",
+    "tk-TM": "Ähli guramalar",
+    "ru-RU": "Любая организация"
+  },
   "TemplateScan.Field.Department": {
     "en-US": "Department",
     "tr-TR": "Departman",
@@ -166,6 +214,24 @@
     "tr-TR": "Tüm göç daireleri = bu profilin doğrudan göçe giden her davası. Yalnızca eşleşen davalarda göstermek için bir daire seçin.",
     "tk-TM": "Ähli migrasiýa gulluklary = bu profiliň gönümel migrasiýa gidýän ähli ýüztutmalary. Diňe gabat gelýän ýüztutmalarda görkezmek üçin bir gullugy saýlaň.",
     "ru-RU": "Все миграционные службы = каждое дело этого профиля с прямой миграцией. Выберите одну службу, чтобы показывать шаблон только в подходящих делах."
+  },
+  "TemplateScan.Hint.TargetApplicationType": {
+    "en-US": "The template is shown only on Seretmezlik cases whose target application is this type.",
+    "tr-TR": "Şablon yalnızca hedef başvurusu bu tür olan Seretmezlik davalarında gösterilir.",
+    "tk-TM": "Şablon diňe nyşanlanan ýüztutmasy şu görnüşdäki Seretmezlik ýüztutmalarynda görkezilýär.",
+    "ru-RU": "Шаблон показывается только в делах Seretmezlik, у которых целевая заявка этого типа."
+  },
+  "TemplateScan.Hint.GuramaIber": {
+    "en-US": "Pick the Gurama iber this template is for. The template is shown only on Seretmezlik cases whose Gurama iber matches.",
+    "tr-TR": "Bu şablonun Gurama iber değerini seçin. Şablon yalnızca Gurama iber değeri eşleşen Seretmezlik davalarında gösterilir.",
+    "tk-TM": "Şu şablonyň Gurama iber bahasyny saýlaň. Şablon diňe Gurama iber bahasy gabat gelýän Seretmezlik ýüztutmalarynda görkezilýär.",
+    "ru-RU": "Выберите Gurama iber для этого шаблона. Шаблон показывается только в делах Seretmezlik с совпадающим Gurama iber."
+  },
+  "TemplateScan.Hint.ContractorMinistry": {
+    "en-US": "Empty = every contractor ministry. Pick one to show this template only on matching Seretmezlik cases.",
+    "tr-TR": "Boş = her yüklenici bakanlığı. Şablonu yalnızca eşleşen Seretmezlik davalarında göstermek için birini seçin.",
+    "tk-TM": "Boş = ähli potratçy ministrlikleri. Şablony diňe gabat gelýän Seretmezlik ýüztutmalarynda görkezmek üçin birini saýlaň.",
+    "ru-RU": "Пусто = любое министерство подрядчика. Выберите одно, чтобы показывать шаблон только в подходящих делах Seretmezlik."
   },
   "TemplateScan.Field.Case": {
     "en-US": "Case",

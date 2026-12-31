@@ -168,6 +168,10 @@ Migration **code** on items: `Application_MigrationServiceCode` → e.g. `TDMGAS
 | `CancelWPCountText` | `string` | `dört` | |
 | `CancelInvCount` | `int` | `2` | Short code **CICNT**. Linked InvitationItem pins; two people on one invitation header count as two |
 | `CancelInvCountText` | `string` | `iki` | Short code **CICTX** |
+| `TargetApplicationNumber` | `string` | `7/637` | Short code **SRNUM**. Seretmezlik only: number of the source case |
+| `TargetApplicationDateText` | `string` | `10.02.2026` | Short code **SRDAT**. Seretmezlik only: date of the source case |
+| `TargetVisaPeriod_NameTm` | `string` | `6 (alty) aý` | Short code **SRVPR**. Seretmezlik only: visa period of the source case |
+| `TargetPersonCount` | `int` | `16` | Short code **SRCNT**. Seretmezlik only: people on the source case, not the Seretmezlik roster |
 
 ---
 

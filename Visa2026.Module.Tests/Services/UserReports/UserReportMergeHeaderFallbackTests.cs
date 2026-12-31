@@ -54,6 +54,37 @@ public class UserReportMergeHeaderFallbackTests
     }
 
     [Fact]
+    public void Seretmezlik_header_reads_the_source_case()
+    {
+        var source = new ApplicationProfileInstance
+        {
+            FullApplicationNumber = "7/637",
+            ApplicationDate = new DateTime(2026, 2, 10),
+            VisaPeriod = new VisaPeriod { NameTm = "6 (alty) aý" },
+        };
+        for (var i = 0; i < 16; i++)
+            source.People.Add(new Person { FirstName = "Person", LastName = i.ToString() });
+
+        var seretmezlik = new ApplicationProfileInstance
+        {
+            FullApplicationNumber = "02/-06",
+            ApplicationDate = new DateTime(2026, 2, 10),
+            TargetApplicationProfileInstance = source,
+        };
+        seretmezlik.People.Add(new Person { FirstName = "Celil", LastName = "Kocaeli" });
+
+        var data = UserReportMergeDataHelper.BuildApplicationHeaderDictionary(seretmezlik);
+
+        Assert.Equal("02/-06", data["AFNUM"]);
+        Assert.Equal("10.02.2026", data["ADAT"]);
+        Assert.Equal("7/637", data["SRNUM"]);
+        Assert.Equal("10.02.2026", data["SRDAT"]);
+        Assert.Equal("6 (alty) aý", data["SRVPR"]);
+        Assert.Equal(16, data["SRCNT"]);
+        Assert.Equal(1, data["TPCNT"]);
+    }
+
+    [Fact]
     public void Yuztutma_ds_tokens_are_application_header_only()
     {
         var template = WordTemplate(

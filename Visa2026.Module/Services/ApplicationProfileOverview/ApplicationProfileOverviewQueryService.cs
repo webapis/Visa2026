@@ -260,6 +260,7 @@ public sealed class ApplicationProfileOverviewQueryService : IApplicationProfile
         Add("Address 1", null, profile.RequireAddress1);
         Add("Address 2", null, profile.RequireAddress2);
         Add("Purpose", profile.DefaultPurpose, profile.RequirePurpose);
+        Add("Contractor Ministry", null, profile.RequireContractorMinistry);
         Add("Work permit location", profile.DefaultWorkPermitLocation,
             ApplicationProfileConfigurationResolver.RequireWorkPermitLocationWhenProducingWorkPermit(
                 profile.ProduceWorkPermit, profile.RequireWorkPermitLocation));

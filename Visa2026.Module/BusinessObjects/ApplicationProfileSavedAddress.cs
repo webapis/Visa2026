@@ -15,10 +15,11 @@ public enum ApplicationProfileSavedAddressField
     Address2 = 2,
     Purpose = 3,
     TravelReason = 4,
+    ContractorMinistry = 5,
 }
 
 /// <summary>
-/// Tenant saved case Address 1 / Address 2 / Purpose / Travel reason free-text suggestions (shared across all applications).
+/// Tenant saved case Address 1 / Address 2 / Purpose / Travel reason / Contractor Ministry free-text suggestions (shared across all applications).
 /// </summary>
 [Table("ApplicationProfileSavedAddresses")]
 [DefaultClassOptions]

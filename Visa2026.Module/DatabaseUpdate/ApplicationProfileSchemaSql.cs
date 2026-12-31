@@ -83,6 +83,7 @@ public static class ApplicationProfileSchemaSql
             "DefaultEntryCheckPointId" uuid NULL,
             "RequireTargetApplicationProfileInstance" boolean NOT NULL DEFAULT false,
             "RequireSubmitToOrganization" boolean NOT NULL DEFAULT false,
+            "RequireContractorMinistry" boolean NOT NULL DEFAULT false,
             "DefaultAuthorizedSignatoryId" uuid NULL,
             "DefaultVisaRepresentativeId" uuid NULL,
             "MinistrySlaDays" integer NOT NULL DEFAULT 14,
@@ -148,6 +149,10 @@ public static class ApplicationProfileSchemaSql
                 "ApplicableProjectContractId" uuid NULL,
                 "ApplicableDepartmentId" uuid NULL,
                 "ApplicableMigrationServiceId" uuid NULL,
+                "ApplicableTargetApplicationProfileId" uuid NULL,
+                "ApplicableSubmitToApprovingMinistryId" uuid NULL,
+                "ApplicableSubmitToMigrationServiceId" uuid NULL,
+                "ApplicableContractorMinistry" character varying(200) NULL,
                 CONSTRAINT "PK_ApplicationProfileTemplates" PRIMARY KEY ("ID"),
                 CONSTRAINT "FK_ApplicationProfileTemplates_ApplicationProfiles_ApplicationProfileId"
                     FOREIGN KEY ("ApplicationProfileId") REFERENCES "ApplicationProfiles" ("ID") ON DELETE CASCADE
@@ -325,6 +330,10 @@ public static class ApplicationProfileSchemaSql
                 SortOrder int NOT NULL CONSTRAINT DF_ApplicationProfileTemplates_SortOrder DEFAULT (0),
                 ApplicableProjectContractId uniqueidentifier NULL,
                 ApplicableMigrationServiceId uniqueidentifier NULL,
+                ApplicableTargetApplicationProfileId uniqueidentifier NULL,
+                ApplicableSubmitToApprovingMinistryId uniqueidentifier NULL,
+                ApplicableSubmitToMigrationServiceId uniqueidentifier NULL,
+                ApplicableContractorMinistry nvarchar(200) NULL,
                 CONSTRAINT FK_ApplicationProfileTemplates_ApplicationProfiles_ApplicationProfileId
                     FOREIGN KEY (ApplicationProfileId) REFERENCES dbo.ApplicationProfiles(ID) ON DELETE CASCADE
             );
@@ -619,6 +628,15 @@ public static class ApplicationProfileSchemaSql
 
     internal const string EnsureTemplateApplicableMigrationServicePostgres =
         """ALTER TABLE "ApplicationProfileTemplates" ADD COLUMN IF NOT EXISTS "ApplicableMigrationServiceId" uuid NULL;""";
+
+    internal const string EnsureTemplateApplicableTargetApplicationProfilePostgres =
+        """ALTER TABLE "ApplicationProfileTemplates" ADD COLUMN IF NOT EXISTS "ApplicableTargetApplicationProfileId" uuid NULL;""";
+
+    internal const string EnsureTemplateApplicableSubmitToApprovingMinistryPostgres =
+        """ALTER TABLE "ApplicationProfileTemplates" ADD COLUMN IF NOT EXISTS "ApplicableSubmitToApprovingMinistryId" uuid NULL;""";
+
+    internal const string EnsureTemplateApplicableSubmitToMigrationServicePostgres =
+        """ALTER TABLE "ApplicationProfileTemplates" ADD COLUMN IF NOT EXISTS "ApplicableSubmitToMigrationServiceId" uuid NULL;""";
 
     internal const string EnsureTemplateRecycledAtUtcPostgres =
         """ALTER TABLE "ApplicationProfileTemplates" ADD COLUMN IF NOT EXISTS "RecycledAtUtc" timestamp with time zone NULL;""";
@@ -944,6 +962,23 @@ public static class ApplicationProfileSchemaSql
     internal const string EnsureRequireSubmitToOrganizationPostgres =
         """ALTER TABLE "ApplicationProfiles" ADD COLUMN IF NOT EXISTS "RequireSubmitToOrganization" boolean NOT NULL DEFAULT false;""";
 
+    internal const string EnsureRequireContractorMinistryPostgres =
+        """ALTER TABLE "ApplicationProfiles" ADD COLUMN IF NOT EXISTS "RequireContractorMinistry" boolean NOT NULL DEFAULT false;""";
+
+    internal const string EnsureInstanceContractorMinistryPostgres =
+        """ALTER TABLE "ApplicationProfileInstances" ADD COLUMN IF NOT EXISTS "ContractorMinistry" character varying(200) NULL;""";
+
+    internal const string EnsureTemplateApplicableContractorMinistryPostgres =
+        """ALTER TABLE "ApplicationProfileTemplates" ADD COLUMN IF NOT EXISTS "ApplicableContractorMinistry" character varying(200) NULL;""";
+
+    internal const string HealSeretmezlikContractorMinistryPostgres = """
+        UPDATE "ApplicationProfiles"
+        SET "RequireProject" = false,
+            "RequireDepartment" = false,
+            "RequireContractorMinistry" = true
+        WHERE "Code" = 'seretmezlik';
+        """;
+
     internal const string EnsureInstanceTargetApplicationProfileInstanceIdPostgres =
         """ALTER TABLE "ApplicationProfileInstances" ADD COLUMN IF NOT EXISTS "TargetApplicationProfileInstanceId" uuid NULL;""";
 
@@ -1151,6 +1186,9 @@ public static class ApplicationProfileSchemaSql
         EnsureInstanceDepartmentPostgres,
         EnsureInstanceRequireLaterSummaryFieldsPostgres,
         EnsureTemplateApplicableMigrationServicePostgres,
+        EnsureTemplateApplicableTargetApplicationProfilePostgres,
+        EnsureTemplateApplicableSubmitToApprovingMinistryPostgres,
+        EnsureTemplateApplicableSubmitToMigrationServicePostgres,
         EnsureTemplateRecycledAtUtcPostgres,
         EnsureTemplateRecycledByUserNamePostgres,
         EnsureTemplateValidationInheritedPostgres,
@@ -1177,6 +1215,10 @@ public static class ApplicationProfileSchemaSql
         EnsureProgressStepVisibilityPostgres,
         EnsureRequireTargetApplicationProfileInstancePostgres,
         EnsureRequireSubmitToOrganizationPostgres,
+        EnsureRequireContractorMinistryPostgres,
+        EnsureInstanceContractorMinistryPostgres,
+        EnsureTemplateApplicableContractorMinistryPostgres,
+        HealSeretmezlikContractorMinistryPostgres,
         EnsureInstanceTargetApplicationProfileInstanceIdPostgres,
         EnsureInstanceSubmitToApprovingMinistryIdPostgres,
         EnsureInstanceSubmitToMigrationServiceIdPostgres,
@@ -1233,6 +1275,15 @@ public static class ApplicationProfileSchemaSql
 
         IF COL_LENGTH(N'dbo.ApplicationProfileTemplates', N'ApplicableMigrationServiceId') IS NULL
             ALTER TABLE dbo.ApplicationProfileTemplates ADD ApplicableMigrationServiceId uniqueidentifier NULL;
+
+        IF COL_LENGTH(N'dbo.ApplicationProfileTemplates', N'ApplicableTargetApplicationProfileId') IS NULL
+            ALTER TABLE dbo.ApplicationProfileTemplates ADD ApplicableTargetApplicationProfileId uniqueidentifier NULL;
+
+        IF COL_LENGTH(N'dbo.ApplicationProfileTemplates', N'ApplicableSubmitToApprovingMinistryId') IS NULL
+            ALTER TABLE dbo.ApplicationProfileTemplates ADD ApplicableSubmitToApprovingMinistryId uniqueidentifier NULL;
+
+        IF COL_LENGTH(N'dbo.ApplicationProfileTemplates', N'ApplicableSubmitToMigrationServiceId') IS NULL
+            ALTER TABLE dbo.ApplicationProfileTemplates ADD ApplicableSubmitToMigrationServiceId uniqueidentifier NULL;
 
         IF COL_LENGTH(N'dbo.ApplicationProfileTemplates', N'RecycledAtUtc') IS NULL
             ALTER TABLE dbo.ApplicationProfileTemplates ADD RecycledAtUtc datetime2 NULL;
@@ -1410,6 +1461,19 @@ public static class ApplicationProfileSchemaSql
            AND COL_LENGTH(N'dbo.ApplicationProfiles', N'RequireSubmitToOrganization') IS NULL
             ALTER TABLE dbo.ApplicationProfiles ADD RequireSubmitToOrganization bit NOT NULL
                 CONSTRAINT DF_ApplicationProfiles_RequireSubmitToOrganization DEFAULT (0);
+
+        IF OBJECT_ID(N'dbo.ApplicationProfiles', N'U') IS NOT NULL
+           AND COL_LENGTH(N'dbo.ApplicationProfiles', N'RequireContractorMinistry') IS NULL
+            ALTER TABLE dbo.ApplicationProfiles ADD RequireContractorMinistry bit NOT NULL
+                CONSTRAINT DF_ApplicationProfiles_RequireContractorMinistry DEFAULT (0);
+
+        IF OBJECT_ID(N'dbo.ApplicationProfileInstances', N'U') IS NOT NULL
+           AND COL_LENGTH(N'dbo.ApplicationProfileInstances', N'ContractorMinistry') IS NULL
+            ALTER TABLE dbo.ApplicationProfileInstances ADD ContractorMinistry nvarchar(200) NULL;
+
+        IF OBJECT_ID(N'dbo.ApplicationProfileTemplates', N'U') IS NOT NULL
+           AND COL_LENGTH(N'dbo.ApplicationProfileTemplates', N'ApplicableContractorMinistry') IS NULL
+            ALTER TABLE dbo.ApplicationProfileTemplates ADD ApplicableContractorMinistry nvarchar(200) NULL;
 
         IF OBJECT_ID(N'dbo.ApplicationProfileInstances', N'U') IS NOT NULL
            AND COL_LENGTH(N'dbo.ApplicationProfileInstances', N'TargetApplicationProfileInstanceId') IS NULL
@@ -1596,6 +1660,14 @@ public static class ApplicationProfileSchemaSql
                  AND name = N'PersonID'
                  AND is_nullable = 0)
             ALTER TABLE dbo.AddressesOfResidence ALTER COLUMN PersonID uniqueidentifier NULL;
+
+        IF OBJECT_ID(N'dbo.ApplicationProfiles', N'U') IS NOT NULL
+           AND COL_LENGTH(N'dbo.ApplicationProfiles', N'RequireContractorMinistry') IS NOT NULL
+            UPDATE dbo.ApplicationProfiles
+            SET RequireProject = 0,
+                RequireDepartment = 0,
+                RequireContractorMinistry = 1
+            WHERE Code = N'seretmezlik';
         """;
 
     public static void ApplyIfMissing(string connectionString)

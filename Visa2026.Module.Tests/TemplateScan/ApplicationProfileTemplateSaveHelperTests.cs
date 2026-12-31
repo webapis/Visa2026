@@ -139,6 +139,88 @@ public class ApplicationProfileTemplateSaveHelperTests
     }
 
     [Fact]
+    public void ApplyCatalogApplicability_Seretmezlik_RequiresTargetTypeAndGuramaAndStoresContractorMinistry()
+    {
+        var profile = new ApplicationProfile { RequireTargetApplicationProfileInstance = true };
+        var typeId = Guid.NewGuid();
+        var guramaId = Guid.NewGuid();
+        var template = new ApplicationProfileTemplate
+        {
+            CatalogScope = ApplicationProfileTemplateCatalogScope.ProfileSpecific,
+            ApplicationProfile = profile,
+            ApplicableMigrationServiceId = Guid.NewGuid(),
+            ApplicableSubmitToApprovingMinistryId = Guid.NewGuid(),
+        };
+
+        var missingType = Assert.Throws<DevExpress.ExpressApp.UserFriendlyException>(() =>
+            ApplicationProfileTemplateSaveHelper.ApplyCatalogApplicability(
+                template,
+                objectSpace: null,
+                ApplicationProfileTemplateCatalogScope.ProfileSpecific,
+                projectContractId: null,
+                migrationServiceId: Guid.NewGuid(),
+                profile: profile));
+        Assert.Contains("application type", missingType.Message, StringComparison.OrdinalIgnoreCase);
+
+        var missingGurama = Assert.Throws<DevExpress.ExpressApp.UserFriendlyException>(() =>
+            ApplicationProfileTemplateSaveHelper.ApplyCatalogApplicability(
+                template,
+                objectSpace: null,
+                ApplicationProfileTemplateCatalogScope.ProfileSpecific,
+                projectContractId: null,
+                migrationServiceId: Guid.NewGuid(),
+                profile: profile,
+                targetApplicationProfileId: typeId,
+                contractorMinistry: "Energetika"));
+        Assert.Contains("Gurama iber", missingGurama.Message, StringComparison.OrdinalIgnoreCase);
+
+        ApplicationProfileTemplateSaveHelper.ApplyCatalogApplicability(
+            template,
+            objectSpace: null,
+            ApplicationProfileTemplateCatalogScope.ProfileSpecific,
+            projectContractId: null,
+            migrationServiceId: Guid.NewGuid(),
+            profile: profile,
+            targetApplicationProfileId: typeId,
+            submitToApprovingMinistryId: guramaId,
+            contractorMinistry: "Energetika");
+
+        Assert.Equal(typeId, template.ApplicableTargetApplicationProfileId);
+        Assert.Equal("Energetika", template.ApplicableContractorMinistry);
+        Assert.Null(template.ApplicableMigrationServiceId);
+        Assert.Equal(guramaId, template.ApplicableSubmitToApprovingMinistryId);
+        Assert.Null(template.ApplicableSubmitToMigrationServiceId);
+    }
+
+    [Fact]
+    public void ApplyCatalogApplicability_Seretmezlik_EmptyContractorMinistryMeansEveryMinistry()
+    {
+        var profile = new ApplicationProfile { RequireTargetApplicationProfileInstance = true };
+        var typeId = Guid.NewGuid();
+        var guramaId = Guid.NewGuid();
+        var template = new ApplicationProfileTemplate
+        {
+            CatalogScope = ApplicationProfileTemplateCatalogScope.ProfileSpecific,
+            ApplicationProfile = profile,
+        };
+
+        ApplicationProfileTemplateSaveHelper.ApplyCatalogApplicability(
+            template,
+            objectSpace: null,
+            ApplicationProfileTemplateCatalogScope.ProfileSpecific,
+            projectContractId: null,
+            migrationServiceId: null,
+            profile: profile,
+            targetApplicationProfileId: typeId,
+            submitToApprovingMinistryId: guramaId);
+
+        Assert.Equal(typeId, template.ApplicableTargetApplicationProfileId);
+        Assert.Null(template.ApplicableContractorMinistry);
+        Assert.Equal(guramaId, template.ApplicableSubmitToApprovingMinistryId);
+        Assert.Null(template.ApplicableSubmitToMigrationServiceId);
+    }
+
+    [Fact]
     public void SaveRequest_omits_source_so_convert_does_not_require_yellow_bytes()
     {
         var request = new ApplicationProfileTemplateSaveRequest

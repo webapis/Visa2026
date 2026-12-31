@@ -82,7 +82,12 @@ public static class ApplicationProfileTemplateSaveHelper
                 request.CatalogScope,
                 request.ApplicableProjectContractId,
                 request.ApplicableMigrationServiceId,
-                request.ApplicableDepartmentId);
+                request.ApplicableDepartmentId,
+                profile,
+                request.ApplicableTargetApplicationProfileId,
+                contractorMinistry: request.ApplicableContractorMinistry,
+                submitToApprovingMinistryId: request.ApplicableSubmitToApprovingMinistryId,
+                submitToMigrationServiceId: request.ApplicableSubmitToMigrationServiceId);
         }
         template.RecycledAtUtc = null;
         template.RecycledByUserName = null;
@@ -259,6 +264,7 @@ public static class ApplicationProfileTemplateSaveHelper
     /// Project contract (via ministry) or one Migration service (direct). Empty = every instance of this profile.
     /// Department is a subcontract under Project: when set, the template is visible only on matching departments.
     /// Shared catalog rows never keep a contract, department, or service filter.
+    /// Seretmezlik profile-specific rows bind a target application type, an optional Contractor Ministry, and a required Gurama iber.
     /// </summary>
     public static void ApplyCatalogApplicability(
         ApplicationProfileTemplate template,
@@ -266,9 +272,29 @@ public static class ApplicationProfileTemplateSaveHelper
         ApplicationProfileTemplateCatalogScope catalogScope,
         Guid? projectContractId,
         Guid? migrationServiceId,
-        Guid? departmentId = null)
+        Guid? departmentId = null,
+        ApplicationProfile? profile = null,
+        Guid? targetApplicationProfileId = null,
+        Guid? submitToApprovingMinistryId = null,
+        Guid? submitToMigrationServiceId = null,
+        string? contractorMinistry = null)
     {
         ArgumentNullException.ThrowIfNull(template);
+
+        if (ApplicationProfileSeretmezlikTemplateApplicability.IsSeretmezlik(profile ?? template.ApplicationProfile))
+        {
+            ApplicationProfileSeretmezlikTemplateApplicability.Apply(
+                template,
+                objectSpace,
+                catalogScope,
+                targetApplicationProfileId,
+                contractorMinistry,
+                submitToApprovingMinistryId,
+                submitToMigrationServiceId);
+            return;
+        }
+
+        ApplicationProfileSeretmezlikTemplateApplicability.ClearSeretmezlik(template);
 
         if (catalogScope != ApplicationProfileTemplateCatalogScope.ProfileSpecific)
         {
@@ -327,6 +353,7 @@ public static class ApplicationProfileTemplateSaveHelper
         template.ApplicableDepartmentId = null;
         template.ApplicableMigrationService = null;
         template.ApplicableMigrationServiceId = null;
+        ApplicationProfileSeretmezlikTemplateApplicability.ClearSeretmezlik(template);
     }
 }
 
@@ -375,6 +402,18 @@ public sealed class ApplicationProfileTemplateSaveRequest
     public Guid? ApplicableDepartmentId { get; init; }
 
     public Guid? ApplicableMigrationServiceId { get; init; }
+
+    /// <summary>Seretmezlik only. Required for a profile-specific save.</summary>
+    public Guid? ApplicableTargetApplicationProfileId { get; init; }
+
+    /// <summary>Seretmezlik Gurama iber ministry. Required for a profile-specific save.</summary>
+    public Guid? ApplicableSubmitToApprovingMinistryId { get; init; }
+
+    /// <summary>Seretmezlik Gurama iber Migration service. Required when no ministry is set.</summary>
+    public Guid? ApplicableSubmitToMigrationServiceId { get; init; }
+
+    /// <summary>Seretmezlik Contractor Ministry. Empty means every contractor ministry.</summary>
+    public string? ApplicableContractorMinistry { get; init; }
 
     /// <summary>
     /// True for Review placeholders / Convert overwrite of the same catalog name.

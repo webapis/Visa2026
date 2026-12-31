@@ -862,6 +862,7 @@
         CaseSummaryFields.Any(field =>
             ApplicationWorkspaceCaseHeaderFieldsHelper.IsAddressDefaultTextField(field.Key)
             || ApplicationWorkspaceCaseHeaderFieldsHelper.IsPurposeTextField(field.Key)
+            || ApplicationWorkspaceCaseHeaderFieldsHelper.IsContractorMinistryTextField(field.Key)
             || ApplicationWorkspaceCaseHeaderFieldsHelper.UsesCatalogSearch(field.Key)
             || field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.CommaSeparatedMultiSelect);
 
@@ -1064,6 +1065,30 @@
                                           ValueChanged="text => OnCaseSummaryFieldChanged(field.Key, text)"
                                           AddSaved="text => OnPickerAddressAddAsync(purposeField, text)"
                                           RenameSaved="pair => OnPickerAddressRenameAsync(purposeField, pair)" />
+            }
+            else if (field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.Text
+                     && ApplicationWorkspaceCaseHeaderFieldsHelper.IsContractorMinistryTextField(field.Key))
+            {
+                var contractorField = ApplicationProfileSavedAddressField.ContractorMinistry;
+                EnsurePickerAddressHydrated(contractorField, field.Value);
+                var contractorSuggestions = LoadCaseSavedAddresses(contractorField);
+                <AddressAutocompleteField Value="@field.Value"
+                                          FieldName="@field.Label"
+                                          DialogKind="contractor"
+                                          ItemNoun="contractor ministry"
+                                          ItemNounPlural="contractor ministries"
+                                          MaxLength="@ApplicationWorkspaceCaseHeaderFieldsHelper.ContractorMinistryMaxLength"
+                                          Required="@required"
+                                          Enabled="@(!field.ReadOnly)"
+                                          ReadOnly="@field.ReadOnly"
+                                          Suggestions="@contractorSuggestions"
+                                          BrowseOnFocus="true"
+                                          Placeholder="Start typing a contractor ministry"
+                                          EmptyHint="Start typing to search saved contractor ministries. Use the + button to add a new one."
+                                          ShowAdd="true"
+                                          ValueChanged="text => OnCaseSummaryFieldChanged(field.Key, text)"
+                                          AddSaved="text => OnPickerAddressAddAsync(contractorField, text)"
+                                          RenameSaved="pair => OnPickerAddressRenameAsync(contractorField, pair)" />
             }
             else if (field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.Text)
             {

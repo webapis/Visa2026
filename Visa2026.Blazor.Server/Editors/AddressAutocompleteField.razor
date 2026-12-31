@@ -173,7 +173,7 @@
         BrowseOnFocus ? PersonBulkListUi.ClickOrTypeToSearch() : Placeholder;
     [Parameter] public string ItemNoun { get; set; } = PersonBulkListUi.AddressNoun();
     [Parameter] public string ItemNounPlural { get; set; } = PersonBulkListUi.AddressNounPlural();
-    /// <summary>address | purpose. Location uses <c>LocationMultiSelectField</c>.</summary>
+    /// <summary>address | purpose | contractor. Location uses <c>LocationMultiSelectField</c>.</summary>
     [Parameter] public string DialogKind { get; set; } = "address";
     [Parameter] public int MaxLength { get; set; } = CaseAddressAutocomplete.MaxLength;
 

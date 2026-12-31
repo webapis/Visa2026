@@ -101,8 +101,8 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         TemplateAuthorPromptShape.ExcelList => "People — one row or document per person",
         TemplateAuthorPromptShape.ExcelListGurlusyk or TemplateAuthorPromptShape.ExcelListGurlusykElektron => "People — one row or document per person",
         TemplateAuthorPromptShape.WordList => "People — one row or document per person",
-        TemplateAuthorPromptShape.HeaderWithPeopleList
-            or TemplateAuthorPromptShape.Borcnama
+        TemplateAuthorPromptShape.HeaderWithPeopleList => "Case and people",
+        TemplateAuthorPromptShape.Borcnama
             or TemplateAuthorPromptShape.SahsyKagyz => "Both",
         _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
     };
@@ -168,6 +168,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         if (CancelInvitationLetterPrompt.Applies(profile)
             && shape == TemplateAuthorPromptShape.CaseHeader)
             return CancelInvitationLetterPrompt.WithLetterExamples(tables);
+
+        if (SeretmezlikLetterPrompt.Applies(profile)
+            && shape == TemplateAuthorPromptShape.HeaderWithPeopleList)
+            return SeretmezlikLetterPrompt.WithLetterExamples(tables);
 
         if (CancelVisaWorkPermitListPrompt.Applies(profile)
             && shape is TemplateAuthorPromptShape.ExcelList or TemplateAuthorPromptShape.WordList)
@@ -247,6 +251,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             && shape == TemplateAuthorPromptShape.CaseHeader)
             allowed = allowed.Where(CancelInvitationLetterPrompt.Allows);
 
+        if (SeretmezlikLetterPrompt.Applies(profile)
+            && shape == TemplateAuthorPromptShape.HeaderWithPeopleList)
+            allowed = allowed.Where(SeretmezlikLetterPrompt.Allows);
+
         if (CancelVisaListPrompt.Applies(profile) && shape == TemplateAuthorPromptShape.ExcelList)
             allowed = allowed.Where(static entry => CancelVisaListPrompt.Allows(entry.ShortCode));
 
@@ -283,6 +291,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
         if (CancelInvitationLetterPrompt.Applies(profile)
             && shape == TemplateAuthorPromptShape.CaseHeader)
             return CancelInvitationLetterPrompt.Guidance();
+
+        if (SeretmezlikLetterPrompt.Applies(profile)
+            && shape == TemplateAuthorPromptShape.HeaderWithPeopleList)
+            return SeretmezlikLetterPrompt.Guidance();
 
         return null;
     }

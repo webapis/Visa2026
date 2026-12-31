@@ -73,6 +73,7 @@ public static class TemplateAuthorPromptCatalog
     /// The Gurluşyk lists sit here on every profile that offers them.
     /// The visa and work permit extension letter, Word list, Excel list, and Gurluşyk lists sit here on that profile.
     /// The employee invitation letter, Word list, and Excel list sit here on that profile only.
+    /// The Seretmezlik Case and people letter sits here on that profile only.
     /// </summary>
     public static IReadOnlyList<TemplateAuthorPromptShape> ClonableForProfile(ApplicationProfile? profile)
     {
@@ -97,6 +98,9 @@ public static class TemplateAuthorPromptCatalog
                 TemplateAuthorPromptShape.ExcelListGurlusykElektron,
             ];
         }
+
+        if (profile != null && SeretmezlikLetterPrompt.Applies(profile))
+            return [TemplateAuthorPromptShape.HeaderWithPeopleList];
 
         if (GurlusykListPrompt.Applies(profile))
         {

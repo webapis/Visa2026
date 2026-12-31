@@ -1745,6 +1745,7 @@
     private static bool IsSavedCatalogHeaderField(ApplicationWorkspaceCaseHeaderField field) =>
         ApplicationWorkspaceCaseHeaderFieldsHelper.IsAddressDefaultTextField(field.Key)
         || ApplicationWorkspaceCaseHeaderFieldsHelper.IsPurposeTextField(field.Key)
+        || ApplicationWorkspaceCaseHeaderFieldsHelper.IsContractorMinistryTextField(field.Key)
         || ApplicationWorkspaceCaseHeaderFieldsHelper.UsesCatalogSearch(field.Key)
         || field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.CommaSeparatedMultiSelect;
 
@@ -1919,7 +1920,8 @@
         if (field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.CommaSeparatedMultiSelect)
             return;
         if (ApplicationWorkspaceCaseHeaderFieldsHelper.IsAddressDefaultTextField(field.Key)
-            || ApplicationWorkspaceCaseHeaderFieldsHelper.IsPurposeTextField(field.Key))
+            || ApplicationWorkspaceCaseHeaderFieldsHelper.IsPurposeTextField(field.Key)
+            || ApplicationWorkspaceCaseHeaderFieldsHelper.IsContractorMinistryTextField(field.Key))
             return;
 
         var value = NormalizeFocusedSummaryValue(field, focused.Value);
@@ -3907,7 +3909,7 @@
                      && ApplicationWorkspaceCaseHeaderFieldsHelper.IsPurposeTextField(field.Key))
             {
                 var purposeField = ApplicationProfileSavedAddressField.Purpose;
-                EnsureCasePurposeHydrated(field.Value);
+                EnsureCaseSavedTextHydrated(ApplicationProfileSavedAddressField.Purpose, field.Value);
                 var purposeSuggestions = LoadCaseSummarySavedAddresses(purposeField);
                 <AddressAutocompleteField Value="@field.Value"
                                           FieldName="@field.Label"
@@ -3928,6 +3930,30 @@
                                           ValueChanged="text => OnHeaderFieldChanged(field.Key, text)"
                                           AddSaved="text => OnCaseAddressAddAsync(purposeField, text)"
                                           RenameSaved="pair => OnCaseAddressRenameAsync(purposeField, pair)" />
+            }
+            else if (field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.Text
+                     && ApplicationWorkspaceCaseHeaderFieldsHelper.IsContractorMinistryTextField(field.Key))
+            {
+                var contractorField = ApplicationProfileSavedAddressField.ContractorMinistry;
+                EnsureCaseSavedTextHydrated(contractorField, field.Value);
+                var contractorSuggestions = LoadCaseSummarySavedAddresses(contractorField);
+                <AddressAutocompleteField Value="@field.Value"
+                                          FieldName="@field.Label"
+                                          DialogKind="contractor"
+                                          ItemNoun="contractor ministry"
+                                          ItemNounPlural="contractor ministries"
+                                          MaxLength="@ApplicationWorkspaceCaseHeaderFieldsHelper.ContractorMinistryMaxLength"
+                                          Required="@(field.FillState == ApplicationWorkspaceCaseSummaryFillState.Empty)"
+                                          Enabled="@(!readOnly)"
+                                          ReadOnly="@readOnly"
+                                          Suggestions="@contractorSuggestions"
+                                          BrowseOnFocus="true"
+                                          Placeholder="Start typing a contractor ministry"
+                                          EmptyHint="Start typing to search saved contractor ministries. Use the + button to add a new one."
+                                          ShowAdd="true"
+                                          ValueChanged="text => OnHeaderFieldChanged(field.Key, text)"
+                                          AddSaved="text => OnCaseAddressAddAsync(contractorField, text)"
+                                          RenameSaved="pair => OnCaseAddressRenameAsync(contractorField, pair)" />
             }
             else if (field.Kind == ApplicationWorkspaceCaseHeaderFieldKind.Text)
             {
@@ -6592,9 +6618,8 @@
 
     private readonly HashSet<string> _purposeHydrated = new(StringComparer.Ordinal);
 
-    private void EnsureCasePurposeHydrated(string? value)
+    private void EnsureCaseSavedTextHydrated(ApplicationProfileSavedAddressField field, string? value)
     {
-        var field = ApplicationProfileSavedAddressField.Purpose;
         var text = CaseAddressAutocomplete.NormalizeDisplay(value, CaseSavedAddress.MaxTextLength(field));
         if (string.IsNullOrEmpty(text))
             return;
@@ -6603,7 +6628,7 @@
         if (caseId == Guid.Empty)
             return;
 
-        var token = caseId.ToString("N") + "|" + CaseAddressAutocomplete.FoldKey(text);
+        var token = caseId.ToString("N") + "|" + field + "|" + CaseAddressAutocomplete.FoldKey(text);
         if (!_purposeHydrated.Add(token))
             return;
         if (CaseAddressAutocomplete.IsExactSaved(text, LoadCaseSummarySavedAddresses(field)))

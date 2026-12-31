@@ -104,6 +104,103 @@ public class ApplicationProfileNestedTemplateCatalogHelperTests
     }
 
     [Fact]
+    public void IsVisibleForInstance_Seretmezlik_MatchesTargetTypeContractorMinistryAndGurama()
+    {
+        var invitation = new ApplicationProfile { ID = Guid.NewGuid(), Name = "Çakylyk" };
+        var visa = new ApplicationProfile { ID = Guid.NewGuid(), Name = "Wiza" };
+        var seretmezlik = new ApplicationProfile
+        {
+            ID = Guid.NewGuid(),
+            RequireTargetApplicationProfileInstance = true,
+            ProgressRoute = ApplicationProfileInstanceProgressRouteKind.DirectToMigrationService,
+        };
+        var gurlusyk = new ApprovingMinistry { ID = Guid.NewGuid() };
+        var energetika = new ApprovingMinistry { ID = Guid.NewGuid() };
+
+        var template = ProfileTemplate();
+        template.ApplicationProfile = seretmezlik;
+        template.ApplicableTargetApplicationProfileId = invitation.ID;
+        template.ApplicableContractorMinistry = "Energetika";
+        template.ApplicableSubmitToApprovingMinistry = gurlusyk;
+        template.ApplicableSubmitToApprovingMinistryId = gurlusyk.ID;
+
+        var match = SeretmezlikApp(seretmezlik, invitation, ministry: gurlusyk, contractorMinistry: "Energetika");
+        var otherType = SeretmezlikApp(seretmezlik, visa, ministry: gurlusyk, contractorMinistry: "Energetika");
+        var otherMinistry = SeretmezlikApp(seretmezlik, invitation, ministry: gurlusyk, contractorMinistry: "Gurluşyk");
+        var otherGurama = SeretmezlikApp(seretmezlik, invitation, ministry: energetika, contractorMinistry: "Energetika");
+
+        Assert.True(ApplicationProfileNestedTemplateCatalogHelper.IsVisibleForInstance(template, match));
+        Assert.False(ApplicationProfileNestedTemplateCatalogHelper.IsVisibleForInstance(template, otherType));
+        Assert.False(ApplicationProfileNestedTemplateCatalogHelper.IsVisibleForInstance(template, otherMinistry));
+        Assert.False(ApplicationProfileNestedTemplateCatalogHelper.IsVisibleForInstance(template, otherGurama));
+    }
+
+    [Fact]
+    public void IsVisibleForInstance_Seretmezlik_EmptyContractorMinistryMatchesEveryMinistry()
+    {
+        var invitation = new ApplicationProfile { ID = Guid.NewGuid(), Name = "Çakylyk" };
+        var seretmezlik = new ApplicationProfile
+        {
+            ID = Guid.NewGuid(),
+            RequireTargetApplicationProfileInstance = true,
+        };
+        var template = ProfileTemplate();
+        template.ApplicationProfile = seretmezlik;
+        template.ApplicableTargetApplicationProfileId = invitation.ID;
+
+        Assert.True(ApplicationProfileNestedTemplateCatalogHelper.IsVisibleForInstance(
+            template, SeretmezlikApp(seretmezlik, invitation, contractorMinistry: "Energetika")));
+        Assert.True(ApplicationProfileNestedTemplateCatalogHelper.IsVisibleForInstance(
+            template, SeretmezlikApp(seretmezlik, invitation, contractorMinistry: "Gurluşyk")));
+    }
+
+    [Fact]
+    public void IsVisibleForInstance_Seretmezlik_EmptyGuramaMatchesEveryOrganization()
+    {
+        var invitation = new ApplicationProfile { ID = Guid.NewGuid(), Name = "Çakylyk" };
+        var seretmezlik = new ApplicationProfile
+        {
+            ID = Guid.NewGuid(),
+            RequireTargetApplicationProfileInstance = true,
+        };
+        var template = ProfileTemplate();
+        template.ApplicationProfile = seretmezlik;
+        template.ApplicableTargetApplicationProfileId = invitation.ID;
+        template.ApplicableContractorMinistry = "Energetika";
+
+        Assert.True(ApplicationProfileNestedTemplateCatalogHelper.IsVisibleForInstance(
+            template,
+            SeretmezlikApp(
+                seretmezlik,
+                invitation,
+                ministry: new ApprovingMinistry { ID = Guid.NewGuid() },
+                contractorMinistry: "Energetika")));
+        Assert.True(ApplicationProfileNestedTemplateCatalogHelper.IsVisibleForInstance(
+            template,
+            SeretmezlikApp(
+                seretmezlik,
+                invitation,
+                migration: new MigrationService { ID = Guid.NewGuid() },
+                contractorMinistry: "Energetika")));
+    }
+
+    [Fact]
+    public void IsVisibleForInstance_Seretmezlik_LegacyRowWithoutTypeStaysVisible()
+    {
+        var seretmezlik = new ApplicationProfile
+        {
+            ID = Guid.NewGuid(),
+            RequireTargetApplicationProfileInstance = true,
+        };
+        var template = ProfileTemplate();
+        template.ApplicationProfile = seretmezlik;
+
+        Assert.True(ApplicationProfileNestedTemplateCatalogHelper.IsVisibleForInstance(
+            template,
+            SeretmezlikApp(seretmezlik, new ApplicationProfile { ID = Guid.NewGuid() }, ministry: null)));
+    }
+
+    [Fact]
     public void GetOrderedTemplates_HidesNonMatchingProfileSpecific()
     {
         var contract = new ProjectContract { ID = Guid.NewGuid() };
@@ -357,5 +454,25 @@ public class ApplicationProfileNestedTemplateCatalogHelperTests
             },
             ProjectContract = contract,
             Department = department,
+        };
+
+    private static ApplicationProfileInstance SeretmezlikApp(
+        ApplicationProfile seretmezlik,
+        ApplicationProfile targetProfile,
+        ApprovingMinistry? ministry = null,
+        MigrationService? migration = null,
+        string? contractorMinistry = null) =>
+        new()
+        {
+            ApplicationProfile = seretmezlik,
+            TargetApplicationProfileInstance = new ApplicationProfileInstance
+            {
+                ApplicationProfile = targetProfile,
+            },
+            SubmitToApprovingMinistry = ministry,
+            SubmitToApprovingMinistryId = ministry?.ID,
+            SubmitToMigrationService = migration,
+            SubmitToMigrationServiceId = migration?.ID,
+            ContractorMinistry = contractorMinistry,
         };
 }

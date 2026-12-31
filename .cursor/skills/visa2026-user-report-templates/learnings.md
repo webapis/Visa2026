@@ -1,3 +1,10 @@
+### 2026-12-31 — Seretmezlik Case and people letter prompt (`seretmezlik`)
+
+- **Need**: Seretmezlik needed a Case and people prompt. The yellow letter marks the Seretmezlik number `02/-06` and date `10.02.2026`, the source case date `10.02.2026` and number `7/637`, the source visa period `6 (alty) aý`, the source person total `16`, and each linked person as `1. Celil Kocaeli-U32377166`.
+- **Decision**: Header `{{ds.AFNUM}}` and `{{ds.ADAT}}` are the Seretmezlik case. Body `{{ds.SRDAT}}`, `{{ds.SRNUM}}`, `{{ds.SRVPR}}`, and `{{ds.SRCNT}}` come from the linked source case. `SRCNT` is the source roster total even when only some people are linked. Each linked person is one numbered line `{{.RNUM}}. {{.PFN}}-{{.PPN}}`. The recipient, contractor ministry, visa and work-permit extension sentence, and signatory stay printed words. Data is Case and people.
+- **Placement**: The letter sits on **Klonlanýan görkezmeler**. Word list and Excel list stay on **Şu ýüz tutma görkezmeleri**.
+- **Fix**: Source codes `SRNUM`, `SRDAT`, `SRVPR`, and `SRCNT` stay hidden on every profile except Seretmezlik, including the yellow-marks full library.
+- **Test**: `Seretmezlik_letter_uses_the_source_case_and_numbered_people`, `Seretmezlik_header_reads_the_source_case`, `Seretmezlik_allows_the_source_case_placeholders`. Related prompt, placeholder, catalog, and merge tests passed (203).
 ### 2026-12-31 — Invitation cancellation Excel and Word list prompts (`cancel_invitation`)
 
 - **Need**: Çakylygy Ýatyrmak needed Excel and Word list prompts. The yellow list `Dasary_yurt_rayatlarynyn_sanawy_yellow.xlsx` marks the person row. Columns are №, Familiýasy, Ady, Doglan senesi `24.10.1994`, Doglan ýurdy `Türkiýe/Diyarbakır`, Pasport belgisi `U32433151`, Pasportyň möhleti `15.11.2029`, Hünäri we bilimi, Çakylyk belgisi `CO302567`, Çakylygyň resmileşdirilen senesi `09.02.2026`, and Çakylygyň möhleti tamamlanýan sene `08.05.2026`. The sheet has no signatory row.

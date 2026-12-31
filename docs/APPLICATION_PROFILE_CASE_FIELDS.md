@@ -39,6 +39,7 @@ To change visibility for a profile, say the **Code** and the field abbr (or labe
 | **CP** | `RequireEntryCheckPoint` | Entry check point |
 | **Tg** | `RequireTargetApplicationProfileInstance` | Target application |
 | **Org** | `RequireSubmitToOrganization` | Submit to organization |
+| **CM** | `RequireContractorMinistry` | Contractor Ministry |
 
 ---
 
@@ -55,7 +56,7 @@ To change visibility for a profile, say the **Code** and the field abbr (or labe
 | cancel_visa | Wizany Ýatyrmak | Cancellation | — | — | — | — | — | — | — | — | — | — | — | — | — | — | ✓ | — | — | — | — | — | — | — | — | — |
 | cancel_visa_wp | Wiza we Iş Rugsatnamany Ýatyrmak | Cancellation | — | — | — | — | — | — | — | — | — | — | — | — | — | — | ✓ | — | — | — | — | — | — | — | — | — |
 | cancel_workpermit | Iş Rugsatnamany Ýatyrmak | Cancellation | — | — | — | — | — | — | — | — | — | — | — | — | — | — | ✓ | — | — | — | — | — | — | — | — | — |
-| seretmezlik | Seretmezlik | Cancellation | — | — | — | — | — | — | — | — | — | — | — | — | — | — | ✓ | ✓ | ✓ | — | — | — | — | — | ✓ | ✓ |
+| seretmezlik | Seretmezlik | Cancellation | — | — | — | — | — | — | — | — | — | — | — | — | — | — | ✓ | — | — | — | — | — | — | — | ✓ | ✓ |
 | change_invitation | Çakylygy üýtgetmek | Change | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | pasport_change | Wizany KP>Täze Pasporta Geçirmek | Change | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | ✓ | — | — | — | — | — | — |
 | visa_category_change | Wiza Kategoriýasyny üýtgetmek | Change | — | ✓ | — | ✓ | — | — | — | — | — | — | — | — | — | — | — | — | — | ✓ | — | ✓ | — | — | — | — |
@@ -95,6 +96,7 @@ Person data toggles (`RequirePerson*`) and Last/Max counts live in [`APPLICATION
 
 - Turning a flag **on** shows the field on create Case summary and on the open-case Case summary (when the runtime gate agrees).
 - Turning a flag **off** hides it there; existing saved values on instances are not deleted by a seed change alone.
+- **Seretmezlik** shows **Contractor Ministry** (`RequireContractorMinistry`) and **Gurama iber**. Taslama and Şertnama stay off on that profile. A This-profile template is shown only when the target application type, Contractor Ministry, and Gurama iber all match. Empty Contractor Ministry on a template means every contractor ministry.
 - Some fields have extra runtime gates (e.g. work-permit location when producing a work permit, process number when producing issued documents). The matrix shows the seed `Require*` only.
 - Defaults (`DefaultVisaTypeLocalizationKey`, etc.) are not listed here — only visibility.
 - Person data / Linked Records flags: [`APPLICATION_PROFILE_PERSON_DATA.md`](APPLICATION_PROFILE_PERSON_DATA.md).

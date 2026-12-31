@@ -33,6 +33,10 @@ public static class UserReportMergeDataHelper
         {
             ["FullApplicationNumber"] = application.FullApplicationNumber ?? string.Empty,
             ["ApplicationDateText"] = application.ApplicationDateText ?? string.Empty,
+            ["TargetApplicationNumber"] = application.TargetApplicationNumber ?? string.Empty,
+            ["TargetApplicationDateText"] = application.TargetApplicationDateText ?? string.Empty,
+            ["TargetVisaPeriod_NameTm"] = application.TargetVisaPeriod_NameTm ?? string.Empty,
+            ["TargetPersonCount"] = application.TargetPersonCount,
             ["CompanyName"] = application.Application_Company_Name ?? string.Empty,
             ["Application_Company_RegistrationDateText"] = application.Application_Company_RegistrationDateText ?? string.Empty,
             ["MigrationService_NameTm"] = application.MigrationService_NameTm ?? string.Empty,

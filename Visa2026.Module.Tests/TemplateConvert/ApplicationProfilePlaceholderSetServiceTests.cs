@@ -20,6 +20,7 @@ public class ApplicationProfilePlaceholderSetServiceTests
     private static ApplicationProfile FullProfile() =>
         new()
         {
+            ActionFamily = ApplicationProfileActionFamily.Registration,
             RequirePersonPassport = true,
             RequirePersonVisa = true,
             RequirePersonEducation = true,
@@ -68,6 +69,28 @@ public class ApplicationProfilePlaceholderSetServiceTests
     {
         var set = GetSet(FullProfile());
 
+        Assert.False(Allows(set, "SRNUM"));
+        Assert.False(Allows(set, "SRDAT"));
+        Assert.False(Allows(set, "SRVPR"));
+        Assert.False(Allows(set, "SRCNT"));
+        Assert.Equal(PlaceholderExclusionReason.NotOnThisProfile, ReasonFor(set, "SRNUM"));
+        Assert.Equal(_catalog.GetEntries().Count - 4, set.Allowed.Count);
+        Assert.Equal(4, set.Excluded.Count);
+    }
+
+    [Fact]
+    public void Seretmezlik_allows_the_source_case_placeholders()
+    {
+        var profile = FullProfile();
+        profile.Code = "seretmezlik";
+        profile.RequireTargetApplicationProfileInstance = true;
+
+        var set = GetSet(profile);
+
+        Assert.True(Allows(set, "SRNUM"));
+        Assert.True(Allows(set, "SRDAT"));
+        Assert.True(Allows(set, "SRVPR"));
+        Assert.True(Allows(set, "SRCNT"));
         Assert.Equal(_catalog.GetEntries().Count, set.Allowed.Count);
         Assert.Empty(set.Excluded);
     }
@@ -345,8 +368,10 @@ public class ApplicationProfilePlaceholderSetServiceTests
         Assert.True(Allows(headerLetter, "INVN"));
         Assert.True(Allows(headerLetter, "AFNUM"));
         Assert.True(Allows(headerLetter, "PPH"));
-        Assert.Equal(_catalog.GetEntries().Count, headerLetter.Allowed.Count);
-        Assert.Empty(headerLetter.Excluded);
+        Assert.False(Allows(headerLetter, "SRNUM"));
+        Assert.Equal(PlaceholderExclusionReason.NotOnThisProfile, ReasonFor(headerLetter, "SRNUM"));
+        Assert.Equal(_catalog.GetEntries().Count - 4, headerLetter.Allowed.Count);
+        Assert.Equal(4, headerLetter.Excluded.Count);
     }
 
     [Fact]

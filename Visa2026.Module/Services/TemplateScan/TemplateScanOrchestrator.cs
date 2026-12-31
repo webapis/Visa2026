@@ -334,6 +334,10 @@ public sealed class TemplateScanOrchestrator : ITemplateScanOrchestrator
             ApplicableProjectContractId = request.ApplicableProjectContractId,
             ApplicableDepartmentId = request.ApplicableDepartmentId,
             ApplicableMigrationServiceId = request.ApplicableMigrationServiceId,
+            ApplicableTargetApplicationProfileId = request.ApplicableTargetApplicationProfileId,
+            ApplicableSubmitToApprovingMinistryId = request.ApplicableSubmitToApprovingMinistryId,
+            ApplicableSubmitToMigrationServiceId = request.ApplicableSubmitToMigrationServiceId,
+            ApplicableContractorMinistry = request.ApplicableContractorMinistry,
             AllowOverwriteByName = request.AllowOverwriteByName,
         });
     }

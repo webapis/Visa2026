@@ -32,6 +32,7 @@ public enum PlaceholderExclusionReason
     PersonPackDisabled,
     StructuralUnsupportedForKind,
     UnknownPack,
+    NotOnThisProfile,
 }
 
 public sealed record PlaceholderExclusion(string ShortCode, PlaceholderExclusionReason Reason);

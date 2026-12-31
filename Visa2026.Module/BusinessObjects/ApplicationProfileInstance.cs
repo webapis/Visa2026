@@ -806,6 +806,55 @@ namespace Visa2026.Module.BusinessObjects
         [Browsable(false)]
         public virtual Guid? TargetApplicationProfileInstanceId { get; set; }
 
+        /// <summary>Source case number for a Seretmezlik letter. Short code <c>SRNUM</c>.</summary>
+        [XafDisplayName("Source application number (Word)"), VisibleInDetailView(false), VisibleInListView(false)]
+        [NotMapped]
+        public string TargetApplicationNumber => ResolveTargetApplication()?.FullApplicationNumber ?? string.Empty;
+
+        /// <summary>Source case date for a Seretmezlik letter. Short code <c>SRDAT</c>.</summary>
+        [XafDisplayName("Source application date (Word)"), VisibleInDetailView(false), VisibleInListView(false)]
+        [NotMapped]
+        public string TargetApplicationDateText => ResolveTargetApplication()?.ApplicationDateText ?? string.Empty;
+
+        /// <summary>Source case visa period for a Seretmezlik letter. Short code <c>SRVPR</c>.</summary>
+        [XafDisplayName("Source visa period (Word)"), VisibleInDetailView(false), VisibleInListView(false)]
+        [NotMapped]
+        public string TargetVisaPeriod_NameTm => ResolveTargetApplication()?.VisaPeriod_NameTm ?? string.Empty;
+
+        /// <summary>People on the source case, not the Seretmezlik roster. Short code <c>SRCNT</c>.</summary>
+        [XafDisplayName("Source person count (Word)"), VisibleInDetailView(false), VisibleInListView(false)]
+        [NotMapped]
+        public int TargetPersonCount
+        {
+            get
+            {
+                var target = ResolveTargetApplication();
+                if (target == null)
+                    return 0;
+
+                var inMemory = target.TotalPersonCount;
+                if (inMemory > 0)
+                    return inMemory;
+
+                var objectSpace = ObjectSpaceHelper.Get(this) ?? ObjectSpaceHelper.Get(target);
+                if (objectSpace != null && target.ID != Guid.Empty)
+                    return ApplicationRosterHelper.GetRosterPersonCount(objectSpace, target.ID);
+
+                return inMemory;
+            }
+        }
+
+        private ApplicationProfileInstance? ResolveTargetApplication()
+        {
+            if (TargetApplicationProfileInstance != null)
+                return TargetApplicationProfileInstance;
+
+            if (TargetApplicationProfileInstanceId is not Guid id || id == Guid.Empty)
+                return null;
+
+            return ObjectSpaceHelper.Get(this)?.GetObjectByKey<ApplicationProfileInstance>(id);
+        }
+
         /// <summary>
         /// Submit-to-organization destination (ministry). Mutually exclusive with
         /// <see cref="SubmitToMigrationService"/>.
@@ -1348,6 +1397,12 @@ namespace Visa2026.Module.BusinessObjects
         [XafDisplayName("Purpose")]
         [MaxLength(700)]
         public virtual string? Purpose { get; set; }
+
+        /// <summary>Seretmezlik contractor ministry. Free text from the tenant saved list.</summary>
+        [VisibleInListView(false)]
+        [XafDisplayName("Contractor Ministry")]
+        [MaxLength(200)]
+        public virtual string? ContractorMinistry { get; set; }
 
         #region Person Count
 

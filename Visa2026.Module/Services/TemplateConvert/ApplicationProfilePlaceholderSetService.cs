@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using Visa2026.Module.BusinessObjects;
+using Visa2026.Module.Services.TemplateAuthoring;
 using Visa2026.Module.Services.UserReports;
 
 #nullable enable
@@ -68,6 +69,10 @@ public sealed class ApplicationProfilePlaceholderSetService : IApplicationProfil
 
         if (entry.Pack == UserReportPlaceholderPack.Unknown)
             return PlaceholderExclusionReason.UnknownPack;
+
+        if (SeretmezlikLetterPrompt.IsSourceCode(entry.ShortCode)
+            && !ApplicationProfileConfigurationResolver.IsSeretmezlikProfile(query.Profile))
+            return PlaceholderExclusionReason.NotOnThisProfile;
 
         if (query.OfferFullLibrary)
             return null;

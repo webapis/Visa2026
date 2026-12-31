@@ -52,6 +52,8 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
     public const string InvitationAlternativeAddress = "InvitationAlternativeAddress";
     public const string Purpose = "Purpose";
     public const int PurposeMaxLength = CaseAddressAutocomplete.PurposeMaxLength;
+    public const string ContractorMinistry = "ContractorMinistry";
+    public const int ContractorMinistryMaxLength = CaseAddressAutocomplete.ContractorMinistryMaxLength;
 
     /// <summary>Case Address 2 default — large notes; keep a hard ceiling for SetText.</summary>
     public const int Address2DefaultTextMaxLength = 8000;
@@ -199,6 +201,16 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
             LookupFill(targetId, defaultId: null));
 
         AddSubmitToOrganizationField(fields, application, profile, catalogs);
+
+        AddText(
+            fields,
+            ContractorMinistry,
+            ApplicationProfileLocalization.Field("ContractorMinistry"),
+            "orange",
+            "🏛",
+            profile?.RequireContractorMinistry == true,
+            application.ContractorMinistry,
+            TextFill(application.ContractorMinistry, defaultValue: null));
 
         AddLookup(fields, VisaType, ApplicationProfileLocalization.Field("VisaType"), "blue", "🛂",
             Visible(profile, p => p.RequireVisaType, ApplicationProfileConfigurationResolver.ShowVisaType, application),
@@ -792,6 +804,17 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
                     return false;
                 CaseSavedAddress.Remember(objectSpace, application, ApplicationProfileSavedAddressField.Purpose, application.Purpose);
                 return true;
+            case ContractorMinistry:
+                if (profile?.RequireContractorMinistry != true)
+                    return Hidden(out error);
+                if (!SetText(value, ContractorMinistryMaxLength, text => application.ContractorMinistry = text, out error))
+                    return false;
+                CaseSavedAddress.Remember(
+                    objectSpace,
+                    application,
+                    ApplicationProfileSavedAddressField.ContractorMinistry,
+                    application.ContractorMinistry);
+                return true;
             case Project:
                 if (!Visible(profile, p => p.RequireProject, ApplicationProfileConfigurationResolver.ShowProjectContract, application))
                     return Hidden(out error);
@@ -1248,6 +1271,9 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
 
     public static bool IsPurposeTextField(string? key) =>
         string.Equals(key, Purpose, StringComparison.Ordinal);
+
+    public static bool IsContractorMinistryTextField(string? key) =>
+        string.Equals(key, ContractorMinistry, StringComparison.Ordinal);
 
     public static int AddressSlotForKey(string? key) =>
         string.Equals(key, Address2, StringComparison.Ordinal) ? 2 : 1;

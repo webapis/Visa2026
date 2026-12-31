@@ -6,6 +6,7 @@ using DevExpress.ExpressApp.EFCore;
 using DevExpress.Persistent.BaseImpl.EF;
 using Microsoft.EntityFrameworkCore;
 using Visa2026.Module.BusinessObjects;
+using Visa2026.Module.Services.UserReports;
 
 namespace Visa2026.Module.Services.WordReports;
 
@@ -75,7 +76,7 @@ public static class ApplicationProfileNestedTemplateCatalogHelper
             return Array.Empty<ApplicationProfileTemplate>();
 
         return source
-            .Where(t => IsVisibleForInstance(t, application))
+            .Where(t => IsVisibleForInstance(t, application, objectSpace))
             .OrderBy(t => t.SortOrder)
             .ThenBy(t => t.TemplateName, StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -234,7 +235,8 @@ public static class ApplicationProfileNestedTemplateCatalogHelper
 
     public static bool IsVisibleForInstance(
         ApplicationProfileTemplate template,
-        ApplicationProfileInstance? application)
+        ApplicationProfileInstance? application,
+        IObjectSpace? objectSpace = null)
     {
         if (template == null)
             return false;
@@ -242,6 +244,13 @@ public static class ApplicationProfileNestedTemplateCatalogHelper
             return false;
         if (template.CatalogScope != ApplicationProfileTemplateCatalogScope.ProfileSpecific)
             return true;
+
+        if (ApplicationProfileSeretmezlikTemplateApplicability.IsSeretmezlik(application)
+            || ApplicationProfileSeretmezlikTemplateApplicability.IsSeretmezlik(template.ApplicationProfile)
+            || ApplicationProfileSeretmezlikTemplateApplicability.IsSeretmezlik(application?.ApplicationProfile))
+        {
+            return ApplicationProfileSeretmezlikTemplateApplicability.Matches(template, application, objectSpace);
+        }
 
         var route = ApplicationProfileConfigurationResolver.GetProgressRoute(application);
         if (route == ApplicationProfileInstanceProgressRouteKind.ViaMinistries)

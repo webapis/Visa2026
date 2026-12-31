@@ -37,9 +37,27 @@ public static class ApplicationProfileClonableTemplate
             throw new UserFriendlyException("The clonable template is not linked, so it cannot be cloned.");
 
         var viaMinistry = profile.ProgressRoute == ApplicationProfileInstanceProgressRouteKind.ViaMinistries;
+        var seretmezlik = ApplicationProfileSeretmezlikTemplateApplicability.IsSeretmezlik(profile);
         var bytes = source.TemplateFile?.Content;
         if (bytes == null || bytes.Length == 0)
             throw new UserFriendlyException("The clonable template has no file.");
+
+        Guid? targetTypeId = null;
+        string? contractorMinistry = null;
+        Guid? guramaMinistryId = null;
+        Guid? guramaMigrationId = null;
+        if (seretmezlik)
+        {
+            targetTypeId = ApplicationProfileSeretmezlikTemplateApplicability.TargetProfileIdForInstance(
+                objectSpace,
+                application);
+            contractorMinistry = application.ContractorMinistry;
+            ApplicationProfileSeretmezlikTemplateApplicability.DecodeGurama(
+                ApplicationProfileSeretmezlikTemplateApplicability.GuramaValueForInstance(application),
+                ApplicationProfileSeretmezlikTemplateApplicability.LoadGuramaItems(objectSpace),
+                out guramaMinistryId,
+                out guramaMigrationId);
+        }
 
         var inherited = SnapshotPlaceholders(sourceUser);
         var cloneName = ApplicationReportPackageCatalogSortHelper.WithFreshCloneName(templateName);
@@ -55,9 +73,13 @@ public static class ApplicationProfileClonableTemplate
             FileName = cloneName
                 + (source.TemplateKind == ApplicationProfileTemplateKind.Excel ? ".xlsx" : ".docx"),
             SetApplicability = true,
-            ApplicableProjectContractId = viaMinistry ? application.ProjectContract?.ID : null,
-            ApplicableDepartmentId = viaMinistry ? application.Department?.ID : null,
-            ApplicableMigrationServiceId = viaMinistry ? null : application.MigrationService?.ID,
+            ApplicableProjectContractId = seretmezlik || !viaMinistry ? null : application.ProjectContract?.ID,
+            ApplicableDepartmentId = seretmezlik || !viaMinistry ? null : application.Department?.ID,
+            ApplicableMigrationServiceId = seretmezlik || viaMinistry ? null : application.MigrationService?.ID,
+            ApplicableTargetApplicationProfileId = targetTypeId,
+            ApplicableContractorMinistry = contractorMinistry,
+            ApplicableSubmitToApprovingMinistryId = guramaMinistryId,
+            ApplicableSubmitToMigrationServiceId = guramaMigrationId,
             AllowOverwriteByName = false,
             UniqueNameExceptTemplateId = source.ID,
         };

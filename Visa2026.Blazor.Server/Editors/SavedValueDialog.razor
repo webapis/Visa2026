@@ -59,16 +59,17 @@
     private bool IsPurpose => string.Equals(Kind, "purpose", StringComparison.OrdinalIgnoreCase);
     private bool IsReason => string.Equals(Kind, "reason", StringComparison.OrdinalIgnoreCase);
     private bool IsCustoms => string.Equals(Kind, "customs", StringComparison.OrdinalIgnoreCase);
+    private bool IsContractorMinistry => string.Equals(Kind, "contractor", StringComparison.OrdinalIgnoreCase);
     private bool IsEdit => string.Equals(Mode, "edit", StringComparison.OrdinalIgnoreCase);
     private int MaxLength => IsLocation
         ? CaseLocationAutocomplete.MaxLength
-        : IsCustoms ? 200
+        : IsCustoms || IsContractorMinistry ? CaseAddressAutocomplete.ContractorMinistryMaxLength
         : IsPurpose ? CaseAddressAutocomplete.PurposeMaxLength
         : CaseAddressAutocomplete.MaxLength;
-    private int InputRows => IsLocation || IsCustoms ? 2 : 4;
-    private string Noun => IsLocation ? PersonBulkListUi.T("location", "konum", "ýer", "место") : IsCustoms ? PersonBulkListUi.CustomsNoun() : IsReason ? PersonBulkListUi.ReasonNoun() : IsPurpose ? PersonBulkListUi.T("purpose", "amaç", "maksat", "цель") : PersonBulkListUi.AddressNoun();
-    private string InputLabel => IsLocation ? PersonBulkListUi.LocationName() : IsCustoms ? PersonBulkListUi.Customs() : IsReason ? PersonBulkListUi.Reason() : IsPurpose ? PersonBulkListUi.Purpose() : PersonBulkListUi.Address();
-    private string EmptyMessage => IsReason ? PersonBulkListUi.EnterReason() : IsCustoms ? PersonBulkListUi.EnterCustoms() : IsPurpose ? PersonBulkListUi.EnterPurpose() : IsLocation ? PersonBulkListUi.EnterLocation() : PersonBulkListUi.EnterAddress();
+    private int InputRows => IsLocation || IsCustoms || IsContractorMinistry ? 2 : 4;
+    private string Noun => IsLocation ? PersonBulkListUi.T("location", "konum", "ýer", "место") : IsCustoms ? PersonBulkListUi.CustomsNoun() : IsReason ? PersonBulkListUi.ReasonNoun() : IsPurpose ? PersonBulkListUi.T("purpose", "amaç", "maksat", "цель") : IsContractorMinistry ? PersonBulkListUi.T("contractor ministry", "yüklenici bakanlığı", "potratçy ministrligi", "министерство подрядчика") : PersonBulkListUi.AddressNoun();
+    private string InputLabel => IsLocation ? PersonBulkListUi.LocationName() : IsCustoms ? PersonBulkListUi.Customs() : IsReason ? PersonBulkListUi.Reason() : IsPurpose ? PersonBulkListUi.Purpose() : IsContractorMinistry ? PersonBulkListUi.ContractorMinistry() : PersonBulkListUi.Address();
+    private string EmptyMessage => IsReason ? PersonBulkListUi.EnterReason() : IsCustoms ? PersonBulkListUi.EnterCustoms() : IsPurpose ? PersonBulkListUi.EnterPurpose() : IsContractorMinistry ? PersonBulkListUi.EnterContractorMinistry() : IsLocation ? PersonBulkListUi.EnterLocation() : PersonBulkListUi.EnterAddress();
     private string Title => IsEdit ? PersonBulkListUi.EditNamedField(FieldName) : PersonBulkListUi.AddField(FieldName);
     private string PrimaryLabel => IsEdit
         ? PersonBulkListUi.SaveChanges()
@@ -76,6 +77,7 @@
         : IsReason ? PersonBulkListUi.AddReason()
         : IsLocation ? PersonBulkListUi.AddLocation()
         : IsPurpose ? PersonBulkListUi.AddPurpose()
+        : IsContractorMinistry ? PersonBulkListUi.AddContractorMinistry()
         : PersonBulkListUi.AddAddress();
     private string Hint => IsEdit
         ? PersonBulkListUi.EditSavedHint(UseCount, Noun, IsLocation)

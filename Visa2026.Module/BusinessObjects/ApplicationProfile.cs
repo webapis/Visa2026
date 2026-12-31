@@ -317,6 +317,13 @@ public class ApplicationProfile : BaseObject
     [XafDisplayName("Submit to organization")]
     public virtual bool RequireSubmitToOrganization { get; set; }
 
+    /// <summary>
+    /// Seretmezlik Case summary requires a free-text Contractor Ministry.
+    /// The saved list is tenant-wide and is not the ApprovingMinistry catalog.
+    /// </summary>
+    [XafDisplayName("Contractor Ministry")]
+    public virtual bool RequireContractorMinistry { get; set; }
+
     // Unused leftover: tenant Default lives on catalog IsDefault, not on the profile.
     [VisibleInDetailView(false), VisibleInListView(false), VisibleInLookupListView(false)]
     public virtual AuthorizedSignatory? DefaultAuthorizedSignatory { get; set; }
@@ -642,6 +649,36 @@ public class ApplicationProfileTemplate : BaseObject
     public virtual Guid? ApplicableMigrationServiceId { get; set; }
 
     /// <summary>
+    /// Seretmezlik profile-specific only. The target case application type this template is for.
+    /// Empty on an older row keeps the template visible until it is saved again.
+    /// </summary>
+    public virtual ApplicationProfile? ApplicableTargetApplicationProfile { get; set; }
+    public virtual Guid? ApplicableTargetApplicationProfileId { get; set; }
+
+    /// <summary>
+    /// Seretmezlik profile-specific only. When set, the case Gurama iber ministry must match.
+    /// A new save requires this or <see cref="ApplicableSubmitToMigrationService"/>.
+    /// Empty together with <see cref="ApplicableSubmitToMigrationService"/> on an older row means every organization.
+    /// </summary>
+    public virtual ApprovingMinistry? ApplicableSubmitToApprovingMinistry { get; set; }
+    public virtual Guid? ApplicableSubmitToApprovingMinistryId { get; set; }
+
+    /// <summary>
+    /// Seretmezlik profile-specific only. When set, the case Gurama iber must be Migration service.
+    /// A new save requires this or <see cref="ApplicableSubmitToApprovingMinistry"/>.
+    /// Empty together with <see cref="ApplicableSubmitToApprovingMinistry"/> on an older row means every organization.
+    /// </summary>
+    public virtual MigrationService? ApplicableSubmitToMigrationService { get; set; }
+    public virtual Guid? ApplicableSubmitToMigrationServiceId { get; set; }
+
+    /// <summary>
+    /// Seretmezlik profile-specific only. When set, the case Contractor Ministry text must match.
+    /// Empty means every contractor ministry.
+    /// </summary>
+    [MaxLength(200)]
+    public virtual string? ApplicableContractorMinistry { get; set; }
+
+    /// <summary>
     /// When set, this nested template is in the Resminamalar Recycle Bin (hidden from the live catalog).
     /// Catalog Delete sets this; Recycle Bin Restore clears it; Recycle Bin Delete permanently removes the row.
     /// Not XAF deferred deletion (<c>GCRecord</c>).
@@ -941,6 +978,10 @@ public static class ApplicationProfileLockHelper
             nameof(ApplicationProfileTemplate.ApplicableProjectContractId),
             nameof(ApplicationProfileTemplate.ApplicableDepartmentId),
             nameof(ApplicationProfileTemplate.ApplicableMigrationServiceId),
+            nameof(ApplicationProfileTemplate.ApplicableTargetApplicationProfileId),
+            nameof(ApplicationProfileTemplate.ApplicableSubmitToApprovingMinistryId),
+            nameof(ApplicationProfileTemplate.ApplicableSubmitToMigrationServiceId),
+            nameof(ApplicationProfileTemplate.ApplicableContractorMinistry),
             nameof(ApplicationProfileTemplate.TemplateFile),
             nameof(ApplicationProfileTemplate.SourceFile),
             nameof(ApplicationProfileTemplate.ReviewPlanJson),
@@ -955,6 +996,9 @@ public static class ApplicationProfileLockHelper
             "ApplicableProjectContractID",
             "ApplicableDepartmentID",
             "ApplicableMigrationServiceID",
+            "ApplicableTargetApplicationProfileID",
+            "ApplicableSubmitToApprovingMinistryID",
+            "ApplicableSubmitToMigrationServiceID",
             "OptimisticLockField",
             "GCRecord",
         };
@@ -1325,6 +1369,7 @@ public static class ApplicationProfileLockHelper
         || original.DefaultEntryCheckPointId != current.DefaultEntryCheckPointId
         || original.RequireTargetApplicationProfileInstance != current.RequireTargetApplicationProfileInstance
         || original.RequireSubmitToOrganization != current.RequireSubmitToOrganization
+        || original.RequireContractorMinistry != current.RequireContractorMinistry
         || original.DefaultAuthorizedSignatoryId != current.DefaultAuthorizedSignatoryId
         || original.DefaultVisaRepresentativeId != current.DefaultVisaRepresentativeId
         || original.MinistrySlaDays != current.MinistrySlaDays

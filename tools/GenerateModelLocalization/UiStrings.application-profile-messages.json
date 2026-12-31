@@ -226,6 +226,12 @@
     "tk-TM": "Mysal bir çykaryş ýüztutmasyny saýlaýar (çakylyk / wiza / iş rugsady). Şablonda bellenen baha ýok.",
     "ru-RU": "Экземпляр выбирает одно дело на выдачу (приглашение / виза / разрешение). Без значения по умолчанию в шаблоне."
   },
+  "ApplicationProfile.Wizard.ContractorMinistryHint": {
+    "en-US": "Required on the case. Free-text saved list, not the ministry catalog. Template visibility uses this value.",
+    "tr-TR": "Davada zorunlu. Serbest metin kayıtlı liste; bakanlık kataloğu değil. Şablon görünürlüğü bu değeri kullanır.",
+    "tk-TM": "Ýüztutmada hökmany. Erkin tekst ýatda saklanan sanaw; ministrlik katalogy däl. Şablon görünmegi şu bahany ulanýar.",
+    "ru-RU": "Обязательно в деле. Свободный сохранённый список, не каталог министерств. Видимость шаблона использует это значение."
+  },
   "ApplicationProfile.Field.VisaType": {
     "en-US": "Visa type",
     "tr-TR": "Vize türü",
@@ -470,6 +476,12 @@
     "tr-TR": "Amaç",
     "tk-TM": "Maksat",
     "ru-RU": "Цель"
+  },
+  "ApplicationProfile.Field.ContractorMinistry": {
+    "en-US": "Contractor Ministry",
+    "tr-TR": "Yüklenici bakanlığı",
+    "tk-TM": "Potratçy ministrligi",
+    "ru-RU": "Министерство подрядчика"
   },
   "ApplicationProfile.Field.WorkPermitLocation": {
     "en-US": "Requested work permit location",

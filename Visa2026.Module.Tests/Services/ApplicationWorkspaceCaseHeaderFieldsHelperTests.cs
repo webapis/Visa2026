@@ -32,6 +32,31 @@ public class ApplicationWorkspaceCaseHeaderFieldsHelperTests
     }
 
     [Fact]
+    public void Build_Seretmezlik_ShowsContractorMinistryAndHidesProject()
+    {
+        var profile = new ApplicationProfile
+        {
+            RequireContractorMinistry = true,
+            RequireProject = false,
+            RequireDepartment = false,
+            RequirePurpose = true,
+        };
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = profile,
+            ContractorMinistry = "Energetika",
+        };
+
+        var fields = ApplicationWorkspaceCaseHeaderFieldsHelper.Build(application, profile, null);
+
+        Assert.Contains(fields, field => field.Key == ApplicationWorkspaceCaseHeaderFieldsHelper.ContractorMinistry);
+        Assert.DoesNotContain(fields, field => field.Key == ApplicationWorkspaceCaseHeaderFieldsHelper.Project);
+        Assert.DoesNotContain(fields, field => field.Key == ApplicationWorkspaceCaseHeaderFieldsHelper.Department);
+        Assert.Equal("Energetika", fields.Single(field =>
+            field.Key == ApplicationWorkspaceCaseHeaderFieldsHelper.ContractorMinistry).Value);
+    }
+
+    [Fact]
     public void Build_IncludesBusinessTripAddressWhenRequired()
     {
         var profile = new ApplicationProfile { RequireBusinessTripAddress = true };

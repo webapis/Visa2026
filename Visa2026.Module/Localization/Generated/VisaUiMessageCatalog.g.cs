@@ -1909,6 +1909,13 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Maksat",
             ["ru-RU"] = "Цель",
         },
+        ["ApplicationProfile.Field.ContractorMinistry"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Contractor Ministry",
+            ["tr-TR"] = "Yüklenici bakanlığı",
+            ["tk-TM"] = "Potratçy ministrligi",
+            ["ru-RU"] = "Министерство подрядчика",
+        },
         ["ApplicationProfile.Field.StartDate"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Start date",
@@ -3021,6 +3028,13 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Örnek, bir düzenleme davasını seçer (davetiye / vize / çalışma izni). Şablon varsayılanı yok.",
             ["tk-TM"] = "Mysal bir çykaryş ýüztutmasyny saýlaýar (çakylyk / wiza / iş rugsady). Şablonda bellenen baha ýok.",
             ["ru-RU"] = "Экземпляр выбирает одно дело на выдачу (приглашение / виза / разрешение). Без значения по умолчанию в шаблоне.",
+        },
+        ["ApplicationProfile.Wizard.ContractorMinistryHint"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Required on the case. Free-text saved list, not the ministry catalog. Template visibility uses this value.",
+            ["tr-TR"] = "Davada zorunlu. Serbest metin kayıtlı liste; bakanlık kataloğu değil. Şablon görünürlüğü bu değeri kullanır.",
+            ["tk-TM"] = "Ýüztutmada hökmany. Erkin tekst ýatda saklanan sanaw; ministrlik katalogy däl. Şablon görünmegi şu bahany ulanýar.",
+            ["ru-RU"] = "Обязательно в деле. Свободный сохранённый список, не каталог министерств. Видимость шаблона использует это значение.",
         },
         ["ApplicationProfile.Wizard.Title"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -21572,6 +21586,62 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Migrasiýa gullugy",
             ["ru-RU"] = "Миграционная служба",
         },
+        ["TemplateScan.Field.TargetApplicationType"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Application type",
+            ["tr-TR"] = "Başvuru türü",
+            ["tk-TM"] = "Ýüztutma görnüşi",
+            ["ru-RU"] = "Тип заявки",
+        },
+        ["TemplateScan.Field.SelectApplicationType"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Select an application type",
+            ["tr-TR"] = "Bir başvuru türü seçin",
+            ["tk-TM"] = "Ýüztutma görnüşini saýlaň",
+            ["ru-RU"] = "Выберите тип заявки",
+        },
+        ["TemplateScan.Field.GuramaIber"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Gurama iber",
+            ["tr-TR"] = "Gurama iber",
+            ["tk-TM"] = "Gurama iber",
+            ["ru-RU"] = "Gurama iber",
+        },
+        ["TemplateScan.Field.SelectGuramaIber"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Select Gurama iber",
+            ["tr-TR"] = "Gurama iber seçin",
+            ["tk-TM"] = "Gurama iber saýlaň",
+            ["ru-RU"] = "Выберите Gurama iber",
+        },
+        ["TemplateScan.Field.ContractorMinistry"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Contractor Ministry",
+            ["tr-TR"] = "Yüklenici bakanlığı",
+            ["tk-TM"] = "Potratçy ministrligi",
+            ["ru-RU"] = "Министерство подрядчика",
+        },
+        ["TemplateScan.Field.EveryContractorMinistry"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Every contractor ministry",
+            ["tr-TR"] = "Her yüklenici bakanlığı",
+            ["tk-TM"] = "Ähli potratçy ministrlikleri",
+            ["ru-RU"] = "Любое министерство подрядчика",
+        },
+        ["TemplateScan.Field.ContractorMinistryPlaceholder"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Start typing a contractor ministry",
+            ["tr-TR"] = "Yüklenici bakanlığını yazmaya başlayın",
+            ["tk-TM"] = "Potratçy ministrligini ýazyp başlaň",
+            ["ru-RU"] = "Начните вводить министерство подрядчика",
+        },
+        ["TemplateScan.Field.EveryOrganization"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Every organization",
+            ["tr-TR"] = "Her kurum",
+            ["tk-TM"] = "Ähli guramalar",
+            ["ru-RU"] = "Любая организация",
+        },
         ["TemplateScan.Field.ProjectContract"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Project contract",
@@ -21739,6 +21809,27 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Tüm göç daireleri = bu profilin doğrudan göçe giden her davası. Yalnızca eşleşen davalarda göstermek için bir daire seçin.",
             ["tk-TM"] = "Ähli migrasiýa gulluklary = bu profiliň gönümel migrasiýa gidýän ähli ýüztutmalary. Diňe gabat gelýän ýüztutmalarda görkezmek üçin bir gullugy saýlaň.",
             ["ru-RU"] = "Все миграционные службы = каждое дело этого профиля с прямой миграцией. Выберите одну службу, чтобы показывать шаблон только в подходящих делах.",
+        },
+        ["TemplateScan.Hint.TargetApplicationType"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "The template is shown only on Seretmezlik cases whose target application is this type.",
+            ["tr-TR"] = "Şablon yalnızca hedef başvurusu bu tür olan Seretmezlik davalarında gösterilir.",
+            ["tk-TM"] = "Şablon diňe nyşanlanan ýüztutmasy şu görnüşdäki Seretmezlik ýüztutmalarynda görkezilýär.",
+            ["ru-RU"] = "Шаблон показывается только в делах Seretmezlik, у которых целевая заявка этого типа.",
+        },
+        ["TemplateScan.Hint.GuramaIber"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Pick the Gurama iber this template is for. The template is shown only on Seretmezlik cases whose Gurama iber matches.",
+            ["tr-TR"] = "Bu şablonun Gurama iber değerini seçin. Şablon yalnızca Gurama iber değeri eşleşen Seretmezlik davalarında gösterilir.",
+            ["tk-TM"] = "Şu şablonyň Gurama iber bahasyny saýlaň. Şablon diňe Gurama iber bahasy gabat gelýän Seretmezlik ýüztutmalarynda görkezilýär.",
+            ["ru-RU"] = "Выберите Gurama iber для этого шаблона. Шаблон показывается только в делах Seretmezlik с совпадающим Gurama iber.",
+        },
+        ["TemplateScan.Hint.ContractorMinistry"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Empty = every contractor ministry. Pick one to show this template only on matching Seretmezlik cases.",
+            ["tr-TR"] = "Boş = her yüklenici bakanlığı. Şablonu yalnızca eşleşen Seretmezlik davalarında göstermek için birini seçin.",
+            ["tk-TM"] = "Boş = ähli potratçy ministrlikleri. Şablony diňe gabat gelýän Seretmezlik ýüztutmalarynda görkezmek üçin birini saýlaň.",
+            ["ru-RU"] = "Пусто = любое министерство подрядчика. Выберите одно, чтобы показывать шаблон только в подходящих делах Seretmezlik.",
         },
         ["TemplateScan.Hint.RemapAi"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

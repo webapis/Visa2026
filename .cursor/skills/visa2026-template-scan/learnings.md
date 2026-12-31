@@ -2,6 +2,30 @@
 
 Append-only. Newest first under **## Entries**.
 
+### 2026-12-31 — Seretmezlik yellow marks asks for Gurama iber again
+
+- **Need**: Create from yellow marks dropped Gurama iber after Contractor Ministry was added. Officers need Gurama iber on the scan form because it decides template visibility.
+- **Fix**: `TemplateScanDialog` shows Application type, Potratçy ministrligi, and required Gurama iber. Review restores the saved Gurama iber. Approve stays disabled until a type and Gurama iber are chosen. The case value prefills when the wizard opens from a case.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. On Seretmezlik, Create from yellow marks: pick the application type and Gurama iber. Leave Potratçy ministrligi empty for every contractor ministry, or pick one.
+- **Prevent**: Keep Gurama iber on the Seretmezlik scan form. It is a visibility filter, separate from Contractor Ministry.
+- **Verify**: Isolated Blazor.Server build succeeded. Module.Tests filter 70 passed. Browser click-through was not completed.
+
+### 2026-12-31 — Seretmezlik yellow marks asks for Contractor Ministry
+
+- **Need**: Create from yellow marks used Gurama iber. Officers need the contractor ministry, which is a free-text saved list.
+- **Fix**: `TemplateScanDialog` shows Application type and Potratçy ministrligi. Empty means every contractor ministry. + adds a ministry; the pen edits the selected one. Review placeholders restores the saved text.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. On Seretmezlik, Create from yellow marks: pick the application type. Leave Potratçy ministrligi empty for every contractor ministry, or pick one.
+- **Prevent**: Do not put Gurama iber back on the Seretmezlik scan form.
+- **Verify**: Isolated Blazor.Server build succeeded. Module.Tests filter 71 passed. Browser click-through was not completed.
+
+### 2026-12-31 — Seretmezlik yellow marks asks for target type and Gurama iber
+
+- **Need**: Create from yellow marks on Seretmezlik showed Migration service. Officers need the target application type, and Gurama iber in place of Migration service.
+- **Fix**: `TemplateScanDialog` shows Application type (required) and Gurama iber (optional, empty = every organization) when the profile requires a target case. Review placeholders restores the saved values. Approve stays disabled until a type is chosen.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. On Seretmezlik, Create from yellow marks: pick the application type. Gurama iber can stay empty.
+- **Prevent**: Do not keep the Migration service dropdown on Seretmezlik scan.
+- **Verify**: Isolated Blazor.Server build succeeded. Module.Tests filter 35 passed. Browser click-through was not completed.
+
 ### 2026-12-31 — Cancel invitation letter count is linked invitation items
 
 - **Need**: The invitation-cancel letter printed `3 (üç)` while People & links showed 5 linked invitations. Three invitation numbers were on the list because one invitation was linked to all three people.

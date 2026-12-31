@@ -7,6 +7,7 @@
 @using Microsoft.Extensions.Options
 @using Visa2026.Module.BusinessObjects
 @using Visa2026.Module.Localization
+@using Visa2026.Module.Services
 @using Visa2026.Module.Services.ApplicationProfileWizard
 @using Visa2026.Module.Services.RuntimeLogging
 @using Visa2026.Module.Services.TemplateConvert
@@ -177,7 +178,93 @@
                             }
                             @if (_catalogScope == ApplicationProfileTemplateCatalogScope.ProfileSpecific)
                             {
-                                @if (LockCaseFields)
+                                @if (_isSeretmezlik)
+                                {
+                                    @if (LockCaseFields && !string.IsNullOrWhiteSpace(_targetTypeId))
+                                    {
+                                        <div class="tac-field tac-field--nested">
+                                            <span class="tac-field__label">Application type</span>
+                                            <p class="tac-locked">@TargetTypeSummary</p>
+                                        </div>
+                                        <div class="tac-field tac-field--nested">
+                                            <span class="tac-field__label">Potratçy ministrligi</span>
+                                            <p class="tac-locked">@ContractorMinistrySummary</p>
+                                        </div>
+                                        @if (!string.IsNullOrWhiteSpace(_guramaValue))
+                                        {
+                                            <div class="tac-field tac-field--nested">
+                                                <span class="tac-field__label">Gurama iber</span>
+                                                <p class="tac-locked">@GuramaSummary</p>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="tac-field tac-field--nested">
+                                                <span class="tac-field__label">
+                                                    Gurama iber
+                                                    <button type="button" class="tac-tip" data-tip="@GuramaHint" aria-label="@GuramaHint">?</button>
+                                                </span>
+                                                <select class="tac-input" value="@_guramaValue" @onchange="OnGuramaChanged">
+                                                    <option value="">Select Gurama iber</option>
+                                                    @foreach (var item in _guramaLookups)
+                                                    {
+                                                        <option value="@item.Value">@item.DisplayName</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="tac-field tac-field--nested">
+                                            <span class="tac-field__label">
+                                                Application type
+                                                <button type="button" class="tac-tip" data-tip="@TargetTypeHint" aria-label="@TargetTypeHint">?</button>
+                                            </span>
+                                            <select class="tac-input" value="@_targetTypeId" @onchange="OnTargetTypeChanged">
+                                                <option value="">Select an application type</option>
+                                                @foreach (var item in _targetTypeLookups)
+                                                {
+                                                    <option value="@item.Id.ToString("D")">@item.DisplayName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="tac-field tac-field--nested">
+                                            <span class="tac-field__label">
+                                                Potratçy ministrligi
+                                                <button type="button" class="tac-tip" data-tip="@ContractorMinistryHint" aria-label="@ContractorMinistryHint">?</button>
+                                            </span>
+                                            <AddressAutocompleteField Value="@_contractorMinistry"
+                                                                      FieldName="Potratçy ministrligi"
+                                                                      DialogKind="contractor"
+                                                                      ItemNoun="contractor ministry"
+                                                                      ItemNounPlural="contractor ministries"
+                                                                      MaxLength="@CaseAddressAutocomplete.ContractorMinistryMaxLength"
+                                                                      Suggestions="@_contractorSuggestions"
+                                                                      BrowseOnFocus="true"
+                                                                      Placeholder="Start typing a contractor ministry"
+                                                                      EmptyHint="Every contractor ministry. Start typing to search, or use + to add a new one."
+                                                                      ShowAdd="true"
+                                                                      ValueChanged="OnContractorMinistryChanged"
+                                                                      AddSaved="OnContractorMinistryAddAsync"
+                                                                      RenameSaved="OnContractorMinistryRenameAsync" />
+                                        </div>
+                                        <div class="tac-field tac-field--nested">
+                                            <span class="tac-field__label">
+                                                Gurama iber
+                                                <button type="button" class="tac-tip" data-tip="@GuramaHint" aria-label="@GuramaHint">?</button>
+                                            </span>
+                                            <select class="tac-input" value="@_guramaValue" @onchange="OnGuramaChanged">
+                                                <option value="">Select Gurama iber</option>
+                                                @foreach (var item in _guramaLookups)
+                                                {
+                                                    <option value="@item.Value">@item.DisplayName</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    }
+                                }
+                                else if (LockCaseFields)
                                 {
                                     <div class="tac-field tac-field--nested">
                                         <span class="tac-field__label">@ApplicabilityTitle</span>
@@ -583,9 +670,19 @@
     private ApplicationProfileTemplateCatalogScope _catalogScope = ApplicationProfileTemplateCatalogScope.ProfileSpecific;
     private ApplicationProfileTemplateDataScope _dataScope = ApplicationProfileTemplateDataScope.ApplicationHeader;
     private bool _isViaMinistry;
+    private bool _isSeretmezlik;
     private string _applicabilityId = string.Empty;
     private IReadOnlyList<ApplicationProfileWizardLookupItem> _applicabilityLookups =
         Array.Empty<ApplicationProfileWizardLookupItem>();
+    private string _targetTypeId = string.Empty;
+    private IReadOnlyList<ApplicationProfileWizardLookupItem> _targetTypeLookups =
+        Array.Empty<ApplicationProfileWizardLookupItem>();
+    private string _contractorMinistry = string.Empty;
+    private IReadOnlyList<CaseAddressAutocomplete.SavedEntry> _contractorSuggestions =
+        Array.Empty<CaseAddressAutocomplete.SavedEntry>();
+    private string _guramaValue = string.Empty;
+    private IReadOnlyList<ApplicationProfileTemplateGuramaLookupItem> _guramaLookups =
+        Array.Empty<ApplicationProfileTemplateGuramaLookupItem>();
     private string _departmentId = string.Empty;
     private IReadOnlyList<ApplicationProfileWizardLookupItem> _departmentLookups =
         Array.Empty<ApplicationProfileWizardLookupItem>();
@@ -715,8 +812,15 @@
         _catalogScope = ApplicationProfileTemplateCatalogScope.ProfileSpecific;
         _dataScope = ApplicationProfileTemplateDataScope.ApplicationHeader;
         _isViaMinistry = false;
+        _isSeretmezlik = false;
         _applicabilityId = string.Empty;
         _applicabilityLookups = Array.Empty<ApplicationProfileWizardLookupItem>();
+        _targetTypeId = string.Empty;
+        _targetTypeLookups = Array.Empty<ApplicationProfileWizardLookupItem>();
+        _contractorMinistry = string.Empty;
+        _contractorSuggestions = Array.Empty<CaseAddressAutocomplete.SavedEntry>();
+        _guramaValue = string.Empty;
+        _guramaLookups = Array.Empty<ApplicationProfileTemplateGuramaLookupItem>();
         _departmentId = string.Empty;
         _departmentLookups = Array.Empty<ApplicationProfileWizardLookupItem>();
         _analysis = null;
@@ -793,6 +897,9 @@
     {
         get
         {
+            if (_isSeretmezlik)
+                return TargetTypeSummary + " · " + ContractorMinistrySummary + " · " + GuramaSummary;
+
             if (string.IsNullOrWhiteSpace(_applicabilityId))
                 return ApplicabilityEmptyLabel;
 
@@ -802,20 +909,103 @@
         }
     }
 
+    private string TargetTypeSummary
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(_targetTypeId))
+                return "Select an application type";
+
+            var match = _targetTypeLookups.FirstOrDefault(item =>
+                string.Equals(item.Id.ToString("D"), _targetTypeId, StringComparison.OrdinalIgnoreCase));
+            return match?.DisplayName ?? _targetTypeId;
+        }
+    }
+
+    private string ContractorMinistrySummary =>
+        string.IsNullOrWhiteSpace(_contractorMinistry) ? "Every contractor ministry" : _contractorMinistry.Trim();
+
+    private string TargetTypeHint =>
+        "The template is shown only on Seretmezlik cases whose target application is this type.";
+
+    private string ContractorMinistryHint =>
+        "Every contractor ministry = every Seretmezlik case of this application type. Pick one contractor ministry to show this template only on matching cases.";
+
+    private string GuramaSummary
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(_guramaValue))
+                return "Select Gurama iber";
+
+            var match = _guramaLookups.FirstOrDefault(item =>
+                string.Equals(item.Value, _guramaValue, StringComparison.OrdinalIgnoreCase));
+            return match?.DisplayName ?? _guramaValue;
+        }
+    }
+
+    private string GuramaHint =>
+        "Pick the Gurama iber this template is for. The template is shown only on Seretmezlik cases whose Gurama iber matches.";
+
     private Guid? SelectedProjectContractId =>
-        _catalogScope == ApplicationProfileTemplateCatalogScope.ProfileSpecific && _isViaMinistry
+        _catalogScope == ApplicationProfileTemplateCatalogScope.ProfileSpecific && !_isSeretmezlik && _isViaMinistry
             ? ParseApplicabilityId()
             : null;
 
     private Guid? SelectedMigrationServiceId =>
-        _catalogScope == ApplicationProfileTemplateCatalogScope.ProfileSpecific && !_isViaMinistry
+        _catalogScope == ApplicationProfileTemplateCatalogScope.ProfileSpecific && !_isSeretmezlik && !_isViaMinistry
             ? ParseApplicabilityId()
             : null;
 
     private Guid? SelectedDepartmentId =>
-        _catalogScope == ApplicationProfileTemplateCatalogScope.ProfileSpecific && _isViaMinistry
+        _catalogScope == ApplicationProfileTemplateCatalogScope.ProfileSpecific && !_isSeretmezlik && _isViaMinistry
             ? ParseDepartmentId()
             : null;
+
+    private Guid? SelectedTargetApplicationProfileId =>
+        _catalogScope == ApplicationProfileTemplateCatalogScope.ProfileSpecific && _isSeretmezlik
+            && Guid.TryParse(_targetTypeId, out var id) && id != Guid.Empty
+            ? id
+            : null;
+
+    private string? SelectedContractorMinistry =>
+        _catalogScope == ApplicationProfileTemplateCatalogScope.ProfileSpecific && _isSeretmezlik
+            ? _contractorMinistry
+            : null;
+
+    private bool SeretmezlikTypeMissing =>
+        _catalogScope == ApplicationProfileTemplateCatalogScope.ProfileSpecific
+        && _isSeretmezlik
+        && SelectedTargetApplicationProfileId == null;
+
+    private bool SeretmezlikGuramaMissing =>
+        _catalogScope == ApplicationProfileTemplateCatalogScope.ProfileSpecific
+        && _isSeretmezlik
+        && string.IsNullOrWhiteSpace(_guramaValue);
+
+    private Guid? SelectedSubmitToApprovingMinistryId
+    {
+        get
+        {
+            if (_catalogScope != ApplicationProfileTemplateCatalogScope.ProfileSpecific || !_isSeretmezlik)
+                return null;
+            ApplicationProfileSeretmezlikTemplateApplicability.DecodeGurama(
+                _guramaValue, _guramaLookups, out var ministryId, out _);
+            return ministryId;
+        }
+    }
+
+    private Guid? SelectedSubmitToMigrationServiceId
+    {
+        get
+        {
+            if (_catalogScope != ApplicationProfileTemplateCatalogScope.ProfileSpecific || !_isSeretmezlik)
+                return null;
+            ApplicationProfileSeretmezlikTemplateApplicability.DecodeGurama(
+                _guramaValue, _guramaLookups, out _, out var migrationServiceId);
+            return migrationServiceId;
+        }
+    }
 
     private string DepartmentHint =>
         "All departments = every department of the matching project. Pick one department to show this template only on that subcontract.";
@@ -832,11 +1022,51 @@
     private void OnDepartmentChanged(ChangeEventArgs e) =>
         _departmentId = e.Value?.ToString() ?? string.Empty;
 
+    private void OnTargetTypeChanged(ChangeEventArgs e) =>
+        _targetTypeId = e.Value?.ToString() ?? string.Empty;
+
+    private void OnContractorMinistryChanged(string? value) =>
+        _contractorMinistry = value ?? string.Empty;
+
+    private void OnGuramaChanged(ChangeEventArgs e) =>
+        _guramaValue = e.Value?.ToString() ?? string.Empty;
+
+    private Task OnContractorMinistryAddAsync(string text) =>
+        SaveContractorMinistryAsync(text, previous: null);
+
+    private Task OnContractorMinistryRenameAsync((string Previous, string Next) pair) =>
+        SaveContractorMinistryAsync(pair.Next, pair.Previous);
+
+    private Task SaveContractorMinistryAsync(string text, string? previous)
+    {
+        if (_hostObjectSpace == null || _hostProfile == null)
+            return Task.CompletedTask;
+
+        var field = ApplicationProfileSavedAddressField.ContractorMinistry;
+        if (previous == null)
+        {
+            if (!CaseSavedAddress.TryAdd(_hostObjectSpace, _hostProfile, field, text, out _))
+                return Task.CompletedTask;
+        }
+        else if (!CaseSavedAddress.TryRename(_hostObjectSpace, _hostProfile, field, previous, text, out _))
+        {
+            return Task.CompletedTask;
+        }
+
+        _contractorMinistry = CaseAddressAutocomplete.NormalizeDisplay(
+            text,
+            CaseAddressAutocomplete.ContractorMinistryMaxLength);
+        _contractorSuggestions = CaseSavedAddress.List(_hostObjectSpace, field);
+        return Task.CompletedTask;
+    }
+
     private void BindApplicabilityFromProfile(ApplicationProfile profile, IObjectSpace objectSpace)
     {
+        _isSeretmezlik = ApplicationProfileSeretmezlikTemplateApplicability.IsSeretmezlik(profile);
         _isViaMinistry = profile.ProgressRoute == ApplicationProfileInstanceProgressRouteKind.ViaMinistries;
         _applicabilityLookups = Array.Empty<ApplicationProfileWizardLookupItem>();
         _applicabilityId = string.Empty;
+        BindSeretmezlikLookups(objectSpace, instance: null);
         BindDepartments(objectSpace);
     }
 
@@ -845,17 +1075,46 @@
         ApplicationProfile profile,
         IObjectSpace objectSpace)
     {
+        _isSeretmezlik = ApplicationProfileSeretmezlikTemplateApplicability.IsSeretmezlik(profile);
         var route = ApplicationProfileConfigurationResolver.GetProgressRoute(instance)
             ?? profile.ProgressRoute;
         _isViaMinistry = route == ApplicationProfileInstanceProgressRouteKind.ViaMinistries;
-        _applicabilityLookups = ApplicationProfileWizardLookupData.LoadApplicabilityItemsForInstance(
-            objectSpace,
-            instance,
-            _isViaMinistry);
-        _applicabilityId = _applicabilityLookups.Count == 1
+        _applicabilityLookups = _isSeretmezlik
+            ? Array.Empty<ApplicationProfileWizardLookupItem>()
+            : ApplicationProfileWizardLookupData.LoadApplicabilityItemsForInstance(
+                objectSpace,
+                instance,
+                _isViaMinistry);
+        _applicabilityId = !_isSeretmezlik && _applicabilityLookups.Count == 1
             ? _applicabilityLookups[0].Id.ToString("D")
             : string.Empty;
+        BindSeretmezlikLookups(objectSpace, instance);
         BindDepartments(objectSpace, instance);
+    }
+
+    private void BindSeretmezlikLookups(IObjectSpace objectSpace, ApplicationProfileInstance? instance)
+    {
+        _targetTypeId = string.Empty;
+        _contractorMinistry = string.Empty;
+        _guramaValue = string.Empty;
+        if (!_isSeretmezlik)
+        {
+            _targetTypeLookups = Array.Empty<ApplicationProfileWizardLookupItem>();
+            _contractorSuggestions = Array.Empty<CaseAddressAutocomplete.SavedEntry>();
+            _guramaLookups = Array.Empty<ApplicationProfileTemplateGuramaLookupItem>();
+            return;
+        }
+
+        _targetTypeLookups = ApplicationProfileSeretmezlikTemplateApplicability.LoadTargetApplicationTypes(objectSpace);
+        _contractorSuggestions = CaseSavedAddress.List(objectSpace, ApplicationProfileSavedAddressField.ContractorMinistry);
+        _guramaLookups = ApplicationProfileSeretmezlikTemplateApplicability.LoadGuramaItems(objectSpace);
+        var targetTypeId = ApplicationProfileSeretmezlikTemplateApplicability.TargetProfileIdForInstance(
+            objectSpace,
+            instance);
+        if (targetTypeId is Guid id && id != Guid.Empty)
+            _targetTypeId = id.ToString("D");
+        _contractorMinistry = instance?.ContractorMinistry ?? string.Empty;
+        _guramaValue = ApplicationProfileSeretmezlikTemplateApplicability.GuramaValueForInstance(instance);
     }
 
     private void BindDepartments(IObjectSpace objectSpace, ApplicationProfileInstance? instance = null)
@@ -1039,12 +1298,16 @@
     private bool CanApprove =>
         !_busy
         && _outcome is { HasErrors: false }
-        && (!_outcome.HasWarnings || _acknowledgedWarnings);
+        && (!_outcome.HasWarnings || _acknowledgedWarnings)
+        && !SeretmezlikTypeMissing
+        && !SeretmezlikGuramaMissing;
 
     private bool CanAddManual =>
         !_busy
         && _fileBytes is { Length: > 0 }
-        && !string.IsNullOrWhiteSpace(_templateName);
+        && !string.IsNullOrWhiteSpace(_templateName)
+        && !SeretmezlikTypeMissing
+        && !SeretmezlikGuramaMissing;
 
     private Task ApproveAsync() => SaveAsync(_outcome?.Content, converted: true);
 
@@ -1133,6 +1396,10 @@
                 ApplicableProjectContractId = SelectedProjectContractId,
                 ApplicableDepartmentId = SelectedDepartmentId,
                 ApplicableMigrationServiceId = SelectedMigrationServiceId,
+                ApplicableTargetApplicationProfileId = SelectedTargetApplicationProfileId,
+                ApplicableContractorMinistry = SelectedContractorMinistry,
+                ApplicableSubmitToApprovingMinistryId = SelectedSubmitToApprovingMinistryId,
+                ApplicableSubmitToMigrationServiceId = SelectedSubmitToMigrationServiceId,
             });
 
             // The wizard commits with "Save profile"; committing here would half-save a profile the officer is still editing.

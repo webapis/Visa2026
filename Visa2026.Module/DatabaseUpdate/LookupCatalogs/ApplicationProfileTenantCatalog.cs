@@ -161,6 +161,8 @@ public sealed class ApplicationProfileTenantCatalogRow
 
     public bool RequireSubmitToOrganization { get; set; }
 
+    public bool RequireContractorMinistry { get; set; }
+
     public bool RequirePersonPassport { get; set; }
 
     public bool RequirePersonEducation { get; set; }
@@ -310,6 +312,7 @@ public sealed class ApplicationProfileTenantCatalogRow
             RequireEntryCheckPoint = profile.RequireEntryCheckPoint,
             RequireTargetApplicationProfileInstance = profile.RequireTargetApplicationProfileInstance,
             RequireSubmitToOrganization = profile.RequireSubmitToOrganization,
+            RequireContractorMinistry = profile.RequireContractorMinistry,
             RequirePersonPassport = profile.RequirePersonPassport,
             RequirePersonEducation = profile.RequirePersonEducation,
             RequirePersonPosition = profile.RequirePersonPosition,
@@ -649,6 +652,7 @@ internal static class ApplicationProfileTenantCatalogSync
         profile.RequireEntryCheckPoint = row.RequireEntryCheckPoint;
         profile.RequireTargetApplicationProfileInstance = row.RequireTargetApplicationProfileInstance;
         profile.RequireSubmitToOrganization = row.RequireSubmitToOrganization;
+        profile.RequireContractorMinistry = row.RequireContractorMinistry;
 
         profile.RequirePersonPassport = row.RequirePersonPassport;
         profile.RequirePersonEducation = row.RequirePersonEducation

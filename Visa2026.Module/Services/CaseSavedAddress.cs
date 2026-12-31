@@ -22,7 +22,9 @@ public static class CaseSavedAddress
     public static int MaxTextLength(ApplicationProfileSavedAddressField field) =>
         field == ApplicationProfileSavedAddressField.Purpose
             ? CaseAddressAutocomplete.PurposeMaxLength
-            : CaseAddressAutocomplete.MaxLength;
+            : field == ApplicationProfileSavedAddressField.ContractorMinistry
+                ? CaseAddressAutocomplete.ContractorMinistryMaxLength
+                : CaseAddressAutocomplete.MaxLength;
 
     private static string DisplayText(ApplicationProfileSavedAddressField field, string? text) =>
         CaseAddressAutocomplete.NormalizeDisplay(text, MaxTextLength(field));
@@ -32,6 +34,7 @@ public static class CaseSavedAddress
         {
             ApplicationProfileSavedAddressField.Purpose => PersonBulkListUi.EnterPurpose(),
             ApplicationProfileSavedAddressField.TravelReason => PersonBulkListUi.EnterReason(),
+            ApplicationProfileSavedAddressField.ContractorMinistry => PersonBulkListUi.EnterContractorMinistry(),
             _ => PersonBulkListUi.EnterAddress(),
         };
 

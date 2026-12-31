@@ -336,6 +336,26 @@ public class UserReportPlaceholderRelatedBoTests
     }
 
     [Theory]
+    [InlineData("SRNUM", "TargetApplicationNumber")]
+    [InlineData("SRDAT", "TargetApplicationDateText")]
+    [InlineData("SRVPR", "TargetVisaPeriod_NameTm")]
+    [InlineData("SRCNT", "TargetPersonCount")]
+    public void Seretmezlik_source_case_tokens_are_catalogued(string shortCode, string canonical)
+    {
+        var catalog = new UserReportPlaceholderCatalogService();
+        var entry = catalog.GetEntries().Single(e =>
+            string.Equals(e.ShortCode, shortCode, StringComparison.OrdinalIgnoreCase));
+
+        Assert.Equal(canonical, entry.CanonicalPath);
+        Assert.Equal(UserReportPlaceholderPack.Core, entry.Pack);
+        Assert.Equal(UserReportPlaceholderRelatedBo.ApplicationGeneral, entry.RelatedBo);
+        Assert.Equal(UserReportPlaceholderScope.Header, entry.Scope);
+        Assert.Equal("{{ds." + shortCode + "}}", entry.BuildWordToken(UserReportPlaceholderScope.Header));
+        Assert.NotNull(typeof(ApplicationProfileInstance).GetProperty(
+            canonical, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase));
+    }
+
+    [Theory]
     [InlineData("BTSD", "BusinessTripStartDateText")]
     [InlineData("BTED", "BusinessTripEndDateText")]
     [InlineData("BTDCNT", "BusinessTripDurationDays")]
