@@ -2,6 +2,14 @@
 
 Append-only. Newest first under **## Entries**.
 
+### 2026-12-31 — Cancel invitation letter count is linked invitation items
+
+- **Need**: The invitation-cancel letter printed `3 (üç)` while People & links showed 5 linked invitations. Three invitation numbers were on the list because one invitation was linked to all three people.
+- **Fix**: `CancelInvCount` (`CICNT`) counts linked InvitationItem pins. Two people on one invitation header count as two. Scan mapping of *çakylygyny ýatyrmak* stays `CICNT` / `CICTX`.
+- **Officer**: Stop F5, rebuild, preview the case letter. The invitation count matches the People & links invitation total.
+- **Prevent**: Do not collapse `CICNT` to distinct invitation headers.
+- **Cross-skill**: visa2026-user-report-templates
+
 ### 2026-10-07 — Data choice is on the yellow-marks upload step
 
 - **Need**: The Data list was only on Review and Preview. The upload dialog (Save to, Project contract, file) had no way to choose header vs people.

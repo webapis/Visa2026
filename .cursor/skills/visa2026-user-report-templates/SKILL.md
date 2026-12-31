@@ -259,6 +259,7 @@ Configure on the template record (UI) or via **`EnsureTemplateExists`** argument
 | Not in Resminamalar zip | Inactive, wrong application type/contract/criteria, or seed not deployed |
 | Cancel-visa letter `1 (bir)` though People & links Visa is 2/2 | `CVCNT` counted CurrentVisa + NextVisa (future start). Linked Last-N visas are the cancel set |
 | Cancel visa+WP letter `1 (bir)` though People & links WP is 2/2 | `CWCNT` counted roster lines + Previous WP. Linked Last-N work permits are the cancel set |
+| Cancel invitation letter `3 (üç)` though People & links invitations is 5 | `CICNT` counted distinct invitation headers. Linked invitation items are the cancel set; two people on one header count as two |
 | Loop empty / one row | Wrong collection (`rows` vs `ApplicationItems`), no non-deleted items, or Excel row rules broken |
 | DocxTemplater error on `ds.ApplicationItems.Person_FullName` | Use **`{{.Person_FullName}}`** inside **`{{#ds.ApplicationItems}}`** |
 | Photo shows `System.Byte[]` | Used plain **`{{.Person_Photo}}`** in Word — switch to **`{{IMAGE:Person_Photo}}`** |

@@ -116,4 +116,77 @@ public class ApplicationProfileInstanceCancelCountsTests
 
         Assert.Equal(1, ApplicationProfileInstanceCancelCounts.FromCurrentInvitationHeaders(lines));
     }
+
+    [Fact]
+    public void CountLinked_CountsEachLinkedInvitationItem()
+    {
+        var application = new ApplicationProfileInstance
+        {
+            PersonResolvedLinks =
+            [
+                InvitationLink("11111111-1111-1111-1111-111111111111"),
+                InvitationLink("22222222-2222-2222-2222-222222222222"),
+                InvitationLink("33333333-3333-3333-3333-333333333333"),
+                InvitationLink("44444444-4444-4444-4444-444444444444"),
+                InvitationLink("55555555-5555-5555-5555-555555555555"),
+            ],
+        };
+
+        Assert.Equal(5, ApplicationProfileInstanceCancelCounts.CountLinked(
+            application, ApplicationProfileInstancePersonLinkKind.InvitationItem));
+        Assert.Equal(5, ApplicationProfileInstanceCancelCounts.Invitations(application));
+    }
+
+    [Fact]
+    public void FromLinkedInvitationItems_CountsEachLinkedItem_WhenHeaderIsShared()
+    {
+        var invitation = new Invitation
+        {
+            ID = Guid.Parse("eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"),
+            InvitationNumber = "CO341513",
+        };
+        var lines = new List<ApplicationRosterMergeLine>
+        {
+            new()
+            {
+                LinkedInvitationItems =
+                [
+                    new InvitationItem
+                    {
+                        ID = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
+                        Invitation = invitation,
+                    },
+                ],
+            },
+            new()
+            {
+                LinkedInvitationItems =
+                [
+                    new InvitationItem
+                    {
+                        ID = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
+                        Invitation = invitation,
+                    },
+                    new InvitationItem
+                    {
+                        ID = Guid.Parse("cccccccc-cccc-cccc-cccc-cccccccccccc"),
+                        Invitation = new Invitation
+                        {
+                            ID = Guid.Parse("dddddddd-dddd-dddd-dddd-dddddddddddd"),
+                            InvitationNumber = "CO333912",
+                        },
+                    },
+                ],
+            },
+        };
+
+        Assert.Equal(3, ApplicationProfileInstanceCancelCounts.FromLinkedInvitationItems(lines));
+    }
+
+    private static ApplicationProfileInstancePersonResolvedLink InvitationLink(string id) =>
+        new()
+        {
+            LinkKind = ApplicationProfileInstancePersonLinkKind.InvitationItem,
+            LinkedObjectId = Guid.Parse(id),
+        };
 }

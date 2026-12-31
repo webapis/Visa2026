@@ -1,3 +1,10 @@
+### 2026-12-31 — Invitation cancellation letter counts every linked invitation
+
+- **Need**: On Çakylyk we Iş Rugsatnamasyny Ýatyrmak, People & links showed 5 linked invitations and 3 linked work permits. The case letter printed `3 (üç)` invitations. The list showed three invitation numbers because `CO341513` is linked to all three people, plus `CO333912` and `CO337324`.
+- **Decision**: `CICNT` / `CICTX` match the total of linked invitation items, the same total People & links shows. Two people on one invitation header count as two. Work-permit count stays the linked work-permit total.
+- **Fix**: `ApplicationProfileInstanceCancelCounts.Invitations` counts linked `InvitationItem` pins. When links are not loaded, it counts linked invitation items on the merge lines.
+- **Test**: `CountLinked_CountsEachLinkedInvitationItem`, `FromLinkedInvitationItems_CountsEachLinkedItem_WhenHeaderIsShared`. Related cancel-count and placeholder tests passed (105).
+
 ### 2026-12-31 — Invitation and work-permit cancellation lists drop 1) and 2)
 
 - **Need**: The Çakylyk we Iş Rugsatnamasyny Ýatyrmak preview numbered stacked invitation values as `1)` and `2)`. Two linked work permits would number AS-№, Tassyk-nama belgisi, and Rugsat edilen möhleti the same way.

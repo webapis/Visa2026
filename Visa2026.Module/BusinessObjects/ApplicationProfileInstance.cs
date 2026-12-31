@@ -1392,8 +1392,8 @@ namespace Visa2026.Module.BusinessObjects
         public string CancelWPCountText => NumberToTurkmenWords(CancelWPCount);
 
         /// <summary>
-        /// Invitations requested for cancellation (CICNT): distinct Invitation headers
-        /// on linked InvitationItem pins (two people on one invitation = 1).
+        /// Invitations requested for cancellation (CICNT): linked InvitationItem pins.
+        /// Two people on one invitation header count as two when each has a linked item.
         /// </summary>
         [XafDisplayName("Cancel Inv Count"), VisibleInDetailView(false), VisibleInListView(false)]
         [NotMapped]

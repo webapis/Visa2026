@@ -166,8 +166,8 @@ Migration **code** on items: `Application_MigrationServiceCode` → e.g. `TDMGAS
 | `CancelVisaCountText` | `string` | `üç` | Short code **CVCTX** |
 | `CancelWPCount` | `int` | `4` | |
 | `CancelWPCountText` | `string` | `dört` | |
-| `CancelInvCount` | `int` | `2` | |
-| `CancelInvCountText` | `string` | `iki` | |
+| `CancelInvCount` | `int` | `2` | Short code **CICNT**. Linked InvitationItem pins; two people on one invitation header count as two |
+| `CancelInvCountText` | `string` | `iki` | Short code **CICTX** |
 
 ---
 
