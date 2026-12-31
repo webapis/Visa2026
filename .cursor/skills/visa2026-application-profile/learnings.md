@@ -1,3 +1,18 @@
+## 2026-12-31 — change_invitation shows requested border zone on Linked Records
+
+- **Need**: Çakylygy üýtgetmek Excel list uses requested border zone. The Linked Person dialog hid that row. Case stays hidden.
+- **Fix**: `PersonFillsRequestedBorderZone` is true for `change_invitation` and `extend_visa_wp`. `CaseVisaBorderZoneLocationCopy.ShowInLinkReview` uses that helper, so the person row shows while Case `RequireBorderZone` stays off. Completeness expects the zone for every linked person on this profile, even with no linked visa. `Ýok` stays on the dialog and is saved. An empty zone stays missing. Work-permit location stays hidden. Do not add this profile to `PersonFillsAddressAndRequestedLocations`.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. Open a linked person on Çakylygy üýtgetmek. Requested border zone shows and prefills from the person. `Ýok` is allowed. Leave it empty and the row stays missing. Case summary still has no requested border zone.
+- **Prevent**: Turning `RequireBorderZone` on would also show the Case field. Host-start SQL that clears that flag can stay.
+- **Verify**: Module.Tests filter (session pchgp01), 97 passed. Not run against a database. Browser click-through was not completed.
+
+## 2026-12-31 — change_invitation shows Address 1 and Address 2 on Linked Records
+
+- **Need**: Çakylygy üýtgetmek lists print Türkmenistandaky salgysy and Daşary ýurtdaky salgysy. The Linked Person dialog hid both addresses. Case Address 1 and Address 2 stay hidden.
+- **Fix**: Calik JSON sets `RequirePersonAddressOfResidence` true, `PersonAddressOfResidenceMaxCount` 2, and `SyncPersonSavedDetails` true. `RequireAddress1` and `RequireAddress2` stay false. `BackfillRequireAddressFlagsFromLegacyPostgres` skips `change_invitation`, and `ClearChangeInvitationCaseAddressPostgres` keeps the case flags off. The type mapper turns the linked-person address on for this profile, with max count 2 and saved-address sync. Address 1 is required. Address 2 is optional.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. Open a linked person on Çakylygy üýtgetmek. Address 1 shows the saved person address, and saving updates it. Address 2 can stay empty. Case summary still has no Address 1 or Address 2. A person linked before this change shows a missing Address 1 until the dialog is saved.
+- **Prevent**: Do not turn Case `RequireAddress1` or `RequireAddress2` on for this profile. A JSON change alone is undone if the legacy backfill copies the person-address flag onto the case.
+- **Verify**: Module.Tests filter (session pchgp01), 40 passed. Not run against a database. Browser click-through was not completed.
 ## 2026-12-30 — cancel_visa shows Address 1 on Linked Records
 
 - **Need**: Wizany Ýatyrmak needs Address 1 on the Linked Records dialog, because its Excel list prints the address (`ADRS`).

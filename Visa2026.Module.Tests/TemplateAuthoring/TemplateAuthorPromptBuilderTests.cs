@@ -299,6 +299,13 @@ public class TemplateAuthorPromptBuilderTests
             TemplateAuthorPromptCatalog.ForProfile(cancelVisaWorkPermit));
         Assert.Empty(TemplateAuthorPromptCatalog.ClonableForProfile(cancelVisaWorkPermit));
 
+        var changeInvitation = FullProfile("Çakylygy üýtgetmek");
+        changeInvitation.Code = ChangeInvitationLetterPrompt.ProfileCode;
+        Assert.Equal(
+            [TemplateAuthorPromptShape.CaseHeader, TemplateAuthorPromptShape.WordList, TemplateAuthorPromptShape.ExcelList],
+            TemplateAuthorPromptCatalog.ForProfile(changeInvitation));
+        Assert.Empty(TemplateAuthorPromptCatalog.ClonableForProfile(changeInvitation));
+
         var otherExtension = FullProfile("Iş Rugsatnamasyny Uzaltmak");
         otherExtension.Code = "workpermit_extension";
         Assert.Equal(
@@ -361,6 +368,84 @@ public class TemplateAuthorPromptBuilderTests
         Assert.DoesNotContain("| VPER |", header.Markdown);
         Assert.Contains("Do not add `{{#ds.rows}}`", header.Markdown);
         Assert.Equal("Case header — one document per case", header.UploadDataLabel);
+    }
+
+    [Fact]
+    public void Change_invitation_letter_keeps_the_invitation_date_and_number()
+    {
+        var profile = FullProfile("Çakylygy üýtgetmek");
+        profile.Code = ChangeInvitationLetterPrompt.ProfileCode;
+
+        var header = _builder.Build(profile, TemplateAuthorPromptShape.CaseHeader);
+        Assert.EndsWith("-case-header.md", header.FileName);
+        Assert.Contains("| AFNUM | {{ds.AFNUM}} |", header.Markdown);
+        Assert.Contains("| 3/-352 |", header.Markdown);
+        Assert.Contains("Write {{ds.AFNUM}}", header.Markdown);
+        Assert.Contains("| ADAT | {{ds.ADAT}} |", header.Markdown);
+        Assert.Contains("| 02.03.2026 |", header.Markdown);
+        Assert.Contains("| TPCNT |", header.Markdown);
+        Assert.Contains("| 1 |", header.Markdown);
+        Assert.Contains("| TPCTX |", header.Markdown);
+        Assert.Contains("| bir |", header.Markdown);
+        Assert.Contains("| INVS | {{ds.INVS}} |", header.Markdown);
+        Assert.Contains("| 26.02.2026 |", header.Markdown);
+        Assert.Contains("| INVN | {{ds.INVN}} |", header.Markdown);
+        Assert.Contains("| CO0205017 |", header.Markdown);
+        Assert.Contains("change-invitation letter", header.Markdown);
+        Assert.Contains("Write {{ds.INVS}}", header.Markdown);
+        Assert.Contains("Do not write {{.INVS}}", header.Markdown);
+        Assert.Contains("Write {{ds.INVN}}", header.Markdown);
+        Assert.Contains("The signatory position and the signatory name stay as printed.", header.Markdown);
+        Assert.Contains("Set the font to Times New Roman at 16 point on every text.", header.Markdown);
+        Assert.DoesNotContain("| PLN |", header.Markdown);
+        Assert.DoesNotContain("| ACPOS |", header.Markdown);
+        Assert.DoesNotContain("| ACFNM |", header.Markdown);
+        Assert.DoesNotContain("| INVE |", header.Markdown);
+        Assert.Contains("Do not add `{{#ds.rows}}`", header.Markdown);
+        Assert.Equal("Case header — one document per case", header.UploadDataLabel);
+
+        var other = _builder.Build(FullProfile("Case"), TemplateAuthorPromptShape.CaseHeader);
+        Assert.DoesNotContain("change-invitation letter", other.Markdown);
+    }
+
+    [Fact]
+    public void Change_invitation_lists_map_the_yellow_columns()
+    {
+        var profile = FullProfile("Çakylygy üýtgetmek");
+        profile.Code = ChangeInvitationListPrompt.ProfileCode;
+
+        var excel = _builder.Build(profile, TemplateAuthorPromptShape.ExcelList);
+        var codes = _builder.PlaceholderTables(profile, TemplateAuthorPromptShape.ExcelList)[0].Rows
+            .Select(static row => row.Code)
+            .ToHashSet();
+
+        Assert.All(ChangeInvitationListPrompt.Codes(), code => Assert.Contains(code, codes));
+        Assert.Contains("Columns of the change-invitation list", excel.Markdown);
+        Assert.Contains("| Wezipesi | `{{.RGEL}}` |", excel.Markdown);
+        Assert.Contains("| Bilimi we okan ýeri | `{{.EGIY}}` |", excel.Markdown);
+        Assert.Contains("| Bilimine görä hünäri | `{{.FMESP}}` |", excel.Markdown);
+        Assert.Contains("| Barjak serhet ýakasy | `{{.PBZLN}}` |", excel.Markdown);
+        Assert.Contains("Write `{{.EGIY}}` only.", excel.Markdown);
+        Assert.Contains("Write `{{.RGEL}}`. Do not write `{{.POSN}}`", excel.Markdown);
+        Assert.Contains("Write `{{.PBZLN}}`. Do not write `{{.ABZLN}}`.", excel.Markdown);
+        Assert.Contains("The position and the name below the table stay as printed", excel.Markdown);
+        Assert.Contains("| EGIY |", excel.Markdown);
+        Assert.Contains("The column-header row has **no background color**.", excel.Markdown);
+        Assert.DoesNotContain("| Barjak serhet ýakasy | `{{.ABZLN}}` |", excel.Markdown);
+        Assert.Contains("On that data row, write person placeholders as the column table below", excel.Markdown);
+        Assert.Contains("page margins to 0.64 cm (0.25 inch)", excel.Markdown);
+        Assert.Contains("moves the last person to the next page", excel.Markdown);
+
+        var word = _builder.Build(profile, TemplateAuthorPromptShape.WordList);
+        Assert.Contains("Columns of the change-invitation list", word.Markdown);
+        Assert.Contains("| Wezipesi | `{{.RGEL}}` |", word.Markdown);
+        Assert.Contains("| Barjak serhet ýakasy | `{{.PBZLN}}` |", word.Markdown);
+        Assert.Contains("at the end of the last cell of that same person row", word.Markdown);
+        Assert.Contains("On that person row, write person placeholders as the column table below", word.Markdown);
+
+        var other = _builder.Build(FullProfile("Case"), TemplateAuthorPromptShape.ExcelList);
+        Assert.DoesNotContain("Columns of the change-invitation list", other.Markdown);
+        Assert.Contains("Keep a single data row.", other.Markdown);
     }
 
     [Fact]

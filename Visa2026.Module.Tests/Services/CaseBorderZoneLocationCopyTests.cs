@@ -138,6 +138,29 @@ public class CaseBorderZoneLocationCopyTests
     }
 
     [Fact]
+    public void ShowInLinkReview_change_invitation_stays_on_person_when_case_flag_is_off()
+    {
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile
+            {
+                Code = "change_invitation",
+                ProduceInvitation = true,
+                ProduceVisa = true,
+                ProduceBorderZone = false,
+                RequireBorderZone = false,
+                RequirePersonBorderZoneItem = false,
+            },
+        };
+
+        Assert.False(ApplicationProfileConfigurationResolver.ShowCaseRequestedBorderZone(application));
+        Assert.True(CaseVisaBorderZoneLocationCopy.ShowInLinkReview(application));
+        Assert.False(CaseVisaBorderZoneLocationCopy.IsEnabled(application));
+        Assert.False(CaseWorkPermitLocationCopy.ShowInLinkReview(application));
+        Assert.False(CaseBorderZoneLocationCopy.CanApplyCaseDefault(application));
+    }
+
+    [Fact]
     public void ShowInLinkReview_bz_permit_path_uses_Case_flag_not_person_tile()
     {
         var application = new ApplicationProfileInstance

@@ -1561,7 +1561,11 @@ internal static class ApplicationWorkspaceCaseBuilder
             var visaCount = personId != Guid.Empty
                 ? ApplicationWorkspaceLinkedRecordsCatalog.CountResolvedForPerson(rosterLinks, personId, ApplicationProfileInstancePersonLinkKind.Visa)
                 : 0;
-            var locationExpected = visaCount > 0 ? 1 : 0;
+            var locationExpected = visaCount > 0
+                || (ApplicationProfileConfigurationResolver.PersonFillsRequestedBorderZone(application.ApplicationProfile)
+                    && string.Equals(application.ApplicationProfile?.Code?.Trim(), "change_invitation", StringComparison.OrdinalIgnoreCase))
+                ? 1
+                : 0;
             records.Add(new ApplicationWorkspaceCasePersonRecord
             {
                 Key = "visa-bz-location",

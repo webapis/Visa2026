@@ -34,6 +34,15 @@ public class LinkReviewLocationChipsTests
     }
 
     [Fact]
+    public void DisplayPreferJoined_keeps_yok_as_a_filled_value()
+    {
+        var chips = LinkReviewLocationChips.Build("Ýok", null, null);
+        Assert.Empty(chips);
+        Assert.Equal("Ýok", LinkReviewLocationChips.DisplayPreferJoined("Ýok", chips));
+        Assert.Equal("—", LinkReviewLocationChips.DisplayPreferJoined(null, chips));
+    }
+
+    [Fact]
     public void Hide_excludes_token_from_join_union_only()
     {
         var chips = LinkReviewLocationChips.Build("Ahal, Mary", null, null).ToList();

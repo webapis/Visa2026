@@ -99,4 +99,5 @@ Person data toggles (`RequirePerson*`) and Last/Max counts live in [`APPLICATION
 - Defaults (`DefaultVisaTypeLocalizationKey`, etc.) are not listed here — only visibility.
 - Person data / Linked Records flags: [`APPLICATION_PROFILE_PERSON_DATA.md`](APPLICATION_PROFILE_PERSON_DATA.md).
 - Case **Requested border zone** / **Requested work permit location** (`RequireBorderZone` / `RequireWorkPermitLocation`) also gate those rows on the Linked Records dialog (same Results & fields flags).
+- **Çakylygy üýtgetmek** (`change_invitation`) keeps Case `RequireBorderZone` off. The Linked Person dialog still shows requested border zone. `Ýok` counts as filled. An empty zone stays missing.
 - Progress timeline steps stay in [`APPLICATION_PROFILE_PROGRESS_STEPS.md`](APPLICATION_PROFILE_PROGRESS_STEPS.md).

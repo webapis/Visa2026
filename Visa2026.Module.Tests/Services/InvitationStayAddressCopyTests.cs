@@ -27,7 +27,7 @@ public class InvitationStayAddressCopyTests
     }
 
     [Fact]
-    public void Mapper_turns_address_and_stay_off_for_change_invitation()
+    public void Mapper_shows_linked_person_addresses_and_keeps_the_case_stay_off_for_change_invitation()
     {
         var profile = new ApplicationProfile();
 #pragma warning disable CS0618
@@ -39,8 +39,12 @@ public class InvitationStayAddressCopyTests
 #pragma warning disable CS0618
         Assert.False(profile.RequireInvitationAddress);
         Assert.False(profile.RequireInvitationPlace);
-        Assert.False(profile.RequirePersonAddressOfResidence);
+        Assert.True(profile.RequirePersonAddressOfResidence);
+        Assert.Equal(2, profile.PersonAddressOfResidenceMaxCount);
 #pragma warning restore CS0618
+        Assert.False(profile.RequireAddress1);
+        Assert.False(profile.RequireAddress2);
+        Assert.True(profile.SyncPersonSavedDetails);
         Assert.True(profile.RequirePersonPosition);
     }
 

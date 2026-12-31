@@ -55,7 +55,7 @@ To change Person data for a profile, say the **Code** and the field abbr (or lab
 | cancel_visa_wp | Wiza we Iş Rugsatnamany Ýatyrmak | Cancellation | ✓ | — | ✓ | — | ✓ | — | ✓ | — | — | — | — | — |
 | cancel_workpermit | Iş Rugsatnamany Ýatyrmak | Cancellation | ✓ | ✓ | ✓ | — | — | — | ✓ | — | — | — | — | — |
 | seretmezlik | Seretmezlik | Cancellation | ✓ | — | ✓ | — | — | — | — | — | — | — | — | — |
-| change_invitation | Çakylygy üýtgetmek | Change | ✓ | ✓ | ✓ | — | — | ✓ | — | — | — | — | — | — |
+| change_invitation | Çakylygy üýtgetmek | Change | ✓ | ✓ | ✓ | ✓ | — | ✓ | — | — | — | — | — | — |
 | pasport_change | Wizany KP>Täze Pasporta Geçirmek | Change | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | — | — | — | — | — |
 | visa_category_change | Wiza Kategoriýasyny üýtgetmek | Change | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | — | — | — | — | — |
 | change_workpermit | Iş Rugsatnama goşmaça  barjak ýeri | Issuance | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | — | — | — | — | — |
@@ -95,7 +95,7 @@ To change Person data for a profile, say the **Code** and the field abbr (or lab
 | cancel_visa_wp | Wiza we Iş Rugsatnamany Ýatyrmak | Cancellation | 1 | — | 2 | — | 2 | — |
 | cancel_workpermit | Iş Rugsatnamany Ýatyrmak | Cancellation | 1 | — | — | — | 2 | — |
 | seretmezlik | Seretmezlik | Cancellation | 1 | — | — | — | — | — |
-| change_invitation | Çakylygy üýtgetmek | Change | 1 | — | — | 1 | — | — |
+| change_invitation | Çakylygy üýtgetmek | Change | 1 | 2 | — | 1 | — | — |
 | pasport_change | Wizany KP>Täze Pasporta Geçirmek | Change | 2 | 1 | 1 | — | — | — |
 | visa_category_change | Wiza Kategoriýasyny üýtgetmek | Change | 1 | 1 | 1 | — | — | — |
 | change_workpermit | Iş Rugsatnama goşmaça  barjak ýeri | Issuance | 1 | 1 | 1 | — | 1 | — |
@@ -132,6 +132,7 @@ To change Person data for a profile, say the **Code** and the field abbr (or lab
 - **Work permit item** (`RequirePersonWorkPermitItem`) is **off** on **Çakylyk we Iş Rugsatnamasyny Almak** (`get_invitation_wp`). May produce Work permit stays on. Extension, cancel-WP, and according-to-WP templates still link the existing item.
 - Address of residence is a **single** seed flag (`RequirePersonAddressOfResidence`) plus `PersonAddressOfResidenceMaxCount` (1 or 2). Case summary Address 1 / Address 2 Use fields remain in [`APPLICATION_PROFILE_CASE_FIELDS.md`](APPLICATION_PROFILE_CASE_FIELDS.md) (`RequireAddress1` / `RequireAddress2`).
 - Among cancellation profiles, only **Wizany Ýatyrmak** (`cancel_visa`) shows the address on Linked Records. It reuses the person's saved address (`SyncPersonSavedDetails`). Case summary Address 1 stays off.
+- **Çakylygy üýtgetmek** (`change_invitation`) shows Address 1 and Address 2 on Linked Records. Address 1 is required and reuses the person's saved address. Address 2 is optional. Case summary Address 1 and Address 2 stay off. Requested border zone also shows on the linked person. `Ýok` counts as filled. An empty zone stays missing. Case `RequireBorderZone` stays off.
 - Case / Results & fields Use visibility stays in [`APPLICATION_PROFILE_CASE_FIELDS.md`](APPLICATION_PROFILE_CASE_FIELDS.md).
 - Progress timeline steps stay in [`APPLICATION_PROFILE_PROGRESS_STEPS.md`](APPLICATION_PROFILE_PROGRESS_STEPS.md).
 

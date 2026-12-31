@@ -100,11 +100,13 @@ public static class LinkReviewLocationChips
         return string.IsNullOrWhiteSpace(joined) ? "—" : joined;
     }
 
-    /// <summary>Tile/field text prefers the persisted joined row.</summary>
+    /// <summary>Tile/field text prefers the persisted joined row. <c>Ýok</c> stays visible.</summary>
     public static string DisplayPreferJoined(string? joinedLocations, IEnumerable<PersonLinkReviewLocationChip>? chips)
     {
-        if (HasTokens(joinedLocations))
-            return joinedLocations!.Trim();
+        var joined = joinedLocations?.Trim();
+        if (!string.IsNullOrWhiteSpace(joined) && joined != "—"
+            && (HasTokens(joined) || BorderZoneSelectionHelper.IsNoneValue(joined)))
+            return joined;
         return DisplaySummary(chips);
     }
 

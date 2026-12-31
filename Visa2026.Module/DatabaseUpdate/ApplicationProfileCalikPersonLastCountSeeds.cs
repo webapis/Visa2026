@@ -7,7 +7,7 @@ namespace Visa2026.Module.DatabaseUpdate;
 /// <summary>
 /// Calik tenant Last-N / address-slot seeds. Last 2 means up to two valid rows (person may have 1 or 2).
 /// Passport Last 2 only on <c>pasport_change</c>. Registration passport-info-change stays Last 1.
-/// Address max 2 only on <c>get_invitation</c> (slot 1 required, slot 2 optional).
+/// Address max 2 on <c>get_invitation</c> and <c>change_invitation</c> (slot 1 required, slot 2 optional).
 /// Case summary Address 1 only for invitation-stay templates; People address uses RequirePersonAddressOfResidence.
 /// </summary>
 public static class ApplicationProfileCalikPersonLastCountSeeds
@@ -26,6 +26,9 @@ public static class ApplicationProfileCalikPersonLastCountSeeds
                 row.PersonAddressOfResidenceMaxCount = 2;
                 row.RequireAddress1 = true;
                 row.RequireAddress2 = true;
+                break;
+            case "change_invitation":
+                row.PersonAddressOfResidenceMaxCount = 2;
                 break;
             case "cancel_invitation_wp":
                 row.PersonInvitationItemLastCount = 2;

@@ -30,6 +30,12 @@ public class ApplicationProfileTenantCatalogAddressPositionTests
             var isCancellation = string.Equals(row.ActionFamily, "Cancellation", StringComparison.OrdinalIgnoreCase);
             if (isChangeInvitation || isCancellation)
                 Assert.False(row.RequireAddress1, row.Code);
+            if (isChangeInvitation)
+            {
+                Assert.False(row.RequireAddress2, row.Code);
+                Assert.True(row.RequirePersonAddressOfResidence, row.Code);
+                Assert.True(row.SyncPersonSavedDetails, row.Code);
+            }
             var isCancelVisa = string.Equals(row.Code, "cancel_visa", StringComparison.OrdinalIgnoreCase);
             if (isCancellation)
                 Assert.True(row.RequirePersonAddressOfResidence == isCancelVisa, row.Code);
@@ -38,6 +44,13 @@ public class ApplicationProfileTenantCatalogAddressPositionTests
 
             if (isCancellation)
                 Assert.True(row.RequirePersonAddressOfResidence == isCancelVisa, row.Code);
+            if (isChangeInvitation)
+            {
+                Assert.False(row.RequireAddress1, row.Code);
+                Assert.False(row.RequireAddress2, row.Code);
+                Assert.True(row.RequirePersonAddressOfResidence, row.Code);
+                Assert.Equal(2, row.PersonAddressOfResidenceMaxCount);
+            }
 
             var collectsStay = ApplicationProfileInvitationAddressPolicy.CollectsInvitationStay(
                 row.ProfileCatalogKey, row.Code);
@@ -90,6 +103,89 @@ public class ApplicationProfileTenantCatalogAddressPositionTests
             ApplicationProfileSchemaSql.ClearCancellationPersonAddressPostgres,
             ApplicationProfileSchemaSql.EnsureTemplateCatalogColumnsPostgresStatements);
         Assert.Contains("<> 'cancel_visa'", ApplicationProfileSchemaSql.ClearCancellationPersonAddressPostgres);
+    }
+
+    [Fact]
+    public void Calik_change_invitation_shows_address1_and_address2_on_linked_records_only()
+    {
+        Assert.True(ApplicationProfileTenantCatalogLoader.TryLoadRows(out var rows));
+        var row = rows.Single(r => r.Code == "change_invitation");
+        ApplicationProfileCalikPersonLastCountSeeds.Apply(row);
+
+        var application = new ApplicationProfileInstance
+        {
+            ID = Guid.NewGuid(),
+            ApplicationProfile = new ApplicationProfile
+            {
+                Code = row.Code,
+                ActionFamily = ApplicationProfileActionFamily.Change,
+                ChangeInvitations = row.ChangeInvitations,
+                RequireAddress1 = row.RequireAddress1,
+                RequireAddress2 = row.RequireAddress2,
+                SyncPersonSavedDetails = row.SyncPersonSavedDetails,
+#pragma warning disable CS0618
+                RequirePersonAddressOfResidence = row.RequirePersonAddressOfResidence,
+                PersonAddressOfResidenceMaxCount = row.PersonAddressOfResidenceMaxCount,
+#pragma warning restore CS0618
+            },
+            PersonAddress2Notes = new System.Collections.ObjectModel.ObservableCollection<ApplicationProfileInstancePersonAddress2Note>(),
+        };
+        var person = new Person { ID = Guid.NewGuid(), Address1Text = "Ashgabat, Garashsyzlyk 1" };
+
+        Assert.False(ApplicationProfileConfigurationResolver.ShowAddress1(application));
+        Assert.False(ApplicationProfileConfigurationResolver.ShowAddress2(application));
+        Assert.True(ApplicationWorkspaceLinkedRecordsCatalog.IsConfigured(
+            application, ApplicationProfileInstancePersonLinkKind.AddressOfResidence));
+        var lines = PersonLinkReview.AddressSlotLines(null!, application, person, "Address");
+        Assert.Equal(2, lines.Count);
+        Assert.Equal("Ashgabat, Garashsyzlyk 1", lines[0].TextValue);
+        Assert.True(lines[0].Required);
+        Assert.False(lines[1].Required);
+        Assert.True(ApplicationProfilePersonSavedDetailsSync.ApplyAddress1(application, person, "Mary, Street 5"));
+        Assert.Equal("Mary, Street 5", person.Address1Text);
+    }
+
+    [Fact]
+    public void Calik_change_invitation_shows_requested_border_zone_on_linked_person_only()
+    {
+        Assert.True(ApplicationProfileTenantCatalogLoader.TryLoadRows(out var rows));
+        var row = rows.Single(r => r.Code == "change_invitation");
+        Assert.False(row.RequireBorderZone);
+        Assert.False(row.RequireWorkPermitLocation);
+        Assert.True(row.SyncPersonSavedDetails);
+
+        var application = new ApplicationProfileInstance
+        {
+            ApplicationProfile = new ApplicationProfile
+            {
+                Code = row.Code,
+                ProduceInvitation = row.ProduceInvitation,
+                ProduceVisa = row.ProduceVisa,
+                ProduceBorderZone = row.ProduceBorderZone,
+                RequireBorderZone = row.RequireBorderZone,
+                RequireWorkPermitLocation = row.RequireWorkPermitLocation,
+                RequirePersonVisa = row.RequirePersonVisa,
+                SyncPersonSavedDetails = row.SyncPersonSavedDetails,
+            },
+        };
+
+        Assert.False(ApplicationProfileConfigurationResolver.ShowCaseRequestedBorderZone(application));
+        Assert.True(CaseVisaBorderZoneLocationCopy.ShowInLinkReview(application));
+        Assert.False(CaseVisaBorderZoneLocationCopy.IsEnabled(application));
+        Assert.False(CaseWorkPermitLocationCopy.ShowInLinkReview(application));
+        Assert.Contains(
+            ApplicationProfileSchemaSql.ClearChangeInvitationRequestedLocationsPostgres,
+            ApplicationProfileSchemaSql.EnsureTemplateCatalogColumnsPostgresStatements);
+    }
+
+    [Fact]
+    public void Schema_heal_keeps_change_invitation_case_address_off()
+    {
+        Assert.Contains(
+            ApplicationProfileSchemaSql.ClearChangeInvitationCaseAddressPostgres,
+            ApplicationProfileSchemaSql.EnsureTemplateCatalogColumnsPostgresStatements);
+        Assert.Contains("'change_invitation'", ApplicationProfileSchemaSql.BackfillRequireAddressFlagsFromLegacyPostgres);
+        Assert.Contains("change_invitation", ApplicationProfileSchemaSql.ClearChangeInvitationCaseAddressPostgres);
     }
 
     [Fact]

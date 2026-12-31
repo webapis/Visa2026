@@ -171,12 +171,12 @@ public class ApplicationProfilePersonSavedDetailsSyncTests
     }
 
     [Fact]
-    public void TenantCatalog_EnablesSync_OnlyForVisaExtensionAndCancelVisaProfiles()
+    public void TenantCatalog_EnablesSync_OnlyForVisaExtensionCancelVisaAndChangeInvitationProfiles()
     {
         Assert.True(ApplicationProfileTenantCatalogLoader.TryLoadRows(out var rows));
         var on = rows.Where(r => r.SyncPersonSavedDetails).Select(r => r.Code).OrderBy(c => c).ToArray();
         Assert.Equal(
-            new[] { "cancel_visa", "extend_visa_wp", "visa_ext", "visa_ext_according_to_wp", "visa_ext_fm" },
+            new[] { "cancel_visa", "change_invitation", "extend_visa_wp", "visa_ext", "visa_ext_according_to_wp", "visa_ext_fm" },
             on);
     }
 }

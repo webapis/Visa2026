@@ -785,8 +785,20 @@ public static class ApplicationProfileSchemaSql
               'check_out',
               'check_out_internal',
               'reg_info_change_visa',
-              'reg_info_change_passport'
+              'reg_info_change_passport',
+              'change_invitation'
           );
+        """;
+
+    /// <summary>Çakylygy üýtgetmek shows Address 1 and Address 2 on the linked person. Case Address 1 and Address 2 stay off.</summary>
+    internal const string ClearChangeInvitationCaseAddressPostgres = """
+        UPDATE "ApplicationProfiles"
+        SET
+            "RequireAddress1" = false,
+            "RequireAddress2" = false
+        WHERE lower(COALESCE("Code", '')) = 'change_invitation'
+          AND (COALESCE("RequireAddress1", false) = true
+               OR COALESCE("RequireAddress2", false) = true);
         """;
 
     /// <summary>Wiza we Iş Rugsatnamasyny Uzaltmak: case Address 1 stays off after the legacy person-address backfill.</summary>
@@ -829,7 +841,7 @@ public static class ApplicationProfileSchemaSql
            OR COALESCE("RequirePersonMedical", false) = true;
         """;
 
-    /// <summary>Çakylygy üýtgetmek: hide Case + Linked Records requested BZ / WP location (matrix APPLICATION_PROFILE_CASE_FIELDS.md).</summary>
+    /// <summary>Çakylygy üýtgetmek: keep Case requested BZ / WP location off. Linked Records still shows the person border zone.</summary>
     internal const string ClearChangeInvitationRequestedLocationsPostgres = """
         UPDATE "ApplicationProfiles"
         SET
@@ -1181,6 +1193,7 @@ public static class ApplicationProfileSchemaSql
         EnsureRequireAddress2Postgres,
         EnsureSyncPersonSavedDetailsPostgres,
         BackfillRequireAddressFlagsFromLegacyPostgres,
+        ClearChangeInvitationCaseAddressPostgres,
         ClearExtendVisaWpCaseAddressPostgres,
         ClearCaseAddress1OffProfilesPostgres,
         ClearPersonSalaryAndMedicalPostgres,

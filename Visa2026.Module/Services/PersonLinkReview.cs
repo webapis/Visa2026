@@ -748,11 +748,19 @@ public static partial class PersonLinkReview
                 continue;
             }
 
-            if (line.LocationChips == null || line.LocationChips.Count == 0)
+            var merged = LinkReviewLocationChips.JoinVisible(line.LocationChips);
+            // Chips skip Ýok. Keep that saved none value so it counts as filled.
+            if (string.IsNullOrWhiteSpace(merged)
+                && !string.IsNullOrWhiteSpace(line.LocationValue)
+                && line.LocationValue != "—")
+            {
+                merged = line.LocationValue.Trim();
+            }
+
+            if (string.IsNullOrWhiteSpace(merged))
                 continue;
 
-            var merged = LinkReviewLocationChips.JoinVisible(line.LocationChips);
-            line.Summary = string.IsNullOrWhiteSpace(merged) ? "—" : merged;
+            line.Summary = merged;
 
             if (string.Equals(line.ResolveTabKey(), "WorkPermitLocation", StringComparison.Ordinal))
             {

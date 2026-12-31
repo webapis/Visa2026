@@ -1,3 +1,22 @@
+### 2026-12-31 — Change-invitation list prints the linked person's border zone (`PBZLN`)
+
+- **Need**: **Barjak serhet ýakasy** on the Çakylygy üýtgetmek list is the zone saved on the linked person. The first prompt wrote `ABZLN`, which prints the case zone.
+- **Decision**: Write `{{.PBZLN}}`. Do not write `{{.ABZLN}}`. `Ýok` is a filled value. An empty zone stays missing on the Linked Person dialog.
+- **Test**: `Change_invitation_lists_map_the_yellow_columns`. Related Module.Tests passed (97). Re-author the saved `Sanaw-çakylygy üytgetmek.xlsx` so that column writes `{{.PBZLN}}`.
+
+### 2026-12-31 — Change-invitation Excel and Word list prompts (`change_invitation`)
+
+- **Need**: Çakylygy üýtgetmek needed Excel and Word list prompts. The yellow list `Dasary_yurt_rayatynyn_sanawy_yellow.xlsx` marks the person row. The saved `Sanaw-çakylygy üytgetmek.xlsx` already has placeholders, with `EGLV` beside `EGIY`, `EGSP`, `Wezipesi` in the wrong column, an empty **Barjak serhet ýakasy** cell, and the signatory written as `ACPOS` / `ACFNM`.
+- **Decision**: **Wezipesi** is `RGEL`. **Barjak serhet ýakasy** was first written as `ABZLN`; the later entry above changes it to `PBZLN`. **Bilimi we okan ýeri** is `EGIY` only. **Bilimine görä hünäri** is `FMESP`. The signatory stays printed words. The Word list uses the same columns.
+- **Placement**: Both lists sit on **Şu ýüz tutma görkezmeleri** with the case-header letter.
+- **Test**: `Change_invitation_lists_map_the_yellow_columns`. `TemplateAuthorPromptBuilderTests` passed (33).
+### 2026-12-31 — Change-invitation letter prompt (`change_invitation`)
+
+- **Need**: Çakylygy üýtgetmek needed a case-header letter prompt. The yellow letter `cakylyk uytgetmek yellow.docx` marks the application number, date, person count, invitation issued date, and invitation number. The saved `Ýuztutma-çakylygy üytgetmek.docx` already has placeholders, with `{{.INVS}}`, the signatory written as `{{ds.ACPOS}}`, and a leftover `00` at the top.
+- **Placement**: The letter sits on **Şu ýüz tutma görkezmeleri** with the Word list and the Excel list. It is not clonable.
+- **Mapping**: `{{ds.AFNUM}}` for `3/-352`, `{{ds.ADAT}}` for `02.03.2026`. Person count is `{{ds.TPCNT}}` / `{{ds.TPCTX}}` (`1` / `bir`). Invitation issued date is `{{ds.INVS}}` (`26.02.2026`). Invitation number is `{{ds.INVN}}` (`CO0205017`). One invitation belongs to the case, so those two tokens use `{{ds.…}}`. The ministry name, the letter paragraphs, the letterhead, and the signatory stay printed words. Do not write `{{ds.ACPOS}}` or `{{ds.ACFNM}}`.
+- **Test**: `Change_invitation_letter_keeps_the_invitation_date_and_number`. `TemplateAuthorPromptBuilderTests` passed (32).
+
 ### 2026-12-30 — Wizany Ýatyrmak Excel prompt settles purpose, CO number, and signatory
 
 - **Symptom**: The template assistant questioned three points on the `cancel_visa` list: `WDUT` or `RGEL`, the CO number left as printed `CO0200117`, and the signatory staying printed.

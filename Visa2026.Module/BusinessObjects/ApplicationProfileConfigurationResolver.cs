@@ -222,6 +222,17 @@ public static class ApplicationProfileConfigurationResolver
         string.Equals(profile?.Code?.Trim(), "extend_visa_wp", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
+    /// Requested border zone is filled on the linked person while Case stays off.
+    /// <c>extend_visa_wp</c> and <c>change_invitation</c>. Work-permit location stays on the extension profile only.
+    /// </summary>
+    public static bool PersonFillsRequestedBorderZone(ApplicationProfile? profile)
+    {
+        var code = profile?.Code?.Trim();
+        return string.Equals(code, "extend_visa_wp", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(code, "change_invitation", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
     /// Case summary / create: optional Requested border zone location — visibility from profile
     /// <see cref="ApplicationProfile.RequireBorderZone"/> (Results &amp; fields USE / template JSON).
     /// Empty never blocks Create.

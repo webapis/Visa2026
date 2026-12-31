@@ -166,10 +166,16 @@ public static class ApplicationProfileFromApplicationTypeMapper
             && ApplicationProfileEducationPolicy.AllowsPersonEducation(profile);
         profile.RequirePersonPosition = true;
         var caklykAlmak = ApplicationProfileInvitationAddressPolicy.IsCaklykAlmakType(type);
-        // Change invitation and cancellation do not collect a linked-person address.
+        // Cancellation does not collect a linked-person address. Change invitation shows Address 1 and Address 2 on the person; Case stays off.
         profile.RequirePersonAddressOfResidence =
-            profile.ActionFamily != ApplicationProfileActionFamily.Cancellation
-            && !ApplicationProfileInvitationAddressPolicy.IsChangeInvitationType(type);
+            profile.ActionFamily != ApplicationProfileActionFamily.Cancellation;
+        if (ApplicationProfileInvitationAddressPolicy.IsChangeInvitationType(type))
+        {
+#pragma warning disable CS0618
+            profile.PersonAddressOfResidenceMaxCount = 2;
+#pragma warning restore CS0618
+            profile.SyncPersonSavedDetails = true;
+        }
         if (ApplicationProfileInvitationAddressPolicy.CollectsInvitationStayType(type))
         {
             // Stay used to be Invitation region/city/place; officers now use Address 1/2.

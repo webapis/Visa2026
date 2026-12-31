@@ -13,6 +13,7 @@ namespace Visa2026.Module.Services.TemplateAuthoring;
 /// The case header is listed only where a letter prompt was written for the profile.
 /// On Wizany KP>Täze Pasporta Geçirmek the case header is the passport-change letter.
 /// On Wiza we Iş Rugsatnamany Ýatyrmak the case header is the cancellation letter.
+/// On Çakylygy üýtgetmek the case header is the change-invitation letter.
 /// Shared-catalog prompts and clonable prompts are separate lists.
 /// </summary>
 public static class TemplateAuthorPromptCatalog
@@ -35,7 +36,8 @@ public static class TemplateAuthorPromptCatalog
         }
 
         if (PassportChangeLetterPrompt.Applies(profile)
-            || CancelVisaWorkPermitLetterPrompt.Applies(profile))
+            || CancelVisaWorkPermitLetterPrompt.Applies(profile)
+            || ChangeInvitationLetterPrompt.Applies(profile))
         {
             return
             [
