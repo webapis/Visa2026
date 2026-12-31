@@ -87,6 +87,50 @@ public class CancelVisaWorkPermitListGenerationTests
     }
 
     [Fact]
+    public async Task Invitation_cancel_excel_and_word_lists_drop_order_numbers_and_keep_the_permit_end_date()
+    {
+        using var excel = new MemoryStream();
+        await new ExcelReportGenerator(new UnusedExtractor()).GenerateAsync(
+            InvitationExcelTemplate(),
+            Case("cancel_invitation_wp"),
+            excel,
+            [TwoInvitationLinks(), OneInvitationLink()]);
+
+        excel.Position = 0;
+        using var generated = new XLWorkbook(excel);
+        var sheet = generated.Worksheet(1);
+        Assert.Equal(Lines("COO198442", "COO221458"), Normalize(sheet.Cell(3, 2).GetString()));
+        Assert.Equal(Lines("1901/14", "948/28"), Normalize(sheet.Cell(3, 3).GetString()));
+        Assert.Equal(Lines("21.03.2027", "21.09.2026"), Normalize(sheet.Cell(3, 12).GetString()));
+        Assert.Equal(Lines("CO333912", "CO341513"), Normalize(sheet.Cell(3, 13).GetString()));
+        Assert.Equal(Lines("17.09.2026", "23.11.2026"), Normalize(sheet.Cell(3, 14).GetString()));
+        Assert.Equal(Lines("16.12.2026", "22.02.2027"), Normalize(sheet.Cell(3, 15).GetString()));
+        Assert.DoesNotContain("1)", sheet.Cell(3, 2).GetString());
+        Assert.DoesNotContain("2)", sheet.Cell(3, 13).GetString());
+        Assert.DoesNotContain("-", sheet.Cell(3, 12).GetString());
+        Assert.Equal("CO341513", sheet.Cell(4, 13).GetString());
+        Assert.Equal("20.05.2027", sheet.Cell(4, 12).GetString());
+
+        using var word = new MemoryStream();
+        await new UserReportGenerator(new UserReportPlaceholderExtractor()).GenerateAsync(
+            InvitationWordTemplate(),
+            Case("cancel_invitation_wp"),
+            word,
+            [TwoInvitationLinks(), OneInvitationLink()]);
+
+        word.Position = 0;
+        using var document = WordprocessingDocument.Open(word, false);
+        var text = document.MainDocumentPart!.Document.Body!.InnerText;
+        Assert.Contains("CO333912", text);
+        Assert.Contains("CO341513", text);
+        Assert.Contains("21.03.2027", text);
+        Assert.Contains("21.09.2026", text);
+        Assert.DoesNotContain("1)", text);
+        Assert.DoesNotContain("2)", text);
+        Assert.DoesNotContain("{{.", text);
+    }
+
+    [Fact]
     public async Task Other_cancel_profile_keeps_the_order_numbers_on_the_same_lists()
     {
         using var excel = new MemoryStream();
@@ -189,6 +233,138 @@ public class CancelVisaWorkPermitListGenerationTests
                 ExpirationDate = new DateTime(2026, 11, 22),
             },
         };
+
+    private static ApplicationRosterMergeLine TwoInvitationLinks()
+    {
+        var line = TwoLinks();
+        line.CurrentInvitationItem = new InvitationItem
+        {
+            ID = Guid.Parse("55555555-5555-5555-5555-555555555555"),
+            Invitation = new Invitation
+            {
+                ID = Guid.Parse("66666666-6666-6666-6666-666666666666"),
+                InvitationNumber = "CO333912",
+                IssuedDate = new DateTime(2026, 9, 17),
+                ExpirationDate = new DateTime(2026, 12, 16),
+            },
+        };
+        line.PreviousInvitationItem = new InvitationItem
+        {
+            ID = Guid.Parse("77777777-7777-7777-7777-777777777777"),
+            Invitation = new Invitation
+            {
+                ID = Guid.Parse("88888888-8888-8888-8888-888888888888"),
+                InvitationNumber = "CO341513",
+                IssuedDate = new DateTime(2026, 11, 23),
+                ExpirationDate = new DateTime(2027, 2, 22),
+            },
+        };
+        return line;
+    }
+
+    private static ApplicationRosterMergeLine OneInvitationLink()
+    {
+        var line = OneLink();
+        line.CurrentWorkPermitItem!.ExpirationDate = new DateTime(2027, 5, 20);
+        line.CurrentInvitationItem = new InvitationItem
+        {
+            Invitation = new Invitation
+            {
+                InvitationNumber = "CO341513",
+                IssuedDate = new DateTime(2026, 11, 23),
+                ExpirationDate = new DateTime(2027, 2, 22),
+            },
+        };
+        return line;
+    }
+
+    private static UserReportTemplate InvitationExcelTemplate()
+    {
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.AddWorksheet("Sanaw");
+        sheet.Cell(1, 1).Value = "Daşary ýurt raýatlarynyň sanawy";
+        string[] headers =
+        [
+            "№",
+            "AS-№",
+            "Tassyk-nama belgisi",
+            "Familiýasy",
+            "Ady",
+            "Doglan senesi",
+            "Doglan ýurdy",
+            "Pasport belgisi",
+            "Pasportyň möhleti",
+            "Hünäri we bilimi",
+            "Hereket edýän çägi",
+            "Rugsat edilen möhleti",
+            "Çakylyk belgisi",
+            "Çakylygyň resmileşdirilen senesi",
+            "Çakylygyň möhleti tamamlanýan sene",
+        ];
+        for (var i = 0; i < headers.Length; i++)
+            sheet.Cell(2, i + 1).Value = headers[i];
+
+        sheet.Cell(3, 1).Value = "{{#ds.rows}}{{.RNUM}}";
+        sheet.Cell(3, 2).Value = "{{.CWAB}}";
+        sheet.Cell(3, 3).Value = "{{.CWNB}}";
+        sheet.Cell(3, 4).Value = "{{.PLN}}";
+        sheet.Cell(3, 5).Value = "{{.PFNM}}";
+        sheet.Cell(3, 12).Value = "{{.CWEB}}";
+        sheet.Cell(3, 13).Value = "{{.CINB}}";
+        sheet.Cell(3, 14).Value = "{{.CISB}}";
+        sheet.Cell(3, 15).Value = "{{.CIEB}}";
+        sheet.Cell(4, 1).Value = "{{/ds.rows}}";
+
+        using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        return new UserReportTemplate
+        {
+            ExcelMergeMode = ExcelMergeMode.ItemList,
+            TemplateOutputFormat = TemplateOutputFormat.Excel,
+            TemplateFile = new FileData { FileName = "Sanaw-Çakylyk we iş rugsatnamany yatyrmak.xlsx", Content = stream.ToArray() },
+        };
+    }
+
+    private static UserReportTemplate InvitationWordTemplate()
+    {
+        using var stream = new MemoryStream();
+        using (var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
+        {
+            var header = new TableRow(
+                Cell("№"),
+                Cell("AS-№"),
+                Cell("Tassyk-nama belgisi"),
+                Cell("Rugsat edilen möhleti"),
+                Cell("Çakylyk belgisi"),
+                Cell("Çakylygyň resmileşdirilen senesi"),
+                Cell("Çakylygyň möhleti tamamlanýan sene"));
+            var person = new TableRow(
+                Cell("{{#ds.rows}}{{.RNUM}}"),
+                Cell("{{.CWAB}}"),
+                Cell("{{.CWNB}}"),
+                Cell("{{.CWEB}}"),
+                Cell("{{.CINB}}"),
+                Cell("{{.CISB}}"),
+                Cell("{{.CIEB}}{{/ds.rows}}"));
+            var body = new Body(
+                new Paragraph(new Run(new Text("Daşary ýurt raýatlarynyň sanawy"))),
+                new Table(header, person),
+                new Paragraph(new Run(new Text("Mehmet Çırak"))));
+            document.AddMainDocumentPart().Document = new Document(body);
+            document.MainDocumentPart!.Document.Save();
+        }
+
+        var template = new UserReportTemplate
+        {
+            TemplateName = "Çakylyk we Iş Rugsatnamasyny Ýatyrmak",
+            RootBoType = UserReportBoType.ApplicationProfileInstance,
+            TemplateOutputFormat = TemplateOutputFormat.Word,
+            TemplateFile = new FileData { FileName = "Sanaw-Çakylyk we iş rugsatnamany yatyrmak.docx", Content = stream.ToArray() },
+        };
+        template.Placeholders.Add(new UserReportPlaceholder { PlaceholderKey = "#ds.rows", IsValid = true });
+        template.Placeholders.Add(new UserReportPlaceholder { PlaceholderKey = ".CINB", IsValid = true });
+        return template;
+    }
 
     private static UserReportTemplate ExcelTemplate(string periodCell, string periodHeader = "Rugsat edilen möhleti")
     {

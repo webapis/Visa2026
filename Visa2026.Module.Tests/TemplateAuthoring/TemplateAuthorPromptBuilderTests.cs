@@ -560,6 +560,7 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("| Çakylyk belgisi | `{{.CINB}}` |", excel.Markdown);
         Assert.Contains("| Çakylygyň resmileşdirilen senesi | `{{.CISB}}` |", excel.Markdown);
         Assert.Contains("| Çakylygyň möhleti tamamlanýan sene | `{{.CIEB}}` |", excel.Markdown);
+        Assert.Contains("Do not write `1)` or `2)`", excel.Markdown);
         Assert.Contains("| EGIY |", excel.Markdown);
         Assert.Contains("| CWEB |", excel.Markdown);
         Assert.Contains("| CINB |", excel.Markdown);
@@ -575,8 +576,16 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("Columns of the invitation and work-permit cancellation list", word.Markdown);
         Assert.Contains("| Rugsat edilen möhleti | `{{.CWEB}}` |", word.Markdown);
         Assert.Contains("| Çakylyk belgisi | `{{.CINB}}` |", word.Markdown);
+        Assert.Contains("Do not write `1)` or `2)`", word.Markdown);
         Assert.Contains("at the end of the last cell of that same person row", word.Markdown);
         Assert.Contains("On that person row, write person placeholders as the column table below", word.Markdown);
+
+        foreach (var shape in new[] { TemplateAuthorPromptShape.ExcelList, TemplateAuthorPromptShape.WordList })
+        {
+            var examples = _builder.PlaceholderTables(profile, shape)[0].Rows;
+            Assert.Equal("COO1797500\nCOO200711", examples.Single(static row => row.Code == "CWAB").Example);
+            Assert.Equal("COO02058777\nCOO02058801", examples.Single(static row => row.Code == "CINB").Example);
+        }
 
         var other = _builder.Build(FullProfile("Case"), TemplateAuthorPromptShape.ExcelList);
         Assert.DoesNotContain("Columns of the invitation and work-permit cancellation list", other.Markdown);

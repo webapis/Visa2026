@@ -1,3 +1,11 @@
+### 2026-12-31 — Invitation and work-permit cancellation lists drop 1) and 2)
+
+- **Need**: The Çakylyk we Iş Rugsatnamasyny Ýatyrmak preview numbered stacked invitation values as `1)` and `2)`. Two linked work permits would number AS-№, Tassyk-nama belgisi, and Rugsat edilen möhleti the same way.
+- **Decision**: Excel list and Word list on this profile only. Every stacked work-permit and invitation column prints without `1)` or `2)`. Preview and download drop the numbers on the saved list. **Rugsat edilen möhleti** stays `CWEB`, the end date. Other cancel lists keep the numbered blocks.
+- **Fix**: `CancelVisaWorkPermitListGeneration.Applies` also matches `cancel_invitation_wp`. Period rewrite stays on `cancel_visa_wp` only, so this list does not turn `CWEB` into `CWPB`.
+- **Prompt**: The Excel and Word list prompts tell the author not to write `1)` or `2)`, and the example column shows the values without numbers.
+- **Test**: `Invitation_cancel_excel_and_word_lists_drop_order_numbers_and_keep_the_permit_end_date`, `Cancel_invitation_work_permit_lists_map_the_yellow_columns`. Related prompt and list tests passed (46).
+
 ### 2026-12-31 — Invitation and work-permit cancellation Excel and Word list prompts (`cancel_invitation_wp`)
 
 - **Need**: Çakylyk we Iş Rugsatnamasyny Ýatyrmak needed Excel and Word list prompts. The yellow list `Dasary_yurt_rayatlarynyn_sanawy_yellow.xlsx` marks the person row. The saved `Sanaw-Çakylyk we iş rugsatnamany yatyrmak.xlsx` already has placeholders, with combined birth and passport columns, `EGLV` beside `EGIY`, separate work-permit start and end dates, gray headers, and the signatory written as `ACPOS` / `ACFNM`. The printed sanawy of letter `2/-276` keeps birth date with country, passport number with expiry, and one **Rugsat edilen möhleti** cell `06.08.2026`.

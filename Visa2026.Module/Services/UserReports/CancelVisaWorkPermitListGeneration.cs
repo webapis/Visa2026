@@ -11,8 +11,9 @@ using Visa2026.Module.Services.TemplateConvert;
 namespace Visa2026.Module.Services.UserReports;
 
 /// <summary>
-/// Lists of the visa and work-permit cancellation profile print stacked values without
-/// <c>1)</c> or <c>2)</c>, and each work permit period as start-end on one line.
+/// Lists of the visa and work-permit cancellation profile, and of the invitation and
+/// work-permit cancellation profile, print stacked values without <c>1)</c> or <c>2)</c>.
+/// Only the visa and work-permit list also prints each work permit period as start-end on one line.
 /// The profile decides this, because officers spell column headers freely (<c>Tassyk-nama belgisi</c>).
 /// Other cancel lists keep the numbered blocks.
 /// </summary>
@@ -29,6 +30,14 @@ internal static class CancelVisaWorkPermitListGeneration
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     public static bool Applies(ApplicationProfileInstance? application) =>
+        CancelVisaWorkPermitListPrompt.Applies(application?.ApplicationProfile)
+        || CancelInvitationWorkPermitListPrompt.Applies(application?.ApplicationProfile);
+
+    /// <summary>
+    /// The visa and work-permit list prints each permit as start-end.
+    /// The invitation and work-permit list keeps <c>CWEB</c> as the end date.
+    /// </summary>
+    public static bool RewritesPeriod(ApplicationProfileInstance? application) =>
         CancelVisaWorkPermitListPrompt.Applies(application?.ApplicationProfile);
 
     /// <summary>True for a stacked cancel placeholder, written as a short code or as its property name.</summary>

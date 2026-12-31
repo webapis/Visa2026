@@ -37,7 +37,7 @@ namespace Visa2026.Module.Services.UserReports
             EnsureSahsyKagyzRowsWhenNeeded(template, data, application, applicationItems);
             EnsureWizaYatyrylmakSanawRowsWhenNeeded(template, data, application, applicationItems);
             EnsureSanawyRowsWhenNeeded(template, data, application, applicationItems);
-            var cancelVisaWorkPermitList = EnsureCancelVisaWorkPermitListRows(template, data, application, applicationItems);
+            var unnumberCancelBlocks = EnsureCancelVisaWorkPermitListRows(template, data, application, applicationItems);
             await EnsureRowsCoverDocumentTokensAsync(
                     template,
                     data,
@@ -45,7 +45,13 @@ namespace Visa2026.Module.Services.UserReports
                         ? applicationItems
                         : UserReportMergeDataHelper.GetActiveApplicationItems(application))
                 .ConfigureAwait(false);
-            await RenderTemplateAsync(template, data, outputStream, applicationItems, cancelVisaWorkPermitList);
+            await RenderTemplateAsync(
+                template,
+                data,
+                outputStream,
+                applicationItems,
+                unnumberCancelBlocks,
+                CancelVisaWorkPermitListGeneration.RewritesPeriod(application));
         }
 
         public async Task GenerateAsync(UserReportTemplate template, ApplicationRosterMergeLine applicationItem, Stream outputStream)
@@ -73,15 +79,21 @@ namespace Visa2026.Module.Services.UserReports
 
             await EnsureDataCoversDocumentPlaceholdersAsync(template, applicationItem, data, applicationItems)
                 .ConfigureAwait(false);
-            var cancelVisaWorkPermitList = EnsureCancelVisaWorkPermitListRows(
+            var unnumberCancelBlocks = EnsureCancelVisaWorkPermitListRows(
                 template, data, applicationItem.ApplicationProfileInstance, applicationItems);
             await EnsureRowsCoverDocumentTokensAsync(template, data, applicationItems).ConfigureAwait(false);
-            await RenderTemplateAsync(template, data, outputStream, applicationItems, cancelVisaWorkPermitList);
+            await RenderTemplateAsync(
+                template,
+                data,
+                outputStream,
+                applicationItems,
+                unnumberCancelBlocks,
+                CancelVisaWorkPermitListGeneration.RewritesPeriod(applicationItem.ApplicationProfileInstance));
         }
 
         /// <summary>
-        /// A list of the <c>cancel_visa_wp</c> profile always gets the cancel rows, whatever its file name
-        /// and whether or not Extract stored its placeholders.
+        /// A list of the <c>cancel_visa_wp</c> or <c>cancel_invitation_wp</c> profile always gets the cancel rows,
+        /// whatever its file name and whether or not Extract stored its placeholders.
         /// </summary>
         private static bool EnsureCancelVisaWorkPermitListRows(
             UserReportTemplate template,
@@ -515,7 +527,8 @@ namespace Visa2026.Module.Services.UserReports
             Dictionary<string, object> data,
             Stream outputStream,
             IList<ApplicationRosterMergeLine>? applicationItems = null,
-            bool cancelVisaWorkPermitList = false)
+            bool unnumberCancelBlocks = false,
+            bool rewriteCancelPeriod = false)
         {
             var content = template.TemplateFile.Content;
             if (content == null || content.Length == 0)
@@ -523,11 +536,10 @@ namespace Visa2026.Module.Services.UserReports
 
             content = EducationJoinedPlaceholder.RewriteDocx(content);
             content = PassportChangeListGeneration.RewriteDocx(content);
-            if (cancelVisaWorkPermitList)
-            {
+            if (unnumberCancelBlocks && rewriteCancelPeriod)
                 content = CancelVisaWorkPermitListGeneration.RewriteDocx(content);
+            if (unnumberCancelBlocks)
                 UnnumberCancelRows(data);
-            }
 
             if (data.TryGetValue("rows", out var rowsObj)
                 && rowsObj is IEnumerable<Dictionary<string, object>> rowDicts)

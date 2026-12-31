@@ -2,6 +2,7 @@
 
 using System.Text;
 using Visa2026.Module.BusinessObjects;
+using Visa2026.Module.Services.UserReports;
 
 namespace Visa2026.Module.Services.TemplateAuthoring;
 
@@ -21,8 +22,8 @@ public static class CancelInvitationWorkPermitListPrompt
     private static readonly Column[] Columns =
     [
         new("№", ["RNUM"], "Row number"),
-        new("AS-№", ["CWAB"], "Work permit AS numbers. Two linked permits print on two lines, as 1) and 2)"),
-        new("Tassyk-nama belgisi", ["CWNB"], "Work permit numbers. Two linked permits print on two lines, as 1) and 2)"),
+        new("AS-№", ["CWAB"], "Work permit AS numbers. Two linked permits print on two lines, without 1) or 2)"),
+        new("Tassyk-nama belgisi", ["CWNB"], "Work permit numbers. Two linked permits print on two lines, without 1) or 2)"),
         new("Familiýasy", ["PLN"], "Last name"),
         new("Ady", ["PFNM"], "First name"),
         new("Doglan senesi", ["PDBT"], "Date of birth, such as 24.10.1994"),
@@ -31,10 +32,10 @@ public static class CancelInvitationWorkPermitListPrompt
         new("Pasportyň möhleti", ["PPED"], "Passport expiry, such as 15.11.2029"),
         new("Hünäri we bilimi", ["EGIY"], "Education level and institution"),
         new("Hereket edýän çägi", ["CWLB"], "Work permitted location. The place prints once, without 1) or 2)"),
-        new("Rugsat edilen möhleti", ["CWEB"], "Work permit end dates, such as 06.08.2026. Two linked permits print on two lines, as 1) and 2)"),
-        new("Çakylyk belgisi", ["CINB"], "Invitation numbers. Two linked invitations print on two lines, as 1) and 2)"),
-        new("Çakylygyň resmileşdirilen senesi", ["CISB"], "Invitation issued dates. Two linked invitations print on two lines, as 1) and 2)"),
-        new("Çakylygyň möhleti tamamlanýan sene", ["CIEB"], "Invitation expiry dates. Two linked invitations print on two lines, as 1) and 2)"),
+        new("Rugsat edilen möhleti", ["CWEB"], "Work permit end dates, such as 06.08.2026. Two linked permits print on two lines, without 1) or 2)"),
+        new("Çakylyk belgisi", ["CINB"], "Invitation numbers. Two linked invitations print on two lines, without 1) or 2)"),
+        new("Çakylygyň resmileşdirilen senesi", ["CISB"], "Invitation issued dates. Two linked invitations print on two lines, without 1) or 2)"),
+        new("Çakylygyň möhleti tamamlanýan sene", ["CIEB"], "Invitation expiry dates. Two linked invitations print on two lines, without 1) or 2)"),
     ];
 
     public static bool Applies(ApplicationProfile? profile) =>
@@ -46,6 +47,30 @@ public static class CancelInvitationWorkPermitListPrompt
         Columns.SelectMany(static column => column.Codes)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
+
+    /// <summary>Shows the placeholder examples the way this list prints them, without <c>1)</c> or <c>2)</c>.</summary>
+    public static IReadOnlyList<TemplateAuthorPromptPlaceholderTable> WithListExamples(
+        IReadOnlyList<TemplateAuthorPromptPlaceholderTable> tables)
+    {
+        ArgumentNullException.ThrowIfNull(tables);
+        return tables.Select(static table => new TemplateAuthorPromptPlaceholderTable
+        {
+            Heading = table.Heading,
+            HeadingKey = table.HeadingKey,
+            ExcelColumns = table.ExcelColumns,
+            Rows = table.Rows.Select(static row => CancelVisaWorkPermitListGeneration.IsCancelBlock(row.Code)
+                ? new TemplateAuthorPromptPlaceholderRow
+                {
+                    Code = row.Code,
+                    Write = row.Write,
+                    Outside = row.Outside,
+                    English = row.English,
+                    Turkmen = row.Turkmen,
+                    Example = CancelVisaWorkPermitListGeneration.Unnumber(row.Example),
+                }
+                : row).ToList(),
+        }).ToList();
+    }
 
     public static void AppendExcelLoopRules(StringBuilder sb)
     {
@@ -120,13 +145,17 @@ public static class CancelInvitationWorkPermitListPrompt
         sb.AppendLine();
         sb.AppendLine("**Rugsat edilen möhleti**");
         sb.AppendLine();
-        sb.AppendLine("Write `{{.CWEB}}`. The sample `06.08.2026` is the work-permit end date. Do not write `{{.CWPB}}`, `{{.CWSB}}`, `{{.WPST}}`, or `{{.WPED}}` in this column. When two work permits are linked, each end date stays on its own line, as `1)` and `2)`.");
+        sb.AppendLine("Write `{{.CWEB}}`. The sample `06.08.2026` is the work-permit end date. Do not write `{{.CWPB}}`, `{{.CWSB}}`, `{{.WPST}}`, or `{{.WPED}}` in this column. When two work permits are linked, each end date stays on its own line, without `1)` or `2)`.");
         sb.AppendLine();
         sb.AppendLine("When a saved file has separate columns **Rugsatnamanyň başlanýan senesi** and **Rugsatnamanyň tamamlanýan senesi**, those are not the columns of this list. Show them and ask the officer.");
         sb.AppendLine();
         sb.AppendLine("**Invitation columns**");
         sb.AppendLine();
-        sb.AppendLine("Write `{{.CINB}}`, `{{.CISB}}`, and `{{.CIEB}}` as the column table says. Do not write the single-invitation codes `{{.INVN}}`, `{{.INVS}}`, or `{{.INVE}}`. A sample such as `CO302567`, `09.02.2026`, and `08.05.2026` is one invitation. When two invitations are linked, each of those cells prints both values on two lines, as `1)` and `2)`.");
+        sb.AppendLine("Write `{{.CINB}}`, `{{.CISB}}`, and `{{.CIEB}}` as the column table says. Do not write the single-invitation codes `{{.INVN}}`, `{{.INVS}}`, or `{{.INVE}}`. A sample such as `CO302567`, `09.02.2026`, and `08.05.2026` is one invitation. When two invitations are linked, each of those cells prints both values on two lines, without `1)` or `2)`.");
+        sb.AppendLine();
+        sb.AppendLine("**No 1) or 2)**");
+        sb.AppendLine();
+        sb.AppendLine("Do not write `1)` or `2)` in any cell. When two work permits or two invitations are linked, each value stays on its own line without an order number. The placeholders print that way on this list, so write only the placeholder.");
         sb.AppendLine();
         sb.AppendLine("**Signatory — printed words**");
         sb.AppendLine();

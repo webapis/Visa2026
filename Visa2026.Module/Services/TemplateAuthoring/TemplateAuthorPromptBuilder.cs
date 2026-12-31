@@ -169,6 +169,10 @@ public sealed class TemplateAuthorPromptBuilder : ITemplateAuthorPromptBuilder
             && shape is TemplateAuthorPromptShape.ExcelList or TemplateAuthorPromptShape.WordList)
             return CancelVisaWorkPermitListPrompt.WithListExamples(tables);
 
+        if (CancelInvitationWorkPermitListPrompt.Applies(profile)
+            && shape is TemplateAuthorPromptShape.ExcelList or TemplateAuthorPromptShape.WordList)
+            return CancelInvitationWorkPermitListPrompt.WithListExamples(tables);
+
         if (CancelVisaListPrompt.Applies(profile) && shape == TemplateAuthorPromptShape.ExcelList)
             return CancelVisaListPrompt.WithListExamples(tables);
 
