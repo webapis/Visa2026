@@ -131,6 +131,43 @@ public class CancelVisaWorkPermitListGenerationTests
     }
 
     [Fact]
+    public async Task Invitation_only_cancel_excel_and_word_lists_drop_order_numbers()
+    {
+        using var excel = new MemoryStream();
+        await new ExcelReportGenerator(new UnusedExtractor()).GenerateAsync(
+            InvitationOnlyExcelTemplate(),
+            Case("cancel_invitation"),
+            excel,
+            [TwoInvitationLinks(), OneInvitationLink()]);
+
+        excel.Position = 0;
+        using var generated = new XLWorkbook(excel);
+        var sheet = generated.Worksheet(1);
+        Assert.Equal(Lines("CO333912", "CO341513"), Normalize(sheet.Cell(3, 9).GetString()));
+        Assert.Equal(Lines("17.09.2026", "23.11.2026"), Normalize(sheet.Cell(3, 10).GetString()));
+        Assert.Equal(Lines("16.12.2026", "22.02.2027"), Normalize(sheet.Cell(3, 11).GetString()));
+        Assert.DoesNotContain("1)", sheet.Cell(3, 9).GetString());
+        Assert.DoesNotContain("2)", sheet.Cell(3, 9).GetString());
+        Assert.Equal("CO341513", sheet.Cell(4, 9).GetString());
+
+        using var word = new MemoryStream();
+        await new UserReportGenerator(new UserReportPlaceholderExtractor()).GenerateAsync(
+            InvitationOnlyWordTemplate(),
+            Case("cancel_invitation"),
+            word,
+            [TwoInvitationLinks(), OneInvitationLink()]);
+
+        word.Position = 0;
+        using var document = WordprocessingDocument.Open(word, false);
+        var text = document.MainDocumentPart!.Document.Body!.InnerText;
+        Assert.Contains("CO333912", text);
+        Assert.Contains("CO341513", text);
+        Assert.DoesNotContain("1)", text);
+        Assert.DoesNotContain("2)", text);
+        Assert.DoesNotContain("{{.", text);
+    }
+
+    [Fact]
     public async Task Other_cancel_profile_keeps_the_order_numbers_on_the_same_lists()
     {
         using var excel = new MemoryStream();
@@ -323,6 +360,81 @@ public class CancelVisaWorkPermitListGenerationTests
             TemplateOutputFormat = TemplateOutputFormat.Excel,
             TemplateFile = new FileData { FileName = "Sanaw-Çakylyk we iş rugsatnamany yatyrmak.xlsx", Content = stream.ToArray() },
         };
+    }
+
+    private static UserReportTemplate InvitationOnlyExcelTemplate()
+    {
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.AddWorksheet("Sanaw");
+        sheet.Cell(1, 1).Value = "Daşary ýurt raýatlarynyň sanawy";
+        string[] headers =
+        [
+            "№",
+            "Familiýasy",
+            "Ady",
+            "Doglan senesi",
+            "Doglan ýurdy",
+            "Pasport belgisi",
+            "Pasportyň möhleti",
+            "Hünäri we bilimi",
+            "Çakylyk belgisi",
+            "Çakylygyň resmileşdirilen senesi",
+            "Çakylygyň möhleti tamamlanýan sene",
+        ];
+        for (var i = 0; i < headers.Length; i++)
+            sheet.Cell(2, i + 1).Value = headers[i];
+
+        sheet.Cell(3, 1).Value = "{{#ds.rows}}{{.RNUM}}";
+        sheet.Cell(3, 2).Value = "{{.PLN}}";
+        sheet.Cell(3, 3).Value = "{{.PFNM}}";
+        sheet.Cell(3, 9).Value = "{{.CINB}}";
+        sheet.Cell(3, 10).Value = "{{.CISB}}";
+        sheet.Cell(3, 11).Value = "{{.CIEB}}";
+        sheet.Cell(4, 1).Value = "{{/ds.rows}}";
+
+        using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        return new UserReportTemplate
+        {
+            ExcelMergeMode = ExcelMergeMode.ItemList,
+            TemplateOutputFormat = TemplateOutputFormat.Excel,
+            TemplateFile = new FileData { FileName = "Sanaw-Çakylygy yatyrmak.xlsx", Content = stream.ToArray() },
+        };
+    }
+
+    private static UserReportTemplate InvitationOnlyWordTemplate()
+    {
+        using var stream = new MemoryStream();
+        using (var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
+        {
+            var header = new TableRow(
+                Cell("№"),
+                Cell("Çakylyk belgisi"),
+                Cell("Çakylygyň resmileşdirilen senesi"),
+                Cell("Çakylygyň möhleti tamamlanýan sene"));
+            var person = new TableRow(
+                Cell("{{#ds.rows}}{{.RNUM}}"),
+                Cell("{{.CINB}}"),
+                Cell("{{.CISB}}"),
+                Cell("{{.CIEB}}{{/ds.rows}}"));
+            var body = new Body(
+                new Paragraph(new Run(new Text("Daşary ýurt raýatlarynyň sanawy"))),
+                new Table(header, person),
+                new Paragraph(new Run(new Text("Mehmet Çırak"))));
+            document.AddMainDocumentPart().Document = new Document(body);
+            document.MainDocumentPart!.Document.Save();
+        }
+
+        var template = new UserReportTemplate
+        {
+            TemplateName = "Çakylygy Ýatyrmak",
+            RootBoType = UserReportBoType.ApplicationProfileInstance,
+            TemplateOutputFormat = TemplateOutputFormat.Word,
+            TemplateFile = new FileData { FileName = "Sanaw-Çakylygy yatyrmak.docx", Content = stream.ToArray() },
+        };
+        template.Placeholders.Add(new UserReportPlaceholder { PlaceholderKey = "#ds.rows", IsValid = true });
+        template.Placeholders.Add(new UserReportPlaceholder { PlaceholderKey = ".CINB", IsValid = true });
+        return template;
     }
 
     private static UserReportTemplate InvitationWordTemplate()

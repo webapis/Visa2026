@@ -16,6 +16,7 @@ namespace Visa2026.Module.Services.TemplateAuthoring;
 /// On Çakylygy üýtgetmek the case header is the change-invitation letter.
 /// On Çakylyk we Iş Rugsatnamasyny Ýatyrmak the case header is the invitation and work-permit cancellation letter.
 /// On that profile the Excel list prompt and the Word list prompt are the invitation and work-permit cancellation list.
+/// On Çakylygy Ýatyrmak the case header is the invitation cancellation letter.
 /// Shared-catalog prompts and clonable prompts are separate lists.
 /// </summary>
 public static class TemplateAuthorPromptCatalog
@@ -40,6 +41,7 @@ public static class TemplateAuthorPromptCatalog
         if (PassportChangeLetterPrompt.Applies(profile)
             || CancelVisaWorkPermitLetterPrompt.Applies(profile)
             || CancelInvitationWorkPermitLetterPrompt.Applies(profile)
+            || CancelInvitationLetterPrompt.Applies(profile)
             || ChangeInvitationLetterPrompt.Applies(profile))
         {
             return

@@ -92,7 +92,7 @@ namespace Visa2026.Module.Services.UserReports
         }
 
         /// <summary>
-        /// A list of the <c>cancel_visa_wp</c> or <c>cancel_invitation_wp</c> profile always gets the cancel rows,
+        /// A list of the <c>cancel_visa_wp</c>, <c>cancel_invitation_wp</c>, or <c>cancel_invitation</c> profile always gets the cancel rows,
         /// whatever its file name and whether or not Extract stored its placeholders.
         /// </summary>
         private static bool EnsureCancelVisaWorkPermitListRows(

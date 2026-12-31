@@ -11,8 +11,9 @@ using Visa2026.Module.Services.TemplateConvert;
 namespace Visa2026.Module.Services.UserReports;
 
 /// <summary>
-/// Lists of the visa and work-permit cancellation profile, and of the invitation and
-/// work-permit cancellation profile, print stacked values without <c>1)</c> or <c>2)</c>.
+/// Lists of the visa and work-permit cancellation profile, the invitation and
+/// work-permit cancellation profile, and the invitation cancellation profile
+/// print stacked values without <c>1)</c> or <c>2)</c>.
 /// Only the visa and work-permit list also prints each work permit period as start-end on one line.
 /// The profile decides this, because officers spell column headers freely (<c>Tassyk-nama belgisi</c>).
 /// Other cancel lists keep the numbered blocks.
@@ -31,7 +32,8 @@ internal static class CancelVisaWorkPermitListGeneration
 
     public static bool Applies(ApplicationProfileInstance? application) =>
         CancelVisaWorkPermitListPrompt.Applies(application?.ApplicationProfile)
-        || CancelInvitationWorkPermitListPrompt.Applies(application?.ApplicationProfile);
+        || CancelInvitationWorkPermitListPrompt.Applies(application?.ApplicationProfile)
+        || CancelInvitationListPrompt.Applies(application?.ApplicationProfile);
 
     /// <summary>
     /// The visa and work-permit list prints each permit as start-end.

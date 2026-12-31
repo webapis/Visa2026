@@ -1,3 +1,18 @@
+### 2026-12-31 — Invitation cancellation Excel and Word list prompts (`cancel_invitation`)
+
+- **Need**: Çakylygy Ýatyrmak needed Excel and Word list prompts. The yellow list `Dasary_yurt_rayatlarynyn_sanawy_yellow.xlsx` marks the person row. Columns are №, Familiýasy, Ady, Doglan senesi `24.10.1994`, Doglan ýurdy `Türkiýe/Diyarbakır`, Pasport belgisi `U32433151`, Pasportyň möhleti `15.11.2029`, Hünäri we bilimi, Çakylyk belgisi `CO302567`, Çakylygyň resmileşdirilen senesi `09.02.2026`, and Çakylygyň möhleti tamamlanýan sene `08.05.2026`. The sheet has no signatory row.
+- **Decision**: Follow the yellow columns. **Doglan senesi** is `PDBT`. **Doglan ýurdy** is `PCBT`/`PBPL`. **Pasport belgisi** is `PPN`. **Pasportyň möhleti** is `PPED`. **Hünäri we bilimi** is `EGIY` only. Invitation columns are `CINB`, `CISB`, and `CIEB`. Two linked invitations print on two lines without `1)` or `2)`. The column-header row stays white. The signatory stays printed words. The Word list uses the same columns.
+- **Fix**: `CancelVisaWorkPermitListGeneration.Applies` also matches `cancel_invitation`, so preview and download drop the order numbers.
+- **Placement**: Both lists sit on **Şu ýüz tutma görkezmeleri** with the case-header letter.
+- **Test**: `Cancel_invitation_lists_map_the_yellow_columns`, `Invitation_only_cancel_excel_and_word_lists_drop_order_numbers`. Related prompt and list tests passed (50).
+
+### 2026-12-31 — Invitation cancellation letter prompt (`cancel_invitation`)
+
+- **Need**: Çakylygy Ýatyrmak needed a case-header letter prompt. The yellow letter marks the application number `2/-276`, the date `17.02.2026`, the person count `1 (bir)`, and the invitation count `1 (bir)`. The recipient and the signatory are not yellow.
+- **Decision**: `{{ds.AFNUM}}` for `2/-276`, leaving the printed `№`. `{{ds.ADAT}}` for `17.02.2026`, leaving the printed `ý`. Person count is `{{ds.TPCNT}}` / `{{ds.TPCTX}}`. Invitation count is `{{ds.CICNT}}` / `{{ds.CICTX}}`, the total of linked invitations. The recipient stays `Türkmenistanyň Döwlet migrasiýa gullugynyň başlygyna`. The signatory stays printed words.
+- **Placement**: The letter sits on **Şu ýüz tutma görkezmeleri** with the Word list and the Excel list. It is not clonable.
+- **Test**: `Cancel_invitation_letter_keeps_the_person_and_invitation_counts_and_printed_signatory`. `TemplateAuthorPromptBuilderTests` passed (39).
+
 ### 2026-12-31 — Invitation cancellation letter counts every linked invitation
 
 - **Need**: On Çakylyk we Iş Rugsatnamasyny Ýatyrmak, People & links showed 5 linked invitations and 3 linked work permits. The case letter printed `3 (üç)` invitations. The list showed three invitation numbers because `CO341513` is linked to all three people, plus `CO333912` and `CO337324`.
