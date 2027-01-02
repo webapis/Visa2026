@@ -127,6 +127,9 @@ public class ApplicationItemLinkedDocumentsLinkedRecordResolverTests
         Assert.True(ApplicationItemDocumentCopiesPackageSlotRules.IsSlotIncludedInPackage(
             ApplicationItemLinkedDocumentsLinkedRecordResolver.SlotKey("Education", id),
             options));
+        Assert.True(ApplicationItemDocumentCopiesPackageSlotRules.IsSlotIncludedInPackage(
+            ApplicationItemLinkedDocumentsLinkedRecordResolver.SlotKey("EmploymentCertificate", id),
+            options));
         Assert.False(ApplicationItemDocumentCopiesPackageSlotRules.IsSlotIncludedInPackage(
             "Passport.Previous",
             new ApplicationItemDocumentPackageOptions { IncludePassportCopies = false }));
@@ -221,6 +224,28 @@ public class ApplicationItemDocumentCopiesTypeCatalogTests
         Assert.Equal("ApplicationFormWorkPermit", sections[^1].FamilyKey);
         Assert.Equal(2, sections[^1].ReadyCount);
         Assert.All(sections[^1].Rows, row => Assert.Equal("ApplicationFormWorkPermit", row.SlotKey));
+    }
+
+    [Fact]
+    public void Build_AllowedKeys_OmitsFamiliesWithNoLinkedRows()
+    {
+        var andy = Guid.NewGuid();
+        var sections = ApplicationItemDocumentCopiesTypeCatalog.Build(
+        [
+            Line(
+                andy,
+                "Andy",
+                Group($"Passport.{Guid.NewGuid():N}", "K1450236", hasFile: true),
+                Group($"Education.{Guid.NewGuid():N}", "diploma", hasFile: true),
+                Group($"AddressOfResidence.{Guid.NewGuid():N}", "Camp", hasFile: false)),
+        ],
+        ["Passport", "Education", "AddressOfResidence", "Visa", "EmploymentCertificate"]);
+
+        Assert.Equal(
+            new[] { "Passport", "Photos", "Education", "AddressOfResidence", "ApplicationForm", "ApplicationFormWorkPermit" },
+            sections.Select(s => s.FamilyKey));
+        Assert.DoesNotContain(sections, section => section.FamilyKey == "Visa");
+        Assert.Equal(0, sections.Single(section => section.FamilyKey == "AddressOfResidence").ReadyCount);
     }
 
     [Fact]

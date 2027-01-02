@@ -59,6 +59,7 @@ disable-model-invocation: false
 | Application form downloads but **fields empty/wrong** | Mapping logs, `PdfFormMapping`, `PdfMappingSourceGate` | **pdf-form-mapping** |
 | `Invalid column name` on `PdfGenerationBatch` | Updaters, `FORCE_XAF_DB_UPDATE` | **lifecycle-docker** |
 | Resminamalar / Word ZIP issue | Not document copies | **resminamalar** |
+| Document copies download ignores the chosen ZIP folder | `BlazorFileDownloader` + `visaZipDownload.saveBytes`; **Change folder** on the copies footer and Preview | **This skill** |
 
 ---
 

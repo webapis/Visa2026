@@ -116,7 +116,7 @@ After **Download package**, batch status and ZIP download use the **global PDF g
 | `PdfBatchToastHost.razor` | Fixed toast; polls `GET /api/PdfBatches/my-latest` every 2s |
 | `PdfBatchesController` | Status + ZIP download API for the toast |
 
-Optional enqueue notices (e.g. passport snapshot warning) may appear as a short footer hint; progress and **Download ZIP** stay in the toast.
+Optional enqueue notices (e.g. passport snapshot warning) may appear as a short footer hint; progress and **Download ZIP** stay in the toast. **Download ZIP** saves on the same page. **Change folder** on the Document copies footer, on Preview, and on the toast stores later ZIP and document files in the folder the officer picks. Preview downloads, the application form, and the package ZIP share that folder.
 
 ### Improvements added on top of Generate PDF
 
@@ -204,7 +204,7 @@ On the in-process case **Document copies** tab:
 
 - Header people chips **include or hide** roster people (default: all selected). Catalog, Preview, and **Download package** use the filtered `Person.ID` set.
 - The catalog is grouped by document type only. There is no By person / By type switch.
-- One section per document family (Passport, **Photos**, Education, Visa, …, **Application form** last). Rows are Person | Record | Files | Status | Preview. Section **Preview** merges all Ready files of that family for the chip-selected people (`Family:{family}` → `TryGetMergedFamilyPdf`). A person-row **Preview** opens only that person's file, or that person's filled application form. Application form Preview shows each filled XFA in the pdf.js viewer.
+- One section per document family (Passport, **Photos**, Education, Visa, …, **Application form**, then **Application form (work permit)**). Rows are Person | Record | Files | Status | Preview. Section **Preview** merges all Ready files of that family for the chip-selected people (`Family:{family}` → `TryGetMergedFamilyPdf`). A person-row **Preview** opens only that person's file, or that person's filled application form. Application form Preview shows each filled XFA in the pdf.js viewer. **Download package** writes the standard forms under `PDF_Form/` and the work-permit forms under `PDF_Form_WorkPermit/`. Employee **Employment certificate** files go under `EmploymentCertificate/` when the person has one.
 - **Photos** is a generated A4 portrait sheet, not a scan. Each person with a photo is printed left to right, with scissors padding and the full name under the photo. The Photos header has **Photo size** presets (2×3, 3×4 default, 3.5×4.5, 4×6, 5×5, 5×7, 6×8, 9×13, 10×15 cm). A gear button opens width and height **−** / **+** controls that change the size by 1 mm, from 1.5×2 cm up to 15×20 cm. **Photos per person** is **1**, **2**, and **3** (default **1**). Both choices stay on the open Document copies screen and return to their defaults after the officer leaves the case. A size with a different ratio than the stored 3×4 crop is cropped to fit. Left and right stay centered, and the crop is taken from the bottom so the top of the head stays visible. Section Preview, a person-row Preview, and **Download package** all use the selected size and count. A person with no photo is **Missing** and is left off the sheet. **Download package** adds `Photos_<size>.pdf` (for example `Photos_3x4.pdf`) to the ZIP. New photo uploads also keep a 300 DPI 3×4 crop in `Person.PhotoPrint`; the mail-merge `Person.Photo` stays 113×151.
 - Only records that are actually linked appear. Unlinked kinds are omitted (no phantom “Current passport / Missing”).
 - **Preview** still opens `#visa-preview-slot` as **viewer only** (`OpenPreviewOnly`). Package download uses the current header filter (unchanged).
@@ -335,7 +335,7 @@ Scan preview uses JS helper `visaDocumentCopyPreview.createPdfBlobUrl` for ifram
 
 - **Keep ZIP parity:** changes to `PdfBatchEnqueueOptions`, `ApplicationSupportingDocumentsPacker`, or worker flags should be reflected in `ApplicationItemDocumentPackageOptions` and the Document copies options UI.
 - **Enqueue keys:** `ItemKeyType` on new batches must remain **`Guid`** (stringified in `ItemKeysJson`). Storing `typeof(ApplicationItem)` breaks the worker (`ConvertKey` invalid cast).
-- **Preview vs ZIP merge:** application form preview intentionally avoids Spire `MergePdfs`; the batch worker still writes one filled PDF per line under `PDF_Form/` in the ZIP.
+- **Preview vs ZIP merge:** application form preview intentionally avoids Spire `MergePdfs`; the batch worker writes one filled standard PDF per line under `PDF_Form/` and one filled work-permit PDF per line under `PDF_Form_WorkPermit/` in the ZIP.
 - **Legacy UI:** **Document copies** supersedes Generate PDF / My PDF Jobs; do not re-enable toolbar actions without product decision.
 
 ## Related code (quick links)

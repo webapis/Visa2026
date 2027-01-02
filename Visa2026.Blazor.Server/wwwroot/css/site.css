@@ -2448,6 +2448,32 @@ body.user-feedback-capturing .user-feedback-dialog-backdrop {
     flex-shrink: 0;
 }
 
+.visa-zip-folder-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
+    width: 100%;
+    margin-top: 0.35rem;
+    font-size: 12px;
+    line-height: 1.35;
+    opacity: 0.85;
+}
+
+.visa-zip-folder-bar__choose {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.visa-zip-folder-bar__status:empty {
+    display: none;
+}
+
 .app-item-doc-copies__top-actions {
     display: flex;
     justify-content: flex-end;

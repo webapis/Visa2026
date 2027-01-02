@@ -144,6 +144,24 @@ public sealed class PdfGenerationBatchWorkerService : BackgroundService
                 throw;
             }
 
+            string workPermitTemplatePath = null;
+            string tempWorkPermitTemplatePath = null;
+            try
+            {
+                workPermitTemplatePath = ApplicationFilledFormPdfGenerator.ResolveTemplatePath(
+                    relativeTemplatePath,
+                    ApplicationFormVariant.WorkPermit,
+                    out tempWorkPermitTemplatePath);
+                if (string.IsNullOrWhiteSpace(workPermitTemplatePath) || !File.Exists(workPermitTemplatePath))
+                    throw new FileNotFoundException("Work-permit application form template was not found.");
+            }
+            catch
+            {
+                try { if (tempTemplatePath != null) File.Delete(tempTemplatePath); } catch { }
+                try { if (tempWorkPermitTemplatePath != null) File.Delete(tempWorkPermitTemplatePath); } catch { }
+                throw;
+            }
+
             var mappings = PdfMappingHelper.GetMappings(os);
 
             if (!batch.IncludeDiplomaFiles && !batch.IncludePassportCopies && !batch.IncludeVisaCopies
@@ -186,8 +204,9 @@ public sealed class PdfGenerationBatchWorkerService : BackgroundService
                 batch.IncludeFamilyRelationshipCopies);
 
             string zipName = BuildZipName(os, keys, relativeTemplatePath, rosterApplicationId);
-            // Filled PDFs only under PDF_Form/; passport and other attachments use zipInnerRoot null (archive root).
+            // Filled PDFs under PDF_Form/ and PDF_Form_WorkPermit/; passport and other attachments use zipInnerRoot null (archive root).
             string filledPdfZipFolder = ApplicationSupportingDocumentsPacker.FilledApplicationFormsZipFolderName;
+            string filledWorkPermitPdfZipFolder = ApplicationSupportingDocumentsPacker.FilledWorkPermitApplicationFormsZipFolderName;
             string tempZipPath = Path.Combine(Path.GetTempPath(), $"visa_batch_{Guid.NewGuid():N}.zip");
 
             var visibilityNotesAggregate = new List<string>();
@@ -256,6 +275,28 @@ public sealed class PdfGenerationBatchWorkerService : BackgroundService
                             await using (var entryStream = entry.Open())
                             {
                                 await pdfStream.CopyToAsync(entryStream, 64 * 1024, stoppingToken).ConfigureAwait(false);
+                            }
+                        }
+
+                        var workPermitData = new Dictionary<string, object>();
+                        PdfMappingHelper.MapApplicationData(
+                            workPermitData,
+                            item.ApplicationProfileInstance,
+                            item,
+                            os,
+                            null,
+                            mappings,
+                            formVariant: ApplicationFormVariant.WorkPermit);
+                        string workPermitEntryName = $"{filledWorkPermitPdfZipFolder}/{idx:00}_{personName}.pdf";
+                        workPermitEntryName = ApplicationSupportingDocumentsPacker.ReserveZipEntryPath(usedZipEntryPaths, workPermitEntryName);
+                        using (var workPermitPdfStream = new MemoryStream())
+                        {
+                            pdfFillerService.FillForm(workPermitTemplatePath, workPermitPdfStream, workPermitData);
+                            workPermitPdfStream.Position = 0;
+                            var workPermitEntry = archive.CreateEntry(workPermitEntryName, CompressionLevel.Fastest);
+                            await using (var workPermitEntryStream = workPermitEntry.Open())
+                            {
+                                await workPermitPdfStream.CopyToAsync(workPermitEntryStream, 64 * 1024, stoppingToken).ConfigureAwait(false);
                             }
                         }
 
@@ -419,6 +460,7 @@ public sealed class PdfGenerationBatchWorkerService : BackgroundService
             {
                 try { File.Delete(tempZipPath); } catch { }
                 try { if (tempTemplatePath != null) File.Delete(tempTemplatePath); } catch { }
+                try { if (tempWorkPermitTemplatePath != null) File.Delete(tempWorkPermitTemplatePath); } catch { }
             }
         }
         catch (Exception ex)

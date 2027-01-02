@@ -221,3 +221,13 @@ side by side - the `OwnerViewId` = `PersonDossierHost_DetailView` keeps the slot
 - **Fix**: `TryWriteMissingDocumentCopyPlaceholderPage`; section merge inserts placeholders; `AllowEditFiles`.
 - **Prevent**: Do not offer Edit on submenu section preview; keep placeholders inside the PDF stack.
 - **Cross-skill**: person-document-copies | preview-slot
+
+### 2027-01-02 — Person copies downloads use the chosen ZIP folder (phase 2)
+
+- **Symptom**: Person document copies Preview download still used the browser download folder.
+- **Try**: Change folder on the person copies footer, then Preview Download.
+- **Test**: Isolated Blazor.Server build (session zipfold), 0 errors. Browser click-through was not completed.
+- **Root cause**: Preview download used `IFileDownloader`, which ignored the ZIP folder handle.
+- **Fix**: Shared `BlazorFileDownloader` writes to the remembered folder. **Change folder** is on the person copies footer and Preview.
+- **Prevent**: Keep person copies downloads on `IFileDownloader` so they share the ZIP folder.
+- **Cross-skill**: document-copies | person-document-copies

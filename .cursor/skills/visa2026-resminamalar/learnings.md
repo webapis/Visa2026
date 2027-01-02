@@ -300,6 +300,16 @@ Purpose: **catalog, seed gate, batch worker, preview, permissions, dialog UX** �
 
 ## Entries
 
+### 2027-01-02 — ZIP göçür flashed a blank window; officer can keep a ZIP folder
+
+- **Symptom**: On the Documents toast, **ZIP göçür** opened a white window that closed at once. Officers also wanted to choose where the ZIP is stored.
+- **Cause**: The toast used `<a target="_blank">` to `/api/WordReportBatches/{id}/zip`. The attachment response opened a blank tab, started the download, and closed.
+- **Fix**: `ZipDownloadToastActions` fetches the ZIP on the same page. **Change folder** stores a directory handle in IndexedDB (`visa2026-zip-download`). Later ZIP clicks write into that folder. With no folder, the browser download path is used. The same toast actions are on the PDF and person-export toasts.
+- **Officer**: Stop F5, rebuild, hard-refresh. Finish a package, click **Change folder**, pick a folder, then **ZIP göçür**. The case page stays put and the ZIP lands in that folder.
+- **Prevent**: Do not put `target="_blank"` back on toast ZIP links. Call `showDirectoryPicker` from the native click, not after a Blazor round-trip.
+- **Verify**: Isolated Blazor.Server build (session zipfold), 0 errors. Browser click-through was not completed.
+- **Cross-skill**: document-copies
+
 ### 2026-10-10 — Excel Preview red evaluation line (Application)
 
 - **Symptom**: Resminamalar Excel Preview showed the red "For evaluation purposes only" line. The same `.xlsx` opened in Excel did not.

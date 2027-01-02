@@ -13578,6 +13578,13 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "[{0}] Maşgala gatnaşygy (Häzirki): {1} setir; ZIP-e ýazylmady.",
             ["ru-RU"] = "[{0}] Родство (текущее): {1} строк; в ZIP не записано.",
         },
+        ["Pdf.Packaging.Gap.EmploymentCertificate.NotWritten"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "[{0}] Employment certificate: the file was not written to the ZIP (empty FileData or write failed).",
+            ["tr-TR"] = "[{0}] Çalışma belgesi: dosya ZIP'e yazılmadı (boş FileData veya yazma başarısız).",
+            ["tk-TM"] = "[{0}] Iş ýerinden kepilnama: faýl ZIP-e ýazylmady (boş FileData ýa-da ýazgy başa barmady).",
+            ["ru-RU"] = "[{0}] Справка с места работы: файл не записан в ZIP (пустой FileData или ошибка записи).",
+        },
         ["Pdf.Packaging.Gap.Family.NoRows"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "[{0}] Family relationship (Current): no family-relation document rows.",
@@ -23412,6 +23419,48 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Yer izni belge kopyaları",
             ["tk-TM"] = "Ýer rugsady resminama nusgalary",
             ["ru-RU"] = "Копии разрешения на место",
+        },
+        ["ZipDownload.ChangeFolder"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Change folder",
+            ["tr-TR"] = "Klasörü değiştir",
+            ["tk-TM"] = "Bukjany üýtget",
+            ["ru-RU"] = "Сменить папку",
+        },
+        ["ZipDownload.Failed"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "ZIP download failed",
+            ["tr-TR"] = "ZIP indirilemedi",
+            ["tk-TM"] = "ZIP göçürip bolmady",
+            ["ru-RU"] = "Не удалось скачать ZIP",
+        },
+        ["ZipDownload.FolderBrowser"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Folder: browser downloads",
+            ["tr-TR"] = "Klasör: tarayıcı indirmeleri",
+            ["tk-TM"] = "Bukja: brauzer göçürmeleri",
+            ["ru-RU"] = "Папка: загрузки браузера",
+        },
+        ["ZipDownload.FolderNamed"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Folder: {0}",
+            ["tr-TR"] = "Klasör: {0}",
+            ["tk-TM"] = "Bukja: {0}",
+            ["ru-RU"] = "Папка: {0}",
+        },
+        ["ZipDownload.SavedToBrowser"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Saved to browser downloads",
+            ["tr-TR"] = "Tarayıcı indirmelerine kaydedildi",
+            ["tk-TM"] = "Brauzer göçürmelerine ýazyldy",
+            ["ru-RU"] = "Сохранено в загрузки браузера",
+        },
+        ["ZipDownload.SavedToFolder"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Saved to {0}",
+            ["tr-TR"] = "{0} klasörüne kaydedildi",
+            ["tk-TM"] = "{0} bukjasyna ýazyldy",
+            ["ru-RU"] = "Сохранено в {0}",
         },
     };
 

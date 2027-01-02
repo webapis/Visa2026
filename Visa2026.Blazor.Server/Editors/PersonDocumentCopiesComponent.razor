@@ -8,6 +8,7 @@
 @using Visa2026.Module.Localization
 @using Visa2026.Module.Services.PersonLinkedDocuments
 @using Visa2026.Module.Services.PreviewSlot
+@using Visa2026.Blazor.Server.Components
 
 <div class="app-item-doc-copies doc-copies-catalog @(UseInlinePreview ? "app-item-doc-copies--inline-slot" : string.Empty)">
     <div class="app-item-doc-copies__body">
@@ -217,6 +218,7 @@
                               Click="@ToggleShowAllDocumentsAsync" />
                 }
             </div>
+            <ZipDownloadFolderBar />
             <button type="button"
                     class="@GearButtonCssClass"
                     title="@GearToolTip"

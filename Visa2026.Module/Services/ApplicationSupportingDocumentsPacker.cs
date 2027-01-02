@@ -52,6 +52,9 @@ public static class ApplicationSupportingDocumentsPacker
     /// </summary>
     public const string FilledApplicationFormsZipFolderName = "PDF_Form";
 
+    /// <summary>ZIP folder for filled work-permit application PDFs, sibling to <see cref="FilledApplicationFormsZipFolderName"/>.</summary>
+    public const string FilledWorkPermitApplicationFormsZipFolderName = "PDF_Form_WorkPermit";
+
     /// <summary>UTF-8 packaging disclosure at the ZIP archive root (see <c>docs/APPLICATION_DIPLOMA_PACKAGE_PLAN.md</c> §4.9).</summary>
     public const string PackagingNotesZipRelativePath = "PACKAGING_NOTES.txt";
 
@@ -228,6 +231,9 @@ public static class ApplicationSupportingDocumentsPacker
         if (emitIndividualZipEntries && batch.IncludeFamilyRelationshipCopies
             && item.Person.PersonRole == PersonRecordRole.FamilyMember)
             await AppendFamilyRelationshipAsync(objectSpace, archive, reservedZipPaths, zipInnerRoot, item, itemSlug, packagingCulture, packagingNotes, logger, cancellationToken).ConfigureAwait(false);
+
+        if (emitIndividualZipEntries && item.Person.PersonRole == PersonRecordRole.Employee)
+            await AppendEmploymentCertificateAsync(objectSpace, archive, reservedZipPaths, zipInnerRoot, item, itemSlug, packagingCulture, packagingNotes, logger, cancellationToken).ConfigureAwait(false);
     }
 
     /// <param name="useFlatMergedLinePath">
@@ -1547,6 +1553,68 @@ public static class ApplicationSupportingDocumentsPacker
         }
     }
 
+    private static async Task AppendEmploymentCertificateAsync(
+        IObjectSpace os,
+        ZipArchive archive,
+        HashSet<string> reservedZipPaths,
+        string? zipInnerRoot,
+        ApplicationRosterMergeLine item,
+        string itemSlug,
+        string packagingCulture,
+        List<string>? packagingNotes,
+        ILogger logger,
+        CancellationToken cancellationToken)
+    {
+        var person = os.GetObject(item.Person) ?? item.Person;
+        var file = person.EmploymentCertificate == null
+            ? null
+            : os.GetObject(person.EmploymentCertificate) ?? person.EmploymentCertificate;
+        if (file == null)
+        {
+            logger.LogInformation(
+                "ZIP packer: no EmploymentCertificate file for person {PersonId} (itemFolder={ItemSlug}).",
+                person.ID,
+                itemSlug);
+            return;
+        }
+
+        string ext = GetExtension(file);
+        string rel = ZipEntryPath(zipInnerRoot, $"EmploymentCertificate/{itemSlug}/doc01{ext}");
+        rel = ReserveZipEntryPath(reservedZipPaths, rel);
+
+        byte[]? content = await GetFileDataContentAsync(os, file, cancellationToken).ConfigureAwait(false);
+        if (content == null || content.Length == 0)
+        {
+            logger.LogWarning(
+                "ZIP packer: skip empty EmploymentCertificate FileData for person {PersonId}; file id {FileId}, reported size {Size}.",
+                person.ID,
+                file.ID,
+                file.Size);
+            AddPackagingNote(
+                packagingNotes,
+                packagingCulture,
+                "Pdf.Packaging.Gap.EmploymentCertificate.NotWritten",
+                itemSlug);
+            return;
+        }
+
+        if (await TryWriteRawBytesAsync(archive, rel, content, logger, cancellationToken).ConfigureAwait(false))
+        {
+            logger.LogInformation(
+                "ZIP packer: EmploymentCertificate itemFolder={ItemSlug} personId={PersonId}: wrote {Path}.",
+                itemSlug,
+                person.ID,
+                rel);
+            return;
+        }
+
+        AddPackagingNote(
+            packagingNotes,
+            packagingCulture,
+            "Pdf.Packaging.Gap.EmploymentCertificate.NotWritten",
+            itemSlug);
+    }
+
     /// <summary>
     /// Builds one PDF stream per attachment for batch merges (PDF passthrough; raster images → one page each).
     /// </summary>
@@ -1615,6 +1683,28 @@ public static class ApplicationSupportingDocumentsPacker
         if ((content == null || content.Length == 0) && doc.File.Size > 0)
         {
             var fileId = doc.File.ID;
+            var fd = await objectSpace.GetObjectsQuery<FileData>()
+                .Where(f => f.ID == fileId)
+                .FirstOrDefaultAsync(cancellationToken)
+                .ConfigureAwait(false);
+            content = fd?.Content;
+        }
+
+        return content is { Length: > 0 } ? content : null;
+    }
+
+    private static async Task<byte[]?> GetFileDataContentAsync(
+        IObjectSpace objectSpace,
+        FileData file,
+        CancellationToken cancellationToken)
+    {
+        if (file == null)
+            return null;
+
+        byte[] content = file.Content;
+        if ((content == null || content.Length == 0) && file.Size > 0)
+        {
+            var fileId = file.ID;
             var fd = await objectSpace.GetObjectsQuery<FileData>()
                 .Where(f => f.ID == fileId)
                 .FirstOrDefaultAsync(cancellationToken)

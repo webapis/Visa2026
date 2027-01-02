@@ -11,7 +11,13 @@
 
 @if (toast != null && !toastDismissed)
 {
-    <div class="pdf-batch-toast person-export-toast" role="status" aria-live="polite" style="bottom: 340px;">
+    <div class="pdf-batch-toast person-export-toast" role="status" aria-live="polite" style="bottom: 340px;"
+         data-visa-zip-root
+         data-visa-zip-folder-browser="@Msg("ZipDownload.FolderBrowser")"
+         data-visa-zip-folder-named="@Msg("ZipDownload.FolderNamed")"
+         data-visa-zip-saved-folder="@Msg("ZipDownload.SavedToFolder")"
+         data-visa-zip-saved-browser="@Msg("ZipDownload.SavedToBrowser")"
+         data-visa-zip-failed="@Msg("ZipDownload.Failed")">
         <div class="pdf-batch-toast__header">
             <div class="pdf-batch-toast__title">@Msg("PersonDossier.Export.Toast.Title")</div>
             <button type="button" class="pdf-batch-toast__close" @onclick="Dismiss" aria-label="@Msg("PersonDossier.Export.Toast.Dismiss")">×</button>
@@ -50,12 +56,14 @@
                 <div class="pdf-batch-toast__error">@Msg("PersonDossier.Export.Toast.Gaps")</div>
             }
 
-            <div class="pdf-batch-toast__actions">
-                @if (!string.IsNullOrWhiteSpace(toast.DownloadUrl) && toast.Status == "Completed")
-                {
-                    <a class="pdf-batch-toast__button" href="@toast.DownloadUrl" target="_blank" rel="noopener noreferrer">@Msg("PersonDossier.Export.Toast.Download")</a>
-                }
-            </div>
+            @if (!string.IsNullOrWhiteSpace(toast.DownloadUrl) && toast.Status == "Completed")
+            {
+                <ZipDownloadToastActions DownloadUrl="@toast.DownloadUrl"
+                                         DownloadLabel="@Msg("PersonDossier.Export.Toast.Download")"
+                                         ChangeFolderLabel="@Msg("ZipDownload.ChangeFolder")"
+                                         BrowserFolderLabel="@Msg("ZipDownload.FolderBrowser")"
+                                         FolderNamedFormat="@Msg("ZipDownload.FolderNamed")" />
+            }
         </div>
     </div>
 }

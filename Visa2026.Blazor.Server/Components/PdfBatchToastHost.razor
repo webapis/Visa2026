@@ -6,7 +6,13 @@
 
 @if (toast != null && !toastDismissed)
 {
-    <div class="pdf-batch-toast" role="status" aria-live="polite">
+    <div class="pdf-batch-toast" role="status" aria-live="polite"
+         data-visa-zip-root
+         data-visa-zip-folder-browser="@VisaUiMessages.Get("ZipDownload.FolderBrowser")"
+         data-visa-zip-folder-named="@VisaUiMessages.Get("ZipDownload.FolderNamed")"
+         data-visa-zip-saved-folder="@VisaUiMessages.Get("ZipDownload.SavedToFolder")"
+         data-visa-zip-saved-browser="@VisaUiMessages.Get("ZipDownload.SavedToBrowser")"
+         data-visa-zip-failed="@VisaUiMessages.Get("ZipDownload.Failed")">
         <div class="pdf-batch-toast__header">
             <div class="pdf-batch-toast__title">@VisaUiMessages.Get("Pdf.Toast.Title")</div>
             <button type="button" class="pdf-batch-toast__close" @onclick="Dismiss" aria-label="@VisaUiMessages.Get("Pdf.Toast.Close")">×</button>
@@ -45,14 +51,24 @@
                 </div>
             }
 
-            <div class="pdf-batch-toast__actions">
-                <a class="pdf-batch-toast__link" href="/LoginPage">@VisaUiMessages.Get("Pdf.Toast.OpenApp")</a>
-                @if (!string.IsNullOrWhiteSpace(toast.DownloadUrl) && toast.Status == "Completed")
-                {
-                    @* Same-tab navigation leaves the browser on /api/.../zip; refresh re-GETs and downloads again. *@
-                    <a class="pdf-batch-toast__button" href="@toast.DownloadUrl" target="_blank" rel="noopener noreferrer">@VisaUiMessages.Get("Pdf.Toast.DownloadZip")</a>
-                }
-            </div>
+            @if (!string.IsNullOrWhiteSpace(toast.DownloadUrl) && toast.Status == "Completed")
+            {
+                <ZipDownloadToastActions DownloadUrl="@toast.DownloadUrl"
+                                         DownloadLabel="@VisaUiMessages.Get("Pdf.Toast.DownloadZip")"
+                                         ChangeFolderLabel="@VisaUiMessages.Get("ZipDownload.ChangeFolder")"
+                                         BrowserFolderLabel="@VisaUiMessages.Get("ZipDownload.FolderBrowser")"
+                                         FolderNamedFormat="@VisaUiMessages.Get("ZipDownload.FolderNamed")">
+                    <Leading>
+                        <a class="pdf-batch-toast__link" href="/LoginPage">@VisaUiMessages.Get("Pdf.Toast.OpenApp")</a>
+                    </Leading>
+                </ZipDownloadToastActions>
+            }
+            else
+            {
+                <div class="pdf-batch-toast__actions">
+                    <a class="pdf-batch-toast__link" href="/LoginPage">@VisaUiMessages.Get("Pdf.Toast.OpenApp")</a>
+                </div>
+            }
         </div>
     </div>
 }
@@ -115,9 +131,42 @@
         color: #fff;
         padding: 8px 10px;
         border-radius: 8px;
+        border: 0;
         text-decoration: none;
         font-weight: 600;
         font-size: 12px;
+        cursor: pointer;
+    }
+    .pdf-batch-toast__button:disabled {
+        opacity: .7;
+        cursor: default;
+    }
+    .pdf-batch-toast__folder {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        margin-top: 10px;
+        color: rgba(255,255,255,.75);
+        font-size: 11px;
+        line-height: 1.35;
+    }
+    .pdf-batch-toast__folder-choose {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    .pdf-batch-toast__folder-status {
+        margin-top: 6px;
+        color: #bbf7d0;
+        font-size: 11px;
+        line-height: 1.35;
+        min-height: 0;
+    }
+    .pdf-batch-toast__folder-status:empty {
+        display: none;
     }
 </style>
 

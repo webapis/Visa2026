@@ -16,6 +16,7 @@
 @using Visa2026.Module.Services.ApplicationWorkspace
 @using Visa2026.Module.Services.PreviewSlot
 @using Visa2026.Module.Services.RuntimeLogging
+@using Visa2026.Blazor.Server.Components
 <div class="app-item-doc-copies doc-copies-catalog @(UseInlinePreview ? "app-item-doc-copies--inline-slot" : string.Empty)">
     <div class="app-item-doc-copies__body">
         @if (ApplicationItemIds.Count == 0)
@@ -744,6 +745,7 @@
                             @_packageStatusMessage
                         </p>
                     }
+                    <ZipDownloadFolderBar />
                 </div>
                 <div class="app-item-doc-copies__package-bar-actions">
                     @if (_packageConfirmPending)

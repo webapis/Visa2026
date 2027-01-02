@@ -25,6 +25,36 @@ Purpose: **dialog UX, scan preview, package enqueue, readiness, toast** — not 
 
 ## Entries
 
+### 2027-01-02 — Package ZIP omitted catalog copies that Preview could open (package)
+
+- **Symptom**: On case Document copies, **Download package** finished with a packaging-gaps toast. The ZIP had passport, diploma, photo, and standard application-form files. The catalog also listed the work-permit application form as Ready, and employee employment certificates when a file exists.
+- **Cause**: The batch worker filled only the standard XFA and wrote `PDF_Form/`. The packer never wrote `Person.EmploymentCertificate`. The By type catalog also inserted every profile-allowed family, including Visa with no linked visa on the case.
+- **Fix**: The worker now also fills the work-permit form into `PDF_Form_WorkPermit/`. The packer writes employee employment-certificate files under `EmploymentCertificate/`. Allowed catalog families appear only when that family has linked rows.
+- **Officer**: Stop F5, rebuild, hard-refresh. Download the package again. The ZIP should contain `PDF_Form_WorkPermit/` with one form per person. Address copies stay absent on Çakylyk Almak 10/-2016 until lodging documents are uploaded; packaging notes still list that gap.
+- **Prevent**: Keep ZIP contents aligned with catalog families that Preview can generate or that have a stored file. Do not insert an allowed family with zero linked rows.
+- **Verify**: Isolated Blazor.Server build (session zipfold), 0 errors. Catalog and package-slot tests: 16 passed. Browser click-through was not completed.
+- **Cross-skill**: pdf-form-mapping
+
+### 2027-01-02 — Document copies downloads use the chosen ZIP folder (package | preview)
+
+- **Symptom**: Officers wanted Document copies downloads to use the same folder as the ZIP toast.
+- **Cause**: Preview, application form, image, and batch-summary downloads went through `BlazorFileDownloader`, which always used the browser download folder. The package ZIP already used the toast folder after the previous toast fix.
+- **Fix**: `BlazorFileDownloader` writes through `visaZipDownload.saveBytes`. **Change folder** is on the Document copies footer and on Preview. The package ZIP toast still uses the same remembered folder.
+- **Officer**: Stop F5, rebuild, hard-refresh. On Document copies, click **Change folder**, then download a Preview file or the package ZIP. Both land in that folder.
+- **Prevent**: Do not send Document copies downloads through a separate browser-only path. Keep the folder handle shared with the ZIP toast.
+- **Verify**: Isolated Blazor.Server build (session zipfold), 0 errors. Browser click-through was not completed.
+- **Cross-skill**: resminamalar | person-document-copies
+
+### 2027-01-02 — PDF toast ZIP download flashed a blank window (package)
+
+- **Symptom**: **ZIP göçür** on the PDF toast opened a white window that closed at once.
+- **Cause**: The toast link used `target="_blank"` so a refresh would not stay on `/api/PdfBatches/{id}/zip`.
+- **Fix**: Shared `ZipDownloadToastActions` fetches the ZIP on the same page. **Change folder** remembers the officer folder for later ZIP files.
+- **Officer**: Stop F5, rebuild, hard-refresh. After a Document copies package finishes, **ZIP göçür** stays on the case. **Change folder** picks where the ZIP is stored.
+- **Prevent**: Do not restore `target="_blank"` on the PDF toast ZIP button.
+- **Verify**: Isolated Blazor.Server build (session zipfold), 0 errors. Browser click-through was not completed.
+- **Cross-skill**: resminamalar
+
 ### 2026-12-19 — PHOTOS header Preview opened the missing-scan pane (preview)
 
 - **Symptom**: Preview on a Photos person row opened the sheet, but Preview on the PHOTOS section header showed the missing-scan message for `Photos — N people`.

@@ -232,7 +232,7 @@ public static class ApplicationItemDocumentCopiesTypeCatalog
             .Where(family => !string.Equals(family, ApplicationFormFamily, StringComparison.Ordinal)
                 && !string.Equals(family, ApplicationFormWorkPermitFamily, StringComparison.Ordinal));
         familyOrder = allowed != null
-            ? familyOrder.Where(family => allowed.Contains(family))
+            ? familyOrder.Where(family => allowed.Contains(family) && rowsByFamily.ContainsKey(family))
             : familyOrder.Where(family => rowsByFamily.ContainsKey(family));
 
         var sections = familyOrder

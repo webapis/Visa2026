@@ -1,0 +1,72 @@
+@inject IJSRuntime JSRuntime
+
+<div class="pdf-batch-toast__actions">
+    @if (Leading != null)
+    {
+        @Leading
+    }
+    else
+    {
+        <span></span>
+    }
+    <button type="button"
+            class="pdf-batch-toast__button"
+            data-visa-zip-url="@DownloadUrl"
+            onclick="visaZipDownload.saveFromClick(event)">
+        @DownloadLabel
+    </button>
+</div>
+<div class="pdf-batch-toast__folder">
+    <span data-visa-zip-folder>@FolderCaption</span>
+    <button type="button"
+            class="pdf-batch-toast__link pdf-batch-toast__folder-choose"
+            data-visa-zip-choose
+            hidden="@(!canPickFolder)"
+            onclick="visaZipDownload.chooseFolderFromClick(event)">
+        @ChangeFolderLabel
+    </button>
+</div>
+<div class="pdf-batch-toast__folder-status" data-visa-zip-status>@statusText</div>
+
+@code {
+    [Parameter] public string DownloadUrl { get; set; } = string.Empty;
+    [Parameter] public string DownloadLabel { get; set; } = string.Empty;
+    [Parameter] public string ChangeFolderLabel { get; set; } = string.Empty;
+    [Parameter] public string BrowserFolderLabel { get; set; } = string.Empty;
+    [Parameter] public string FolderNamedFormat { get; set; } = "{0}";
+    [Parameter] public RenderFragment? Leading { get; set; }
+
+    private bool canPickFolder;
+    private string folderName = string.Empty;
+    private string statusText = string.Empty;
+
+    private string FolderCaption =>
+        string.IsNullOrWhiteSpace(folderName)
+            ? BrowserFolderLabel
+            : FolderNamedFormat.Replace("{0}", folderName, StringComparison.Ordinal);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            var nextCanPick = await JSRuntime.InvokeAsync<bool>("visaZipDownload.canPickFolder");
+            var nextFolder = await JSRuntime.InvokeAsync<string>("visaZipDownload.getFolderName") ?? string.Empty;
+            var nextStatus = await JSRuntime.InvokeAsync<string>("visaZipDownload.getLastStatus") ?? string.Empty;
+            if (nextCanPick == canPickFolder
+                && string.Equals(nextFolder, folderName, StringComparison.Ordinal)
+                && string.Equals(nextStatus, statusText, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            canPickFolder = nextCanPick;
+            folderName = nextFolder;
+            statusText = nextStatus;
+            StateHasChanged();
+        }
+        catch
+        {
+            // Folder labels are optional UI.
+        }
+    }
+}

@@ -19,14 +19,30 @@ namespace Visa2026.Blazor.Server.Services
         {
             using var memoryStream = new MemoryStream();
             await stream.CopyToAsync(memoryStream);
-            var base64 = Convert.ToBase64String(memoryStream.ToArray());
-
-            var safeFileName = (fileName ?? "download").Replace("\\", "\\\\").Replace("'", "\\'");
+            var bytes = memoryStream.ToArray();
+            var safeFileName = string.IsNullOrWhiteSpace(fileName) ? "download" : fileName;
             var safeContentType = string.IsNullOrWhiteSpace(contentType) ? "application/octet-stream" : contentType;
 
+            try
+            {
+                await _jsRuntime.InvokeVoidAsync("visaZipDownload.saveBytes", safeFileName, safeContentType, bytes);
+                return;
+            }
+            catch (JSException)
+            {
+                // The page may still be on the older download helper.
+            }
+            catch (InvalidOperationException)
+            {
+                // The circuit is gone; there is no browser to save into.
+                return;
+            }
+
+            var escapedName = safeFileName.Replace("\\", "\\\\").Replace("'", "\\'");
+            var base64 = Convert.ToBase64String(bytes);
             await _jsRuntime.InvokeVoidAsync("eval", $@"
                 var link = document.createElement('a');
-                link.download = '{safeFileName}';
+                link.download = '{escapedName}';
                 link.href = 'data:{safeContentType};base64,{base64}';
                 document.body.appendChild(link);
                 link.click();

@@ -1,0 +1,67 @@
+@namespace Visa2026.Blazor.Server.Components
+@using DevExpress.ExpressApp.Blazor.Services
+@using Microsoft.AspNetCore.Http
+@using Visa2026.Blazor.Server.Localization
+@using Visa2026.Module.Localization
+@inject IJSRuntime JSRuntime
+@inject IHttpContextAccessor HttpContextAccessor
+@inject IXafCultureInfoService CultureInfoService
+
+<div class="visa-zip-folder-bar"
+     data-visa-zip-root
+     data-visa-zip-folder-browser="@Msg("ZipDownload.FolderBrowser")"
+     data-visa-zip-folder-named="@Msg("ZipDownload.FolderNamed")"
+     data-visa-zip-saved-folder="@Msg("ZipDownload.SavedToFolder")"
+     data-visa-zip-saved-browser="@Msg("ZipDownload.SavedToBrowser")"
+     data-visa-zip-failed="@Msg("ZipDownload.Failed")">
+    <span data-visa-zip-folder>@FolderCaption</span>
+    <button type="button"
+            class="visa-zip-folder-bar__choose"
+            data-visa-zip-choose
+            hidden="@(!canPickFolder)"
+            onclick="visaZipDownload.chooseFolderFromClick(event)">
+        @Msg("ZipDownload.ChangeFolder")
+    </button>
+    <span class="visa-zip-folder-bar__status" data-visa-zip-status>@statusText</span>
+</div>
+
+@code {
+    private bool canPickFolder;
+    private string folderName = string.Empty;
+    private string statusText = string.Empty;
+
+    private string EffectiveUiCulture =>
+        VisaUiCultureResolver.Resolve(CultureInfoService, HttpContextAccessor.HttpContext);
+
+    private string Msg(string key) => VisaUiMessages.Get(key, EffectiveUiCulture);
+
+    private string FolderCaption =>
+        string.IsNullOrWhiteSpace(folderName)
+            ? Msg("ZipDownload.FolderBrowser")
+            : Msg("ZipDownload.FolderNamed").Replace("{0}", folderName, StringComparison.Ordinal);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            var nextCanPick = await JSRuntime.InvokeAsync<bool>("visaZipDownload.canPickFolder");
+            var nextFolder = await JSRuntime.InvokeAsync<string>("visaZipDownload.getFolderName") ?? string.Empty;
+            var nextStatus = await JSRuntime.InvokeAsync<string>("visaZipDownload.getLastStatus") ?? string.Empty;
+            if (nextCanPick == canPickFolder
+                && string.Equals(nextFolder, folderName, StringComparison.Ordinal)
+                && string.Equals(nextStatus, statusText, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            canPickFolder = nextCanPick;
+            folderName = nextFolder;
+            statusText = nextStatus;
+            StateHasChanged();
+        }
+        catch
+        {
+            // Folder labels are optional UI.
+        }
+    }
+}

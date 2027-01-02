@@ -34,6 +34,10 @@ public static class ApplicationItemDocumentCopiesPackageSlotRules
         if (slotKey.StartsWith("FamilyRelationship.", StringComparison.Ordinal))
             return options.IncludeFamilyRelationshipCopies;
 
+        if (slotKey.StartsWith("EmploymentCertificate.", StringComparison.Ordinal)
+            || string.Equals(slotKey, "EmploymentCertificate", StringComparison.Ordinal))
+            return true;
+
         return false;
     }
 }
