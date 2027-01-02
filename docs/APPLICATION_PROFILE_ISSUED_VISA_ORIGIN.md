@@ -305,7 +305,7 @@ issued_visa_origin:
 | `Visa_IssuingApplicationProfileInstanceSingleUse` | One visa per person on the case (no `IssuingInvitationItem`) | Skipped when `IssuingInvitationItem` set or `ProduceInvitation` |
 | `Visa_IssuingInvitationItemSingleUse` | N/A | One visa per line |
 | `Visa_InvitationOnlyWhenCanIssueInvitation` | N/A | `IssuingInvitationItem` only when profile can issue invitation |
-| `Visa_IssuingChronologyValid` | Issue date after instance date | Also after invitation issued date |
+| `Visa_IssuingChronologyValid` | Issue date on or after instance date | Also on or after invitation issued date; invitation issued date on or after instance date |
 
 ---
 

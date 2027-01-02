@@ -1,3 +1,11 @@
+## 2027-01-02 — Visa issued date may match the case and invitation dates
+
+- **Need**: Saving a new visa on an Application Profile instance failed when the visa issued date and start date were the same day as the case date. Invitation-issuance cases also need invitation, visa, and case dates on the same day. Visa-only cases such as extension need the same same-day rule.
+- **Fix**: `VisaIssuingChronology` allows visa issued date on or after the case date, and on or after the linked invitation issued date. Invitation issued date may equal the case date. An earlier day is still rejected. Visa start date stays on or after visa issued date. Path A invitation matching uses the same on-or-after dates. Invitation save still does not check invitation issued date against the case date.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. On a case, save a new visa whose issued date and start date equal the case date. On an invitation-issuance case, invitation issued date, visa issued date, and visa start date may all equal the case date. A visa issued date before the case date or before the invitation issued date is still blocked.
+- **Prevent**: Do not restore the strict later-than visa chronology. Do not allow a visa issued date before the case date or before the invitation issued date. Do not add a case-date check on invitation save unless officers ask for it.
+- **Verify**: Isolated Module.Tests build (session visadate1), 0 errors. VisaIssuingChronologyTests, 7 passed. Browser click-through was not completed.
+
 ## 2027-01-02 — Şablon taýýarlygy tab lists fill the remaining page height
 
 - **Need**: After the three lists moved onto tabs, the active grid stayed as tall as its rows and left a large empty area under the list.

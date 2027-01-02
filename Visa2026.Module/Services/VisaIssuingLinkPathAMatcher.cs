@@ -89,13 +89,13 @@ public static class VisaIssuingLinkPathAMatcher
             .OrderByDescending(ii => ii.Invitation!.IssuedDate)
             .ThenByDescending(ii => ii.Invitation!.ID)
             .AsEnumerable()
-            .Where(ii => ii.Invitation!.IssuedDate.Date > applicationDate)
+            .Where(ii => VisaIssuingChronology.IsOnOrAfter(ii.Invitation!.IssuedDate, applicationDate))
             .ToList();
 
         if (issueDate != default)
         {
             candidates = candidates
-                .Where(ii => ii.Invitation!.IssuedDate.Date < issueDate.Date)
+                .Where(ii => VisaIssuingChronology.IsOnOrAfter(issueDate, ii.Invitation!.IssuedDate))
                 .ToList();
         }
 

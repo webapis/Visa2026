@@ -135,14 +135,14 @@ Path A matching steps below apply only to this path. Path B must not call this l
 
 ### 3.2 Chronology
 
-Strict later-than chain (all comparisons use calendar dates):
+On-or-after chain (all comparisons use calendar dates):
 
-1. When `InvitationItem` is set: `Visa.IssueDate` **>** `Invitation.IssuedDate`  
-2. Always (when issuing app is set): `Invitation.IssuedDate` **>** `IssuingApplicationItem.Application.Date` when invitation is linked; otherwise `Visa.IssueDate` **>** `IssuingApplicationItem.Application.Date`
+1. When `InvitationItem` is set: `Visa.IssueDate` **≥** `Invitation.IssuedDate`  
+2. Always (when issuing app is set): `Invitation.IssuedDate` **≥** `IssuingApplicationItem.Application.Date` when invitation is linked; otherwise `Visa.IssueDate` **≥** `IssuingApplicationItem.Application.Date`
 
-Product chain: **visa issued later than invitation formalization, which is later than application date.**
+Product chain: **visa issued on or after invitation formalization, which is on or after application date.** Same calendar day is allowed. An earlier day is still rejected.
 
-> Resolved as strict `>` (not `≥`). Chronology vs invitation date applies only when `InvitationItem` is set (§2.2).
+> Chronology vs invitation date applies only when `InvitationItem` is set (§2.2). Visa start date stays on or after visa issued date.
 
 ### 3.3 Match ApplicationItem (IssuingApplicationItem)
 

@@ -1065,15 +1065,19 @@ public static class IssueIssuedVisaComposeService
             return $"{row.PersonName}: visa period is required.";
         if (row.IssueDate == default)
             return $"{row.PersonName}: issued date is required.";
-        if (instance.ApplicationDate != default && !(row.IssueDate.Date > instance.ApplicationDate.Date))
-            return $"{row.PersonName}: issued date must be later than the case date ({instance.ApplicationDate:dd MMM yyyy}).";
+        if (instance.ApplicationDate != default && !VisaIssuingChronology.IsOnOrAfter(row.IssueDate, instance.ApplicationDate))
+            return $"{row.PersonName}: issued date must be on or after the case date ({instance.ApplicationDate:dd MMM yyyy}).";
         var startDate = ResolveStartDate(row);
         if (startDate.Date < row.IssueDate.Date)
             return $"{row.PersonName}: start date must be on or after issued date ({row.IssueDate:dd MMM yyyy}).";
         if (row.ExpirationDate is not DateTime exp || exp.Date <= startDate.Date)
             return $"{row.PersonName}: expiration must be later than start date.";
-        if (row.InvitationIssuedDate != default && !(row.IssueDate.Date > row.InvitationIssuedDate.Date))
-            return $"{row.PersonName}: issued date must be later than invitation {row.InvitationNumber} ({row.InvitationIssuedDate:dd MMM yyyy}).";
+        if (row.InvitationIssuedDate != default && !VisaIssuingChronology.IsOnOrAfter(row.IssueDate, row.InvitationIssuedDate))
+            return $"{row.PersonName}: issued date must be on or after invitation {row.InvitationNumber} ({row.InvitationIssuedDate:dd MMM yyyy}).";
+        if (row.InvitationIssuedDate != default
+            && instance.ApplicationDate != default
+            && !VisaIssuingChronology.IsOnOrAfter(row.InvitationIssuedDate, instance.ApplicationDate))
+            return $"{row.PersonName}: invitation {row.InvitationNumber} issued date must be on or after the case date ({instance.ApplicationDate:dd MMM yyyy}).";
 
         if (row.PassportId is null || row.PassportId == Guid.Empty)
             return $"{row.PersonName}: passport is required.";

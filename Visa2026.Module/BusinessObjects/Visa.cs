@@ -373,33 +373,19 @@ namespace Visa2026.Module.BusinessObjects
             }
         }
 
-        [RuleFromBoolProperty("Visa_IssuingChronologyValid", DefaultContexts.Save, "Visa Issue Date must be later than the issuing ApplicationProfileInstance Date (and Invitation Issued Date when an invitation is linked).")]
+        [RuleFromBoolProperty("Visa_IssuingChronologyValid", DefaultContexts.Save, "Visa Issue Date must be on or after the issuing ApplicationProfileInstance Date (and Invitation Issued Date when an invitation is linked).")]
         [Browsable(false)]
         public bool IsIssuingChronologyValid
         {
             get
             {
-                if (IssueDate == default)
-                    return true;
-
                 var issuingApplication = VisaIssuingApplicationProfileInstanceHelper.GetEffectiveIssuingApplicationProfileInstance(this);
                 if (issuingApplication == null && IssuingInvitationItem == null)
                     return true;
 
-                if (IssuingInvitationItem?.Invitation != null)
-                {
-                    if (!(IssueDate.Date > IssuingInvitationItem.Invitation.IssuedDate.Date))
-                        return false;
-                    if (issuingApplication != null
-                        && !(IssuingInvitationItem.Invitation.IssuedDate.Date > issuingApplication.ApplicationDate.Date))
-                        return false;
-                    return true;
-                }
-
-                if (issuingApplication != null)
-                    return IssueDate.Date > issuingApplication.ApplicationDate.Date;
-
-                return true;
+                DateTime? caseDate = issuingApplication?.ApplicationDate;
+                DateTime? invitationIssuedDate = IssuingInvitationItem?.Invitation?.IssuedDate;
+                return VisaIssuingChronology.IsValid(IssueDate, caseDate, invitationIssuedDate);
             }
         }
 
