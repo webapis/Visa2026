@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+  <meta charset="utf-8" />
+  <title>Ýüztutmalar — şablon dolulygy prototype</title>
+  <style>
+    :root {
+      --text: #1b2430; --muted: #667085; --line: #e4e7ec; --head: #f8fafc;
+      --ok-bg: #e8f7ee; --ok: #17663a; --miss-bg: #fdecec; --miss: #b42318;
+      --warn-bg: #fff4e5; --warn: #b54708; --over-bg: #eef4ff; --over: #175cd3;
+      --accent: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #eef1f6; color: var(--text); font-family: "Segoe UI", sans-serif; }
+    .app { padding: 24px 28px 28px; }
+    .crumb { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 4px; }
+    .sub { margin: 0 0 14px; color: var(--muted); font-size: 13px; max-width: 980px; }
+    h2.section { font-size: 16px; margin: 22px 0 8px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(27,36,48,0.06); }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    .toolbar h3 { margin: 0; font-size: 14px; font-weight: 600; }
+    .hint { font-size: 12px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; font-size: 13px; }
+    th { background: var(--head); color: #475467; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    tbody tr:hover { background: #f8fafc; }
+    .num { font-weight: 600; color: var(--accent); }
+    .pill { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pill--miss { background: var(--miss-bg); color: var(--miss); }
+    .pill--warn { background: var(--warn-bg); color: var(--warn); }
+    .pill--ok { background: var(--ok-bg); color: var(--ok); }
+    .pill--over { background: var(--over-bg); color: var(--over); }
+    .legend { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 12px; align-items: center; }
+    .states { margin-top: 8px; }
+    .states td:first-child { width: 140px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="crumb">Ýüztutmalar / Şablon dolulygy</div>
+    <h1 class="title">Şablonlar sütüni — taýýarlanan / garaşylýan</h1>
+    <p class="sub">Her ýüztutma setirinde Word we Excel şablonlary bilelikde sanalýar. Görnüş = People, Case, Case and people. Garaşylýan san = şu ýüztutma, goşulan Umumy, we Klonlanan promptlar. Diňe işjeň şablonlar. Klonlanan üçin şu ýüztutmada saklanan klon sanalýar.</p>
+
+    <h2 class="section">Taýýarlykdaky ýüztutmalar</h2>
+    <div class="card">
+      <div class="toolbar">
+        <h3>Ýüztutmalar</h3>
+        <div class="hint">Prototype — implement only after agreement</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Ýüztutmanyň belgisi</th>
+            <th>Senesi</th>
+            <th>Adam sany</th>
+            <th>Ýüztutmanyň görnüşi</th>
+            <th>Şablonlar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="num">10-2001</td>
+            <td>11.08.2026</td>
+            <td>5</td>
+            <td>Çakylyk almak</td>
+            <td><span class="pill pill--miss">0/4 · 0%</span></td>
+          </tr>
+          <tr>
+            <td class="num">10-2002</td>
+            <td>12.08.2026</td>
+            <td>2</td>
+            <td>Çakylygy ýatyrmak</td>
+            <td><span class="pill pill--warn">2/5 · 40%</span></td>
+          </tr>
+          <tr>
+            <td class="num">10-2003</td>
+            <td>14.08.2026</td>
+            <td>1</td>
+            <td>Seretmezlik</td>
+            <td><span class="pill pill--ok">3/3 · 100%</span></td>
+          </tr>
+          <tr>
+            <td class="num">10-2004</td>
+            <td>15.08.2026</td>
+            <td>3</td>
+            <td>Wiza we iş rugsady uzaltmak</td>
+            <td><span class="pill pill--over">8/7 · 114%</span></td>
+          </tr>
+          <tr>
+            <td class="num">10-2005</td>
+            <td>16.08.2026</td>
+            <td>4</td>
+            <td>Işe giriş</td>
+            <td><span class="pill pill--warn">1/4 · 25%</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section">Ministrlikler bilen ylalaşylýan ýüztutmalar</h2>
+    <div class="card">
+      <div class="toolbar">
+        <h3>Ýüztutmalar</h3>
+        <div class="hint">Prototype — implement only after agreement</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Ýüztutmanyň belgisi</th>
+            <th>Adam sany</th>
+            <th>Ýüztutmanyň görnüşi</th>
+            <th>Şablonlar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="num">10-1946</td>
+            <td>14</td>
+            <td>Çakylyk almak</td>
+            <td><span class="pill pill--miss">0/4 · 0%</span></td>
+          </tr>
+          <tr>
+            <td class="num">10-1938</td>
+            <td>2</td>
+            <td>Wiza we iş rugsady uzaltmak</td>
+            <td><span class="pill pill--warn">3/7 · 43%</span></td>
+          </tr>
+          <tr>
+            <td class="num">10-1932</td>
+            <td>1</td>
+            <td>Seretmezlik</td>
+            <td><span class="pill pill--warn">1/3 · 33%</span></td>
+          </tr>
+          <tr>
+            <td class="num">10-1921</td>
+            <td>4</td>
+            <td>Pasport üýtgetmek</td>
+            <td><span class="pill pill--ok">4/4 · 100%</span></td>
+          </tr>
+          <tr>
+            <td class="num">10-1910</td>
+            <td>5</td>
+            <td>Çakylyk almak</td>
+            <td><span class="pill pill--over">5/4 · 125%</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section">Şablonlar ýagdaýlary</h2>
+    <div class="card">
+      <table class="states">
+        <tbody>
+          <tr><td><span class="pill pill--miss">0/4 · 0%</span></td><td>Hiç şablon döredilmedi</td></tr>
+          <tr><td><span class="pill pill--warn">2/4 · 50%</span></td><td>Käbir şablon ýetmez</td></tr>
+          <tr><td><span class="pill pill--ok">4/4 · 100%</span></td><td>Ähli garaşylýan şablon bar</td></tr>
+          <tr><td><span class="pill pill--over">5/4 · 125%</span></td><td>Goşmaça şablon bar</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="legend">
+      <span><span class="pill pill--miss">0%</span> döredilmedi</span>
+      <span><span class="pill pill--warn">1–99%</span> ýetmez</span>
+      <span><span class="pill pill--ok">100%</span> doly</span>
+      <span><span class="pill pill--over">&gt;100%</span> goşmaça faýl</span>
+    </div>
+  </div>
+</body>
+</html>

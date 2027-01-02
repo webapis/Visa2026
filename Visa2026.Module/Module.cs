@@ -160,6 +160,7 @@ namespace Visa2026.Module
             base.AddGeneratorUpdaters(updaters);
             updaters.Add(new CustomNavigationUpdater());
             updaters.Add(new CustomViewClonerUpdater());
+            updaters.Add(new ApplicationProfileInstanceTemplateReadinessViewsUpdater());
             updaters.Add(new PersonTypedDetailViewModelUpdater());
             updaters.Add(new LookupLocalizationModelUpdater());
             updaters.Add(new LookupLocalizationLookupListViewUpdater());
@@ -172,6 +173,7 @@ namespace Visa2026.Module
             updaters.Add(new ApplicationProfileInstanceMonthNameColumnUpdater());
             updaters.Add(new ApplicationProfileInstanceResultCoverageColumnUpdater());
             updaters.Add(new ApplicationProfileInstanceProgressStepsColumnUpdater());
+            updaters.Add(new ApplicationProfileInstanceTemplateCompletenessColumnUpdater());
             updaters.Add(new ApplicationProfileInstanceLinkedPeopleColumnUpdater());
             updaters.Add(new ApplicationProfileInstanceCompletionPercentageColumnUpdater());
             updaters.Add(new ExpirationAlertRuleViewsUpdater());

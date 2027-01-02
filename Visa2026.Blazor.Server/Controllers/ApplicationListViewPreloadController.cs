@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Visa2026.Module.BusinessObjects;
 using Visa2026.Module.Model;
 using Visa2026.Module.Services.ApplicationWorkspace;
+using Visa2026.Module.Services.WordReports;
 
 namespace Visa2026.Blazor.Server.Controllers;
 
@@ -26,6 +27,7 @@ public sealed class ApplicationListViewPreloadController : ViewController<ListVi
     private readonly Dictionary<Guid, IReadOnlyList<ApplicationWorkspaceIssuedResultListCoverage.Chip>> resultById = new();
     private readonly Dictionary<Guid, IReadOnlyList<ApplicationListLinkedPeople.Row>> peopleById = new();
     private readonly Dictionary<Guid, VisaIssueWindowCalculator.Badge?> visaWindowById = new();
+    private readonly Dictionary<Guid, ApplicationProfileInstanceTemplateCompleteness.Result> templatesById = new();
     private EventHandler? collectionReloadedHandler;
     private EventHandler? collectionChangedHandler;
     private EventHandler<ComponentInstanceCapturedEventArgs<IGrid>>? gridCapturedHandler;
@@ -66,6 +68,7 @@ public sealed class ApplicationListViewPreloadController : ViewController<ListVi
         preloadCts?.Dispose();
         preloadCts = null;
         preloadedIds.Clear();
+        templatesById.Clear();
         lastScrollAheadVisibleIndex = -1;
 
         if (gridCapturedHandler != null && View.Editor is DxGridListEditor gridListEditor && gridListEditor.GridModel != null)
@@ -111,6 +114,7 @@ public sealed class ApplicationListViewPreloadController : ViewController<ListVi
         resultById.Remove(id);
         peopleById.Remove(id);
         visaWindowById.Remove(id);
+        templatesById.Remove(id);
         PreloadByIds(new[] { id });
         RepaintLoadedRows();
     }
@@ -225,6 +229,11 @@ public sealed class ApplicationListViewPreloadController : ViewController<ListVi
             .Include(application => application.VisaType)
             .Include(application => application.MigrationService)
             .Include(application => application.ProjectContract)
+            .Include(application => application.Department)
+            .Include(application => application.TargetApplicationProfileInstance!)
+                .ThenInclude(target => target.ApplicationProfile)
+            .Include(application => application.SubmitToApprovingMinistry)
+            .Include(application => application.SubmitToMigrationService)
             .Include(application => application.ApprovalLegSnapshots)
             .AsSplitQuery()
             .ToList();
@@ -236,6 +245,7 @@ public sealed class ApplicationListViewPreloadController : ViewController<ListVi
 
         ApplicationWorkspaceIssuedResultListCoverage.ApplyTo(ObjectSpace, applications);
         ApplicationWorkspaceListProgressSteps.ApplyTo(ObjectSpace, applications);
+        ApplicationProfileInstanceTemplateCompleteness.ApplyTo(ObjectSpace, applications);
 
         var rejectionInstanceIds = ObjectSpace.GetObjectsQuery<Rejection>()
             .Where(r => r.ApplicationProfileInstance != null && batchIds.Contains(r.ApplicationProfileInstance.ID))
@@ -254,6 +264,7 @@ public sealed class ApplicationListViewPreloadController : ViewController<ListVi
             resultById[application.ID] = application.ListViewResultCoverageChips;
             peopleById[application.ID] = application.ListViewLinkedPeople;
             visaWindowById[application.ID] = application.ListViewVisaIssueWindow;
+            templatesById[application.ID] = application.ListViewTemplateCompleteness;
             preloadedIds.Add(application.ID);
         }
 
@@ -284,6 +295,7 @@ public sealed class ApplicationListViewPreloadController : ViewController<ListVi
             row.SetListViewVisaIssueWindow(source.ListViewVisaIssueWindow);
             row.SetListViewProgressSteps(source.ListViewProgressSteps);
             row.SetListViewLinkedPeople(source.ListViewLinkedPeople);
+            row.SetListViewTemplateCompleteness(source.ListViewTemplateCompleteness);
             if (source.ListViewHasApplicationResultRejection.HasValue)
             {
                 row.SetListViewHasApplicationResultRejection(
@@ -332,6 +344,9 @@ public sealed class ApplicationListViewPreloadController : ViewController<ListVi
                 && people.Count > 0)
                 row.SetListViewLinkedPeople(people);
 
+            if (templatesById.TryGetValue(row.ID, out var templates))
+                row.SetListViewTemplateCompleteness(templates);
+
             if (stampedChips || stampedWindow)
             {
                 row.InvalidateListViewDisplayCache();
@@ -351,6 +366,7 @@ public sealed class ApplicationListViewPreloadController : ViewController<ListVi
         Frame.GetController<ApplicationListViewLinkedPeopleController>()?.ApplyPeopleTemplate();
         Frame.GetController<ApplicationListViewResultCoverageController>()?.ApplyChipTemplate();
         Frame.GetController<ApplicationListViewCompletionPercentageController>()?.ApplyPercentTemplate();
+        Frame.GetController<ApplicationListViewTemplateCompletenessController>()?.ApplyTemplate();
 
         if (View != null
             && !PersonLinkedApplicationsColumnWidths.SkipAutoFit(View.Id)

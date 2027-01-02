@@ -7404,6 +7404,28 @@ body:has(#visa-preview-slot.visa-preview-slot--open) .dxbl-popup.xafPopup:has(.p
     background: rgba(13, 110, 253, 0.1);
 }
 
+.lv-template-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.lv-template-pill--miss { background: #fdecec; color: #b42318; }
+.lv-template-pill--warn { background: #fff4e5; color: #b54708; }
+.lv-template-pill--ok { background: #e8f7ee; color: #17663a; }
+.lv-template-pill--over { background: #eef4ff; color: #175cd3; }
+
+.dxbl-theme-fluent-mode-dark .lv-template-pill--miss { background: #3f1d1d; color: #fecaca; }
+.dxbl-theme-fluent-mode-dark .lv-template-pill--warn { background: #3f2e14; color: #fde68a; }
+.dxbl-theme-fluent-mode-dark .lv-template-pill--ok { background: #143024; color: #86efac; }
+.dxbl-theme-fluent-mode-dark .lv-template-pill--over { background: #1e2a4a; color: #93c5fd; }
+
 .lv-state-preview-link {
     appearance: none;
     border: 0;

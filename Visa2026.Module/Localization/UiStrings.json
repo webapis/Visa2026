@@ -58,6 +58,14 @@
             }
           }
         },
+        "Application_TemplateReadiness": {
+          "caption": {
+            "en-US": "Template readiness",
+            "tr-TR": "Şablon hazırlığı",
+            "tk-TM": "Şablon taýýarlygy",
+            "ru-RU": "Готовность шаблонов"
+          }
+        },
         "Application_DirectMigration": {
           "caption": {
             "en-US": "Applications not requiring agreement",
@@ -460,7 +468,8 @@
         "MigrationService": { "en-US": "Migration service", "tr-TR": "Göç Dairesi", "tk-TM": "Migrasiýa gullugy", "ru-RU": "Миграционная служба" },
         "CompletionPercentage": { "en-US": "Completion percentage", "tr-TR": "Tamamlanma yüzdesi", "tk-TM": "Tamamlanma göterimi", "ru-RU": "Процент завершения" },
         "LinkedPeopleDisplay": { "en-US": "People", "tr-TR": "Kişiler", "tk-TM": "Ýüztutmadaky adamlar we netijesi", "ru-RU": "Люди" },
-        "ProgressStepsDisplay": { "en-US": "Application progress", "tr-TR": "Başvuru ilerlemesi", "tk-TM": "Ýüztutma ýagdaýy we netijesi", "ru-RU": "Прогресс заявки" }
+        "ProgressStepsDisplay": { "en-US": "Application progress", "tr-TR": "Başvuru ilerlemesi", "tk-TM": "Ýüztutma ýagdaýy we netijesi", "ru-RU": "Прогресс заявки" },
+        "TemplateCompletenessDisplay": { "en-US": "Templates", "tr-TR": "Şablonlar", "tk-TM": "Şablonlar", "ru-RU": "Шаблоны" }
       }
     },
     "Application_ListView_ViaMinistries": {
@@ -525,7 +534,8 @@
         "ApplicationProfile": { "en-US": "Application Profile", "tr-TR": "Başvuru profili", "tk-TM": "Ýüztutma profili", "ru-RU": "Профиль заявки" },
         "CompletionPercentage": { "en-US": "Completion percentage", "tr-TR": "Tamamlanma yüzdesi", "tk-TM": "Tamamlanma göterimi", "ru-RU": "Процент завершения" },
         "LinkedPeopleDisplay": { "en-US": "People", "tr-TR": "Kişiler", "tk-TM": "Ýüztutmadaky adamlar we netijesi", "ru-RU": "Люди" },
-        "ProgressStepsDisplay": { "en-US": "Application progress", "tr-TR": "Başvuru ilerlemesi", "tk-TM": "Ýüztutma ýagdaýy we netijesi", "ru-RU": "Прогресс заявки" }
+        "ProgressStepsDisplay": { "en-US": "Application progress", "tr-TR": "Başvuru ilerlemesi", "tk-TM": "Ýüztutma ýagdaýy we netijesi", "ru-RU": "Прогресс заявки" },
+        "TemplateCompletenessDisplay": { "en-US": "Templates", "tr-TR": "Şablonlar", "tk-TM": "Şablonlar", "ru-RU": "Шаблоны" }
       }
     },
     "Application_ListView_DirectMigration": {
@@ -588,7 +598,8 @@
         "ApplicationProfile": { "en-US": "Application Profile", "tr-TR": "Başvuru profili", "tk-TM": "Ýüztutma profili", "ru-RU": "Профиль заявки" },
         "CompletionPercentage": { "en-US": "Completion percentage", "tr-TR": "Tamamlanma yüzdesi", "tk-TM": "Tamamlanma göterimi", "ru-RU": "Процент завершения" },
         "LinkedPeopleDisplay": { "en-US": "People", "tr-TR": "Kişiler", "tk-TM": "Ýüztutmadaky adamlar we netijesi", "ru-RU": "Люди" },
-        "ProgressStepsDisplay": { "en-US": "Application progress", "tr-TR": "Başvuru ilerlemesi", "tk-TM": "Ýüztutma ýagdaýy we netijesi", "ru-RU": "Прогресс заявки" }
+        "ProgressStepsDisplay": { "en-US": "Application progress", "tr-TR": "Başvuru ilerlemesi", "tk-TM": "Ýüztutma ýagdaýy we netijesi", "ru-RU": "Прогресс заявки" },
+        "TemplateCompletenessDisplay": { "en-US": "Templates", "tr-TR": "Şablonlar", "tk-TM": "Şablonlar", "ru-RU": "Шаблоны" }
       }
     },
     "ApplicationProfileInstance_ListView": {
@@ -607,7 +618,8 @@
         "ProjectContract": { "en-US": "Project contract", "tr-TR": "Proje Sözleşmesi", "tk-TM": "Taslama belgisi", "ru-RU": "Контракт проекта" },
         "CompletionPercentage": { "en-US": "Completion percentage", "tr-TR": "Tamamlanma yüzdesi", "tk-TM": "Tamamlanma göterimi", "ru-RU": "Процент завершения" },
         "LinkedPeopleDisplay": { "en-US": "People", "tr-TR": "Kişiler", "tk-TM": "Ýüztutmadaky adamlar we netijesi", "ru-RU": "Люди" },
-        "ProgressStepsDisplay": { "en-US": "Application progress", "tr-TR": "Başvuru ilerlemesi", "tk-TM": "Ýüztutma ýagdaýy we netijesi", "ru-RU": "Прогресс заявки" }
+        "ProgressStepsDisplay": { "en-US": "Application progress", "tr-TR": "Başvuru ilerlemesi", "tk-TM": "Ýüztutma ýagdaýy we netijesi", "ru-RU": "Прогресс заявки" },
+        "TemplateCompletenessDisplay": { "en-US": "Templates", "tr-TR": "Şablonlar", "tk-TM": "Şablonlar", "ru-RU": "Шаблоны" }
       }
     },
     "ApplicationItem_ListView_ViaMinistries": {

@@ -357,6 +357,18 @@ namespace Visa2026.Module.DatabaseUpdate
                 "BO_Localization",
                 index: 4);
 
+            ApplicationProfileInstanceTemplateReadinessViewsUpdater.Ensure(modelViews);
+            if (modelViews[ApplicationProfileInstanceTemplateReadinessNavigation.DashboardViewId] is IModelDashboardView readinessView)
+            {
+                var readinessNav = applicationGroup.Items[ApplicationProfileInstanceTemplateReadinessNavigation.NavItemId]
+                    ?? applicationGroup.Items.AddNode<IModelNavigationItem>(
+                        ApplicationProfileInstanceTemplateReadinessNavigation.NavItemId);
+                readinessNav.View = readinessView;
+                readinessNav.Caption = ApplicationProfileInstanceTemplateReadinessNavigation.Caption;
+                readinessNav.ImageName = "BO_Report";
+                readinessNav.Index = 5;
+            }
+
             HideApplicationListNavItem(applicationGroup, InvitationItemCakylyklarNavigation.LegacyNavItemId);
 
             RemoveApplicationItemRouteNavItems(applicationGroup);

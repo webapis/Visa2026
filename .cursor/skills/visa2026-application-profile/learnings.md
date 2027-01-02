@@ -1,3 +1,11 @@
+## 2027-01-02 — Şablonlar column and left-nav template readiness report
+
+- **Need**: Officers need created/expected template counts on instance rows, and a left-nav report that lists those rows with the same pills.
+- **Fix**: Last column **Şablonlar** shows `created/expected · %`. Expected is the prompt slots the profile offers for that case (This profile, included Shared, Clonable). Created is every active visible Word/Excel file. Left nav **Şablon taýýarlygy** opens DashboardView `Application_TemplateReadiness_DashboardView` with staged, via-ministry, and direct lists plus the color legend. Users and UsersReadOnly can open it. VisaOffice cannot.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. Open **Ýüztutmalar → Şablon taýýarlygy**. Staged rows show date; via-ministry and direct lists do not. A row still opens the case. `0/4 · 0%` is red, 1–99% amber, 100% green, over 100% blue.
+- **Prevent**: Do not add a DomainComponent host for this report. Do not rerun GenerateModelLocalization for these captions. Do not count inactive, recycled, or uncloned clonable library rows.
+- **Verify**: Isolated Blazor.Server build (session tmpl01), 0 errors. Module.Tests filter ApplicationProfileInstanceTemplateCompletenessTests, 12 passed. Browser click-through was not completed.
+
 ## 2026-12-31 — Seretmezlik Case and people letter prompt
 
 - **Need**: The Seretmezlik letter names the source case and lists the linked people. The open Seretmezlik case has no visa period, and its person count is the Seretmezlik roster.

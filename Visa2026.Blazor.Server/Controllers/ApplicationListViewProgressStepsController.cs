@@ -36,6 +36,9 @@ public sealed class ApplicationListViewProgressStepsController : ViewController<
     protected override void OnViewControlsCreated()
     {
         base.OnViewControlsCreated();
+        if (ApplicationProfileInstanceTemplateReadinessNavigation.IsReportListView(View?.Id))
+            return;
+
         WireColorTabStateCustomSort();
         ApplyStepperTemplate();
         ScheduleDeferredApply();
@@ -227,6 +230,8 @@ public sealed class ApplicationListViewProgressStepsController : ViewController<
 
     internal void ApplyStepperTemplate()
     {
+        if (ApplicationProfileInstanceTemplateReadinessNavigation.IsReportListView(View?.Id))
+            return;
         if (View?.Editor is not DxGridListEditor gridListEditor)
             return;
         // GridModel is not always ready on first OnViewControlsCreated / deferred apply.
@@ -341,6 +346,7 @@ public sealed class ApplicationListViewProgressStepsController : ViewController<
             .Where(c => !ReferenceEquals(c, progressColumn)
                 && !ReferenceEquals(c, percentColumn)
                 && !ReferenceEquals(c, stateColumn)
+                && !IsTemplateCompletenessColumn(c)
                 && c.Visible
                 && c.VisibleIndex >= 0)
             .Select(c => c.VisibleIndex)
@@ -361,7 +367,24 @@ public sealed class ApplicationListViewProgressStepsController : ViewController<
 
         if (percentColumn != null)
             percentColumn.VisibleIndex = progressColumn.VisibleIndex + 1;
+
+        var templatesColumn = gridListEditor.GridDataColumnModels.FirstOrDefault(IsTemplateCompletenessColumn);
+        if (templatesColumn != null)
+        {
+            var after = percentColumn?.VisibleIndex ?? progressColumn.VisibleIndex;
+            templatesColumn.VisibleIndex = after + 1;
+        }
     }
+
+    private static bool IsTemplateCompletenessColumn(DxGridDataColumnModel column) =>
+        string.Equals(
+            column.FieldName,
+            ApplicationProfileInstanceTemplateCompletenessColumnUpdater.ColumnId,
+            StringComparison.Ordinal)
+        || string.Equals(
+            column.Name,
+            ApplicationProfileInstanceTemplateCompletenessColumnUpdater.ColumnId,
+            StringComparison.Ordinal);
 
     internal static DxGridDataColumnModel? FindColorTabStateColumn(DxGridListEditor gridListEditor) =>
         gridListEditor.GridDataColumnModels.FirstOrDefault(c =>

@@ -14,6 +14,7 @@ using Visa2026.Module.Services;
 using Visa2026.Module.Services.ApplicationPersonRoster;
 using Visa2026.Module.Services.ApplicationWorkspace;
 using Visa2026.Module.Services.MigrationImport;
+using Visa2026.Module.Services.WordReports;
 using DevExpress.ExpressApp.DC;
 using DevExpress.Persistent.BaseImpl.EF;
 using DevExpress.Persistent.Validation;
@@ -283,6 +284,7 @@ namespace Visa2026.Module.BusinessObjects
         private IReadOnlyList<ApplicationListLinkedPeople.Row>? listViewLinkedPeople;
         private int? listViewCompletionPercentage;
         private bool? listViewHasApplicationResultRejection;
+        private ApplicationProfileInstanceTemplateCompleteness.Result? listViewTemplateCompleteness;
 
         /// <summary>Clears cached ListView computed fields (progress display, SLA, row color).</summary>
         public void InvalidateListViewDisplayCache()
@@ -317,6 +319,10 @@ namespace Visa2026.Module.BusinessObjects
         /// </summary>
         public void SetListViewHasApplicationResultRejection(bool value) =>
             listViewHasApplicationResultRejection = value;
+
+        public void SetListViewTemplateCompleteness(
+            ApplicationProfileInstanceTemplateCompleteness.Result result) =>
+            listViewTemplateCompleteness = result;
 
         /// <summary>Preloaded Result-tab people coverage for ListView chips. Empty until preload.</summary>
         [Browsable(false)]
@@ -365,6 +371,25 @@ namespace Visa2026.Module.BusinessObjects
         [NotMapped]
         public string ProgressStepsDisplay =>
             ApplicationWorkspaceListProgressSteps.FormatDisplay(listViewProgressSteps);
+
+        /// <summary>Created / expected templates for this case. Display-only.</summary>
+        [XafDisplayName("Templates")]
+        [ModelDefault("AllowEdit", "False")]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(true)]
+        [VisibleInLookupListView(false)]
+        [NotMapped]
+        public string TemplateCompletenessDisplay =>
+            ListViewTemplateCompleteness.Display;
+
+        /// <summary>Preloaded template completeness for the list pill. Null until preload.</summary>
+        [Browsable(false)]
+        [NotMapped]
+        public ApplicationProfileInstanceTemplateCompleteness.Result ListViewTemplateCompleteness =>
+            listViewTemplateCompleteness
+            ?? ApplicationProfileInstanceTemplateCompleteness.Evaluate(
+                this,
+                ApplicationProfile?.NestedTemplates?.ToList());
 
         /// <summary>
         /// People on this application, stacked in the list. Each person's result

@@ -80,7 +80,11 @@ public sealed class ApplicationProfileInstanceProgressStepsColumnUpdater
                 && !ReferenceEquals(c, stateColumn)
                 && c.Index >= 0
                 && !string.Equals(c.Id, completionId, StringComparison.Ordinal)
-                && !string.Equals(c.Id, ColorTabStateColumnId, StringComparison.Ordinal))
+                && !string.Equals(c.Id, ColorTabStateColumnId, StringComparison.Ordinal)
+                && !string.Equals(
+                    c.Id,
+                    ApplicationProfileInstanceTemplateCompletenessColumnUpdater.ColumnId,
+                    StringComparison.Ordinal))
             .Select(c => c.Index)
             .DefaultIfEmpty(-1)
             .Max();

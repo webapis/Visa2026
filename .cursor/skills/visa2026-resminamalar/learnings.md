@@ -1,3 +1,11 @@
+## 2027-01-02 — Şablonlar completeness on instance lists and template readiness report
+
+- **Need**: Stakeholders need to see how many Word and Excel templates a case has against the prompts that case is expected to have.
+- **Fix**: `ApplicationProfileInstanceTemplateCompleteness` counts expected prompt slots and active visible files. Instance lists show **Şablonlar**. Left nav **Şablon taýýarlygy** stacks the staged, via-ministry, and direct readiness lists.
+- **Officer**: Restart, hard-refresh. Check **Şablonlar** on via-ministry and direct lists, then open **Şablon taýýarlygy**.
+- **Prevent**: Expected is prompt slots, not file kinds. Two Word lists count as two created files. Shared BORÇNAMA and ŞAHSY KAGYZ count only when the profile includes them.
+- **Verify**: Same Module.Tests filter as the Application Profile entry, 12 passed. Isolated Blazor.Server build succeeded.
+
 ### 2026-12-31 — Seretmezlik Resminamalar templates also match Gurama iber
 
 - **Need**: The case catalog must hide a This-profile template when Gurama iber differs, even if the application type and Contractor Ministry match.

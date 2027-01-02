@@ -87,6 +87,7 @@
         "TargetApplicationProfileInstance": { "en-US": "Target application", "tr-TR": "Hedef başvuru", "tk-TM": "Nyşanlanan ýüztutma", "ru-RU": "Целевая заявка" },
         "ProjectContract": { "en-US": "Project contract", "tr-TR": "Proje Sözleşmesi", "tk-TM": "Taslama belgisi", "ru-RU": "Контракт проекта" },
         "ProgressStepsDisplay": { "en-US": "Application progress", "tr-TR": "Başvuru ilerlemesi", "tk-TM": "Ýüztutma ýagdaýy we netijesi", "ru-RU": "Прогресс заявки" },
+        "TemplateCompletenessDisplay": { "en-US": "Templates", "tr-TR": "Şablonlar", "tk-TM": "Şablonlar", "ru-RU": "Шаблоны" },
         "CompletionPercentage": { "en-US": "Completion percentage", "tr-TR": "Tamamlanma yüzdesi", "tk-TM": "Tamamlanma göterimi", "ru-RU": "Процент завершения" },
         "ResultCoverageDisplay": { "en-US": "Application result", "tr-TR": "Başvuru sonucu", "tk-TM": "Ýüztutmanyň netijesi", "ru-RU": "Результат заявки" }
       }

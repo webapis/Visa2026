@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Application Title="Управление визами">
   <ActionDesign>
     <Actions>
@@ -63,6 +63,7 @@
               <Item Id="ApplicationItem_DirectMigration" Caption="Позиции (напрямую в миграцию)" />
             </Items>
           </Item>
+          <Item Id="Application_TemplateReadiness" Caption="Готовность шаблонов" />
           <Item Id="Application_ViaMinistries" Caption="Согласование с министерством">
             <Items>
               <Item Id="ApplicationItem_ViaMinistries" Caption="Позиции (через министерства)" />
@@ -463,6 +464,7 @@
         <Member Name="Representative" Caption="Представитель" />
         <Member Name="ResultCoverageDisplay" Caption="Результат заявки" />
         <Member Name="TargetApplicationProfileInstance" Caption="Целевая заявка" />
+        <Member Name="TemplateCompletenessDisplay" Caption="Шаблоны" />
         <Member Name="ToCity" Caption="Город назначения" />
         <Member Name="ToRegion" Caption="Регион назначения" />
         <Member Name="TotalPersonCount" Caption="Количество лиц" />
@@ -2587,6 +2589,7 @@
         <ColumnInfo Id="ProcessNumber" Caption="Номер CO" />
         <ColumnInfo Id="ProgressSlaStatement" Caption="Срок согласования" />
         <ColumnInfo Id="ProgressStepsDisplay" Caption="Прогресс заявки" />
+        <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Шаблоны" />
         <ColumnInfo Id="ProjectContract" Caption="Контракт проекта" />
         <ColumnInfo Id="TotalPersonCount" Caption="Количество лиц" />
         <ColumnInfo Id="VisaCategory" Caption="Категория визы" />
@@ -2614,6 +2617,7 @@
         <ColumnInfo Id="ProcessNumber" Caption="Номер CO" />
         <ColumnInfo Id="ProgressSlaStatement" Caption="Срок согласования" />
         <ColumnInfo Id="ProgressStepsDisplay" Caption="Прогресс заявки" />
+        <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Шаблоны" />
         <ColumnInfo Id="ProjectContract" Caption="Контракт проекта" />
         <ColumnInfo Id="TotalPersonCount" Caption="Количество лиц" />
         <ColumnInfo Id="VisaCategory" Caption="Категория визы" />
@@ -2626,6 +2630,39 @@
     </ListView>
     <ListView Id="Application_ListView_InProcess" Caption="В работе" />
     <ListView Id="Application_ListView_Staged" Caption="Подготовленные профили" />
+    <ListView Id="Application_ListView_TemplateReadiness_DirectMigration" Caption="Заявки без необходимости согласования">
+      <Columns>
+        <ColumnInfo Id="ApplicationProfile" Caption="Тип заявки" />
+        <ColumnInfo Id="FullApplicationNumber" Caption="Номер" />
+        <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Шаблоны" />
+        <ColumnInfo Id="TotalPersonCount" Caption="Количество лиц" />
+      </Columns>
+    </ListView>
+    <ListView Id="Application_ListView_TemplateReadiness_Staged" Caption="Подготовленные заявки">
+      <Columns>
+        <ColumnInfo Id="ApplicationDate" Caption="Дата" />
+        <ColumnInfo Id="ApplicationProfile" Caption="Тип заявки" />
+        <ColumnInfo Id="FullApplicationNumber" Caption="Номер" />
+        <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Шаблоны" />
+        <ColumnInfo Id="TotalPersonCount" Caption="Количество лиц" />
+      </Columns>
+    </ListView>
+    <ListView Id="Application_ListView_TemplateReadiness_ViaMinistries" Caption="Заявки через министерства">
+      <Columns>
+        <ColumnInfo Id="ApplicationProfile" Caption="Тип заявки" />
+        <ColumnInfo Id="FullApplicationNumber" Caption="Номер" />
+        <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Шаблоны" />
+        <ColumnInfo Id="TotalPersonCount" Caption="Количество лиц" />
+      </Columns>
+    </ListView>
+    <DashboardView Id="Application_TemplateReadiness_DashboardView" Caption="Готовность шаблонов">
+      <Items>
+        <DashboardViewItem Id="DirectMigration" Caption="Заявки без необходимости согласования" />
+        <StaticText Id="Legend" Text="0% не создано · 1–99% неполно · 100% готово · &gt;100% дополнительные файлы" />
+        <DashboardViewItem Id="Staged" Caption="Подготовленные заявки" />
+        <DashboardViewItem Id="ViaMinistries" Caption="Заявки через министерства" />
+      </Items>
+    </DashboardView>
     <ListView Id="Application_ListView_ViaMinistries" Caption="Заявки через министерства">
       <Columns>
         <ColumnInfo Id="ApplicationDate" Caption="Дата" />
@@ -2644,6 +2681,7 @@
         <ColumnInfo Id="ProcessNumber" Caption="Номер CO" />
         <ColumnInfo Id="ProgressSlaStatement" Caption="Срок согласования" />
         <ColumnInfo Id="ProgressStepsDisplay" Caption="Прогресс заявки" />
+        <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Шаблоны" />
         <ColumnInfo Id="ProjectContract" Caption="Контракт проекта" />
         <ColumnInfo Id="TotalPersonCount" Caption="Количество лиц" />
         <ColumnInfo Id="Urgency" Caption="Срочность" />
@@ -2699,6 +2737,7 @@
         <ColumnInfo Id="Month" Caption="Месяц" />
         <ColumnInfo Id="ProcessNumber" Caption="Номер CO" />
         <ColumnInfo Id="ProgressStepsDisplay" Caption="Прогресс заявки" />
+        <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Шаблоны" />
         <ColumnInfo Id="ProjectContract" Caption="Контракт проекта" />
         <ColumnInfo Id="VisaCategory" Caption="Категория визы" />
         <ColumnInfo Id="VisaPeriod" Caption="Срок визы" />

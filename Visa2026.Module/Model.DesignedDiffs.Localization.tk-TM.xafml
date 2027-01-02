@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Application Title="Wiza dolandyryşy">
   <ActionDesign>
     <Actions>
@@ -63,6 +63,7 @@
               <Item Id="ApplicationItem_DirectMigration" Caption="Ýüztutmadaky raýatlar" />
             </Items>
           </Item>
+          <Item Id="Application_TemplateReadiness" Caption="Şablon taýýarlygy" />
           <Item Id="Application_ViaMinistries" Caption="Ministrlik bilen ylalaşylmaly">
             <Items>
               <Item Id="ApplicationItem_ViaMinistries" Caption="Ýüztutmadaky raýatlar" />
@@ -464,6 +465,7 @@
         <Member Name="Representative" Caption="Wekil" />
         <Member Name="ResultCoverageDisplay" Caption="Ýüztutmanyň netijesi" />
         <Member Name="TargetApplicationProfileInstance" Caption="Nyşanlanan ýüztutma" />
+        <Member Name="TemplateCompletenessDisplay" Caption="Şablonlar" />
         <Member Name="ToCity" Caption="Baryş şäheri" />
         <Member Name="ToRegion" Caption="Baryş welaýaty" />
         <Member Name="TotalPersonCount" Caption="Adam sany" />
@@ -2588,6 +2590,7 @@
         <ColumnInfo Id="ProcessNumber" Caption="CO belgesi" />
         <ColumnInfo Id="ProgressSlaStatement" Caption="Tassyklama möhleti" />
         <ColumnInfo Id="ProgressStepsDisplay" Caption="Ýüztutma ýagdaýy we netijesi" />
+        <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Şablonlar" />
         <ColumnInfo Id="ProjectContract" Caption="Taslama belgisi" />
         <ColumnInfo Id="TotalPersonCount" Caption="Adam sany" />
         <ColumnInfo Id="VisaCategory" Caption="Wiza kategoriýasy" />
@@ -2615,6 +2618,7 @@
         <ColumnInfo Id="ProcessNumber" Caption="CO belgesi" />
         <ColumnInfo Id="ProgressSlaStatement" Caption="Tassyklama möhleti" />
         <ColumnInfo Id="ProgressStepsDisplay" Caption="Ýüztutma ýagdaýy we netijesi" />
+        <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Şablonlar" />
         <ColumnInfo Id="ProjectContract" Caption="Taslama belgisi" />
         <ColumnInfo Id="TotalPersonCount" Caption="Adam sany" />
         <ColumnInfo Id="VisaCategory" Caption="Wiza kategoriýasy" />
@@ -2627,6 +2631,39 @@
     </ListView>
     <ListView Id="Application_ListView_InProcess" Caption="Prosesde" />
     <ListView Id="Application_ListView_Staged" Caption="Taýýarlyk profilleri" />
+    <ListView Id="Application_ListView_TemplateReadiness_DirectMigration" Caption="Ylalaşyk zerur bolmadyk ýüztutmalar">
+      <Columns>
+        <ColumnInfo Id="ApplicationProfile" Caption="Ýüztutmanyň görnüşi" />
+        <ColumnInfo Id="FullApplicationNumber" Caption="Ýüztutmanyň belgisi" />
+        <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Şablonlar" />
+        <ColumnInfo Id="TotalPersonCount" Caption="Adam sany" />
+      </Columns>
+    </ListView>
+    <ListView Id="Application_ListView_TemplateReadiness_Staged" Caption="Taýýarlykdaky ýüztutmalar">
+      <Columns>
+        <ColumnInfo Id="ApplicationDate" Caption="Sene" />
+        <ColumnInfo Id="ApplicationProfile" Caption="Ýüztutmanyň görnüşi" />
+        <ColumnInfo Id="FullApplicationNumber" Caption="Ýüztutmanyň belgisi" />
+        <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Şablonlar" />
+        <ColumnInfo Id="TotalPersonCount" Caption="Adam sany" />
+      </Columns>
+    </ListView>
+    <ListView Id="Application_ListView_TemplateReadiness_ViaMinistries" Caption="Ministrlikler bilen ylalaşylýan ýüztutmalar">
+      <Columns>
+        <ColumnInfo Id="ApplicationProfile" Caption="Ýüztutmanyň görnüşi" />
+        <ColumnInfo Id="FullApplicationNumber" Caption="Ýüztutmanyň belgisi" />
+        <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Şablonlar" />
+        <ColumnInfo Id="TotalPersonCount" Caption="Adam sany" />
+      </Columns>
+    </ListView>
+    <DashboardView Id="Application_TemplateReadiness_DashboardView" Caption="Şablon taýýarlygy">
+      <Items>
+        <DashboardViewItem Id="DirectMigration" Caption="Ylalaşyk zerur bolmadyk ýüztutmalar" />
+        <StaticText Id="Legend" Text="0% döredilmedi · 1–99% ýetmez · 100% doly · &gt;100% goşmaça faýl" />
+        <DashboardViewItem Id="Staged" Caption="Taýýarlykdaky ýüztutmalar" />
+        <DashboardViewItem Id="ViaMinistries" Caption="Ministrlikler bilen ylalaşylýan ýüztutmalar" />
+      </Items>
+    </DashboardView>
     <ListView Id="Application_ListView_ViaMinistries" Caption="Ministrlikler bilen ylalaşylýan ýüztutmalar">
       <Columns>
         <ColumnInfo Id="ApplicationDate" Caption="Ýüztutmanyň senesi" />
@@ -2645,6 +2682,7 @@
         <ColumnInfo Id="ProcessNumber" Caption="CO belgesi" />
         <ColumnInfo Id="ProgressSlaStatement" Caption="Tassyklama möhleti" />
         <ColumnInfo Id="ProgressStepsDisplay" Caption="Ýüztutma ýagdaýy we netijesi" />
+        <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Şablonlar" />
         <ColumnInfo Id="ProjectContract" Caption="Taslama belgisi" />
         <ColumnInfo Id="TotalPersonCount" Caption="Adam sany" />
         <ColumnInfo Id="Urgency" Caption="Gyssaglylyk" />
@@ -2700,6 +2738,7 @@
         <ColumnInfo Id="Month" Caption="Aý" />
         <ColumnInfo Id="ProcessNumber" Caption="CO belgesi" />
         <ColumnInfo Id="ProgressStepsDisplay" Caption="Ýüztutma ýagdaýy we netijesi" />
+        <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Şablonlar" />
         <ColumnInfo Id="ProjectContract" Caption="Taslama belgisi" />
         <ColumnInfo Id="VisaCategory" Caption="Wiza kategoriýasy" />
         <ColumnInfo Id="VisaPeriod" Caption="Wiza möhleti" />
