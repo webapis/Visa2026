@@ -76,6 +76,12 @@ public sealed class ApplicationProfileTenantCatalogRow
 
     public int MigrationSlaDays { get; set; }
 
+    /// <summary>
+    /// Profile expected template count (Garaşylýan şablon sany). Null means the JSON did not set it,
+    /// so deploy leaves the database value. A positive integer overwrites it. Zero clears it.
+    /// </summary>
+    public int? ExpectedTemplateCount { get; set; }
+
     public string? MigrationSlaProfileCode { get; set; }
 
     public bool RequireVisaType { get; set; }
@@ -266,6 +272,7 @@ public sealed class ApplicationProfileTenantCatalogRow
             ChangeApplicationProfileInstances = profile.ChangeApplicationProfileInstances,
             MinistrySlaDays = profile.MinistrySlaDays,
             MigrationSlaDays = profile.MigrationSlaDays,
+            ExpectedTemplateCount = profile.ExpectedTemplateCount,
             MigrationSlaProfileCode = migrationSlaProfileCode,
             RequireVisaType = profile.RequireVisaType,
             DefaultVisaTypeLocalizationKey = NullIfEmpty(profile.DefaultVisaType?.LocalizationKey),
@@ -564,6 +571,8 @@ internal static class ApplicationProfileTenantCatalogSync
 
         profile.MinistrySlaDays = row.MinistrySlaDays > 0 ? row.MinistrySlaDays : 14;
         profile.MigrationSlaDays = row.MigrationSlaDays > 0 ? row.MigrationSlaDays : 14;
+        if (row.ExpectedTemplateCount is int expectedTemplateCount)
+            profile.ExpectedTemplateCount = expectedTemplateCount > 0 ? expectedTemplateCount : null;
 
         profile.RequireVisaType = row.RequireVisaType;
         profile.DefaultVisaType = ResolveLookup<VisaType>(objectSpace, row.DefaultVisaTypeLocalizationKey);

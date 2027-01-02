@@ -1,3 +1,35 @@
+## 2027-01-02 — Çakylygy üýtgetmek expected template count is 2
+
+- **Need**: Deploy must write **Garaşylýan şablon sany** **2** for the invitation-change application profile.
+- **Fix**: Calik tenant JSON sets `change_invitation` **ExpectedTemplateCount** to **2**. Catalog sync writes that integer on deploy. Other change profiles without a JSON count keep the database value.
+- **Officer**: Deploy or restart after rebuild so catalog sync runs. Configure on **Çakylygy üýtgetmek** shows **2**.
+- **Prevent**: Do not put 2 on visa-category change or work-permit change unless officers give those numbers.
+- **Verify**: Isolated Module.Tests build (session tmpl01), 0 errors. ApplicationProfileTenantCatalogExpectedTemplateCountTests, 2 passed. Browser click-through was not completed.
+
+## 2027-01-02 — Cancellation profiles expected template count is 2
+
+- **Need**: Deploy must write **Garaşylýan şablon sany** **2** for every cancellation application profile.
+- **Fix**: Calik tenant JSON sets **ExpectedTemplateCount** **2** on `cancel_invitation`, `cancel_invitation_wp`, `cancel_borderzone`, `cancel_application`, `cancel_visa`, `cancel_visa_wp`, and `cancel_workpermit`. Catalog sync writes those integers on deploy. **Seretmezlik** stays **1**.
+- **Officer**: Deploy or restart after rebuild so catalog sync runs. Configure on each Ýatyrmak profile shows **2**.
+- **Prevent**: Do not overwrite the Seretmezlik count of 1 unless officers ask for that change. Do not put 2 on produce or change profiles unless officers give those numbers.
+- **Verify**: Isolated Module.Tests build (session tmpl01), 0 errors. ApplicationProfileTenantCatalogExpectedTemplateCountTests, 2 passed. Browser click-through was not completed.
+
+## 2027-01-02 — Çakylyk Almak and Çakylyk we Iş Rugsatnamasyny Almak expected template counts
+
+- **Need**: Deploy must write **Garaşylýan şablon sany** for the invitation issuance profiles.
+- **Fix**: Calik tenant JSON sets `get_invitation` **ExpectedTemplateCount** to **4** and `get_invitation_wp` to **8**. Catalog sync writes those integers on deploy. Other profiles without a JSON count keep the database value.
+- **Officer**: Deploy or restart after rebuild so catalog sync runs. Configure on **Çakylyk Almak** shows **4**. Configure on **Çakylyk we Iş Rugsatnamasyny Almak** shows **8**.
+- **Prevent**: Do not put these counts on the family-member, service-passport, or work-permit-based invitation profiles unless officers give those numbers.
+- **Verify**: Isolated Module.Tests build (session tmpl01), 0 errors. ApplicationProfileTenantCatalogExpectedTemplateCountTests, 2 passed. Browser click-through was not completed.
+
+## 2027-01-02 — Seretmezlik expected template count is 1 in the tenant catalog
+
+- **Need**: Application profile **Garaşylýan şablon sany** must come from the tenant catalog so deploy writes the same count on the project.
+- **Fix**: `application-profile.calik-energi.json` sets `ExpectedTemplateCount` **1** on `seretmezlik`. Tenant catalog sync writes that integer onto the profile. A profile row with no count in JSON keeps the database value.
+- **Officer**: Deploy or restart after rebuild so catalog sync runs. Open Configure on **Seretmezlik**. **Garaşylýan şablon sany** is **1**.
+- **Prevent**: Do not leave Seretmezlik expected count only on the live Configure form. Do not write a missing JSON count as empty and clear other profiles.
+- **Verify**: Isolated Module.Tests build (session tmpl01), 0 errors. ApplicationProfileTenantCatalogExpectedTemplateCountTests, 2 passed. Browser click-through was not completed.
+
 ## 2027-01-02 — Visa issued date may match the case and invitation dates
 
 - **Need**: Saving a new visa on an Application Profile instance failed when the visa issued date and start date were the same day as the case date. Invitation-issuance cases also need invitation, visa, and case dates on the same day. Visa-only cases such as extension need the same same-day rule.
