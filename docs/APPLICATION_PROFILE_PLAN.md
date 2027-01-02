@@ -430,7 +430,7 @@ When any linked Application reaches lock state **A** (first progress beyond offi
 | Slice | Status |
 |-------|--------|
 | Plan + prototypes | Done |
-| Instance list **Şablonlar** + left-nav **Şablon taýýarlygy** | **Done** (2027-01-02) |
+| Instance list **Şablonlar** + left-nav **Konfigurasiýa → Şablon taýýarlygy** | **Done** (2027-01-02) — expected uses the case override when set, otherwise the profile Expected template count. The three readiness lists are tabs, and each tab list fills the remaining page height |
 | **Deprecate `ApplicationType` BO** (registry, UI caption/tooltip, dual-read retained) | Done |
 | `ApplicationProfile` BO + approval legs + nested templates | Done (v1 scalars/collections) |
 | `Application.ApplicationProfile` live FK + default seeding | Done (optional during dual-read) |
@@ -476,7 +476,7 @@ When any linked Application reaches lock state **A** (first progress beyond offi
 | Application result overview (issued / expected / missing) | **Done** (2026-09-19) — item/person coverage; Rejection optional |
 | Instance ListView result coverage chips | **Done** (2026-09-19) — same ratios after Person count |
 | Instance ListView progress stepper | **Done** (2026-09-19) — compact **Ýüztutmanyň ýagdaýy** path; same slots as workspace Progress |
-| Instance list **Şablonlar** + left-nav **Şablon taýýarlygy** | **Done** (2027-01-02) — created/expected · % pills; DashboardView of staged, via-ministry, and direct lists |
+| Instance list **Şablonlar** + left-nav **Konfigurasiýa → Şablon taýýarlygy** | **Done** (2027-01-02) — created/expected · % pills; DashboardView with the legend above tabs for staged, via-ministry, and direct lists, with the visibility fields that decide which templates that case can use. Each tab list fills the remaining page height. Expected uses the case override when set, otherwise the profile Expected template count, otherwise the prompt-slot count |
 | Person/Dossier Start application | **Removed** (create only from Application Profile Instances picker; via-ministry = profile then Approval legs) |
 | Remove `Application.ApplicationType` FK | Deferred (after import cutover) |
 | **§13 Instance rename** (`Application` → `ApplicationProfileInstance`) | Done (R0–R6; Demo F5/import operator-run) |

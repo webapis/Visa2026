@@ -1,3 +1,50 @@
+## 2027-01-02 — Şablonlar footer can override expected count for this case
+
+- **Need**: One case can need a different expected template total from the profile default.
+- **Fix**: The Şablonlar footer bottom corner shows **Expected** for this case. Saving writes `ApplicationProfileInstance.ExpectedTemplateCount`. Empty falls back to the profile count, then prompt slots. The top catalog Expected still sets the profile-wide count. The case field stays editable when the profile is locked.
+- **Officer**: Restart, hard-refresh, open Şablonlar, and set Expected in the bottom corner. Clear it to use the profile count. Preview, download, and template create stay on the same pane.
+- **Prevent**: Do not lock the case override with the profile config lock. Do not replace the top profile Expected field with the case override.
+- **Verify**: Isolated Blazor.Server build (session tmpl01), 0 errors. Module.Tests filter ApplicationProfileInstanceTemplateCompletenessTests, ApplicationProfileLockHelperTests, and ApplicationProfileApprovalLegVersionSchemaSqlTests, 57 passed. Browser click-through was not completed.
+
+## 2027-01-02 — Case Templates catalog can set the expected template count
+
+- **Need**: Templates are created on the case. Officers need to set the profile estimate used by Şablonlar while they work in that catalog.
+- **Fix**: The Templates catalog utilities show **Expected**. Saving writes `ApplicationProfile.ExpectedTemplateCount`. Empty keeps the prompt-slot denominator. A locked profile keeps the field read-only until Configure Unlock.
+- **Officer**: Restart, hard-refresh, open Templates on a case, and set Expected. The Şablonlar pill uses that number after the list is refreshed.
+- **Prevent**: Do not store a separate expected count on the case. Do not allow the catalog to change the count while the profile is locked.
+- **Verify**: Isolated Blazor.Server build (session tmpl01), 0 errors. Module.Tests filter ApplicationProfileInstanceTemplateCompletenessTests, ApplicationProfileLockHelperTests, and ApplicationProfileApprovalLegVersionSchemaSqlTests, 53 passed. Browser click-through was not completed.
+
+## 2027-01-02 — Profile-wide templates stay visible on every case
+
+- **Need**: Some templates stay visible on every instance of the profile. Others depend on Case values saved with the template.
+- **Fix**: An unscoped This-profile template counts on every case of that profile. A Case-scoped template counts only when the case matches. The readiness report fills a Case cell only when that field decides visibility for the row's profile.
+- **Officer**: Restart, hard-refresh, open **Şablon taýýarlygy**. Compare the Case cells with the templates that case can use.
+- **Prevent**: Do not drop an unscoped template from the created count because another case has a different Project or Migration service.
+- **Verify**: Isolated Blazor.Server build (session tmpl01), 0 errors. Module.Tests filter ApplicationProfileInstanceTemplateCompletenessTests, 17 passed. Browser click-through was not completed.
+
+## 2027-01-02 — Template readiness report shows visibility fields
+
+- **Need**: Template readiness on a case depends on the visibility values saved when the This-profile template was added. The left-nav report showed the pill without those values.
+- **Fix**: **Şablon taýýarlygy** keeps one row per instance. Created still counts only files visible for that case. The report columns now show the visibility fields for that route. Expected stays the profile prompt slots. Instance lists keep the Şablonlar pill only.
+- **Officer**: Restart, hard-refresh, open **Şablon taýýarlygy**. Compare Gurama iber, Potratçy ministrligi, and target type on Seretmezlik rows with the templates that case can use.
+- **Prevent**: Do not hide a row whose visibility fields are empty. Do not count a template saved for a different Gurama iber, ministry, project, or migration service.
+- **Verify**: Isolated Blazor.Server build (session tmpl01), 0 errors. Module.Tests filter ApplicationProfileInstanceTemplateCompletenessTests, 15 passed. Browser click-through was not completed.
+
+## 2027-01-02 — Empty template instruction is large, amber, and ends with !!!
+
+- **Need**: The empty-template instruction appears often, so officers must notice it at once.
+- **Fix**: The empty This-profile box uses a larger bold amber message, an amber dashed border, and a light amber fill. Dark theme uses gold text on a dark amber fill. The second sentence ends with !!!.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. Open Templates on a case with no This-profile file. The instruction is amber and larger than the footer.
+- **Prevent**: Do not return this empty box to the default gray text. The message stays on every case that has no visible This-profile template.
+- **Verify**: Isolated Blazor.Server build (session tmpl01), 0 errors. Browser click-through was not completed.
+## 2027-01-02 — Empty This-profile catalog tells the officer to send a sample
+
+- **Need**: A case with no visible template only said no report applies. The officer needs to know a template was not created yet, and to send a sample Excel or Word file if they cannot create it.
+- **Fix**: The empty **Şu ýüztutma degişli** pane says no template has been created yet, then asks the officer to send a manually prepared sample Excel or Word document to the person responsible for creating templates.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. Open Templates on a case with no This-profile file. The dashed box shows the two sentences.
+- **Prevent**: Do not restore the old “no applicable report” sentence on this empty pane. Shared and Clonable keep their own empty texts.
+- **Verify**: Isolated Blazor.Server build (session tmpl01), 0 errors. Browser click-through was not completed.
+
 ## 2027-01-02 — Şablonlar completeness on instance lists and template readiness report
 
 - **Need**: Stakeholders need to see how many Word and Excel templates a case has against the prompts that case is expected to have.

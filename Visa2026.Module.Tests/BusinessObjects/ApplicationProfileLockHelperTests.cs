@@ -91,6 +91,15 @@ public class ApplicationProfileLockHelperTests
     }
 
     [Fact]
+    public void HasConfigurationScalarsChanged_DetectsExpectedTemplateCountChange()
+    {
+        var original = new ApplicationProfile { ExpectedTemplateCount = null };
+        var current = new ApplicationProfile { ExpectedTemplateCount = 6 };
+
+        Assert.True(ApplicationProfileLockHelper.HasConfigurationScalarsChanged(original, current));
+    }
+
+    [Fact]
     public void HasConfigurationScalarsChanged_IgnoresDefaultApprovalLegProfile()
     {
         var original = new ApplicationProfile { DefaultApprovalLegProfileId = Guid.NewGuid() };

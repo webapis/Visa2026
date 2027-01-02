@@ -53,6 +53,12 @@ public class ApplicationProfileApprovalLegVersionSchemaSqlTests
             ApplicationProfileSchemaSql.ConvertInstanceMovementPermitLocationToStringPostgres,
             ApplicationProfileSchemaSql.EnsureTemplateCatalogColumnsPostgresStatements);
         Assert.Contains(
+            ApplicationProfileSchemaSql.EnsureExpectedTemplateCountPostgres,
+            ApplicationProfileSchemaSql.EnsureTemplateCatalogColumnsPostgresStatements);
+        Assert.Contains(
+            ApplicationProfileSchemaSql.EnsureInstanceExpectedTemplateCountPostgres,
+            ApplicationProfileSchemaSql.EnsureTemplateCatalogColumnsPostgresStatements);
+        Assert.Contains(
             "ADD COLUMN IF NOT EXISTS \"MovementPermitLocation\" character varying(500)",
             ApplicationProfileSchemaSql.ConvertInstanceMovementPermitLocationToStringPostgres,
             StringComparison.Ordinal);

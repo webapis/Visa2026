@@ -274,6 +274,10 @@
     font-size: 0.8rem;
     background: var(--ap-panel);
 }
+.ap-wizard__expected-count {
+    width: 8rem;
+    max-width: 100%;
+}
 .ap-wizard__choice {
     display: inline-flex;
     align-items: center;
@@ -1249,7 +1253,8 @@
 .ap-wizard .ap-wizard__table select,
 .ap-wizard .ap-wizard__table input[type="text"],
 .ap-wizard .ap-wizard__table select option,
-.ap-wizard .ap-wizard__last-n {
+.ap-wizard .ap-wizard__last-n,
+.ap-wizard .ap-wizard__expected-count {
     background-color: var(--ap-panel);
     color: var(--ap-ink);
     -webkit-text-fill-color: var(--ap-ink);

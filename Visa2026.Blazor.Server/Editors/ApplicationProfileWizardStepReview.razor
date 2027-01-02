@@ -49,6 +49,7 @@
             <h4>@Msg("ApplicationProfile.Wizard.Step.Person")</h4>
             <ul>
                 <li>@VisaUiMessages.Format("ApplicationProfile.Wizard.ReviewPersonCount", CountPersonToggles(Profile))</li>
+                <li>@FormatExpectedTemplateCount(Profile)</li>
             </ul>
         </div>
     </div>
@@ -142,6 +143,11 @@
         if (p.RequireEntryCheckPoint) n++;
         return n;
     }
+
+    private static string FormatExpectedTemplateCount(ApplicationProfile profile) =>
+        profile.ExpectedTemplateCount is int count && count > 0
+            ? VisaUiMessages.Format("ApplicationProfile.Wizard.ReviewExpectedTemplateCount", count)
+            : Msg("ApplicationProfile.Wizard.ReviewExpectedTemplateCountPromptSlots");
 
     private static int CountPersonToggles(ApplicationProfile p)
     {

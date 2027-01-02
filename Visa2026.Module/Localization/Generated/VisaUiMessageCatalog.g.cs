@@ -2728,6 +2728,20 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Soňky 1–3 Pasport, Wiza, Çakylyk, Iş rugsady we Serhet sebiti üçin. Ýaşaýyş salgysy Soňky 1–2 (2-nji slot islege bagly). Beýlekiler bir häzirki setir. Hökmany ýetmezçilikler bellenýär; döretmegi gadagan etmeýär.",
             ["ru-RU"] = "Последние 1–3 для паспорта, визы, приглашения, РНТ и погранзоны. Адрес проживания — 1–2 (слот 2 необязателен). Остальные — одна текущая. Недостаток обязательных помечается и не блокирует создание.",
         },
+        ["ApplicationProfile.Wizard.ExpectedTemplateCount"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Expected template count",
+            ["tr-TR"] = "Beklenen şablon sayısı",
+            ["tk-TM"] = "Garaşylýan şablon sany",
+            ["ru-RU"] = "Ожидаемое число шаблонов",
+        },
+        ["ApplicationProfile.Wizard.ExpectedTemplateCountHint"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Leave empty to keep the prompt-slot count. When set, cases of this profile use this number unless that case has its own expected count.",
+            ["tr-TR"] = "İstem yuvası sayısını korumak için boş bırakın. Ayarlandığında, o davanın kendi beklenen sayısı yoksa bu profilin davaları bu sayıyı kullanır.",
+            ["tk-TM"] = "Prompt slot sanyny saklamak üçin boş goýuň. Bellense, şol ýüztutmanyň öz garaşylýan sany ýok bolsa, bu profiliň ýüztutmalary şu sany ulanýar.",
+            ["ru-RU"] = "Оставьте пустым, чтобы сохранить число слотов подсказок. Если задано, дела этого профиля используют это число, пока у дела нет своего ожидаемого числа.",
+        },
         ["ApplicationProfile.Wizard.PersonIntro"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "Choose which person-related rows this profile needs. Word and Excel templates are created on a case (Resminamalar This profile / Shared).",
@@ -2874,6 +2888,20 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Kişi seçenekleri: {0}",
             ["tk-TM"] = "Adam saýlawlary: {0}",
             ["ru-RU"] = "Переключатели лица: {0}",
+        },
+        ["ApplicationProfile.Wizard.ReviewExpectedTemplateCount"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Expected template count: {0}",
+            ["tr-TR"] = "Beklenen şablon sayısı: {0}",
+            ["tk-TM"] = "Garaşylýan şablon sany: {0}",
+            ["ru-RU"] = "Ожидаемое число шаблонов: {0}",
+        },
+        ["ApplicationProfile.Wizard.ReviewExpectedTemplateCountPromptSlots"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Expected template count: prompt slots",
+            ["tr-TR"] = "Beklenen şablon sayısı: istem yuvaları",
+            ["tk-TM"] = "Garaşylýan şablon sany: prompt slotlary",
+            ["ru-RU"] = "Ожидаемое число шаблонов: слоты подсказок",
         },
         ["ApplicationProfile.Wizard.ReviewProcess"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -8456,10 +8484,17 @@ public static partial class VisaUiMessageCatalog
         },
         ["ApplicationReportPackage.Empty"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["en-US"] = "No applicable reports for this application.",
-            ["tr-TR"] = "Bu başvuru için uygun rapor yok.",
-            ["tk-TM"] = "Bu ýüztutma üçin laýyk hasabat ýok.",
-            ["ru-RU"] = "Нет подходящих отчётов для этой заявки.",
+            ["en-US"] = "No template has been created for this application yet.",
+            ["tr-TR"] = "Bu başvuru için henüz şablon oluşturulmadı.",
+            ["tk-TM"] = "Bu ýüztutma üçin heniz şablon döredilmedi.",
+            ["ru-RU"] = "Для этой заявки шаблон ещё не создан.",
+        },
+        ["ApplicationReportPackage.Empty.SendSample"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "If you cannot create the template yourself, send a manually prepared sample Excel or Word document to the person responsible for creating templates!!!",
+            ["tr-TR"] = "Şablonu kendiniz oluşturamıyorsanız, elle hazırlanmış örnek bir Excel veya Word belgesini şablon oluşturmaktan sorumlu kişiye gönderin!!!",
+            ["tk-TM"] = "Şablony özüňiz döredip bilmeseňiz, el bilen taýýarlanan Excel ýa-da Word nusga resminamasyny şablon döretmäge jogapkär adama iberiň!!!",
+            ["ru-RU"] = "Если вы не можете создать шаблон сами, отправьте вручную подготовленный образец документа Excel или Word ответственному за создание шаблонов!!!",
         },
         ["ApplicationReportPackage.EnqueueErrorNoSelection"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -9216,6 +9251,41 @@ public static partial class VisaUiMessageCatalog
             ["tr-TR"] = "Ada göre Z–A",
             ["tk-TM"] = "Ada görä Z–A",
             ["ru-RU"] = "Имя Я–А",
+        },
+        ["ApplicationReportPackage.ExpectedTemplateCount"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Expected",
+            ["tr-TR"] = "Beklenen",
+            ["tk-TM"] = "Garaşylýan",
+            ["ru-RU"] = "Ожидается",
+        },
+        ["ApplicationReportPackage.ExpectedTemplateCountHint"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Leave empty to keep the prompt-slot count. When set, cases of this profile use this number unless that case has its own expected count.",
+            ["tr-TR"] = "İstem yuvası sayısını korumak için boş bırakın. Ayarlandığında, o davanın kendi beklenen sayısı yoksa bu profilin davaları bu sayıyı kullanır.",
+            ["tk-TM"] = "Prompt slot sanyny saklamak üçin boş goýuň. Bellense, şol ýüztutmanyň öz garaşylýan sany ýok bolsa, bu profiliň ýüztutmalary şu sany ulanýar.",
+            ["ru-RU"] = "Оставьте пустым, чтобы сохранить число слотов подсказок. Если задано, дела этого профиля используют это число, пока у дела нет своего ожидаемого числа.",
+        },
+        ["ApplicationReportPackage.InstanceExpectedTemplateCount"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Expected",
+            ["tr-TR"] = "Beklenen",
+            ["tk-TM"] = "Garaşylýan",
+            ["ru-RU"] = "Ожидается",
+        },
+        ["ApplicationReportPackage.InstanceExpectedTemplateCountHint"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Leave empty to use the profile expected count. When set, this case uses this number.",
+            ["tr-TR"] = "Profil beklenen sayısını kullanmak için boş bırakın. Ayarlandığında bu dava bu sayıyı kullanır.",
+            ["tk-TM"] = "Profil garaşylýan sanyny ulanmak üçin boş goýuň. Bellense, bu ýüztutma şu sany ulanýar.",
+            ["ru-RU"] = "Оставьте пустым, чтобы использовать ожидаемое число профиля. Если задано, это дело использует это число.",
+        },
+        ["ApplicationReportPackage.ExpectedTemplateCountLocked"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Unlock the profile on Configure to change this count.",
+            ["tr-TR"] = "Bu sayıyı değiştirmek için profili Yapılandır üzerinde kilidini açın.",
+            ["tk-TM"] = "Bu sany üýtgetmek üçin profili Sazla ýerinde açyň.",
+            ["ru-RU"] = "Чтобы изменить это число, разблокируйте профиль в Настроить.",
         },
         ["ApplicationReportPackage.Sort.NewestFirst"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {

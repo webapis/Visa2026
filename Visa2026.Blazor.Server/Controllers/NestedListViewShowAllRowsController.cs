@@ -1,13 +1,15 @@
 using DevExpress.ExpressApp;
 using DevExpress.ExpressApp.Blazor.Editors;
 using DevExpress.ExpressApp.Blazor.SystemModule;
+using Visa2026.Module.BusinessObjects;
 
 namespace Visa2026.Blazor.Server.Controllers;
 
 /// <summary>
 /// Nested DetailView collection ListViews: show all rows and disable virtual scrolling so the
 /// grid grows with content instead of sitting in a short inner-scroll viewport (global Options
-/// VirtualScrollingEnabled + site.css flex rules). Lookup pickers are skipped.
+/// VirtualScrollingEnabled + site.css flex rules). Lookup pickers and Şablon taýýarlygy
+/// report lists are skipped so those report grids can fill the dashboard tab.
 /// </summary>
 public sealed class NestedListViewShowAllRowsController : ViewController<ListView>
 {
@@ -37,7 +39,8 @@ public sealed class NestedListViewShowAllRowsController : ViewController<ListVie
     }
 
     private bool ShouldSkipListView() =>
-        View.Id.EndsWith("_LookupListView", StringComparison.Ordinal);
+        View.Id.EndsWith("_LookupListView", StringComparison.Ordinal)
+        || ApplicationProfileInstanceTemplateReadinessNavigation.IsReportListView(View.Id);
 
     private static string AppendCssClass(string? existing, string cssClass)
     {

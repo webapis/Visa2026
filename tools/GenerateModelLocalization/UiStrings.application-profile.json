@@ -42,6 +42,7 @@
         "IsActive": { "en-US": "Active", "tr-TR": "Aktif", "tk-TM": "Aktiw", "ru-RU": "Активен" },
         "MinistrySlaDays": { "en-US": "Ministry SLA (days)", "tr-TR": "Bakanlık SLA (gün)", "tk-TM": "Ministrlik SLA (gün)", "ru-RU": "SLA министерств (дни)" },
         "MigrationSlaDays": { "en-US": "Migration SLA (days)", "tr-TR": "Göç SLA (gün)", "tk-TM": "Migrasiýa SLA (gün)", "ru-RU": "SLA миграции (дни)" },
+        "ExpectedTemplateCount": { "en-US": "Expected template count", "tr-TR": "Beklenen şablon sayısı", "tk-TM": "Garaşylýan şablon sany", "ru-RU": "Ожидаемое число шаблонов" },
         "DefaultApprovalLegProfile": { "en-US": "Default approval legs", "tr-TR": "Varsayılan onay adımları", "tk-TM": "Bellenen tassyklama ädimleri", "ru-RU": "Этапы согласования по умолчанию" },
         "NestedTemplates": { "en-US": "Nested templates", "tr-TR": "İç şablonlar", "tk-TM": "Iç şablonlar", "ru-RU": "Вложенные шаблоны" },
         "IsConfigLocked": { "en-US": "Config locked", "tr-TR": "Yapılandırma kilitli", "tk-TM": "Sazlama gulply", "ru-RU": "Конфигурация заблокирована" }
@@ -88,6 +89,7 @@
         "ProjectContract": { "en-US": "Project contract", "tr-TR": "Proje Sözleşmesi", "tk-TM": "Taslama belgisi", "ru-RU": "Контракт проекта" },
         "ProgressStepsDisplay": { "en-US": "Application progress", "tr-TR": "Başvuru ilerlemesi", "tk-TM": "Ýüztutma ýagdaýy we netijesi", "ru-RU": "Прогресс заявки" },
         "TemplateCompletenessDisplay": { "en-US": "Templates", "tr-TR": "Şablonlar", "tk-TM": "Şablonlar", "ru-RU": "Шаблоны" },
+        "ExpectedTemplateCount": { "en-US": "Expected template count", "tr-TR": "Beklenen şablon sayısı", "tk-TM": "Garaşylýan şablon sany", "ru-RU": "Ожидаемое число шаблонов" },
         "CompletionPercentage": { "en-US": "Completion percentage", "tr-TR": "Tamamlanma yüzdesi", "tk-TM": "Tamamlanma göterimi", "ru-RU": "Процент завершения" },
         "ResultCoverageDisplay": { "en-US": "Application result", "tr-TR": "Başvuru sonucu", "tk-TM": "Ýüztutmanyň netijesi", "ru-RU": "Результат заявки" }
       }

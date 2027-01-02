@@ -10,7 +10,7 @@ using Visa2026.Module.Model;
 namespace Visa2026.Module.DatabaseUpdate;
 
 /// <summary>
-/// Dedicated template-readiness ListViews and the DashboardView that stacks them.
+/// Dedicated template-readiness ListViews and the DashboardView that tabs them.
 /// </summary>
 public sealed class ApplicationProfileInstanceTemplateReadinessViewsUpdater
     : ModelNodesGeneratorUpdater<ModelViewsNodesGenerator>
@@ -29,22 +29,19 @@ public sealed class ApplicationProfileInstanceTemplateReadinessViewsUpdater
             source,
             ApplicationProfileInstanceTemplateReadinessNavigation.ListViewStaged,
             ApplicationProfileInstanceProgressRouteNavigation.CriteriaStaged,
-            ApplicationProfileInstanceTemplateReadinessNavigation.CaptionStaged,
-            showDate: true);
+            ApplicationProfileInstanceTemplateReadinessNavigation.CaptionStaged);
         var via = EnsureListView(
             views,
             source,
             ApplicationProfileInstanceTemplateReadinessNavigation.ListViewViaMinistries,
             ApplicationProfileInstanceProgressRouteNavigation.CriteriaViaMinistries,
-            ApplicationProfileInstanceTemplateReadinessNavigation.CaptionViaMinistries,
-            showDate: false);
+            ApplicationProfileInstanceTemplateReadinessNavigation.CaptionViaMinistries);
         var direct = EnsureListView(
             views,
             source,
             ApplicationProfileInstanceTemplateReadinessNavigation.ListViewDirectMigration,
             ApplicationProfileInstanceProgressRouteNavigation.CriteriaDirectMigration,
-            ApplicationProfileInstanceTemplateReadinessNavigation.CaptionDirectMigration,
-            showDate: false);
+            ApplicationProfileInstanceTemplateReadinessNavigation.CaptionDirectMigration);
 
         EnsureDashboard(views, staged, via, direct);
     }
@@ -54,8 +51,7 @@ public sealed class ApplicationProfileInstanceTemplateReadinessViewsUpdater
         IModelListView source,
         string viewId,
         string criteria,
-        string caption,
-        bool showDate)
+        string caption)
     {
         var view = views[viewId] as IModelListView ?? views.AddNode<IModelListView>(viewId);
         view.ModelClass = source.ModelClass;
@@ -70,7 +66,7 @@ public sealed class ApplicationProfileInstanceTemplateReadinessViewsUpdater
         if (source.DetailView != null)
             view.DetailView = source.DetailView;
 
-        ShowOnlyReportColumns(view, showDate);
+        ShowOnlyReportColumns(view, viewId);
         ApplicationProfileInstanceTemplateCompletenessColumnUpdater.EnsureColumn(view);
         return view;
     }
@@ -90,17 +86,19 @@ public sealed class ApplicationProfileInstanceTemplateReadinessViewsUpdater
         }
     }
 
-    private static void ShowOnlyReportColumns(IModelListView view, bool showDate)
+    private static void ShowOnlyReportColumns(IModelListView view, string viewId)
     {
         foreach (var column in view.Columns)
             column.Index = -1;
 
         var index = 0;
         Show(view, nameof(ApplicationProfileInstance.FullApplicationNumber), index++);
-        if (showDate)
+        if (viewId == ApplicationProfileInstanceTemplateReadinessNavigation.ListViewStaged)
             Show(view, nameof(ApplicationProfileInstance.ApplicationDate), index++);
         Show(view, nameof(ApplicationProfileInstance.TotalPersonCount), index++);
         Show(view, nameof(ApplicationProfileInstance.ApplicationProfile), index++);
+        foreach (var propertyName in ApplicationProfileInstanceTemplateReadinessNavigation.VisibilityColumns(viewId))
+            Show(view, propertyName, index++);
         Show(view, nameof(ApplicationProfileInstance.TemplateCompletenessDisplay), index);
     }
 
@@ -109,7 +107,24 @@ public sealed class ApplicationProfileInstanceTemplateReadinessViewsUpdater
         var column = view.Columns[propertyName] ?? view.Columns.AddNode<IModelColumn>(propertyName);
         column.PropertyName = propertyName;
         column.Index = index;
+        var width = WidthFor(propertyName);
+        if (width > 0)
+            column.Width = width;
     }
+
+    private static int WidthFor(string propertyName) =>
+        propertyName switch
+        {
+            nameof(ApplicationProfileInstance.TargetApplicationTypeDisplay) => 180,
+            nameof(ApplicationProfileInstance.TemplateVisibilityContractorMinistryDisplay) => 140,
+            nameof(ApplicationProfileInstance.TemplateVisibilityGuramaDisplay) => 180,
+            nameof(ApplicationProfileInstance.TemplateVisibilityProjectDisplay) => 150,
+            nameof(ApplicationProfileInstance.TemplateVisibilityDepartmentDisplay) => 120,
+            nameof(ApplicationProfileInstance.TemplateVisibilityMigrationServiceDisplay) => 160,
+            nameof(ApplicationProfileInstance.TemplateCompletenessDisplay) =>
+                ApplicationProfileInstanceTemplateCompletenessColumnUpdater.ColumnWidth,
+            _ => 0,
+        };
 
     private static void EnsureDashboard(
         IModelViews views,
@@ -134,10 +149,45 @@ public sealed class ApplicationProfileInstanceTemplateReadinessViewsUpdater
 
         var main = layout.AddNode<IModelLayoutGroup>("Main");
         main.Direction = FlowDirection.Vertical;
-        AddLayoutItem(main, "Staged", stagedItem, 32);
-        AddLayoutItem(main, "ViaMinistries", viaItem, 28);
-        AddLayoutItem(main, "DirectMigration", directItem, 28);
-        AddLayoutItem(main, "Legend", legend, 12);
+        main.RelativeSize = 100;
+        SetCssClass(main, "xaf-fill-root");
+        AddLayoutItem(main, "Legend", legend, 8);
+        if (main["Legend"] is IModelNode legendNode)
+            SetCssClass(legendNode, "visa-template-readiness-legend");
+
+        var tabs = main.AddNode<IModelTabbedGroup>("Tabs");
+        tabs.RelativeSize = 92;
+        SetCssClass(tabs, "xaf-fill-tabbed");
+        AddTab(tabs, "StagedTab", stagedItem, 0);
+        AddTab(tabs, "ViaMinistriesTab", viaItem, 1);
+        AddTab(tabs, "DirectMigrationTab", directItem, 2);
+    }
+
+    private static void AddTab(
+        IModelTabbedGroup tabs,
+        string tabId,
+        IModelDashboardViewItem item,
+        int index)
+    {
+        var tab = tabs.AddNode<IModelLayoutGroup>(tabId);
+        tab.Caption = item.Caption;
+        tab.Index = index;
+        tab.Direction = FlowDirection.Vertical;
+        tab.ShowCaption = true;
+        tab.RelativeSize = 100;
+        SetCssClass(tab, "xaf-fill-available");
+        AddLayoutItem(tab, item.Id, item, 100);
+        if (tab[item.Id] is IModelLayoutViewItem layoutItem)
+        {
+            layoutItem.ShowCaption = false;
+            SetCssClass(layoutItem, "xaf-fill-available");
+        }
+    }
+
+    private static void SetCssClass(IModelNode node, string cssClass)
+    {
+        if (node is ModelNode modelNode)
+            modelNode.SetValue("CustomCSSClassName", cssClass);
     }
 
     private static IModelDashboardViewItem EnsureDashboardItem(

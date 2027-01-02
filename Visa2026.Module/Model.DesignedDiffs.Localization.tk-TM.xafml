@@ -63,7 +63,6 @@
               <Item Id="ApplicationItem_DirectMigration" Caption="Ýüztutmadaky raýatlar" />
             </Items>
           </Item>
-          <Item Id="Application_TemplateReadiness" Caption="Şablon taýýarlygy" />
           <Item Id="Application_ViaMinistries" Caption="Ministrlik bilen ylalaşylmaly">
             <Items>
               <Item Id="ApplicationItem_ViaMinistries" Caption="Ýüztutmadaky raýatlar" />
@@ -77,6 +76,7 @@
       <Item Id="Configuration" Caption="Konfigurasiýa">
         <Items>
           <Item Id="ApplicationProfileCatalog" Caption="Ýüztutma profil şablonlary" />
+          <Item Id="Application_TemplateReadiness" Caption="Şablon taýýarlygy" />
         </Items>
       </Item>
       <Item Id="Default" Caption="Bellenen" />
@@ -393,6 +393,7 @@
         <Member Name="ForTemporaryVisitor" Caption="Wagtlaýyn myhman üçin" />
         <Member Name="IsActive" Caption="Aktiw" />
         <Member Name="IsConfigLocked" Caption="Sazlama gulply" />
+        <Member Name="ExpectedTemplateCount" Caption="Garaşylýan şablon sany" />
         <Member Name="MigrationSlaDays" Caption="Migrasiýa SLA (gün)" />
         <Member Name="MinistrySlaDays" Caption="Ministrlik SLA (gün)" />
         <Member Name="Name" Caption="Ýüztutma profiliniň ady" />
@@ -464,8 +465,16 @@
         <Member Name="Rejections" Caption="Retler" />
         <Member Name="Representative" Caption="Wekil" />
         <Member Name="ResultCoverageDisplay" Caption="Ýüztutmanyň netijesi" />
+        <Member Name="ContractorMinistry" Caption="Potratçy ministrligi" />
         <Member Name="TargetApplicationProfileInstance" Caption="Nyşanlanan ýüztutma" />
+        <Member Name="TargetApplicationTypeDisplay" Caption="Nyşanlanan ýüztutma görnüşi" />
+        <Member Name="ExpectedTemplateCount" Caption="Garaşylýan şablon sany" />
         <Member Name="TemplateCompletenessDisplay" Caption="Şablonlar" />
+        <Member Name="TemplateVisibilityContractorMinistryDisplay" Caption="Potratçy ministrligi" />
+        <Member Name="TemplateVisibilityDepartmentDisplay" Caption="Şertnama" />
+        <Member Name="TemplateVisibilityGuramaDisplay" Caption="Gurama iber" />
+        <Member Name="TemplateVisibilityMigrationServiceDisplay" Caption="Migrasiýa gullugy" />
+        <Member Name="TemplateVisibilityProjectDisplay" Caption="Taslama belgisi" />
         <Member Name="ToCity" Caption="Baryş şäheri" />
         <Member Name="ToRegion" Caption="Baryş welaýaty" />
         <Member Name="TotalPersonCount" Caption="Adam sany" />
@@ -2635,7 +2644,11 @@
       <Columns>
         <ColumnInfo Id="ApplicationProfile" Caption="Ýüztutmanyň görnüşi" />
         <ColumnInfo Id="FullApplicationNumber" Caption="Ýüztutmanyň belgisi" />
+        <ColumnInfo Id="TargetApplicationTypeDisplay" Caption="Nyşanlanan ýüztutma görnüşi" />
         <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Şablonlar" />
+        <ColumnInfo Id="TemplateVisibilityContractorMinistryDisplay" Caption="Potratçy ministrligi" />
+        <ColumnInfo Id="TemplateVisibilityGuramaDisplay" Caption="Gurama iber" />
+        <ColumnInfo Id="TemplateVisibilityMigrationServiceDisplay" Caption="Migrasiýa gullugy" />
         <ColumnInfo Id="TotalPersonCount" Caption="Adam sany" />
       </Columns>
     </ListView>
@@ -2644,7 +2657,13 @@
         <ColumnInfo Id="ApplicationDate" Caption="Sene" />
         <ColumnInfo Id="ApplicationProfile" Caption="Ýüztutmanyň görnüşi" />
         <ColumnInfo Id="FullApplicationNumber" Caption="Ýüztutmanyň belgisi" />
+        <ColumnInfo Id="TargetApplicationTypeDisplay" Caption="Nyşanlanan ýüztutma görnüşi" />
         <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Şablonlar" />
+        <ColumnInfo Id="TemplateVisibilityContractorMinistryDisplay" Caption="Potratçy ministrligi" />
+        <ColumnInfo Id="TemplateVisibilityDepartmentDisplay" Caption="Şertnama" />
+        <ColumnInfo Id="TemplateVisibilityGuramaDisplay" Caption="Gurama iber" />
+        <ColumnInfo Id="TemplateVisibilityMigrationServiceDisplay" Caption="Migrasiýa gullugy" />
+        <ColumnInfo Id="TemplateVisibilityProjectDisplay" Caption="Taslama belgisi" />
         <ColumnInfo Id="TotalPersonCount" Caption="Adam sany" />
       </Columns>
     </ListView>
@@ -2653,6 +2672,8 @@
         <ColumnInfo Id="ApplicationProfile" Caption="Ýüztutmanyň görnüşi" />
         <ColumnInfo Id="FullApplicationNumber" Caption="Ýüztutmanyň belgisi" />
         <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Şablonlar" />
+        <ColumnInfo Id="TemplateVisibilityDepartmentDisplay" Caption="Şertnama" />
+        <ColumnInfo Id="TemplateVisibilityProjectDisplay" Caption="Taslama belgisi" />
         <ColumnInfo Id="TotalPersonCount" Caption="Adam sany" />
       </Columns>
     </ListView>

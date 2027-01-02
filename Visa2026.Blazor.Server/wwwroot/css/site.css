@@ -405,6 +405,71 @@ dxd-license,
     min-height: 0;
 }
 
+/* Şablon taýýarlygy: each tab list fills the remaining dashboard height. */
+.app .main:has(.layout-item-Legend):has(.layout-StagedTab),
+.app .main:has(.layout-item-Legend):has(.layout-StagedTab) > .main-content,
+.main-content:has(.layout-item-Legend):has(.layout-StagedTab) {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.app .main:has(.layout-item-Legend):has(.layout-StagedTab) > .main-content,
+.main-content:has(.layout-item-Legend):has(.layout-StagedTab) {
+    display: flex;
+    flex-direction: column;
+}
+
+.main-content:has(.layout-StagedTab) .xaf-detail-view,
+.main-content:has(.layout-StagedTab) .detail-view-content,
+.main-content:has(.layout-StagedTab) .layout-main,
+.main-content:has(.layout-StagedTab) .layout-Tabs,
+.main-content:has(.layout-StagedTab) .layout-StagedTab,
+.main-content:has(.layout-StagedTab) .layout-ViaMinistriesTab,
+.main-content:has(.layout-StagedTab) .layout-DirectMigrationTab,
+.main-content:has(.layout-StagedTab) .layout-item-Staged,
+.main-content:has(.layout-StagedTab) .layout-item-ViaMinistries,
+.main-content:has(.layout-StagedTab) .layout-item-DirectMigration {
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+}
+
+.main-content:has(.layout-StagedTab) .layout-main {
+    display: flex;
+    flex-direction: column;
+}
+
+.visa-template-readiness-legend,
+.main-content:has(.layout-StagedTab) .layout-item-Legend {
+    flex: 0 0 auto;
+    height: auto;
+    max-height: none;
+}
+
+.main-content:has(.layout-StagedTab) .layout-Tabs,
+.main-content:has(.layout-StagedTab) .dxbl-tabs,
+.main-content:has(.layout-StagedTab) .dxbl-tabs-content-panel,
+.main-content:has(.layout-StagedTab) .dxbl-tabs-content,
+.main-content:has(.layout-StagedTab) .layout-item-Staged .dxbl-fl-ctrl,
+.main-content:has(.layout-StagedTab) .layout-item-ViaMinistries .dxbl-fl-ctrl,
+.main-content:has(.layout-StagedTab) .layout-item-DirectMigration .dxbl-fl-ctrl,
+.main-content:has(.layout-StagedTab) .nested-frame,
+.main-content:has(.layout-StagedTab) .nested-content,
+.main-content:has(.layout-StagedTab) .grid-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+}
+
+.main-content:has(.layout-StagedTab) .nested-content > .grid-content.grid-virtual-scrolling-mode dxbl-grid,
+.main-content:has(.layout-StagedTab) .dxbl-grid {
+    flex: 1 1 auto;
+    height: 100% !important;
+    max-height: none !important;
+    min-height: 0;
+}
+
 /* Nested ListViews with ShowAllRows: let the grid grow to fit all rows instead of
    scrolling inside a fixed-height flex box (global VirtualScrollingEnabled + .dxbl-grid flex rules).
    Layout CustomCSSClassName (xaf-show-all-rows*) and/or NestedListViewShowAllRowsController
@@ -2536,6 +2601,33 @@ body.user-feedback-capturing .user-feedback-dialog-backdrop {
     border: 1px dashed var(--app-item-doc-copies-border);
     border-radius: 0.375rem;
     background: transparent;
+}
+
+.app-item-doc-copies__empty--instruction {
+    border-color: #d97706;
+    background: #fff7ed;
+}
+
+.app-item-doc-copies__empty--instruction p {
+    max-width: 42rem;
+    margin: 0 0 0.5rem;
+    line-height: 1.45;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #b45309;
+}
+
+.app-item-doc-copies__empty--instruction p:last-child {
+    margin-bottom: 0;
+}
+
+.dxbl-theme-fluent-mode-dark .app-item-doc-copies__empty--instruction {
+    border-color: #f59e0b;
+    background: #3f2e14;
+}
+
+.dxbl-theme-fluent-mode-dark .app-item-doc-copies__empty--instruction p {
+    color: #fbbf24;
 }
 
 .app-item-doc-copies__groups {

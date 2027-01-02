@@ -13,7 +13,8 @@ namespace Visa2026.Module.Services.WordReports;
 
 /// <summary>
 /// Created / expected Word and Excel templates for one Application Profile Instance.
-/// Expected is the prompt slots that profile offers. Created is every active file the case can use.
+/// Expected is the case override when it is set, otherwise the profile scalar, otherwise the prompt slots.
+/// Created is every active file the case can use.
 /// </summary>
 public static class ApplicationProfileInstanceTemplateCompleteness
 {
@@ -107,7 +108,7 @@ public static class ApplicationProfileInstanceTemplateCompleteness
                 && template.TemplateKind != ApplicationProfileTemplateKind.PdfForm)
             .ToList();
 
-        var expected = CountExpected(application?.ApplicationProfile, live);
+        var expected = CountExpected(application, live);
         var created = CountCreated(application, live, activeUserTemplatesByName, objectSpace);
         var percent = expected <= 0
             ? 0
@@ -129,11 +130,24 @@ public static class ApplicationProfileInstanceTemplateCompleteness
     }
 
     public static int CountExpected(
+        ApplicationProfileInstance? application,
+        IReadOnlyList<ApplicationProfileTemplate>? liveTemplates)
+    {
+        if (application?.ExpectedTemplateCount is int instanceCount && instanceCount > 0)
+            return instanceCount;
+
+        return CountExpected(application?.ApplicationProfile, liveTemplates);
+    }
+
+    public static int CountExpected(
         ApplicationProfile? profile,
         IReadOnlyList<ApplicationProfileTemplate>? liveTemplates)
     {
         if (profile == null)
             return 0;
+
+        if (profile.ExpectedTemplateCount is int expectedCount && expectedCount > 0)
+            return expectedCount;
 
         var expected = TemplateAuthorPromptCatalog.ForProfile(profile).Count
             + TemplateAuthorPromptCatalog.ClonableForProfile(profile).Count;

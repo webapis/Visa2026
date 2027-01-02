@@ -1455,6 +1455,18 @@
     "tk-TM": "Soňky 1–3 Pasport, Wiza, Çakylyk, Iş rugsady we Serhet sebiti üçin. Ýaşaýyş salgysy Soňky 1–2 (2-nji slot islege bagly). Beýlekiler bir häzirki setir. Hökmany ýetmezçilikler bellenýär; döretmegi gadagan etmeýär.",
     "ru-RU": "Последние 1–3 для паспорта, визы, приглашения, РНТ и погранзоны. Адрес проживания — 1–2 (слот 2 необязателен). Остальные — одна текущая. Недостаток обязательных помечается и не блокирует создание."
   },
+  "ApplicationProfile.Wizard.ExpectedTemplateCount": {
+    "en-US": "Expected template count",
+    "tr-TR": "Beklenen şablon sayısı",
+    "tk-TM": "Garaşylýan şablon sany",
+    "ru-RU": "Ожидаемое число шаблонов"
+  },
+  "ApplicationProfile.Wizard.ExpectedTemplateCountHint": {
+    "en-US": "Leave empty to keep the prompt-slot count. When set, cases of this profile use this number unless that case has its own expected count.",
+    "tr-TR": "İstem yuvası sayısını korumak için boş bırakın. Ayarlandığında, o davanın kendi beklenen sayısı yoksa bu profilin davaları bu sayıyı kullanır.",
+    "tk-TM": "Prompt slot sanyny saklamak üçin boş goýuň. Bellense, şol ýüztutmanyň öz garaşylýan sany ýok bolsa, bu profiliň ýüztutmalary şu sany ulanýar.",
+    "ru-RU": "Оставьте пустым, чтобы сохранить число слотов подсказок. Если задано, дела этого профиля используют это число, пока у дела нет своего ожидаемого числа."
+  },
   "ApplicationProfile.Wizard.ReviewIntro": {
     "en-US": "Confirm before publishing. Applications reference this profile live; instance fields get defaults at create.",
     "tr-TR": "Yayımlamadan önce onaylayın. Başvurular bu profile canlı bağlanır; örnek alanları oluştururken varsayılan alır.",
@@ -1526,6 +1538,18 @@
     "tr-TR": "Kişi seçenekleri: {0}",
     "tk-TM": "Adam saýlawlary: {0}",
     "ru-RU": "Переключатели лица: {0}"
+  },
+  "ApplicationProfile.Wizard.ReviewExpectedTemplateCount": {
+    "en-US": "Expected template count: {0}",
+    "tr-TR": "Beklenen şablon sayısı: {0}",
+    "tk-TM": "Garaşylýan şablon sany: {0}",
+    "ru-RU": "Ожидаемое число шаблонов: {0}"
+  },
+  "ApplicationProfile.Wizard.ReviewExpectedTemplateCountPromptSlots": {
+    "en-US": "Expected template count: prompt slots",
+    "tr-TR": "Beklenen şablon sayısı: istem yuvaları",
+    "tk-TM": "Garaşylýan şablon sany: prompt slotlary",
+    "ru-RU": "Ожидаемое число шаблонов: слоты подсказок"
   },
   "ApplicationProfileInstance.Picker.Loading": {
     "en-US": "Loading Application Profiles…",

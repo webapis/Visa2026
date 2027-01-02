@@ -358,15 +358,21 @@ namespace Visa2026.Module.DatabaseUpdate
                 index: 4);
 
             ApplicationProfileInstanceTemplateReadinessViewsUpdater.Ensure(modelViews);
-            if (modelViews[ApplicationProfileInstanceTemplateReadinessNavigation.DashboardViewId] is IModelDashboardView readinessView)
+            if (applicationGroup.Items[ApplicationProfileInstanceTemplateReadinessNavigation.NavItemId]
+                is IModelNavigationItem leftoverReadinessNav)
             {
-                var readinessNav = applicationGroup.Items[ApplicationProfileInstanceTemplateReadinessNavigation.NavItemId]
-                    ?? applicationGroup.Items.AddNode<IModelNavigationItem>(
+                leftoverReadinessNav.Remove();
+            }
+
+            if (navigationItems["Configuration"] is IModelNavigationItem configurationGroup
+                && modelViews[ApplicationProfileInstanceTemplateReadinessNavigation.DashboardViewId] is IModelDashboardView readinessView)
+            {
+                var readinessNav = configurationGroup.Items[ApplicationProfileInstanceTemplateReadinessNavigation.NavItemId]
+                    ?? configurationGroup.Items.AddNode<IModelNavigationItem>(
                         ApplicationProfileInstanceTemplateReadinessNavigation.NavItemId);
                 readinessNav.View = readinessView;
                 readinessNav.Caption = ApplicationProfileInstanceTemplateReadinessNavigation.Caption;
                 readinessNav.ImageName = "BO_Report";
-                readinessNav.Index = 5;
             }
 
             HideApplicationListNavItem(applicationGroup, InvitationItemCakylyklarNavigation.LegacyNavItemId);

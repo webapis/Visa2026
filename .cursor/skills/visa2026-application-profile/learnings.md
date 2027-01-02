@@ -1,3 +1,51 @@
+## 2027-01-02 — Şablon taýýarlygy tab lists fill the remaining page height
+
+- **Need**: After the three lists moved onto tabs, the active grid stayed as tall as its rows and left a large empty area under the list.
+- **Fix**: Dashboard layout stretches the tab and nested list. The report lists keep virtual scrolling and fill the tab. Nested show-all-rows no longer shrinks those grids to the row count.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. Open **Konfigurasiýa → Şablon taýýarlygy**. Each tab list reaches the bottom of the page. Extra rows scroll inside the grid.
+- **Prevent**: Do not apply nested ShowAllRows to the three template-readiness ListViews. Do not leave the dashboard tab layout without fill classes.
+- **Verify**: Isolated Blazor.Server build (session tmpl01), 0 errors. Browser click-through was not completed.
+
+## 2027-01-02 — Şablon taýýarlygy sits under Konfigurasiýa with one tab per list
+
+- **Need**: The stacked readiness lists needed too much scrolling. Officers also asked to move **Şablon taýýarlygy** under **Konfigurasiýa**.
+- **Fix**: The nav item lives under Configuration. The dashboard keeps the color legend above three tabs. Taýýarlykdaky ýüztutmalar opens first. Users and UsersReadOnly still open the report. VisaOffice still cannot.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. Open **Konfigurasiýa → Şablon taýýarlygy**. Switch tabs to see each full list. The old **Ýüztutmalar → Şablon taýýarlygy** item is gone.
+- **Prevent**: Do not stack the three lists on one page again. Do not leave the nav item under Ýüztutmalar. Do not grant VisaOffice this report.
+- **Verify**: Isolated Blazor.Server build (session tmpl01), 0 errors. Module.Tests filter ApplicationProfileInstanceTemplateCompletenessTests, 26 passed. Browser click-through was not completed.
+
+## 2027-01-02 — Case expected template count overrides the profile denominator
+
+- **Need**: Total expected templates can differ per application profile instance. Officers need to set that case number on Şablonlar without blocking template work.
+- **Fix**: `ApplicationProfileInstance.ExpectedTemplateCount` is a nullable integer on the case. When it is set and greater than 0, Şablonlar expected uses it. Empty falls back to the profile Expected template count, then prompt slots. The field sits in the bottom corner of the Şablonlar footer. It stays editable after the profile is locked. Created still counts only files visible for that case.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. Open Şablonlar on a case and set Expected in the bottom corner. Clear it to use the profile count again. The list pill updates after refresh.
+- **Prevent**: Do not apply the profile config lock to the case override. Do not hide the footer field behind package-select mode. Do not rerun GenerateModelLocalization for these captions.
+- **Verify**: Isolated Blazor.Server build (session tmpl01), 0 errors. Module.Tests filter ApplicationProfileInstanceTemplateCompletenessTests, ApplicationProfileLockHelperTests, and ApplicationProfileApprovalLegVersionSchemaSqlTests, 57 passed. Browser click-through was not completed.
+
+## 2027-01-02 — Profile expected template count sets the Şablonlar denominator
+
+- **Need**: Officers need one estimate for template completion percentage. Case visibility can change which files a case can use, and the expected count for the application profile stays the same.
+- **Fix**: `ApplicationProfile.ExpectedTemplateCount` is one nullable integer per profile. When it is set and greater than 0, Şablonlar expected uses that number. Empty keeps the prompt-slot count. Created still counts only files visible for that case. The same config lock applies. Officers set it on Configure Person data, Review, and the case Templates catalog.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. Open Configure, Person data, and set Expected template count. Or set Expected on the case Templates catalog. Leave it empty to keep the prompt-slot denominator. A locked profile needs Unlock on Configure before the count can change.
+- **Prevent**: Do not store a different expected count per Case visibility set. Do not change Created to ignore visibility. Do not rerun GenerateModelLocalization for these captions.
+- **Verify**: Isolated Blazor.Server build (session tmpl01), 0 errors. Module.Tests filter ApplicationProfileInstanceTemplateCompletenessTests, ApplicationProfileLockHelperTests, and ApplicationProfileApprovalLegVersionSchemaSqlTests, 53 passed. Browser click-through was not completed.
+
+## 2027-01-02 — Profile-wide templates stay visible on every case
+
+- **Need**: Some This-profile templates have no Case filter, so they stay visible on every instance of that profile. Other templates become visible only when Case values match, mostly Project, department, Migration service, or Seretmezlik target type, Contractor Ministry, and Gurama iber.
+- **Fix**: Created still counts an unscoped template on every case of the profile, and a Case-scoped template only on a matching case. On **Şablon taýýarlygy**, a Case cell is filled only when that field decides template visibility for the row's profile. A via-ministry row shows Project and department, not Gurama iber. A direct row shows Migration service. A Seretmezlik row shows target type, Contractor Ministry, and Gurama iber.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. Open **Şablon taýýarlygy**. A template saved for every project still counts on cases with different projects. A template saved for one project counts only on that project.
+- **Prevent**: Do not treat every Case value as a template visibility key. Do not hide an unscoped profile template because the case Project or Migration service differs.
+- **Verify**: Isolated Blazor.Server build (session tmpl01), 0 errors. Module.Tests filter ApplicationProfileInstanceTemplateCompletenessTests, 17 passed. Browser click-through was not completed.
+
+## 2027-01-02 — Template readiness report shows visibility fields
+
+- **Need**: A This-profile template is visible only when the case matches the values saved with that template. Two Seretmezlik cases can share a profile and still need different files, because target type, Potratçy ministrligi, and Gurama iber differ. The report listed one pill per instance and hid those values.
+- **Fix**: **Şablon taýýarlygy** still has one row per instance and the same created/expected pill. Expected stays the profile prompt slots. Created still counts only files visible for that case. The report now shows the visibility fields: staged shows every field; via-ministry shows Project and department; direct shows Migration service, and Seretmezlik also shows target application type, Contractor Ministry, and Gurama iber. Empty case fields stay empty on the row. Instance lists keep the Şablonlar pill only. Shared and clonable counting is unchanged.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. Open **Ýüztutmalar → Şablon taýýarlygy**. A Seretmezlik row with empty Gurama iber or Potratçy ministrligi stays on the list with those cells empty. A template saved for another Gurama iber does not count on that row.
+- **Prevent**: Do not change Expected to a dedicated-file count per visibility combination. Do not add these visibility columns to the operational instance lists. Do not rerun GenerateModelLocalization for these captions.
+- **Verify**: Isolated Blazor.Server build (session tmpl01), 0 errors. Module.Tests filter ApplicationProfileInstanceTemplateCompletenessTests, 15 passed. Browser click-through was not completed.
+
 ## 2027-01-02 — Şablonlar column and left-nav template readiness report
 
 - **Need**: Officers need created/expected template counts on instance rows, and a left-nav report that lists those rows with the same pills.

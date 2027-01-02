@@ -1,5 +1,6 @@
 @implements IDisposable
 @namespace Visa2026.Blazor.Server.Editors
+@using System.Globalization
 @using DevExpress.Blazor
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Forms
@@ -96,6 +97,7 @@
                             <option value="3">@Msg("ApplicationReportPackage.Sort.NameDesc")</option>
                         </select>
                     </label>
+                    @ExpectedTemplateCountControl
                 </div>
             }
             else
@@ -146,6 +148,7 @@
                     <option value="3">@Msg("ApplicationReportPackage.Sort.NameDesc")</option>
                 </select>
             </label>
+            @ExpectedTemplateCountControl
             }
             }
         </div>
@@ -153,8 +156,9 @@
     <div class="app-item-doc-copies__body">
         @if (ApplicationProfileInstanceId == Guid.Empty)
         {
-            <div class="app-item-doc-copies__empty" role="status">
+            <div class="app-item-doc-copies__empty app-item-doc-copies__empty--instruction" role="status">
                 <p>@Msg("ApplicationReportPackage.Empty")</p>
+                <p>@Msg("ApplicationReportPackage.Empty.SendSample")</p>
             </div>
         }
         else if (_paneBusy)
@@ -278,8 +282,9 @@
         }
         else if (VisibleCatalogEntries.Count == 0)
         {
-            <div class="app-item-doc-copies__empty" role="status">
+            <div class="app-item-doc-copies__empty app-item-doc-copies__empty--instruction" role="status">
                 <p>@Msg("ApplicationReportPackage.Empty")</p>
+                <p>@Msg("ApplicationReportPackage.Empty.SendSample")</p>
             </div>
         }
         else
@@ -417,6 +422,9 @@
                 </div>
             </div>
             }
+            <div class="app-item-doc-copies__package-bar app-item-doc-copies__package-bar--expected">
+                @InstanceExpectedTemplateCountControl
+            </div>
         </footer>
     }
 </div>
@@ -547,6 +555,12 @@
     private TemplateScanDialog? _scanDialog;
     private bool _canConvertTemplates;
     private bool _canScanTemplates;
+    private Guid _expectedCountLoadedFor;
+    private string _expectedTemplateCountText = string.Empty;
+    private bool _expectedTemplateCountLocked;
+    private bool _expectedTemplateCountBusy;
+    private string _instanceExpectedTemplateCountText = string.Empty;
+    private bool _instanceExpectedTemplateCountBusy;
     private DotNetObjectReference<ApplicationReportPackageComponent>? _dotNetRef;
 
     private readonly HashSet<string> _selectedKeys = new(StringComparer.Ordinal);
@@ -646,6 +660,32 @@
              @onclick="() => OpenConvertAsync(manual: true)">
         @((MarkupString)AddExistingTemplateIconSvg)
     </button>;
+
+    private RenderFragment ExpectedTemplateCountControl =>
+    @<label class="resminamalar-catalog__expected-count"
+            title="@ExpectedTemplateCountTitle">
+        <span class="resminamalar-catalog__sort-label">@Msg("ApplicationReportPackage.ExpectedTemplateCount")</span>
+        <input class="resminamalar-catalog__expected-count-input"
+               type="number"
+               min="1"
+               step="1"
+               value="@_expectedTemplateCountText"
+               disabled="@ExpectedTemplateCountDisabled"
+               @onchange="OnExpectedTemplateCountChangedAsync" />
+    </label>;
+
+    private RenderFragment InstanceExpectedTemplateCountControl =>
+    @<label class="resminamalar-catalog__expected-count resminamalar-catalog__expected-count--instance"
+            title="@Msg("ApplicationReportPackage.InstanceExpectedTemplateCountHint")">
+        <span class="resminamalar-catalog__sort-label">@Msg("ApplicationReportPackage.InstanceExpectedTemplateCount")</span>
+        <input class="resminamalar-catalog__expected-count-input"
+               type="number"
+               min="1"
+               step="1"
+               value="@_instanceExpectedTemplateCountText"
+               disabled="@_instanceExpectedTemplateCountBusy"
+               @onchange="OnInstanceExpectedTemplateCountChangedAsync" />
+    </label>;
 
     private RenderFragment TemplatePreviewTarget(
         ApplicationWordReportPackageCatalogEntry entry,
@@ -1475,6 +1515,8 @@
         _canEditUserTemplates = TemplateStagingUiService.CanEditTemplates();
         _canConvertTemplates = TemplateConvertAccess.CanConvertTemplates();
         _canScanTemplates = TemplateScanAccess.CanCreateFromScan();
+        if (_expectedCountLoadedFor != ApplicationProfileInstanceId)
+            LoadExpectedTemplateCount();
 
         ReconcilePendingRecycleOverlays();
 
@@ -1729,6 +1771,149 @@
 
     private string EffectiveUiCulture =>
         VisaUiCultureResolver.Resolve(CultureInfoService, HttpContextAccessor.HttpContext, UiCultureName);
+
+    private bool ExpectedTemplateCountDisabled =>
+        !_canEditUserTemplates || _expectedTemplateCountLocked || _expectedTemplateCountBusy;
+
+    private string ExpectedTemplateCountTitle =>
+        _expectedTemplateCountLocked
+            ? Msg("ApplicationReportPackage.ExpectedTemplateCountLocked")
+            : Msg("ApplicationReportPackage.ExpectedTemplateCountHint");
+
+    private void LoadExpectedTemplateCount()
+    {
+        _expectedCountLoadedFor = ApplicationProfileInstanceId;
+        _expectedTemplateCountText = string.Empty;
+        _expectedTemplateCountLocked = false;
+        _instanceExpectedTemplateCountText = string.Empty;
+        if (ApplicationProfileInstanceId == Guid.Empty)
+            return;
+
+        using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+        var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(ApplicationProfileInstanceId);
+        if (application == null)
+            return;
+
+        _instanceExpectedTemplateCountText = application.ExpectedTemplateCount is int instanceCount && instanceCount > 0
+            ? instanceCount.ToString(CultureInfo.InvariantCulture)
+            : string.Empty;
+
+        var profile = application.ApplicationProfile;
+        if (profile == null)
+            return;
+
+        _expectedTemplateCountText = profile.ExpectedTemplateCount is int count && count > 0
+            ? count.ToString(CultureInfo.InvariantCulture)
+            : string.Empty;
+        _expectedTemplateCountLocked = ApplicationProfileLockHelper.IsConfigurationEditBlocked(profile, objectSpace);
+    }
+
+    private async Task OnExpectedTemplateCountChangedAsync(ChangeEventArgs e)
+    {
+        _expectedTemplateCountText = e.Value?.ToString() ?? string.Empty;
+        if (ExpectedTemplateCountDisabled || ApplicationProfileInstanceId == Guid.Empty)
+            return;
+
+        int? value = null;
+        if (!string.IsNullOrWhiteSpace(_expectedTemplateCountText))
+        {
+            if (!int.TryParse(
+                    _expectedTemplateCountText.Trim(),
+                    NumberStyles.Integer,
+                    CultureInfo.InvariantCulture,
+                    out var count)
+                || count <= 0)
+            {
+                LoadExpectedTemplateCount();
+                return;
+            }
+
+            value = count;
+        }
+
+        _expectedTemplateCountBusy = true;
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(ApplicationProfileInstanceId);
+            var profile = application?.ApplicationProfile;
+            if (profile == null)
+                return;
+
+            if (ApplicationProfileLockHelper.IsConfigurationEditBlocked(profile, objectSpace))
+            {
+                LoadExpectedTemplateCount();
+                return;
+            }
+
+            profile.ExpectedTemplateCount = value;
+            objectSpace.CommitChanges();
+        }
+        catch (Exception ex)
+        {
+            ErrorReporter.ReportReportPackageError(
+                "Resminamalar expected template count save failed.",
+                ApplicationRuntimeLogCategories.ReportPackageComponent,
+                ex);
+            LoadExpectedTemplateCount();
+        }
+        finally
+        {
+            _expectedTemplateCountBusy = false;
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task OnInstanceExpectedTemplateCountChangedAsync(ChangeEventArgs e)
+    {
+        _instanceExpectedTemplateCountText = e.Value?.ToString() ?? string.Empty;
+        if (_instanceExpectedTemplateCountBusy || ApplicationProfileInstanceId == Guid.Empty)
+            return;
+
+        int? value = null;
+        if (!string.IsNullOrWhiteSpace(_instanceExpectedTemplateCountText))
+        {
+            if (!int.TryParse(
+                    _instanceExpectedTemplateCountText.Trim(),
+                    NumberStyles.Integer,
+                    CultureInfo.InvariantCulture,
+                    out var count)
+                || count <= 0)
+            {
+                LoadExpectedTemplateCount();
+                return;
+            }
+
+            value = count;
+        }
+
+        _instanceExpectedTemplateCountBusy = true;
+        try
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(ApplicationProfileInstanceId);
+            if (application == null)
+                return;
+
+            application.ExpectedTemplateCount = value;
+            objectSpace.CommitChanges();
+        }
+        catch (Exception ex)
+        {
+            ErrorReporter.ReportReportPackageError(
+                "Resminamalar instance expected template count save failed.",
+                ApplicationRuntimeLogCategories.ReportPackageComponent,
+                ex);
+            LoadExpectedTemplateCount();
+        }
+        finally
+        {
+            _instanceExpectedTemplateCountBusy = false;
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
 
     private string Msg(string key) => VisaUiMessages.Get(key, EffectiveUiCulture);
 

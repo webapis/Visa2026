@@ -87,6 +87,17 @@
             }
         </div>
     </div>
+    <div class="ap-wizard__section">
+        <h3>@Msg("ApplicationProfile.Wizard.ExpectedTemplateCount")</h3>
+        <p class="ap-wizard__hint">@Msg("ApplicationProfile.Wizard.ExpectedTemplateCountHint")</p>
+        <input class="ap-wizard__last-n ap-wizard__expected-count"
+               type="number"
+               min="1"
+               step="1"
+               disabled="@Disabled"
+               value="@(Profile.ExpectedTemplateCount?.ToString() ?? string.Empty)"
+               @onchange="OnExpectedTemplateCountChanged" />
+    </div>
 </div>
 
 @code {
@@ -138,6 +149,22 @@
         Profile.RequireBorderZone = e.Value is bool b && b
             || string.Equals(e.Value?.ToString(), "true", StringComparison.OrdinalIgnoreCase)
             || string.Equals(e.Value?.ToString(), "on", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void OnExpectedTemplateCountChanged(ChangeEventArgs e)
+    {
+        if (Disabled)
+            return;
+
+        var text = e.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            Profile.ExpectedTemplateCount = null;
+            return;
+        }
+
+        if (int.TryParse(text, out var count) && count > 0)
+            Profile.ExpectedTemplateCount = count;
     }
 
     private static string Msg(string key) => VisaUiMessages.Get(key);

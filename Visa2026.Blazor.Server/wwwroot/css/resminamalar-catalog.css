@@ -386,6 +386,35 @@
   color: var(--os-ink, var(--bs-body-color, #1a2332));
 }
 
+.resminamalar-catalog__expected-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--os-ink, var(--DS-color-content-neutral-default-rest, var(--bs-body-color, #334155)));
+}
+
+.resminamalar-catalog__expected-count-input {
+  width: 4.5rem;
+  padding: 0.15rem 0.35rem;
+  border: 1px solid var(--os-line, color-mix(in srgb, currentColor 24%, transparent));
+  border-radius: 0.25rem;
+  background: var(--os-panel, var(--DS-color-surface-neutral-default-rest, var(--bs-body-bg, #fff)));
+  font-size: 0.8125rem;
+  color: var(--os-ink, var(--DS-color-content-neutral-default-rest, var(--bs-body-color, #1a2332)));
+}
+
+.resminamalar-catalog__expected-count--instance {
+  margin-left: auto;
+}
+
+.app-item-doc-copies__package-bar--expected {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
 .resminamalar-catalog__package-select-hint {
   margin: 0 0 0.65rem;
   padding: 0.45rem 0.65rem;

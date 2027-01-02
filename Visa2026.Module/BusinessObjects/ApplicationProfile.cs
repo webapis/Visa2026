@@ -343,6 +343,13 @@ public class ApplicationProfile : BaseObject
     [XafDisplayName("Migration SLA (days)")]
     public virtual int MigrationSlaDays { get; set; } = 14;
 
+    /// <summary>
+    /// Optional estimate used as the Şablonlar expected count.
+    /// Empty keeps the profile prompt-slot count. The same number applies to every case of this profile.
+    /// </summary>
+    [XafDisplayName("Expected template count")]
+    public virtual int? ExpectedTemplateCount { get; set; }
+
     [Aggregated]
     [InverseProperty(nameof(ApplicationProfileApprovalLegVersion.ApplicationProfile))]
     [XafDisplayName("Approval leg versions")]
@@ -1374,6 +1381,7 @@ public static class ApplicationProfileLockHelper
         || original.DefaultVisaRepresentativeId != current.DefaultVisaRepresentativeId
         || original.MinistrySlaDays != current.MinistrySlaDays
         || original.MigrationSlaDays != current.MigrationSlaDays
+        || original.ExpectedTemplateCount != current.ExpectedTemplateCount
         || original.RequirePersonPassport != current.RequirePersonPassport
         || original.RequirePersonEducation != current.RequirePersonEducation
         || original.RequirePersonPosition != current.RequirePersonPosition

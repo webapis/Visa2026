@@ -60,9 +60,10 @@
           <Item Id="AuthorizedSignatory" Visible="False" />
           <Item Id="AuthorizedRepresentative" Visible="False" />
           <Item Id="CompanyProfile" Visible="False" />
+          <Item Id="Application_TemplateReadiness" Caption="Template readiness" ViewId="Application_TemplateReadiness_DashboardView" ImageName="BO_Report" IsNewNode="True" />
         </Items>
       </Item>
-    <Item Id="Application" Caption="Application Profile Instances"><Items><Item Id="Application_DirectMigration" Caption="Applications not requiring agreement"><Items><Item Id="ApplicationItem_DirectMigration" Caption="Application items (migration)" /></Items></Item><Item Id="Application_TemplateReadiness" Caption="Template readiness" /><Item Id="Application_ViaMinistries" Caption="To be agreed with ministry"><Items><Item Id="ApplicationItem_ViaMinistries" Caption="Application items (ministry)" /></Items></Item></Items></Item></Items>
+    <Item Id="Application" Caption="Application Profile Instances"><Items><Item Id="Application_DirectMigration" Caption="Applications not requiring agreement"><Items><Item Id="ApplicationItem_DirectMigration" Caption="Application items (migration)" /></Items></Item><Item Id="Application_ViaMinistries" Caption="To be agreed with ministry"><Items><Item Id="ApplicationItem_ViaMinistries" Caption="Application items (ministry)" /></Items></Item></Items></Item></Items>
   </NavigationItems>
   <BOModel>
     <Class Name="DevExpress.Persistent.BaseImpl.EF.PermissionPolicy.PermissionPolicyUser" Caption="Base User" />

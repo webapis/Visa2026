@@ -2,18 +2,19 @@
 
 Stakeholders and officers need to see, on each Application Profile Instance row, how many Word and Excel templates exist against the templates that case is expected to have.
 
-**Status:** Implemented. Instance lists show **Şablonlar**. Left nav **Şablon taýýarlygy** opens the stacked readiness report (staged, via-ministry, direct) with the same pills and legend.
+**Status:** Implemented. Instance lists show **Şablonlar**. Left nav **Konfigurasiýa → Şablon taýýarlygy** opens the readiness report. The color legend sits above three tabs: Taýýarlykdaky ýüztutmalar, Ministrlikler bilen ylalaşylýan ýüztutmalar, and Ylalaşyk zerur bolmadyk ýüztutmalar. Each tab shows one list that fills the remaining page height.
 
 ## Locked for this set
 
 | Decision | Choice |
 |----------|--------|
-| Where | Application Profile Instance lists, plus left-nav **Şablon taýýarlygy** (staged, via-ministry, direct) |
+| Where | Application Profile Instance lists, plus left-nav **Konfigurasiýa → Şablon taýýarlygy**. The three lists are tabs, Taýýarlykdaky ýüztutmalar opens first, and each tab list fills the remaining page height |
 | Column | One last column: **Şablonlar** |
 | Value | Created / expected and percent, for example `2/4 · 50%` |
 | Type | Data type is People, Case, and Case and people. The row shows one overall total |
 | Word / Excel | Counted together |
-| Expected | Each prompt the profile offers for that case: This profile, included Shared, and Clonable. Case filters still apply: Project, ministry, Seretmezlik target type, Contractor Ministry, Gurama iber |
+| Expected | A case override wins when that case has its own integer. Empty case override uses the Application Profile integer. Empty profile integer keeps the prompt-slot count: This profile, included Shared, and Clonable. Created still counts only files visible for that case |
+| Report columns | **Şablon taýýarlygy** keeps one row per instance and shows the Case fields that decide which This-profile files that case can use. A template with no Case filter stays visible on every instance of its profile, and those Case cells stay empty when the profile does not use that field. Staged shows every field. Via-ministry shows Project and department. Direct shows Migration service, and for Seretmezlik also target application type, Contractor Ministry, and Gurama iber. Empty visibility fields stay empty on the row. Instance lists keep the Şablonlar pill only |
 | Shared | BORÇNAMA and ŞAHSY KAGYZ count only when that profile includes them |
 | Created | Every active Word or Excel file the case can use. Two Word lists count as two |
 | Clonable | A clone saved on that case |

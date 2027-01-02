@@ -88,6 +88,7 @@ public static class ApplicationProfileSchemaSql
             "DefaultVisaRepresentativeId" uuid NULL,
             "MinistrySlaDays" integer NOT NULL DEFAULT 14,
             "MigrationSlaDays" integer NOT NULL DEFAULT 14,
+            "ExpectedTemplateCount" integer NULL,
             "RequirePersonPassport" boolean NOT NULL DEFAULT true,
             "RequirePersonEducation" boolean NOT NULL DEFAULT false,
             "RequirePersonPosition" boolean NOT NULL DEFAULT false,
@@ -271,6 +272,7 @@ public static class ApplicationProfileSchemaSql
                 DefaultVisaRepresentativeId uniqueidentifier NULL,
                 MinistrySlaDays int NOT NULL CONSTRAINT DF_ApplicationProfiles_MinistrySlaDays DEFAULT (14),
                 MigrationSlaDays int NOT NULL CONSTRAINT DF_ApplicationProfiles_MigrationSlaDays DEFAULT (14),
+                ExpectedTemplateCount int NULL,
                 RequirePersonPassport bit NOT NULL CONSTRAINT DF_ApplicationProfiles_RequirePersonPassport DEFAULT (1),
                 RequirePersonEducation bit NOT NULL CONSTRAINT DF_ApplicationProfiles_RequirePersonEducation DEFAULT (0),
                 RequirePersonPosition bit NOT NULL CONSTRAINT DF_ApplicationProfiles_RequirePersonPosition DEFAULT (0),
@@ -965,8 +967,14 @@ public static class ApplicationProfileSchemaSql
     internal const string EnsureRequireContractorMinistryPostgres =
         """ALTER TABLE "ApplicationProfiles" ADD COLUMN IF NOT EXISTS "RequireContractorMinistry" boolean NOT NULL DEFAULT false;""";
 
+    internal const string EnsureExpectedTemplateCountPostgres =
+        """ALTER TABLE "ApplicationProfiles" ADD COLUMN IF NOT EXISTS "ExpectedTemplateCount" integer NULL;""";
+
     internal const string EnsureInstanceContractorMinistryPostgres =
         """ALTER TABLE "ApplicationProfileInstances" ADD COLUMN IF NOT EXISTS "ContractorMinistry" character varying(200) NULL;""";
+
+    internal const string EnsureInstanceExpectedTemplateCountPostgres =
+        """ALTER TABLE "ApplicationProfileInstances" ADD COLUMN IF NOT EXISTS "ExpectedTemplateCount" integer NULL;""";
 
     internal const string EnsureTemplateApplicableContractorMinistryPostgres =
         """ALTER TABLE "ApplicationProfileTemplates" ADD COLUMN IF NOT EXISTS "ApplicableContractorMinistry" character varying(200) NULL;""";
@@ -1253,6 +1261,8 @@ public static class ApplicationProfileSchemaSql
         EnsureAddressOfResidencePersonNullablePostgres,
         EnsureResolvedLinkSlotIndexPostgres,
         ConvertInstanceMovementPermitLocationToStringPostgres,
+        EnsureExpectedTemplateCountPostgres,
+        EnsureInstanceExpectedTemplateCountPostgres,
     ];
 
     internal const string EnsureTemplateCatalogColumnsSqlServer = """
@@ -1467,9 +1477,17 @@ public static class ApplicationProfileSchemaSql
             ALTER TABLE dbo.ApplicationProfiles ADD RequireContractorMinistry bit NOT NULL
                 CONSTRAINT DF_ApplicationProfiles_RequireContractorMinistry DEFAULT (0);
 
+        IF OBJECT_ID(N'dbo.ApplicationProfiles', N'U') IS NOT NULL
+           AND COL_LENGTH(N'dbo.ApplicationProfiles', N'ExpectedTemplateCount') IS NULL
+            ALTER TABLE dbo.ApplicationProfiles ADD ExpectedTemplateCount int NULL;
+
         IF OBJECT_ID(N'dbo.ApplicationProfileInstances', N'U') IS NOT NULL
            AND COL_LENGTH(N'dbo.ApplicationProfileInstances', N'ContractorMinistry') IS NULL
             ALTER TABLE dbo.ApplicationProfileInstances ADD ContractorMinistry nvarchar(200) NULL;
+
+        IF OBJECT_ID(N'dbo.ApplicationProfileInstances', N'U') IS NOT NULL
+           AND COL_LENGTH(N'dbo.ApplicationProfileInstances', N'ExpectedTemplateCount') IS NULL
+            ALTER TABLE dbo.ApplicationProfileInstances ADD ExpectedTemplateCount int NULL;
 
         IF OBJECT_ID(N'dbo.ApplicationProfileTemplates', N'U') IS NOT NULL
            AND COL_LENGTH(N'dbo.ApplicationProfileTemplates', N'ApplicableContractorMinistry') IS NULL

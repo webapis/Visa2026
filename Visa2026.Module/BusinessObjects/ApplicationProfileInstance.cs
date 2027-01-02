@@ -382,6 +382,66 @@ namespace Visa2026.Module.BusinessObjects
         public string TemplateCompletenessDisplay =>
             ListViewTemplateCompleteness.Display;
 
+        /// <summary>Seretmezlik target case application type. Template visibility uses this type.</summary>
+        [XafDisplayName("Target application type")]
+        [ModelDefault("AllowEdit", "False")]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [NotMapped]
+        public string TargetApplicationTypeDisplay =>
+            ApplicationProfileInstanceTemplateVisibilityDisplay.TargetApplicationType(this);
+
+        /// <summary>Gurama iber destination used when a Seretmezlik template was saved.</summary>
+        [XafDisplayName("Gurama iber")]
+        [ModelDefault("AllowEdit", "False")]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [NotMapped]
+        public string TemplateVisibilityGuramaDisplay =>
+            ApplicationProfileInstanceTemplateVisibilityDisplay.Gurama(this);
+
+        /// <summary>Seretmezlik contractor ministry, shown only when that value decides template visibility.</summary>
+        [XafDisplayName("Contractor Ministry")]
+        [ModelDefault("AllowEdit", "False")]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [NotMapped]
+        public string TemplateVisibilityContractorMinistryDisplay =>
+            ApplicationProfileInstanceTemplateVisibilityDisplay.ContractorMinistry(this);
+
+        /// <summary>Via-ministry project, shown only when that value decides template visibility.</summary>
+        [XafDisplayName("Project contract")]
+        [ModelDefault("AllowEdit", "False")]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [NotMapped]
+        public string TemplateVisibilityProjectDisplay =>
+            ApplicationProfileInstanceTemplateVisibilityDisplay.ProjectContract(this);
+
+        /// <summary>Via-ministry department, shown only when that value decides template visibility.</summary>
+        [XafDisplayName("Department")]
+        [ModelDefault("AllowEdit", "False")]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [NotMapped]
+        public string TemplateVisibilityDepartmentDisplay =>
+            ApplicationProfileInstanceTemplateVisibilityDisplay.Department(this);
+
+        /// <summary>Direct-migration service, shown only when that value decides template visibility.</summary>
+        [XafDisplayName("Migration service")]
+        [ModelDefault("AllowEdit", "False")]
+        [VisibleInDetailView(false)]
+        [VisibleInListView(false)]
+        [VisibleInLookupListView(false)]
+        [NotMapped]
+        public string TemplateVisibilityMigrationServiceDisplay =>
+            ApplicationProfileInstanceTemplateVisibilityDisplay.MigrationService(this);
+
         /// <summary>Preloaded template completeness for the list pill. Null until preload.</summary>
         [Browsable(false)]
         [NotMapped]
@@ -1428,6 +1488,14 @@ namespace Visa2026.Module.BusinessObjects
         [XafDisplayName("Contractor Ministry")]
         [MaxLength(200)]
         public virtual string? ContractorMinistry { get; set; }
+
+        /// <summary>
+        /// Optional override of the Şablonlar expected count for this case.
+        /// Empty uses the profile Expected template count, then prompt slots.
+        /// </summary>
+        [VisibleInListView(false)]
+        [XafDisplayName("Expected template count")]
+        public virtual int? ExpectedTemplateCount { get; set; }
 
         #region Person Count
 

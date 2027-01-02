@@ -63,7 +63,6 @@
               <Item Id="ApplicationItem_DirectMigration" Caption="Başvuru kalemleri (migrasyon)" />
             </Items>
           </Item>
-          <Item Id="Application_TemplateReadiness" Caption="Şablon hazırlığı" />
           <Item Id="Application_ViaMinistries" Caption="Bakanlık ile anlaşılacak">
             <Items>
               <Item Id="ApplicationItem_ViaMinistries" Caption="Başvuru kalemleri (bakanlık)" />
@@ -77,6 +76,7 @@
       <Item Id="Configuration" Caption="Yapılandırma">
         <Items>
           <Item Id="ApplicationProfileCatalog" Caption="Başvuru profili şablonları" />
+          <Item Id="Application_TemplateReadiness" Caption="Şablon hazırlığı" />
         </Items>
       </Item>
       <Item Id="Default" Caption="Varsayılan" />
@@ -393,6 +393,7 @@
         <Member Name="ForTemporaryVisitor" Caption="Geçici ziyaretçi için" />
         <Member Name="IsActive" Caption="Aktif" />
         <Member Name="IsConfigLocked" Caption="Yapılandırma kilitli" />
+        <Member Name="ExpectedTemplateCount" Caption="Beklenen şablon sayısı" />
         <Member Name="MigrationSlaDays" Caption="Göç SLA (gün)" />
         <Member Name="MinistrySlaDays" Caption="Bakanlık SLA (gün)" />
         <Member Name="Name" Caption="Başvuru profili adı" />
@@ -463,8 +464,16 @@
         <Member Name="Rejections" Caption="Retler" />
         <Member Name="Representative" Caption="Temsilci" />
         <Member Name="ResultCoverageDisplay" Caption="Başvuru sonucu" />
+        <Member Name="ContractorMinistry" Caption="Yüklenici bakanlığı" />
         <Member Name="TargetApplicationProfileInstance" Caption="Hedef başvuru" />
+        <Member Name="TargetApplicationTypeDisplay" Caption="Hedef başvuru türü" />
+        <Member Name="ExpectedTemplateCount" Caption="Beklenen şablon sayısı" />
         <Member Name="TemplateCompletenessDisplay" Caption="Şablonlar" />
+        <Member Name="TemplateVisibilityContractorMinistryDisplay" Caption="Yüklenici bakanlığı" />
+        <Member Name="TemplateVisibilityDepartmentDisplay" Caption="Departman" />
+        <Member Name="TemplateVisibilityGuramaDisplay" Caption="Gurama iber" />
+        <Member Name="TemplateVisibilityMigrationServiceDisplay" Caption="Göç Dairesi" />
+        <Member Name="TemplateVisibilityProjectDisplay" Caption="Proje Sözleşmesi" />
         <Member Name="ToCity" Caption="Varış şehri" />
         <Member Name="ToRegion" Caption="Varış bölgesi" />
         <Member Name="TotalPersonCount" Caption="Kişi sayısı" />
@@ -2634,7 +2643,11 @@
       <Columns>
         <ColumnInfo Id="ApplicationProfile" Caption="Başvuru türü" />
         <ColumnInfo Id="FullApplicationNumber" Caption="Başvuru No" />
+        <ColumnInfo Id="TargetApplicationTypeDisplay" Caption="Hedef başvuru türü" />
         <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Şablonlar" />
+        <ColumnInfo Id="TemplateVisibilityContractorMinistryDisplay" Caption="Yüklenici bakanlığı" />
+        <ColumnInfo Id="TemplateVisibilityGuramaDisplay" Caption="Gurama iber" />
+        <ColumnInfo Id="TemplateVisibilityMigrationServiceDisplay" Caption="Göç Dairesi" />
         <ColumnInfo Id="TotalPersonCount" Caption="Kişi sayısı" />
       </Columns>
     </ListView>
@@ -2643,7 +2656,13 @@
         <ColumnInfo Id="ApplicationDate" Caption="Tarih" />
         <ColumnInfo Id="ApplicationProfile" Caption="Başvuru türü" />
         <ColumnInfo Id="FullApplicationNumber" Caption="Başvuru No" />
+        <ColumnInfo Id="TargetApplicationTypeDisplay" Caption="Hedef başvuru türü" />
         <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Şablonlar" />
+        <ColumnInfo Id="TemplateVisibilityContractorMinistryDisplay" Caption="Yüklenici bakanlığı" />
+        <ColumnInfo Id="TemplateVisibilityDepartmentDisplay" Caption="Departman" />
+        <ColumnInfo Id="TemplateVisibilityGuramaDisplay" Caption="Gurama iber" />
+        <ColumnInfo Id="TemplateVisibilityMigrationServiceDisplay" Caption="Göç Dairesi" />
+        <ColumnInfo Id="TemplateVisibilityProjectDisplay" Caption="Proje Sözleşmesi" />
         <ColumnInfo Id="TotalPersonCount" Caption="Kişi sayısı" />
       </Columns>
     </ListView>
@@ -2652,6 +2671,8 @@
         <ColumnInfo Id="ApplicationProfile" Caption="Başvuru türü" />
         <ColumnInfo Id="FullApplicationNumber" Caption="Başvuru No" />
         <ColumnInfo Id="TemplateCompletenessDisplay" Caption="Şablonlar" />
+        <ColumnInfo Id="TemplateVisibilityDepartmentDisplay" Caption="Departman" />
+        <ColumnInfo Id="TemplateVisibilityProjectDisplay" Caption="Proje Sözleşmesi" />
         <ColumnInfo Id="TotalPersonCount" Caption="Kişi sayısı" />
       </Columns>
     </ListView>
