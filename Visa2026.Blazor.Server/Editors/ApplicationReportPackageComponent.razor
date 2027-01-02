@@ -422,9 +422,6 @@
                 </div>
             </div>
             }
-            <div class="app-item-doc-copies__package-bar app-item-doc-copies__package-bar--expected">
-                @InstanceExpectedTemplateCountControl
-            </div>
         </footer>
     }
 </div>
@@ -557,10 +554,7 @@
     private bool _canScanTemplates;
     private Guid _expectedCountLoadedFor;
     private string _expectedTemplateCountText = string.Empty;
-    private bool _expectedTemplateCountLocked;
     private bool _expectedTemplateCountBusy;
-    private string _instanceExpectedTemplateCountText = string.Empty;
-    private bool _instanceExpectedTemplateCountBusy;
     private DotNetObjectReference<ApplicationReportPackageComponent>? _dotNetRef;
 
     private readonly HashSet<string> _selectedKeys = new(StringComparer.Ordinal);
@@ -672,19 +666,6 @@
                value="@_expectedTemplateCountText"
                disabled="@ExpectedTemplateCountDisabled"
                @onchange="OnExpectedTemplateCountChangedAsync" />
-    </label>;
-
-    private RenderFragment InstanceExpectedTemplateCountControl =>
-    @<label class="resminamalar-catalog__expected-count resminamalar-catalog__expected-count--instance"
-            title="@Msg("ApplicationReportPackage.InstanceExpectedTemplateCountHint")">
-        <span class="resminamalar-catalog__sort-label">@Msg("ApplicationReportPackage.InstanceExpectedTemplateCount")</span>
-        <input class="resminamalar-catalog__expected-count-input"
-               type="number"
-               min="1"
-               step="1"
-               value="@_instanceExpectedTemplateCountText"
-               disabled="@_instanceExpectedTemplateCountBusy"
-               @onchange="OnInstanceExpectedTemplateCountChangedAsync" />
     </label>;
 
     private RenderFragment TemplatePreviewTarget(
@@ -1773,19 +1754,15 @@
         VisaUiCultureResolver.Resolve(CultureInfoService, HttpContextAccessor.HttpContext, UiCultureName);
 
     private bool ExpectedTemplateCountDisabled =>
-        !_canEditUserTemplates || _expectedTemplateCountLocked || _expectedTemplateCountBusy;
+        !_canEditUserTemplates || _expectedTemplateCountBusy;
 
     private string ExpectedTemplateCountTitle =>
-        _expectedTemplateCountLocked
-            ? Msg("ApplicationReportPackage.ExpectedTemplateCountLocked")
-            : Msg("ApplicationReportPackage.ExpectedTemplateCountHint");
+        Msg("ApplicationReportPackage.ExpectedTemplateCountHint");
 
     private void LoadExpectedTemplateCount()
     {
         _expectedCountLoadedFor = ApplicationProfileInstanceId;
         _expectedTemplateCountText = string.Empty;
-        _expectedTemplateCountLocked = false;
-        _instanceExpectedTemplateCountText = string.Empty;
         if (ApplicationProfileInstanceId == Guid.Empty)
             return;
 
@@ -1794,18 +1771,27 @@
         if (application == null)
             return;
 
-        _instanceExpectedTemplateCountText = application.ExpectedTemplateCount is int instanceCount && instanceCount > 0
-            ? instanceCount.ToString(CultureInfo.InvariantCulture)
-            : string.Empty;
+        var profileId = application.ApplicationProfile?.ID ?? Guid.Empty;
+        IReadOnlyList<ApplicationProfileTemplate> templates = profileId == Guid.Empty
+            ? Array.Empty<ApplicationProfileTemplate>()
+            : ApplicationProfileNestedTemplateCatalogHelper.LoadMergeTemplates(objectSpace, profileId);
 
-        var profile = application.ApplicationProfile;
-        if (profile == null)
+        if (ApplicationProfileInstanceExpectedTemplateCountSync.PromoteIfMissing(objectSpace, application, templates)
+            && objectSpace.IsModified)
+            objectSpace.CommitChanges();
+
+        if (ApplicationProfileInstanceExpectedTemplateCountSync.ResolveCount(
+                application,
+                templates,
+                objectSpace) is int groupCount
+            && groupCount > 0)
+        {
+            _expectedTemplateCountText = groupCount.ToString(CultureInfo.InvariantCulture);
             return;
+        }
 
-        _expectedTemplateCountText = profile.ExpectedTemplateCount is int count && count > 0
-            ? count.ToString(CultureInfo.InvariantCulture)
-            : string.Empty;
-        _expectedTemplateCountLocked = ApplicationProfileLockHelper.IsConfigurationEditBlocked(profile, objectSpace);
+        if (application.ApplicationProfile?.ExpectedTemplateCount is int count && count > 0)
+            _expectedTemplateCountText = count.ToString(CultureInfo.InvariantCulture);
     }
 
     private async Task OnExpectedTemplateCountChangedAsync(ChangeEventArgs e)
@@ -1836,17 +1822,10 @@
         {
             using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
             var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(ApplicationProfileInstanceId);
-            var profile = application?.ApplicationProfile;
-            if (profile == null)
+            if (application?.ApplicationProfile == null)
                 return;
 
-            if (ApplicationProfileLockHelper.IsConfigurationEditBlocked(profile, objectSpace))
-            {
-                LoadExpectedTemplateCount();
-                return;
-            }
-
-            profile.ExpectedTemplateCount = value;
+            ApplicationProfileInstanceExpectedTemplateCountSync.Apply(objectSpace, application, value);
             objectSpace.CommitChanges();
         }
         catch (Exception ex)
@@ -1860,56 +1839,6 @@
         finally
         {
             _expectedTemplateCountBusy = false;
-        }
-
-        await InvokeAsync(StateHasChanged);
-    }
-
-    private async Task OnInstanceExpectedTemplateCountChangedAsync(ChangeEventArgs e)
-    {
-        _instanceExpectedTemplateCountText = e.Value?.ToString() ?? string.Empty;
-        if (_instanceExpectedTemplateCountBusy || ApplicationProfileInstanceId == Guid.Empty)
-            return;
-
-        int? value = null;
-        if (!string.IsNullOrWhiteSpace(_instanceExpectedTemplateCountText))
-        {
-            if (!int.TryParse(
-                    _instanceExpectedTemplateCountText.Trim(),
-                    NumberStyles.Integer,
-                    CultureInfo.InvariantCulture,
-                    out var count)
-                || count <= 0)
-            {
-                LoadExpectedTemplateCount();
-                return;
-            }
-
-            value = count;
-        }
-
-        _instanceExpectedTemplateCountBusy = true;
-        try
-        {
-            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
-            var application = objectSpace.GetObjectByKey<ApplicationProfileInstance>(ApplicationProfileInstanceId);
-            if (application == null)
-                return;
-
-            application.ExpectedTemplateCount = value;
-            objectSpace.CommitChanges();
-        }
-        catch (Exception ex)
-        {
-            ErrorReporter.ReportReportPackageError(
-                "Resminamalar instance expected template count save failed.",
-                ApplicationRuntimeLogCategories.ReportPackageComponent,
-                ex);
-            LoadExpectedTemplateCount();
-        }
-        finally
-        {
-            _instanceExpectedTemplateCountBusy = false;
         }
 
         await InvokeAsync(StateHasChanged);

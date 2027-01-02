@@ -976,6 +976,23 @@ public static class ApplicationProfileSchemaSql
     internal const string EnsureInstanceExpectedTemplateCountPostgres =
         """ALTER TABLE "ApplicationProfileInstances" ADD COLUMN IF NOT EXISTS "ExpectedTemplateCount" integer NULL;""";
 
+    internal const string EnsureVisibleTemplateExpectedCountTablePostgres = """
+        CREATE TABLE IF NOT EXISTS "ApplicationProfileVisibleTemplateExpectedCounts" (
+            "ID" uuid NOT NULL,
+            "GCRecord" integer NOT NULL DEFAULT 0,
+            "OptimisticLockField" integer NOT NULL DEFAULT 0,
+            "ApplicationProfileId" uuid NOT NULL,
+            "VisibleSetKey" text NOT NULL DEFAULT '',
+            "ExpectedTemplateCount" integer NULL,
+            CONSTRAINT "PK_ApplicationProfileVisibleTemplateExpectedCounts" PRIMARY KEY ("ID"),
+            CONSTRAINT "FK_ApplicationProfileVisibleTemplateExpectedCounts_Profiles"
+                FOREIGN KEY ("ApplicationProfileId") REFERENCES "ApplicationProfiles" ("ID") ON DELETE CASCADE
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS "IX_ApplicationProfileVisibleTemplateExpectedCounts_Profile_Key"
+            ON "ApplicationProfileVisibleTemplateExpectedCounts" ("ApplicationProfileId", "VisibleSetKey")
+            WHERE "GCRecord" = 0;
+        """;
+
     internal const string EnsureTemplateApplicableContractorMinistryPostgres =
         """ALTER TABLE "ApplicationProfileTemplates" ADD COLUMN IF NOT EXISTS "ApplicableContractorMinistry" character varying(200) NULL;""";
 
@@ -1263,6 +1280,7 @@ public static class ApplicationProfileSchemaSql
         ConvertInstanceMovementPermitLocationToStringPostgres,
         EnsureExpectedTemplateCountPostgres,
         EnsureInstanceExpectedTemplateCountPostgres,
+        EnsureVisibleTemplateExpectedCountTablePostgres,
     ];
 
     internal const string EnsureTemplateCatalogColumnsSqlServer = """
@@ -1488,6 +1506,21 @@ public static class ApplicationProfileSchemaSql
         IF OBJECT_ID(N'dbo.ApplicationProfileInstances', N'U') IS NOT NULL
            AND COL_LENGTH(N'dbo.ApplicationProfileInstances', N'ExpectedTemplateCount') IS NULL
             ALTER TABLE dbo.ApplicationProfileInstances ADD ExpectedTemplateCount int NULL;
+
+        IF OBJECT_ID(N'dbo.ApplicationProfiles', N'U') IS NOT NULL
+           AND OBJECT_ID(N'dbo.ApplicationProfileVisibleTemplateExpectedCounts', N'U') IS NULL
+        BEGIN
+            CREATE TABLE dbo.ApplicationProfileVisibleTemplateExpectedCounts (
+                ID uniqueidentifier NOT NULL CONSTRAINT PK_ApplicationProfileVisibleTemplateExpectedCounts PRIMARY KEY,
+                GCRecord int NOT NULL CONSTRAINT DF_ApplicationProfileVisibleTemplateExpectedCounts_GCRecord DEFAULT (0),
+                OptimisticLockField int NOT NULL CONSTRAINT DF_ApplicationProfileVisibleTemplateExpectedCounts_OLF DEFAULT (0),
+                ApplicationProfileId uniqueidentifier NOT NULL,
+                VisibleSetKey nvarchar(max) NOT NULL CONSTRAINT DF_ApplicationProfileVisibleTemplateExpectedCounts_Key DEFAULT (N''),
+                ExpectedTemplateCount int NULL,
+                CONSTRAINT FK_ApplicationProfileVisibleTemplateExpectedCounts_Profiles
+                    FOREIGN KEY (ApplicationProfileId) REFERENCES dbo.ApplicationProfiles(ID) ON DELETE CASCADE
+            );
+        END;
 
         IF OBJECT_ID(N'dbo.ApplicationProfileTemplates', N'U') IS NOT NULL
            AND COL_LENGTH(N'dbo.ApplicationProfileTemplates', N'ApplicableContractorMinistry') IS NULL

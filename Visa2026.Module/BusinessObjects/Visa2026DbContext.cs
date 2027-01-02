@@ -143,6 +143,7 @@ namespace Visa2026.Module.BusinessObjects
         public DbSet<ApplicationProfileApprovalLeg> ApplicationProfileApprovalLegs { get; set; }
         public DbSet<ApplicationProfileApprovalLegVersion> ApplicationProfileApprovalLegVersions { get; set; }
         public DbSet<ApplicationProfileTemplate> ApplicationProfileTemplates { get; set; }
+        public DbSet<ApplicationProfileVisibleTemplateExpectedCount> ApplicationProfileVisibleTemplateExpectedCounts { get; set; }
         public DbSet<ApplicationProfileProgressStateSetting> ApplicationProfileProgressStateSettings { get; set; }
         public DbSet<ApplicationProfileInstancePersonResolvedLink> ApplicationProfileInstancePersonResolvedLinks { get; set; }
         public DbSet<ApplicationProfileInstancePersonRequestedLocation> ApplicationProfileInstancePersonRequestedLocations { get; set; }
@@ -1277,6 +1278,21 @@ namespace Visa2026.Module.BusinessObjects
                     .HasDatabaseName("IX_ApplicationProfileInstancePersonAddress2Notes_Instance_Person");
             });
 
+
+            modelBuilder.Entity<ApplicationProfileVisibleTemplateExpectedCount>(b =>
+            {
+                b.HasOne(r => r.ApplicationProfile)
+                    .WithMany()
+                    .HasForeignKey(r => r.ApplicationProfileId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                b.Property(r => r.VisibleSetKey).HasColumnType("text");
+                b.HasIndex(r => new { r.ApplicationProfileId, r.VisibleSetKey })
+                    .IsUnique()
+                    .HasFilter((Database.ProviderName ?? string.Empty).Contains("Npgsql", StringComparison.OrdinalIgnoreCase)
+                        ? "\"GCRecord\" = 0"
+                        : "[GCRecord] = 0")
+                    .HasDatabaseName("IX_ApplicationProfileVisibleTemplateExpectedCounts_Profile_Key");
+            });
 
             modelBuilder.Entity<ApplicationProfileSavedAddress>(b =>
             {

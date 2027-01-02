@@ -1,3 +1,11 @@
+## 2027-01-02 — Şablon Garaşylýan is stored once per visible template set
+
+- **Need**: One **Garaşylýan** next to Tertiple must apply to every instance that currently sees the same templates. Saving must not write a count onto each instance.
+- **Fix**: `ApplicationProfileVisibleTemplateExpectedCount` stores one count per profile and visible-template key, beside the profile template catalog. Matching instances read that row. The bottom-corner case field is gone. If a group has no stored count yet, the first matching old instance count is copied onto the group, then instance counts are ignored. Empty falls back to the profile count, then prompt slots.
+- **Officer**: Stop F5, rebuild, restart so the new table is created, hard-refresh. Open Şablon on a case and set **Garaşylýan** next to Tertiple. Another case of the same profile that sees the same templates uses that number. A later change updates that shared count again.
+- **Prevent**: Do not write `ApplicationProfileInstance.ExpectedTemplateCount` when saving Şablon Garaşylýan. Do not keep two Garaşylýan fields on the catalog.
+- **Verify**: Isolated Module.Tests build (session tmpl01), 0 errors. Expected-count sync and completeness tests, 30 passed. Isolated Blazor.Server build, 0 errors. Browser click-through was not completed.
+
 ## 2027-01-02 — Case workspace lists saved Potratçy ministrligi values
 
 - **Need**: A contractor ministry added on one Seretmezlik case must be selectable on the next case. **Türkmenistanyň Energetika ministrligi** stayed on the first case and was missing from **Potratçy ministrligi** on another case.

@@ -1,3 +1,11 @@
+## 2027-01-02 — Şablon Garaşylýan is one shared count next to Tertiple
+
+- **Need**: The catalog had two **Garaşylýan** fields. The bottom-corner value stayed on one case. Officers want one field, stored once for instances that see the same templates.
+- **Fix**: Only the top field next to Tertiple remains. Saving writes `ApplicationProfileVisibleTemplateExpectedCount` for that profile and visible-template set. Matching cases read that row. Old instance counts are promoted once when the group has no stored count.
+- **Officer**: Restart after rebuild so the table exists, hard-refresh, open Şablon, and set **Garaşylýan** next to Tertiple. Clear it to use the profile count.
+- **Prevent**: Do not restore the footer case override. Do not update every matching instance row.
+- **Verify**: Isolated Blazor.Server build (session tmpl01), 0 errors. Module.Tests filter 30 passed. Browser click-through was not completed.
+
 ## 2027-01-02 — Şablonlar footer can override expected count for this case
 
 - **Need**: One case can need a different expected template total from the profile default.

@@ -2334,10 +2334,10 @@
     "ru-RU": "Ожидается"
   },
   "ApplicationReportPackage.ExpectedTemplateCountHint": {
-    "en": "Leave empty to keep the prompt-slot count. When set, cases of this profile use this number unless that case has its own expected count.",
-    "tr-TR": "İstem yuvası sayısını korumak için boş bırakın. Ayarlandığında, o davanın kendi beklenen sayısı yoksa bu profilin davaları bu sayıyı kullanır.",
-    "tk-TM": "Prompt slot sanyny saklamak üçin boş goýuň. Bellense, şol ýüztutmanyň öz garaşylýan sany ýok bolsa, bu profiliň ýüztutmalary şu sany ulanýar.",
-    "ru-RU": "Оставьте пустым, чтобы сохранить число слотов подсказок. Если задано, дела этого профиля используют это число, пока у дела нет своего ожидаемого числа."
+    "en": "Leave empty to keep the prompt-slot count. When set, every case of this profile that currently sees the same templates uses this number.",
+    "tr-TR": "İstem yuvası sayısını korumak için boş bırakın. Ayarlandığında, şu anda aynı şablonları gören bu profilin her davası bu sayıyı kullanır.",
+    "tk-TM": "Prompt slot sanyny saklamak üçin boş goýuň. Bellense, häzir şol bir şablonlary görýän bu profiliň her ýüztutmasy şu sany ulanýar.",
+    "ru-RU": "Оставьте пустым, чтобы сохранить число слотов подсказок. Если задано, каждое дело этого профиля, которое сейчас видит те же шаблоны, использует это число."
   },
   "ApplicationReportPackage.InstanceExpectedTemplateCount": {
     "en": "Expected",

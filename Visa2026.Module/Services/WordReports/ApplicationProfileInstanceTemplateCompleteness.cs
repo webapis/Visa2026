@@ -13,7 +13,7 @@ namespace Visa2026.Module.Services.WordReports;
 
 /// <summary>
 /// Created / expected Word and Excel templates for one Application Profile Instance.
-/// Expected is the case override when it is set, otherwise the profile scalar, otherwise the prompt slots.
+/// Expected is the shared count for instances that see the same visible templates, otherwise the profile scalar, otherwise the prompt slots.
 /// Created is every active file the case can use.
 /// </summary>
 public static class ApplicationProfileInstanceTemplateCompleteness
@@ -83,6 +83,13 @@ public static class ApplicationProfileInstanceTemplateCompleteness
             objectSpace,
             templates.Select(template => template.TemplateName));
 
+        var siblings = profileIds.Count == 0
+            ? new List<ApplicationProfileInstance>()
+            : objectSpace.GetObjectsQuery<ApplicationProfileInstance>()
+                .Where(instance => instance.ApplicationProfile != null
+                    && profileIds.Contains(instance.ApplicationProfile.ID))
+                .ToList();
+
         foreach (var application in applications)
         {
             var profileId = application.ApplicationProfile?.ID ?? Guid.Empty;
@@ -92,7 +99,8 @@ public static class ApplicationProfileInstanceTemplateCompleteness
                     application,
                     profileTemplates ?? Array.Empty<ApplicationProfileTemplate>(),
                     activeByName,
-                    objectSpace));
+                    objectSpace,
+                    siblings));
         }
     }
 
@@ -100,7 +108,8 @@ public static class ApplicationProfileInstanceTemplateCompleteness
         ApplicationProfileInstance? application,
         IReadOnlyList<ApplicationProfileTemplate>? templates,
         IReadOnlyDictionary<string, IReadOnlyList<UserReportTemplate>>? activeUserTemplatesByName = null,
-        IObjectSpace? objectSpace = null)
+        IObjectSpace? objectSpace = null,
+        IReadOnlyList<ApplicationProfileInstance>? siblings = null)
     {
         var live = (templates ?? Array.Empty<ApplicationProfileTemplate>())
             .Where(template => template != null
@@ -108,7 +117,7 @@ public static class ApplicationProfileInstanceTemplateCompleteness
                 && template.TemplateKind != ApplicationProfileTemplateKind.PdfForm)
             .ToList();
 
-        var expected = CountExpected(application, live);
+        var expected = CountExpected(application, live, objectSpace, siblings);
         var created = CountCreated(application, live, activeUserTemplatesByName, objectSpace);
         var percent = expected <= 0
             ? 0
@@ -131,10 +140,20 @@ public static class ApplicationProfileInstanceTemplateCompleteness
 
     public static int CountExpected(
         ApplicationProfileInstance? application,
-        IReadOnlyList<ApplicationProfileTemplate>? liveTemplates)
+        IReadOnlyList<ApplicationProfileTemplate>? liveTemplates,
+        IObjectSpace? objectSpace = null,
+        IReadOnlyList<ApplicationProfileInstance>? siblings = null)
     {
-        if (application?.ExpectedTemplateCount is int instanceCount && instanceCount > 0)
-            return instanceCount;
+        if (application != null)
+        {
+            var groupCount = ApplicationProfileInstanceExpectedTemplateCountSync.ResolveCount(
+                application,
+                liveTemplates,
+                objectSpace,
+                siblings);
+            if (groupCount is int shared && shared > 0)
+                return shared;
+        }
 
         return CountExpected(application?.ApplicationProfile, liveTemplates);
     }
