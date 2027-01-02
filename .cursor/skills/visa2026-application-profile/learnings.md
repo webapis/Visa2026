@@ -1,3 +1,12 @@
+## 2027-01-02 — Case workspace lists saved Potratçy ministrligi values
+
+- **Need**: A contractor ministry added on one Seretmezlik case must be selectable on the next case. **Türkmenistanyň Energetika ministrligi** stayed on the first case and was missing from **Potratçy ministrligi** on another case.
+- **Cause**: Case workspace catalog preload listed Address 1, Address 2, and Purpose. **Potratçy ministrligi** reads that same cache, so the saved Contractor Ministry list stayed empty.
+- **Fix**: `PreloadCatalogsAsync` also lists `ApplicationProfileSavedAddressField.ContractorMinistry` and stores it in the case summary suggestion cache.
+- **Officer**: Stop F5, rebuild, restart, hard-refresh. Open a Seretmezlik case, add a Potratçy ministrligi with +. Open another Seretmezlik case. Focus **Potratçy ministrligi** and pick the saved ministry.
+- **Prevent**: When a Case summary autocomplete field uses `LoadCaseSummarySavedAddresses`, add that field to the workspace catalog preload.
+- **Verify**: Isolated Blazor.Server build (session tmpl01), 0 errors. Browser click-through was not completed.
+
 ## 2027-01-02 — Çakylygy üýtgetmek expected template count is 2
 
 - **Need**: Deploy must write **Garaşylýan şablon sany** **2** for the invitation-change application profile.

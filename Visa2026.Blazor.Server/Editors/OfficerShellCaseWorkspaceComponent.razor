@@ -6702,7 +6702,8 @@
                     Border: CaseSavedLocation.List(objectSpace, ApplicationProfileSavedLocationField.BorderZone),
                     Address1: CaseSavedAddress.List(objectSpace, ApplicationProfileSavedAddressField.Address1),
                     Address2: CaseSavedAddress.List(objectSpace, ApplicationProfileSavedAddressField.Address2),
-                    Purpose: CaseSavedAddress.List(objectSpace, ApplicationProfileSavedAddressField.Purpose));
+                    Purpose: CaseSavedAddress.List(objectSpace, ApplicationProfileSavedAddressField.Purpose),
+                    ContractorMinistry: CaseSavedAddress.List(objectSpace, ApplicationProfileSavedAddressField.ContractorMinistry));
             });
 
             await InvokeAsync(() =>
@@ -6714,6 +6715,7 @@
                 _caseSummarySavedAddressCache[ApplicationProfileSavedAddressField.Address1.ToString()] = data.Address1;
                 _caseSummarySavedAddressCache[ApplicationProfileSavedAddressField.Address2.ToString()] = data.Address2;
                 _caseSummarySavedAddressCache[ApplicationProfileSavedAddressField.Purpose.ToString()] = data.Purpose;
+                _caseSummarySavedAddressCache[ApplicationProfileSavedAddressField.ContractorMinistry.ToString()] = data.ContractorMinistry;
                 _caseSummarySavedAddressCaseId = caseId;
                 StateHasChanged();
             });
