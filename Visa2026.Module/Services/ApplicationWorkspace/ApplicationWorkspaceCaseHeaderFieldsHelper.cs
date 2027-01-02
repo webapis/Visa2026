@@ -71,6 +71,7 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
     public const string InstanceDate = "InstanceDate";
     public const string ProcessNumber = "ProcessNumber";
     public const string TargetApplicationProfileInstance = "TargetApplicationProfileInstance";
+    public const string TargetApplicationProfileInstanceProgress = "TargetApplicationProfileInstanceProgress";
     public const string SubmitToOrganization = "SubmitToOrganization";
     public const int InstanceNumberMaxLength = 100;
 
@@ -199,6 +200,24 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
             EnsureSelectedTargetOption(catalogs.TargetApplicationProfileInstances, target),
             readOnly: targetLocked,
             LookupFill(targetId, defaultId: null));
+
+        var sourceProgress = ApplicationProfileInstanceSeretmezlikSourceProgress.Resolve(application, objectSpace);
+        var sourceProgressId = sourceProgress?.ID;
+        var sourceProgressOptions = LoadSourceProgressOptions(application, objectSpace, target, sourceProgress);
+        AddLookup(
+            fields,
+            TargetApplicationProfileInstanceProgress,
+            ApplicationProfileLocalization.Field("TargetApplicationProfileInstanceProgress"),
+            "purple",
+            "№",
+            targetVisible,
+            sourceProgressId,
+            sourceProgress == null
+                ? string.Empty
+                : ApplicationProfileInstanceSeretmezlikSourceProgress.FormatLabel(sourceProgress),
+            sourceProgressOptions,
+            readOnly: false,
+            LookupFill(sourceProgressId, defaultId: null));
 
         AddSubmitToOrganizationField(fields, application, profile, catalogs);
 
@@ -532,6 +551,18 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
                     application))
                     return Hidden(out error);
                 return TrySetTargetApplicationProfileInstance(application, objectSpace, value, out error);
+            case TargetApplicationProfileInstanceProgress:
+                if (!Visible(
+                    profile,
+                    p => p.RequireTargetApplicationProfileInstance,
+                    ApplicationProfileConfigurationResolver.ShowTargetApplicationProfileInstance,
+                    application))
+                    return Hidden(out error);
+                return ApplicationProfileInstanceSeretmezlikSourceProgress.TryAssign(
+                    application,
+                    objectSpace,
+                    value,
+                    out error);
             case SubmitToOrganization:
                 if (!ApplicationProfileConfigurationResolver.ShowSubmitToOrganization(application))
                     return Hidden(out error);
@@ -1689,6 +1720,7 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
         {
             application.TargetApplicationProfileInstance = null;
             application.TargetApplicationProfileInstanceId = null;
+            ApplicationProfileInstanceSeretmezlikSourceProgress.Clear(application);
             return true;
         }
 
@@ -1717,9 +1749,41 @@ public static class ApplicationWorkspaceCaseHeaderFieldsHelper
             return false;
         }
 
+        var previousTargetId = application.TargetApplicationProfileInstanceId
+            ?? application.TargetApplicationProfileInstance?.ID;
         application.TargetApplicationProfileInstance = target;
         application.TargetApplicationProfileInstanceId = target.ID;
+        if (previousTargetId != target.ID)
+            ApplicationProfileInstanceSeretmezlikSourceProgress.Clear(application);
         return true;
+    }
+
+    private static IReadOnlyList<ApplicationWorkspaceLookupOption> LoadSourceProgressOptions(
+        ApplicationProfileInstance application,
+        IObjectSpace? objectSpace,
+        ApplicationProfileInstance? target,
+        ApplicationProfileInstanceProgress? selected)
+    {
+        IReadOnlyList<ApplicationProfileInstanceProgress> steps;
+        var targetId = target?.ID
+            ?? application.TargetApplicationProfileInstanceId
+            ?? application.TargetApplicationProfileInstance?.ID;
+        if (objectSpace != null && targetId is Guid id && id != Guid.Empty)
+            steps = ApplicationProfileInstanceSeretmezlikSourceProgress.ListSelectable(objectSpace, id);
+        else
+            steps = ApplicationProfileInstanceSeretmezlikSourceProgress.ListSelectable(target);
+
+        var options = steps
+            .Select(ApplicationProfileInstanceSeretmezlikSourceProgress.ToLookupOption)
+            .ToList();
+        if (selected != null
+            && selected.ID != Guid.Empty
+            && options.All(option => option.Id != selected.ID))
+        {
+            options.Insert(0, ApplicationProfileInstanceSeretmezlikSourceProgress.ToLookupOption(selected));
+        }
+
+        return options;
     }
 
     private static bool SetDate(string? value, Action<DateTime?> assign, out string? error)

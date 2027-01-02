@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using DevExpress.ExpressApp;
 using Visa2026.Module.BusinessObjects;
+using Visa2026.Module.Services;
 using Visa2026.Module.Services.ApplicationWorkspace;
 
 namespace Visa2026.Module.Services.ApplicationProfilePicker;
@@ -107,7 +108,7 @@ public static class ApplicationProfilePickerCaseSummaryDraft
         if (updates == null)
             return true;
 
-        foreach (var update in updates)
+        foreach (var update in ApplicationProfileInstanceSeretmezlikSourceProgress.OrderForApply(updates))
         {
             if (update == null || IsHiddenOnCreate(update.Key))
                 continue;

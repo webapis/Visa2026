@@ -846,6 +846,14 @@ namespace Visa2026.Module.BusinessObjects
                 b.HasIndex(a => a.TargetApplicationProfileInstanceId)
                     .HasDatabaseName("IX_ApplicationProfileInstances_TargetApplicationProfileInstanceId")
                     .HasFilter(IndexFilter("[TargetApplicationProfileInstanceId] IS NOT NULL AND [GCRecord] IS NULL"));
+                b.HasOne(a => a.TargetApplicationProfileInstanceProgress)
+                    .WithMany()
+                    .HasForeignKey(a => a.TargetApplicationProfileInstanceProgressId)
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.Restrict);
+                b.HasIndex(a => a.TargetApplicationProfileInstanceProgressId)
+                    .HasDatabaseName("IX_ApplicationProfileInstances_TargetApplicationProfileInstanceProgressId")
+                    .HasFilter(IndexFilter("[TargetApplicationProfileInstanceProgressId] IS NOT NULL AND [GCRecord] IS NULL"));
                 b.Property(a => a.BorderZoneLocation).HasMaxLength(500);
                 b.Property(a => a.MovementPermitLocation).HasMaxLength(500);
                 b.HasIndex(a => new { a.AppNumberPrefix, a.ApplicationNumber, a.Year, a.Month })

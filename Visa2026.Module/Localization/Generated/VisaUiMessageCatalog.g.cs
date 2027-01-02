@@ -1937,6 +1937,13 @@ public static partial class VisaUiMessageCatalog
             ["tk-TM"] = "Nyşanlanan ýüztutma",
             ["ru-RU"] = "Целевая заявка",
         },
+        ["ApplicationProfile.Field.TargetApplicationProfileInstanceProgress"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["en-US"] = "Application process",
+            ["tr-TR"] = "Başvuru süreci",
+            ["tk-TM"] = "Ýüztutma prosesi",
+            ["ru-RU"] = "Процесс заявки",
+        },
         ["ApplicationProfile.Field.ToCity"] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["en-US"] = "To city",

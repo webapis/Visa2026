@@ -220,6 +220,12 @@
     "tk-TM": "Nyşanlanan ýüztutma",
     "ru-RU": "Целевая заявка"
   },
+  "ApplicationProfile.Field.TargetApplicationProfileInstanceProgress": {
+    "en-US": "Application process",
+    "tr-TR": "Başvuru süreci",
+    "tk-TM": "Ýüztutma prosesi",
+    "ru-RU": "Процесс заявки"
+  },
   "ApplicationProfile.Wizard.TargetApplicationProfileInstanceHint": {
     "en-US": "Instance picks one issuance case (invitation / visa / work permit). No profile default.",
     "tr-TR": "Örnek, bir düzenleme davasını seçer (davetiye / vize / çalışma izni). Şablon varsayılanı yok.",

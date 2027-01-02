@@ -1,3 +1,11 @@
+## 2027-01-02 — Seretmezlik letter uses the chosen source ministry process
+
+- **Need**: The Seretmezlik letter body must print the ministry result number and date, such as `7/3722` and `22.09.2026` from **Energetika · Ýylalaşyldy**. The source case application number and date are the wrong values.
+- **Fix**: Seretmezlik Case has required **Ýüztutma prosesi**. The dropdown lists ministry Ýylalaşyldy and Ýylalaşylmady steps on **Nyşanlanan ýüztutma** that already have a result number and date. The case stores that progress row. `SRNUM` and `SRDAT` read the current result number and date of that step. Changing the target application clears the chosen step. `SRVPR` and `SRCNT` still come from the source case.
+- **Officer**: Stop F5, rebuild, restart so the new column is created, hard-refresh. Open a Seretmezlik case, pick **Nyşanlanan ýüztutma**, then pick the ministry step whose number and date the letter should print. Existing letters keep `{{ds.SRNUM}}` and `{{ds.SRDAT}}`. Preview again after the step is chosen.
+- **Prevent**: Do not fill `SRNUM` / `SRDAT` from the source case application number and date. Do not list office, migration, or CO steps in that dropdown. Do not snapshot the number and date onto the Seretmezlik case.
+- **Verify**: Isolated Module.Tests build (session seret01), 0 errors. Source-progress, merge, prompt, and Case summary tests, 49 passed. Isolated Blazor.Server build, 0 errors. Browser click-through was not completed.
+
 ## 2027-01-02 — Şablon Garaşylýan is stored once per visible template set
 
 - **Need**: One **Garaşylýan** next to Tertiple must apply to every instance that currently sees the same templates. Saving must not write a count onto each instance.

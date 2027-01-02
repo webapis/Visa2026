@@ -891,15 +891,31 @@ namespace Visa2026.Module.BusinessObjects
         [Browsable(false)]
         public virtual Guid? TargetApplicationProfileInstanceId { get; set; }
 
-        /// <summary>Source case number for a Seretmezlik letter. Short code <c>SRNUM</c>.</summary>
-        [XafDisplayName("Source application number (Word)"), VisibleInDetailView(false), VisibleInListView(false)]
-        [NotMapped]
-        public string TargetApplicationNumber => ResolveTargetApplication()?.FullApplicationNumber ?? string.Empty;
+        /// <summary>
+        /// Seretmezlik: ministry decision step on the source case whose result number
+        /// and date the letter prints.
+        /// </summary>
+        [Appearance("TargetApplicationProfileInstanceProgressVisible", Visibility = DevExpress.ExpressApp.Editors.ViewItemVisibility.Hide, Criteria = "!CfgShowTargetApplicationProfileInstance", Context = "DetailView")]
+        [VisibleInListView(false)]
+        [XafDisplayName("Application process")]
+        public virtual ApplicationProfileInstanceProgress? TargetApplicationProfileInstanceProgress { get; set; }
 
-        /// <summary>Source case date for a Seretmezlik letter. Short code <c>SRDAT</c>.</summary>
-        [XafDisplayName("Source application date (Word)"), VisibleInDetailView(false), VisibleInListView(false)]
+        [Browsable(false)]
+        public virtual Guid? TargetApplicationProfileInstanceProgressId { get; set; }
+
+        /// <summary>Source ministry result number for a Seretmezlik letter. Short code <c>SRNUM</c>.</summary>
+        [XafDisplayName("Source process number (Word)"), VisibleInDetailView(false), VisibleInListView(false)]
         [NotMapped]
-        public string TargetApplicationDateText => ResolveTargetApplication()?.ApplicationDateText ?? string.Empty;
+        public string TargetApplicationNumber =>
+            ApplicationProfileInstanceSeretmezlikSourceProgress.ResultNumberText(
+                ApplicationProfileInstanceSeretmezlikSourceProgress.Resolve(this, ObjectSpaceHelper.Get(this)));
+
+        /// <summary>Source ministry result date for a Seretmezlik letter. Short code <c>SRDAT</c>.</summary>
+        [XafDisplayName("Source process date (Word)"), VisibleInDetailView(false), VisibleInListView(false)]
+        [NotMapped]
+        public string TargetApplicationDateText =>
+            ApplicationProfileInstanceSeretmezlikSourceProgress.ResultDateText(
+                ApplicationProfileInstanceSeretmezlikSourceProgress.Resolve(this, ObjectSpaceHelper.Get(this)));
 
         /// <summary>Source case visa period for a Seretmezlik letter. Short code <c>SRVPR</c>.</summary>
         [XafDisplayName("Source visa period (Word)"), VisibleInDetailView(false), VisibleInListView(false)]

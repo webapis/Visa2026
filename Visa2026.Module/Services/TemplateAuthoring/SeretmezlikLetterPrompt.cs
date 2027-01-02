@@ -17,9 +17,9 @@ public static class SeretmezlikLetterPrompt
 
     public const string ApplicationDateExample = "10.02.2026";
 
-    public const string SourceNumberExample = "7/637";
+    public const string SourceNumberExample = "7/3722";
 
-    public const string SourceDateExample = "10.02.2026";
+    public const string SourceDateExample = "22.09.2026";
 
     public const string SourceVisaPeriodExample = "6 (alty) aý";
 
@@ -67,7 +67,7 @@ public static class SeretmezlikLetterPrompt
     }
 
     public static string Guidance() =>
-        "This prompt is the Seretmezlik letter. Data is Case and people. The yellow number beside №, such as 02/-06, is the Seretmezlik case number. Write {{ds.AFNUM}}. Leave the printed №. The yellow date under that number, such as 10.02.2026, is the Seretmezlik case date. Write {{ds.ADAT}}. Leave the printed ý. The yellow date in the body, such as 10.02.2026, is the date of the source application the person is linked from. Write {{ds.SRDAT}}. Leave the printed ý. The yellow number 7/637 is the source application number. Write {{ds.SRNUM}}. A stay such as 6 (alty) aý is the visa period of that source application. Write {{ds.SRVPR}}. That placeholder already includes the number, the word in parentheses, and aý. Do not write {{ds.VPER}}. The yellow 16 is the total of people on the source application, even when only some of them are linked to Seretmezlik. Write {{ds.SRCNT}}. Do not write {{ds.TPCNT}}. Each linked person is one numbered line, such as 1. Celil Kocaeli-U32377166. On that line write {{.RNUM}}. {{.PFN}}-{{.PPN}}. Keep the first person line and delete later sample person lines. Put {{#ds.rows}} in its own paragraph immediately before that line, and {{/ds.rows}} in its own paragraph immediately after it. The recipient, the contractor ministry name, the visa and work-permit extension sentence, and the signatory stay as printed. Do not write {{ds.ACPOS}} or {{ds.ACFNM}}.";
+        "This prompt is the Seretmezlik letter. Data is Case and people. The yellow number beside №, such as 02/-06, is the Seretmezlik case number. Write {{ds.AFNUM}}. Leave the printed №. The yellow date under that number, such as 10.02.2026, is the Seretmezlik case date. Write {{ds.ADAT}}. Leave the printed ý. The yellow date in the body, such as 22.09.2026, is the date of the chosen ministry process on the source application the person is linked from. Write {{ds.SRDAT}}. Leave the printed ý. The yellow number 7/3722 is the result number of that ministry process. Write {{ds.SRNUM}}. A stay such as 6 (alty) aý is the visa period of that source application. Write {{ds.SRVPR}}. That placeholder already includes the number, the word in parentheses, and aý. Do not write {{ds.VPER}}. The yellow 16 is the total of people on the source application, even when only some of them are linked to Seretmezlik. Write {{ds.SRCNT}}. Do not write {{ds.TPCNT}}. Each linked person is one numbered line, such as 1. Celil Kocaeli-U32377166. On that line write {{.RNUM}}. {{.PFN}}-{{.PPN}}. Keep the first person line and delete later sample person lines. Put {{#ds.rows}} in its own paragraph immediately before that line, and {{/ds.rows}} in its own paragraph immediately after it. The recipient, the contractor ministry name, the visa and work-permit extension sentence, and the signatory stay as printed. Do not write {{ds.ACPOS}} or {{ds.ACFNM}}.";
 
     public static IReadOnlyList<TemplateAuthorPromptPlaceholderTable> WithLetterExamples(
         IReadOnlyList<TemplateAuthorPromptPlaceholderTable> tables)

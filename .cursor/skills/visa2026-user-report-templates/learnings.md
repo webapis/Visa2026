@@ -1,3 +1,10 @@
+### 2027-01-02 — Seretmezlik SRNUM and SRDAT read the chosen ministry process
+
+- **Need**: The Seretmezlik letter body names the ministry letter, not the source case. `7/3722` and `22.09.2026` come from the chosen **Energetika** step.
+- **Decision**: Keep `{{ds.SRNUM}}` and `{{ds.SRDAT}}`. They now print the current result number and date of the ministry process chosen on the Seretmezlik case. `SRVPR` and `SRCNT` stay on the source case.
+- **Fix**: Prompt examples and catalog labels follow that process. Existing saved letters keep the same tokens.
+- **Test**: `Seretmezlik_header_reads_the_source_case`, `Seretmezlik_letter_uses_the_source_case_and_numbered_people`. Related tests passed (49).
+
 ### 2026-12-31 — Seretmezlik Case and people letter prompt (`seretmezlik`)
 
 - **Need**: Seretmezlik needed a Case and people prompt. The yellow letter marks the Seretmezlik number `02/-06` and date `10.02.2026`, the source case date `10.02.2026` and number `7/637`, the source visa period `6 (alty) aý`, the source person total `16`, and each linked person as `1. Celil Kocaeli-U32377166`.

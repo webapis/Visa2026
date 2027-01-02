@@ -65,11 +65,23 @@ public class UserReportMergeHeaderFallbackTests
         for (var i = 0; i < 16; i++)
             source.People.Add(new Person { FirstName = "Person", LastName = i.ToString() });
 
+        var process = new ApplicationProfileInstanceProgress
+        {
+            ApplicationProfileInstance = source,
+            State = new ApplicationState { Code = "2_REVIEW_APPROVED" },
+            Date = new DateTime(2026, 9, 22),
+            ResultNumber = "7/3722",
+        };
+        source.ProgressHistory.Add(process);
+
         var seretmezlik = new ApplicationProfileInstance
         {
             FullApplicationNumber = "02/-06",
             ApplicationDate = new DateTime(2026, 2, 10),
             TargetApplicationProfileInstance = source,
+            TargetApplicationProfileInstanceId = source.ID,
+            TargetApplicationProfileInstanceProgress = process,
+            TargetApplicationProfileInstanceProgressId = process.ID,
         };
         seretmezlik.People.Add(new Person { FirstName = "Celil", LastName = "Kocaeli" });
 
@@ -77,8 +89,8 @@ public class UserReportMergeHeaderFallbackTests
 
         Assert.Equal("02/-06", data["AFNUM"]);
         Assert.Equal("10.02.2026", data["ADAT"]);
-        Assert.Equal("7/637", data["SRNUM"]);
-        Assert.Equal("10.02.2026", data["SRDAT"]);
+        Assert.Equal("7/3722", data["SRNUM"]);
+        Assert.Equal("22.09.2026", data["SRDAT"]);
         Assert.Equal("6 (alty) aý", data["SRVPR"]);
         Assert.Equal(16, data["SRCNT"]);
         Assert.Equal(1, data["TPCNT"]);

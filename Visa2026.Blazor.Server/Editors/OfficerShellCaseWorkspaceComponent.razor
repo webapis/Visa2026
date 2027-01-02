@@ -2343,7 +2343,45 @@
             _pendingHeaders.Remove(field.Key);
         else
             _pendingHeaders[field.Key] = new PendingHeader(text, displayName);
+
+        if (string.Equals(key, ApplicationWorkspaceCaseHeaderFieldsHelper.TargetApplicationProfileInstance, StringComparison.Ordinal))
+            RefreshSourceProgressDraft(text);
+
         PublishUnsaved();
+    }
+
+    private void RefreshSourceProgressDraft(string? targetValue)
+    {
+        var progressField = Snapshot?.CaseView.HeaderFields.FirstOrDefault(item =>
+            string.Equals(
+                item.Key,
+                ApplicationWorkspaceCaseHeaderFieldsHelper.TargetApplicationProfileInstanceProgress,
+                StringComparison.Ordinal));
+        if (progressField == null)
+            return;
+
+        Guid.TryParse(targetValue, out var targetId);
+        IReadOnlyList<ApplicationWorkspaceLookupOption> options = Array.Empty<ApplicationWorkspaceLookupOption>();
+        if (targetId != Guid.Empty)
+        {
+            using var objectSpace = ObjectSpaceFactory.CreateNonSecuredObjectSpace<ApplicationProfileInstance>();
+            options = ApplicationProfileInstanceSeretmezlikSourceProgress
+                .ListSelectable(objectSpace, targetId)
+                .Select(ApplicationProfileInstanceSeretmezlikSourceProgress.ToLookupOption)
+                .ToList();
+        }
+
+        progressField.Options = options;
+        var selected = progressField.SelectedId;
+        if (selected is Guid selectedId
+            && selectedId != Guid.Empty
+            && options.Any(option => option.Id == selectedId))
+            return;
+
+        ApplyHeaderDraft(
+            ApplicationWorkspaceCaseHeaderFieldsHelper.TargetApplicationProfileInstanceProgress,
+            string.Empty,
+            null);
     }
 
     private void RememberHeaderOriginal(ApplicationWorkspaceCaseHeaderField field)

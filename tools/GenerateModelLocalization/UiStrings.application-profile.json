@@ -86,6 +86,7 @@
         "Month": { "en-US": "Month", "tr-TR": "Ay", "tk-TM": "Aý", "ru-RU": "Месяц" },
         "ProcessNumber": { "en-US": "CO number", "tr-TR": "CO numarası", "tk-TM": "CO belgesi", "ru-RU": "Номер CO" },
         "TargetApplicationProfileInstance": { "en-US": "Target application", "tr-TR": "Hedef başvuru", "tk-TM": "Nyşanlanan ýüztutma", "ru-RU": "Целевая заявка" },
+        "TargetApplicationProfileInstanceProgress": { "en-US": "Application process", "tr-TR": "Başvuru süreci", "tk-TM": "Ýüztutma prosesi", "ru-RU": "Процесс заявки" },
         "ProjectContract": { "en-US": "Project contract", "tr-TR": "Proje Sözleşmesi", "tk-TM": "Taslama belgisi", "ru-RU": "Контракт проекта" },
         "ProgressStepsDisplay": { "en-US": "Application progress", "tr-TR": "Başvuru ilerlemesi", "tk-TM": "Ýüztutma ýagdaýy we netijesi", "ru-RU": "Прогресс заявки" },
         "TemplateCompletenessDisplay": { "en-US": "Templates", "tr-TR": "Şablonlar", "tk-TM": "Şablonlar", "ru-RU": "Шаблоны" },

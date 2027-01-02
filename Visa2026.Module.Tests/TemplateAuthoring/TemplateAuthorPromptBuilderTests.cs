@@ -604,8 +604,9 @@ public class TemplateAuthorPromptBuilderTests
         Assert.Contains("| ADAT | {{ds.ADAT}} |", letter.Markdown);
         Assert.Contains("| 10.02.2026 |", letter.Markdown);
         Assert.Contains("| SRNUM | {{ds.SRNUM}} |", letter.Markdown);
-        Assert.Contains("| 7/637 |", letter.Markdown);
+        Assert.Contains("| 7/3722 |", letter.Markdown);
         Assert.Contains("| SRDAT | {{ds.SRDAT}} |", letter.Markdown);
+        Assert.Contains("| 22.09.2026 |", letter.Markdown);
         Assert.Contains("| SRVPR | {{ds.SRVPR}} |", letter.Markdown);
         Assert.Contains("| 6 (alty) aý |", letter.Markdown);
         Assert.Contains("| SRCNT | {{ds.SRCNT}} |", letter.Markdown);

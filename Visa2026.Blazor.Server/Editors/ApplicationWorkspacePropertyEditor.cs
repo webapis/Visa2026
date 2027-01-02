@@ -299,7 +299,7 @@ public class ApplicationWorkspacePropertyEditor : BlazorPropertyEditorBase, ICom
         if (application == null)
             return;
 
-        foreach (var update in updates)
+        foreach (var update in ApplicationProfileInstanceSeretmezlikSourceProgress.OrderForApply(updates))
         {
             if (update == null || string.IsNullOrWhiteSpace(update.Key))
                 continue;

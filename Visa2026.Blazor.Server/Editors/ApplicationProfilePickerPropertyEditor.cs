@@ -740,6 +740,18 @@ public class ApplicationProfilePickerPropertyEditor : BlazorPropertyEditorBase, 
             return;
 
         _caseSummaryUpdates = ApplicationProfilePickerCaseSummaryDraft.Merge(_caseSummaryUpdates, update);
+        if (string.Equals(
+            update.Key,
+            ApplicationWorkspaceCaseHeaderFieldsHelper.TargetApplicationProfileInstance,
+            StringComparison.Ordinal))
+        {
+            _caseSummaryUpdates = _caseSummaryUpdates
+                .Where(item => !string.Equals(
+                    item.Key,
+                    ApplicationWorkspaceCaseHeaderFieldsHelper.TargetApplicationProfileInstanceProgress,
+                    StringComparison.Ordinal))
+                .ToList();
+        }
 
         // Location multi-select: patch the existing field in place. A full draft rebuild
         // remounts LocationMultiSelectField and was dropping all but the last chip.

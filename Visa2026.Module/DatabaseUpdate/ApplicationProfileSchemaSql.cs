@@ -1007,6 +1007,9 @@ public static class ApplicationProfileSchemaSql
     internal const string EnsureInstanceTargetApplicationProfileInstanceIdPostgres =
         """ALTER TABLE "ApplicationProfileInstances" ADD COLUMN IF NOT EXISTS "TargetApplicationProfileInstanceId" uuid NULL;""";
 
+    internal const string EnsureInstanceTargetApplicationProfileInstanceProgressIdPostgres =
+        """ALTER TABLE "ApplicationProfileInstances" ADD COLUMN IF NOT EXISTS "TargetApplicationProfileInstanceProgressId" uuid NULL;""";
+
     internal const string EnsureInstanceSubmitToApprovingMinistryIdPostgres =
         """ALTER TABLE "ApplicationProfileInstances" ADD COLUMN IF NOT EXISTS "SubmitToApprovingMinistryId" uuid NULL;""";
 
@@ -1245,6 +1248,7 @@ public static class ApplicationProfileSchemaSql
         EnsureTemplateApplicableContractorMinistryPostgres,
         HealSeretmezlikContractorMinistryPostgres,
         EnsureInstanceTargetApplicationProfileInstanceIdPostgres,
+        EnsureInstanceTargetApplicationProfileInstanceProgressIdPostgres,
         EnsureInstanceSubmitToApprovingMinistryIdPostgres,
         EnsureInstanceSubmitToMigrationServiceIdPostgres,
         EnsureInstanceCreationProgressRoutePostgres,
@@ -1529,6 +1533,10 @@ public static class ApplicationProfileSchemaSql
         IF OBJECT_ID(N'dbo.ApplicationProfileInstances', N'U') IS NOT NULL
            AND COL_LENGTH(N'dbo.ApplicationProfileInstances', N'TargetApplicationProfileInstanceId') IS NULL
             ALTER TABLE dbo.ApplicationProfileInstances ADD TargetApplicationProfileInstanceId uniqueidentifier NULL;
+
+        IF OBJECT_ID(N'dbo.ApplicationProfileInstances', N'U') IS NOT NULL
+           AND COL_LENGTH(N'dbo.ApplicationProfileInstances', N'TargetApplicationProfileInstanceProgressId') IS NULL
+            ALTER TABLE dbo.ApplicationProfileInstances ADD TargetApplicationProfileInstanceProgressId uniqueidentifier NULL;
 
         IF OBJECT_ID(N'dbo.ApplicationProfileInstances', N'U') IS NOT NULL
            AND COL_LENGTH(N'dbo.ApplicationProfileInstances', N'SubmitToApprovingMinistryId') IS NULL
